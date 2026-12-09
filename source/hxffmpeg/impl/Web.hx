@@ -193,13 +193,30 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 	{
 		var device = Module.preinitializedWebGPUDevice;
 		if (!device || typeof WebGPU == \"undefined\") return -1;
+		var target = WebGPU.getJsObject(texture);
+		if (!target) return -1;
+		/* copyExternalImageToTexture needs a RENDER_ATTACHMENT texture, which bgfx's are not: the frame goes to one of ours, then across */
+		var staging = entry.staging;
+		if (!staging || staging.width != width || staging.height != height || staging.format != target.format)
+		{
+			if (staging) staging.destroy();
+			staging = entry.staging = device.createTexture({
+				size: [width, height],
+				format: target.format,
+				usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC
+			});
+		}
 		device.pushErrorScope(\"validation\");
 		try
 		{
-			device.queue.copyExternalImageToTexture({ source: frame }, { texture: WebGPU.getJsObject(texture) }, [width, height]);
+			device.queue.copyExternalImageToTexture({ source: frame }, { texture: staging }, [width, height]);
+			var encoder = device.createCommandEncoder();
+			encoder.copyTextureToTexture({ texture: staging }, { texture: target }, [width, height]);
+			device.queue.submit([encoder.finish()]);
 		}
 		catch (error)
 		{
+			console.error(\"hxffmpeg: \" + error.message);
 			entry.gpu = false;
 		}
 		device.popErrorScope().then(function(error) {
@@ -265,7 +282,29 @@ EM_JS(void, web_video_dispose, (uintptr_t key), {
 	delete Module.hxffmpeg[key];
 	entry.frames.forEach(function(frame) { frame.close(); });
 	if (entry.shown) entry.shown.close();
+	if (entry.staging) entry.staging.destroy();
 	if (entry.decoder && entry.decoder.state != \"closed\") entry.decoder.close();
+});
+
+/* The frame on screen as RGBA, for when the GPU could not take it; 0 when there is none */
+EM_JS(int, web_video_read, (uintptr_t key, uint8_t *out, int width, int height), {
+	var entry = Module.hxffmpeg && Module.hxffmpeg[key];
+	if (!entry || !entry.shown) return 0;
+	try
+	{
+		if (!entry.canvas || entry.canvas.width != width || entry.canvas.height != height)
+		{
+			entry.canvas = new OffscreenCanvas(width, height);
+			entry.context = entry.canvas.getContext(\"2d\", { willReadFrequently: true });
+		}
+		entry.context.drawImage(entry.shown, 0, 0, width, height);
+		HEAPU8.set(entry.context.getImageData(0, 0, width, height).data, out);
+		return 1;
+	}
+	catch (error)
+	{
+		return 0;
+	}
 });
 
 /*
@@ -478,6 +517,11 @@ int web_video_select(uintptr_t key, double clock, double not_before)
 }
 
 int web_video_has_frame(uintptr_t key)
+{
+	return 0;
+}
+
+int web_video_read(uintptr_t key, uint8_t *out, int width, int height)
 {
 	return 0;
 }

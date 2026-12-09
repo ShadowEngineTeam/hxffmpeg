@@ -84,6 +84,7 @@ void web_video_flush(uintptr_t key);
 double web_video_first_timestamp(uintptr_t key);
 int web_video_select(uintptr_t key, double clock, double not_before);
 int web_video_has_frame(uintptr_t key);
+int web_video_read(uintptr_t key, uint8_t *out, int width, int height);
 int web_video_upload(uintptr_t key, int renderer, double texture, int width, int height);
 void web_video_dispose(uintptr_t key);
 int web_audio_available(void);
@@ -190,6 +191,10 @@ struct HxFFmpegPlayer
 {
 	pthread_mutex_t lock;
 	pthread_cond_t cond;
+
+	/* A WebCodecs frame read back for when the GPU could not take it */
+	uint8_t *web_pixels;
+	int web_pixels_size;
 
 	/* Settings */
 	int repeat;
@@ -1825,6 +1830,7 @@ void hxffmpeg_player_destroy(HxFFmpegPlayer *player)
 	close_media(player);
 	pthread_cond_destroy(&player->cond);
 	pthread_mutex_destroy(&player->lock);
+	av_free(player->web_pixels);
 	av_free(player);
 }
 
@@ -2727,10 +2733,28 @@ int hxffmpeg_player_upload(HxFFmpegPlayer *player, int renderer, double texture)
 const uint8_t *hxffmpeg_player_get_frame_pixels(HxFFmpegPlayer *player)
 {
 	pthread_mutex_lock(&player->lock);
-	const uint8_t *pixels = player->backend == HXFFMPEG_BACKEND_SOFTWARE && player->shown_slot >= 0 ? player->slots[player->shown_slot].pixels : NULL;
+	const int backend = player->backend;
+	const uint8_t *pixels = backend == HXFFMPEG_BACKEND_SOFTWARE && player->shown_slot >= 0 ? player->slots[player->shown_slot].pixels : NULL;
 	player->frame_changed = 0;
 	pthread_mutex_unlock(&player->lock);
-	return pixels;
+
+	if (backend == HXFFMPEG_BACKEND_SOFTWARE || backend == HXFFMPEG_BACKEND_NONE || player->width <= 0 || player->height <= 0)
+		return pixels;
+
+	/* WebCodecs, and the GPU could not take the frame: read it back instead */
+	const int size = player->width * player->height * 4;
+
+	if (player->web_pixels_size != size)
+	{
+		av_freep(&player->web_pixels);
+		player->web_pixels = (uint8_t *)av_malloc(size);
+		player->web_pixels_size = player->web_pixels ? size : 0;
+	}
+
+	if (!player->web_pixels || !web_video_read((uintptr_t)player, player->web_pixels, player->width, player->height))
+		return NULL;
+
+	return player->web_pixels;
 }
 
 int hxffmpeg_player_read_audio(HxFFmpegPlayer *player, int16_t *out, int max_frames)
