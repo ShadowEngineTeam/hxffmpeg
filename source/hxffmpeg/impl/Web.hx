@@ -141,11 +141,20 @@ EM_JS(void, web_video_flush, (uintptr_t key), {
 	}
 });
 
-EM_JS(double, web_video_first_timestamp, (uintptr_t key), {
+/* The earliest frame from not_before on; frames before it (decoded from the keyframe before a seek's target) are closed */
+EM_JS(double, web_video_first_timestamp, (uintptr_t key, double not_before), {
 	var entry = Module.hxffmpeg && Module.hxffmpeg[key];
-	if (!entry || entry.frames.length == 0) return -1;
-	var first = entry.frames[0].timestamp;
-	for (var i = 1; i < entry.frames.length; i++) first = Math.min(first, entry.frames[i].timestamp);
+	if (!entry) return -1;
+	var first = -1;
+	entry.frames = entry.frames.filter(function(frame) {
+		if (frame.timestamp < not_before - 1000)
+		{
+			frame.close();
+			return false;
+		}
+		if (first < 0 || frame.timestamp < first) first = frame.timestamp;
+		return true;
+	});
 	return first;
 });
 
@@ -193,12 +202,53 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 	{
 		var device = Module.preinitializedWebGPUDevice;
 		if (!device || typeof WebGPU == \"undefined\") return -1;
-		device.pushErrorScope(\"validation\");
+		var target;
 		try
 		{
-			var target = WebGPU.getJsObject(texture);
-			/* copyExternalImageToTexture needs a RENDER_ATTACHMENT texture, which bgfx's are not: the frame goes to one of ours, then across */
-			var staging = entry.staging;
+			target = WebGPU.getJsObject(texture);
+		}
+		catch (error)
+		{
+			entry.gpu = false;
+			return -1;
+		}
+		/*
+		 * The frame goes to a RENDER_ATTACHMENT texture of our own (bgfx's are not, and copyExternalImageToTexture needs it), then across.
+		 * Some browsers (Firefox) take no VideoFrame there: they get an ImageBitmap of it instead, made a frame ahead.
+		 */
+		var source = frame;
+		var again = false;
+		if (entry.gpuMode == 1)
+		{
+			if (entry.bitmapOf !== frame && !entry.bitmapPending)
+			{
+				var of = frame;
+				entry.bitmapPending = true;
+				createImageBitmap(frame).then(function(bitmap) {
+					entry.bitmapPending = false;
+					if (entry.bitmap) entry.bitmap.close();
+					entry.bitmap = bitmap;
+					entry.bitmapOf = of;
+					entry.bitmapShown = false;
+				}, function(error) {
+					entry.bitmapPending = false;
+					console.error(\"hxffmpeg: \" + error);
+					entry.gpu = false;
+				});
+			}
+			/* Until the bitmap of this frame is shown, the player asks again each frame */
+			again = entry.bitmapOf !== frame;
+			if (!entry.bitmap || entry.bitmapShown) return 0;
+			source = entry.bitmap;
+			entry.bitmapShown = true;
+		}
+		var staging = entry.staging;
+		/* The first copies of each kind are checked for validation errors; after that a promise a frame is not worth it */
+		var checking = (entry.gpuChecks || 0) < 4;
+		if (checking) device.pushErrorScope(\"validation\");
+		var failed = null;
+		try
+		{
 			if (!staging || staging.width != width || staging.height != height || staging.format != target.format)
 			{
 				if (staging) staging.destroy();
@@ -208,24 +258,39 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 					usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC
 				});
 			}
-			device.queue.copyExternalImageToTexture({ source: frame }, { texture: staging }, [width, height]);
+			device.queue.copyExternalImageToTexture({ source: source }, { texture: staging }, [width, height]);
 			var encoder = device.createCommandEncoder();
 			encoder.copyTextureToTexture({ texture: staging }, { texture: target }, [width, height]);
 			device.queue.submit([encoder.finish()]);
 		}
 		catch (error)
 		{
-			console.error(\"hxffmpeg: \" + error);
-			entry.gpu = false;
+			failed = error;
 		}
-		device.popErrorScope().then(function(error) {
-			if (error)
+		var mode = entry.gpuMode || 0;
+		var fail = function(error) {
+			if ((entry.gpuMode || 0) != mode) return;
+			console.warn(\"hxffmpeg: \" + (mode == 0 ? \"no VideoFrame copies, trying ImageBitmap: \" : \"no GPU copies: \") + (error.message || error));
+			if (mode == 0)
 			{
-				console.error(\"hxffmpeg: \" + error.message);
-				entry.gpu = false;
+				entry.gpuMode = 1;
+				entry.gpuChecks = 0;
 			}
-		}, function() {});
-		return entry.gpu ? 1 : -1;
+			else
+				entry.gpu = false;
+		};
+		if (checking)
+		{
+			entry.gpuChecks = (entry.gpuChecks || 0) + 1;
+			device.popErrorScope().then(function(error) { if (error) fail(error); }, function() {});
+		}
+		if (failed)
+		{
+			fail(failed);
+			/* With ImageBitmap next, nothing is shown this time; without, the frame is read back */
+			return entry.gpu ? 0 : -1;
+		}
+		return again ? 2 : 1;
 	}
 
 	if (renderer == 2)
@@ -282,6 +347,7 @@ EM_JS(void, web_video_dispose, (uintptr_t key), {
 	entry.frames.forEach(function(frame) { frame.close(); });
 	if (entry.shown) entry.shown.close();
 	if (entry.staging) entry.staging.destroy();
+	if (entry.bitmap) entry.bitmap.close();
 	if (entry.decoder && entry.decoder.state != \"closed\") entry.decoder.close();
 });
 
@@ -505,7 +571,7 @@ void web_video_flush(uintptr_t key)
 {
 }
 
-double web_video_first_timestamp(uintptr_t key)
+double web_video_first_timestamp(uintptr_t key, double not_before)
 {
 	return -1;
 }

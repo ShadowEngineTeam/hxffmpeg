@@ -81,7 +81,7 @@ int web_video_pending(uintptr_t key);
 void web_video_decode(uintptr_t key, const uint8_t *data, int size, double timestamp, int keyframe);
 void web_video_reset(uintptr_t key);
 void web_video_flush(uintptr_t key);
-double web_video_first_timestamp(uintptr_t key);
+double web_video_first_timestamp(uintptr_t key, double not_before);
 int web_video_select(uintptr_t key, double clock, double not_before);
 int web_video_has_frame(uintptr_t key);
 int web_video_read(uintptr_t key, uint8_t *out, int width, int height);
@@ -2625,9 +2625,9 @@ int hxffmpeg_player_update(HxFFmpegPlayer *player)
 			first = player->audio_fifo_pts;
 		else if (web)
 		{
-			const double timestamp = web_video_first_timestamp(key);
+			const double timestamp = web_video_first_timestamp(key, (double)player->not_before);
 
-			if (timestamp >= 0 && timestamp >= (double)player->not_before - 1000)
+			if (timestamp >= 0)
 				first = (int64_t)timestamp;
 		}
 		else if (player->backend == HXFFMPEG_BACKEND_SOFTWARE)
@@ -2718,9 +2718,10 @@ int hxffmpeg_player_upload(HxFFmpegPlayer *player, int renderer, double texture)
 	if (!changed)
 		return 0;
 
+	/* 2: copied, but an older frame than the one to show, so frame_changed stays */
 	const int result = web_video_upload((uintptr_t)player, renderer, texture, player->width, player->height);
 
-	if (result > 0)
+	if (result == 1)
 	{
 		pthread_mutex_lock(&player->lock);
 		player->frame_changed = 0;
@@ -2994,7 +2995,8 @@ class Player
 	 *
 	 * @param renderer What the texture belongs to.
 	 * @param texture The texture's handle, as `bgfx.getInternalTexture` gives it.
-	 * @return `1` when copied, `0` when there was nothing new to copy, `-1` when the frame can only be read with `copyFrame`.
+	 * @return `1` when copied, `2` when an earlier frame was copied while this one is still being prepared, `0` when there was
+	 *         nothing new to copy, `-1` when the frame can only be read with `copyFrame`.
 	 */
 	public function upload(renderer:Renderer, texture:Float):Int
 	{

@@ -169,6 +169,10 @@ class Video extends Bitmap
 	@:noCompletion
 	private var audioSourceInitialGain:Float = 1;
 
+	/** The most audio, in seconds, that may wait in the output's ring buffer before it counts as late. */
+	@:noCompletion
+	private static inline final AUDIO_MAX_QUEUED:Float = 0.15;
+
 	/**
 	 * Initializes a Video object.
 	 *
@@ -492,11 +496,20 @@ class Video extends Bitmap
 			return;
 
 		final maxFrames:Int = Std.int(samples.length / (2 * audioChannels));
+
+		/*
+		 * The player hands out audio up to a tenth of a second ahead. More than that waiting in the ring buffer means the
+		 * output is not taking it on time: suspended until the page gets a click (browsers do that), or stalled. That audio
+		 * would play late for good, so until it is gone, new audio is thrown away and the sound lines up with the video again.
+		 */
+		final behind:Bool = ringBuffer.get_length_in_pcm_frames() > Std.int(player.audioRate * AUDIO_MAX_QUEUED);
+
 		var frames:Int = player.readAudio(samples);
 
 		while (frames > 0)
 		{
-			ringBuffer.write_pcm_frames(Pointer.ofArray(samples.getData()), frames);
+			if (!behind)
+				ringBuffer.write_pcm_frames(Pointer.ofArray(samples.getData()), frames);
 
 			if (frames < maxFrames)
 				break;
