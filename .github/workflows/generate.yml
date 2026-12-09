@@ -32,6 +32,7 @@ jobs:
           TARGETS: ${{ inputs.targets }}
         run: |
           import json, os
+          # Apple targets only need Xcode, which cross-compiles: the Intel image, as arm64 Macs are the scarcer runners
           runners = {
             "emscripten": ("ubuntu-22.04", ""),
             "linux-x86": ("ubuntu-22.04", ""),
@@ -45,11 +46,11 @@ jobs:
             "windows-x86": ("windows-2025", "amd64_x86"),
             "windows-x86_64": ("windows-2025", "amd64"),
             "windows-arm64": ("windows-2025", "amd64_arm64"),
-            "macos-x86_64": ("macos-26", ""),
-            "macos-arm64": ("macos-26", ""),
-            "ios-arm64": ("macos-26", ""),
-            "iossim-arm64": ("macos-26", ""),
-            "iossim-x86_64": ("macos-26", ""),
+            "macos-x86_64": ("macos-15-intel", ""),
+            "macos-arm64": ("macos-15-intel", ""),
+            "ios-arm64": ("macos-15-intel", ""),
+            "iossim-arm64": ("macos-15-intel", ""),
+            "iossim-x86_64": ("macos-15-intel", ""),
           }
           wanted = os.environ["TARGETS"].split() or list(runners)
           unknown = [t for t in wanted if t not in runners]
