@@ -70,8 +70,9 @@
 #define HXFFMPEG_ARM 0
 #endif
 
-/* Assembly is used on x86 (inline only) and AArch64, never with MSVC */
-#define HXFFMPEG_ASM ((HXFFMPEG_X86_32 || HXFFMPEG_X86_64 || HXFFMPEG_AARCH64) && !HXFFMPEG_WINDOWS)
+/* Assembly is used on x86_64 (inline only) and AArch64, never with MSVC. 32-bit x86 builds without it: its inline
+   assembly needs text relocations in position-independent code, which lld refuses */
+#define HXFFMPEG_ASM ((HXFFMPEG_X86_64 || HXFFMPEG_AARCH64) && !HXFFMPEG_WINDOWS)
 #define HXFFMPEG_X86_ASM (HXFFMPEG_ASM && (HXFFMPEG_X86_32 || HXFFMPEG_X86_64))
 #define HXFFMPEG_X86_32_ASM (HXFFMPEG_ASM && HXFFMPEG_X86_32)
 #define HXFFMPEG_X86_64_ASM (HXFFMPEG_ASM && HXFFMPEG_X86_64)

@@ -517,8 +517,8 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/strtod.c" />
 		</section>
 
-		<!-- x86 inline assembly (no NASM); MSVC has none -->
-		<section if="HXCPP_M64 || HXCPP_X86_64 || HXCPP_M32 || HXCPP_X86" unless="HXCPP_ARM64 || HXCPP_ARMV7 || windows || emscripten">
+		<!-- x86_64 inline assembly (no NASM); MSVC has none, and 32-bit x86 uses C only (see config.h) -->
+		<section if="HXCPP_M64 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || windows || emscripten">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/constants.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdct.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdctdsp_init.c" />
