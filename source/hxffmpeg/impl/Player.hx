@@ -23,6 +23,9 @@ import haxe.io.Bytes;
 #include <string.h>
 
 #ifdef _WIN32
+// 64-bit file offsets under MSVC's names
+#define fseeko _fseeki64
+#define ftello _ftelli64
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -530,7 +533,7 @@ static int64_t file_seek(void *opaque, int64_t offset, int whence)
 		return size;
 	}
 
-	if (fseeko(player->file, (off_t)offset, whence & ~AVSEEK_FORCE) != 0)
+	if (fseeko(player->file, offset, whence & ~AVSEEK_FORCE) != 0)
 		return AVERROR(EIO);
 
 	return ftello(player->file);
