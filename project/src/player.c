@@ -1943,6 +1943,11 @@ void hxffmpeg_player_resume(HxFFmpegPlayer *player)
 		clock_set(player, player->clock_media);
 		push_event(player, HXFFMPEG_EVENT_PLAYING);
 	}
+	else if (!player->want_play && !player->started && player->state != STATE_IDLE && player->state != STATE_ERROR)
+	{
+		/* Loaded but never played: resuming starts it, as with VLC */
+		player->want_play = 1;
+	}
 
 	pthread_mutex_unlock(&player->lock);
 }

@@ -181,7 +181,7 @@ class Video extends Bitmap
 
 		player = HxFFmpeg.create();
 
-		Lib.current.stage.addEventListener(OpenFLEvent.ENTER_FRAME, update);
+		Lib.current.stage.addEventListener(OpenFLEvent.ENTER_FRAME, updatePlayer);
 	}
 
 	/**
@@ -352,7 +352,7 @@ class Video extends Bitmap
 	/** Frees the memory that is used to store the Video object. */
 	public function dispose():Void
 	{
-		Lib.current.stage.removeEventListener(OpenFLEvent.ENTER_FRAME, update);
+		Lib.current.stage.removeEventListener(OpenFLEvent.ENTER_FRAME, updatePlayer);
 
 		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
 
@@ -374,7 +374,7 @@ class Video extends Bitmap
 	}
 
 	@:noCompletion
-	private function update(_:OpenFLEvent):Void
+	private function updatePlayer(_:OpenFLEvent):Void
 	{
 		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
 
