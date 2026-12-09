@@ -222,8 +222,11 @@ if [ "$TLS" = mbedtls ]; then
 fi
 
 if [ "$KIND" = msvc ]; then
+	# The linker finds z.lib through LIB: a -LIBPATH: option would go through MSYS2's path list conversion
+	export LIB="$(cygpath -w "$WORK/libs");${LIB:-}"
+	echo "LIB=$LIB"
 	EXTRA_CFLAGS="-I$(native_path "$ZLIB")"
-	EXTRA_LDFLAGS="-LIBPATH:$(native_path "$WORK/libs")"
+	EXTRA_LDFLAGS=
 else
 	EXTRA_CFLAGS="$CFLAGS -I$ZLIB $TLS_CFLAGS"
 	EXTRA_LDFLAGS="$CFLAGS -L$WORK/libs"
