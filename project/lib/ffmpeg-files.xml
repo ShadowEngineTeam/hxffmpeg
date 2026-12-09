@@ -666,6 +666,7 @@
 			<compilerflag value="-D_USE_MATH_DEFINES" />
 			<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" />
 			<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" />
+			<compilerflag value="/std:c17" />
 			<compilerflag value="-utf-8" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/windows/mscl.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/file_open.c" />
@@ -686,6 +687,7 @@
 			<compilerflag value="-D_USE_MATH_DEFINES" />
 			<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" />
 			<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" />
+			<compilerflag value="/std:c17" />
 			<compilerflag value="-utf-8" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/windows/mscl.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/file_open.c" />
@@ -706,6 +708,7 @@
 			<compilerflag value="-D_USE_MATH_DEFINES" />
 			<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" />
 			<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" />
+			<compilerflag value="/std:c17" />
 			<compilerflag value="-utf-8" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/windows/mscl.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/file_open.c" />
@@ -753,6 +756,42 @@
 			<lib name="-latomic" />
 			<lib name="-landroid" />
 			<lib name="-lmediandk" />
+		</section>
+		<section if="HXFFMPEG_TARGET_windows-x86">
+			<lib name="secur32.lib" />
+			<lib name="ncrypt.lib" />
+			<lib name="crypt32.lib" />
+			<lib name="ws2_32.lib" />
+			<lib name="ole32.lib" />
+			<lib name="user32.lib" />
+			<lib name="bcrypt.lib" />
+			<lib name="shell32.lib" />
+			<lib name="psapi.lib" />
+			<lib name="advapi32.lib" />
+		</section>
+		<section if="HXFFMPEG_TARGET_windows-x86_64">
+			<lib name="secur32.lib" />
+			<lib name="ncrypt.lib" />
+			<lib name="crypt32.lib" />
+			<lib name="ws2_32.lib" />
+			<lib name="ole32.lib" />
+			<lib name="user32.lib" />
+			<lib name="bcrypt.lib" />
+			<lib name="shell32.lib" />
+			<lib name="psapi.lib" />
+			<lib name="advapi32.lib" />
+		</section>
+		<section if="HXFFMPEG_TARGET_windows-arm64">
+			<lib name="secur32.lib" />
+			<lib name="ncrypt.lib" />
+			<lib name="crypt32.lib" />
+			<lib name="ws2_32.lib" />
+			<lib name="ole32.lib" />
+			<lib name="user32.lib" />
+			<lib name="bcrypt.lib" />
+			<lib name="shell32.lib" />
+			<lib name="psapi.lib" />
+			<lib name="advapi32.lib" />
 		</section>
 	</target>
 

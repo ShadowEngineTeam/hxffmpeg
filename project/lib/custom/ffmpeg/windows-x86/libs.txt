@@ -1,0 +1,10 @@
+-lsecur32
+-lncrypt
+-lcrypt32
+-lws2_32
+-lole32
+-luser32
+-lbcrypt
+-lshell32
+-lpsapi
+-ladvapi32
