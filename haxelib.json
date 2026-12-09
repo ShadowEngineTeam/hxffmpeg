@@ -11,7 +11,7 @@
 		"haxeflixel",
 		"video"
 	],
-	"description": "A Haxe/OpenFL library for hardware accelerated video playback with FFmpeg, built from source with hxcpp",
+	"description": "A Haxe/OpenFL library for video playback with FFmpeg.",
 	"version": "0.1.0",
 	"releasenote": "",
 	"contributors": [
