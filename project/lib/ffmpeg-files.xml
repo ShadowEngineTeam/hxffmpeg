@@ -27,6 +27,7 @@
 		<compilerflag value="-D_POSIX_C_SOURCE=200112" if="linux || emscripten" />
 		<compilerflag value="-D_XOPEN_SOURCE=600" if="linux || emscripten" />
 		<compilerflag value="-Dstrtod=avpriv_strtod" if="android" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/dispatch_semaphore" if="macos || iphoneos || iphonesim" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 
 		<section if="windows">
@@ -37,6 +38,9 @@
 		</section>
 
 		<section if="isMsvc">
+			<!-- MSVC's own stdatomic.h needs /experimental:c11atomics; configure uses FFmpeg's Win32 one instead -->
+			<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/atomics" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/atomics/win32" />
 			<compilerflag value="/std:c17" />
 			<compilerflag value="-utf-8" />
 		</section>
