@@ -3,4 +3,5 @@
 Only built with HXCPP_LINK_NO_ZLIB, when hxcpp leaves its zlib-ng out; otherwise FFmpeg uses hxcpp's zlib-ng through
 custom/ffmpeg/zlib-ng/zlib.h. Built with Z_PREFIX and without the gz* files, see zlib-files.xml.
 
-No local changes.
+No local changes. zconf.h is zconf.h.in, which zlib's own build copies and its release archives carry; zlib's
+.gitignore leaves it out, so it is added on purpose.

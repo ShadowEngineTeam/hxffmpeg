@@ -166,7 +166,8 @@ native_path()
 compile()
 {
 	if [ "$KIND" = msvc ]; then
-		cl -nologo -O2 "${@:3}" -c "$(native_path "$1")" -Fo"$(native_path "$2")" > /dev/null
+		# cl prints its errors on stdout, with the file's name; keep only lines that say more
+		cl -nologo -O2 "${@:3}" -c "$(native_path "$1")" -Fo"$(native_path "$2")" | { grep -v "^$(basename "$1")\s*$" || true; }
 	else
 		$CC -O2 $CFLAGS "${@:3}" -c "$1" -o "$2"
 	fi
@@ -176,7 +177,7 @@ compile()
 archive()
 {
 	if [ "$KIND" = msvc ]; then
-		lib -nologo -out:"$(native_path "$WORK/libs/$1.lib")" "${@:2}" > /dev/null
+		lib -nologo -out:"$(native_path "$WORK/libs/$1.lib")" "${@:2}"
 	else
 		$AR rcs "$WORK/libs/lib$1.a" "${@:2}"
 	fi

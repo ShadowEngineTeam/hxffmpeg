@@ -45,11 +45,11 @@ jobs:
             "windows-x86": ("windows-2025", "amd64_x86"),
             "windows-x86_64": ("windows-2025", "amd64"),
             "windows-arm64": ("windows-2025", "amd64_arm64"),
-            "macos-x86_64": ("xcode-27", ""),
-            "macos-arm64": ("xcode-27", ""),
-            "ios-arm64": ("xcode-27", ""),
-            "iossim-arm64": ("xcode-27", ""),
-            "iossim-x86_64": ("xcode-27", ""),
+            "macos-x86_64": ("macos-26", ""),
+            "macos-arm64": ("macos-26", ""),
+            "ios-arm64": ("macos-26", ""),
+            "iossim-arm64": ("macos-26", ""),
+            "iossim-x86_64": ("macos-26", ""),
           }
           wanted = os.environ["TARGETS"].split() or list(runners)
           unknown = [t for t in wanted if t not in runners]

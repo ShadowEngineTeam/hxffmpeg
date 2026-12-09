@@ -4,6 +4,7 @@ name: Build
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -28,11 +29,11 @@ jobs:
           - { name: Linux x86_64, os: ubuntu-22.04, args: "linux -64 -D HXCPP_M64", path: "export/linux/bin" }
           - { name: Linux ARMV7, os: ubuntu-22.04-arm, args: "linux -armv7 -D HXCPP_ARMV7", path: "export/linux/bin" }
           - { name: Linux ARM64, os: ubuntu-22.04-arm, args: "linux -arm64 -D HXCPP_ARM64", path: "export/linux/bin" }
-          - { name: macOS x86_64, os: xcode-27, args: "mac -64 -D HXCPP_M64", path: "export/macos/bin" }
-          - { name: macOS ARM64, os: xcode-27, args: "mac -arm64 -D HXCPP_ARM64", path: "export/macos/bin" }
+          - { name: macOS x86_64, os: macos-26, args: "mac -64 -D HXCPP_M64", path: "export/macos/bin" }
+          - { name: macOS ARM64, os: macos-26, args: "mac -arm64 -D HXCPP_ARM64", path: "export/macos/bin" }
           - { name: Android, os: macos-26, args: "android -ONLY_ARM64", path: "export/android/bin/app/build/outputs/apk" }
-          - { name: iOS, os: xcode-27, args: "ios -nosign", path: "export/ios/build/Release-iphoneos" }
-          - { name: iOS (Simulator), os: xcode-27, args: "ios -simulator -nosign", path: "export/ios/build/Release-iphonesimulator" }
+          - { name: iOS, os: macos-26, args: "ios -nosign", path: "export/ios/build/Release-iphoneos" }
+          - { name: iOS (Simulator), os: macos-26, args: "ios -simulator -nosign", path: "export/ios/build/Release-iphonesimulator" }
           - { name: Emscripten, os: ubuntu-22.04, args: "webassembly", path: "export/webassembly/bin" }
     defaults:
       run:
