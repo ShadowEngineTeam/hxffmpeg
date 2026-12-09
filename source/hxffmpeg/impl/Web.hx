@@ -193,22 +193,21 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 	{
 		var device = Module.preinitializedWebGPUDevice;
 		if (!device || typeof WebGPU == \"undefined\") return -1;
-		var target = WebGPU.getJsObject(texture);
-		if (!target) return -1;
-		/* copyExternalImageToTexture needs a RENDER_ATTACHMENT texture, which bgfx's are not: the frame goes to one of ours, then across */
-		var staging = entry.staging;
-		if (!staging || staging.width != width || staging.height != height || staging.format != target.format)
-		{
-			if (staging) staging.destroy();
-			staging = entry.staging = device.createTexture({
-				size: [width, height],
-				format: target.format,
-				usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC
-			});
-		}
 		device.pushErrorScope(\"validation\");
 		try
 		{
+			var target = WebGPU.getJsObject(texture);
+			/* copyExternalImageToTexture needs a RENDER_ATTACHMENT texture, which bgfx's are not: the frame goes to one of ours, then across */
+			var staging = entry.staging;
+			if (!staging || staging.width != width || staging.height != height || staging.format != target.format)
+			{
+				if (staging) staging.destroy();
+				staging = entry.staging = device.createTexture({
+					size: [width, height],
+					format: target.format,
+					usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC
+				});
+			}
 			device.queue.copyExternalImageToTexture({ source: frame }, { texture: staging }, [width, height]);
 			var encoder = device.createCommandEncoder();
 			encoder.copyTextureToTexture({ texture: staging }, { texture: target }, [width, height]);
@@ -216,7 +215,7 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 		}
 		catch (error)
 		{
-			console.error(\"hxffmpeg: \" + error.message);
+			console.error(\"hxffmpeg: \" + error);
 			entry.gpu = false;
 		}
 		device.popErrorScope().then(function(error) {
@@ -225,7 +224,7 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 				console.error(\"hxffmpeg: \" + error.message);
 				entry.gpu = false;
 			}
-		});
+		}, function() {});
 		return entry.gpu ? 1 : -1;
 	}
 
