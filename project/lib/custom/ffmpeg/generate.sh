@@ -166,8 +166,9 @@ native_path()
 compile()
 {
 	if [ "$KIND" = msvc ]; then
-		# cl prints its errors on stdout, with the file's name; keep only lines that say more
-		cl -nologo -O2 "${@:3}" -c "$(native_path "$1")" -Fo"$(native_path "$2")" | { grep -v "^$(basename "$1")\s*$" || true; }
+		# The paths are Windows' already, which MSYS2 must not convert again. cl prints its errors on stdout, with the
+		# file's name: keep only lines that say more
+		MSYS2_ARG_CONV_EXCL='*' cl -nologo -O2 "${@:3}" -c "$(native_path "$1")" -Fo"$(native_path "$2")" | { grep -v "^$(basename "$1")\s*$" || true; }
 	else
 		$CC -O2 $CFLAGS "${@:3}" -c "$1" -o "$2"
 	fi
@@ -177,7 +178,11 @@ compile()
 archive()
 {
 	if [ "$KIND" = msvc ]; then
-		lib -nologo -out:"$(native_path "$WORK/libs/$1.lib")" "${@:2}"
+		local objects=()
+		for object in "${@:2}"; do
+			objects+=("$(native_path "$object")")
+		done
+		MSYS2_ARG_CONV_EXCL='*' lib -nologo -out:"$(native_path "$WORK/libs/$1.lib")" "${objects[@]}"
 	else
 		$AR rcs "$WORK/libs/lib$1.a" "${@:2}"
 	fi

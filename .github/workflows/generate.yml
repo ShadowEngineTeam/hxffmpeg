@@ -192,4 +192,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Regenerate the FFmpeg configurations" -m "Targets: $(ls "$RUNNER_TEMP/generated" | sed 's/^ffmpeg-//' | tr '\n' ' ')"
-          git push
+          # Another run may have committed meanwhile; each run writes only its own targets' folders
+          for attempt in 1 2 3; do
+            git pull --rebase -q && git push && exit 0
+            sleep 5
+          done
+          exit 1
