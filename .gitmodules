@@ -1,0 +1,8 @@
+[submodule "project/lib/ffmpeg"]
+	path = project/lib/ffmpeg
+	url = https://github.com/FFmpeg/FFmpeg
+	shallow = true
+[submodule "project/lib/zlib"]
+	path = project/lib/zlib
+	url = https://github.com/madler/zlib
+	shallow = true

@@ -4,37 +4,6 @@
 
 	<set name="HXFFMPEG_LIB" value="${haxelib:hxffmpeg}/project/lib" />
 
-	<!-- The FFmpeg configuration in project/lib/custom/ffmpeg/<target> (see generate.sh there): the first that fits -->
-	<set name="HXFFMPEG_TARGET" value="emscripten" if="emscripten" />
-
-	<section unless="emscripten">
-		<set name="HXFFMPEG_TARGET" value="windows-arm64" if="windows HXCPP_ARM64" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="windows-x86_64" if="windows HXCPP_M64" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="windows-x86" if="windows" unless="HXFFMPEG_TARGET" />
-
-		<set name="HXFFMPEG_TARGET" value="macos-arm64" if="macos HXCPP_ARM64" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="macos-x86_64" if="macos" unless="HXFFMPEG_TARGET" />
-
-		<set name="HXFFMPEG_TARGET" value="ios-arm64" if="iphoneos" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="iossim-x86_64" if="iphonesim HXCPP_M64" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="iossim-arm64" if="iphonesim" unless="HXFFMPEG_TARGET" />
-
-		<set name="HXFFMPEG_TARGET" value="android-arm64" if="android HXCPP_ARM64" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="android-armv7" if="android HXCPP_ARMV7" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="android-x86_64" if="android HXCPP_X86_64" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="android-x86" if="android HXCPP_X86" unless="HXFFMPEG_TARGET" />
-
-		<set name="HXFFMPEG_TARGET" value="linux-arm64" if="linux HXCPP_ARM64" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="linux-armv7" if="linux HXCPP_ARMV7" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="linux-x86_64" if="linux HXCPP_M64" unless="HXFFMPEG_TARGET" />
-		<set name="HXFFMPEG_TARGET" value="linux-x86" if="linux" unless="HXFFMPEG_TARGET" />
-	</section>
-
-	<!-- ffmpeg-files.xml tests this for each target's own sources, flags and libraries -->
-	<set name="HXFFMPEG_TARGET_${HXFFMPEG_TARGET}" value="1" if="HXFFMPEG_TARGET" />
-
-	<error value="hxffmpeg has no FFmpeg configuration for this target (project/lib/custom/ffmpeg/generate.sh)" unless="HXFFMPEG_TARGET" />
-
 	<!-- hxcpp builds zlib-ng only for haxe.zip, which DCE can remove; include it here so FFmpeg always has it -->
 	<include name="${HXCPP}/src/hx/libs/zlib/Build.xml" unless="HXCPP_LINK_NO_ZLIB" />
 
@@ -55,17 +24,51 @@
 
 	<!-- hxffmpeg.impl.Player and Web carry their C++ in @:cppFileCode, built with the Haxe code -->
 	<files id="haxe">
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg/${HXFFMPEG_TARGET}" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
 	</files>
 
 	<target id="haxe">
 		<files id="hxffmpeg-ffmpeg" />
 		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
+
 		<!-- After FFmpeg, which needs it -->
 		<section if="HXFFMPEG_MBEDTLS">
 			<target id="hxffmpeg-mbedtls" />
 			<lib name="${LIBPREFIX}hxffmpeg-mbedtls${LIBEXTRA}${LIBEXT}" />
+		</section>
+
+		<!-- The system libraries FFmpeg needs. The web and iOS build static libraries, which link none: emcc needs none,
+		     and include.xml gives iOS apps the frameworks. -->
+		<section if="linux || android">
+			<lib name="-lm" />
+			<lib name="-latomic" />
+		</section>
+
+		<section if="android">
+			<lib name="-landroid" />
+			<lib name="-lmediandk" />
+		</section>
+
+		<section if="windows">
+			<lib name="secur32.lib" />
+			<lib name="ncrypt.lib" />
+			<lib name="crypt32.lib" />
+			<lib name="ws2_32.lib" />
+			<lib name="ole32.lib" />
+			<lib name="user32.lib" />
+			<lib name="bcrypt.lib" />
+			<lib name="shell32.lib" />
+			<lib name="psapi.lib" />
+			<lib name="advapi32.lib" />
+		</section>
+
+		<section if="macos">
+			<lib name="-lm" />
+			<flag name="-framework" value="CoreFoundation" />
+			<flag name="-framework" value="Security" />
+			<flag name="-framework" value="CoreVideo" />
+			<flag name="-framework" value="CoreMedia" />
 		</section>
 	</target>
 </xml>

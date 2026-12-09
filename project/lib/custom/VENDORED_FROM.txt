@@ -1,17 +1,18 @@
-Files of hxffmpeg's own that the vendored libraries are built with. None of them are vendored from elsewhere.
+Files of hxffmpeg's own that the libraries in project/lib (git submodules) are built with. None of them are vendored
+from elsewhere.
 
-ffmpeg/generate.sh
-	Runs FFmpeg's configure for one target and writes custom/ffmpeg/<target>: config.h, config_components.h,
-	libavutil/avconfig.h, libavutil/ffversion.h, the component lists (libavcodec/*_list.c, libavformat/*_list.c)
-	and files.txt, the sources FFmpeg's own build compiles. The component set is in the script, the same for every
-	target. Rerun it for every target after re-vendoring FFmpeg or changing the component set.
-
-ffmpeg/update-files-xml.py
-	Rebuilds ffmpeg-files.xml from every generated target's files.txt.
-
-ffmpeg/<target>/
-	generate.sh's output, not edited by hand. config.h's FFMPEG_CONFIGURATION has this machine's paths removed.
+ffmpeg/
+	FFmpeg's configuration: config.h, config_components.h, libavutil/avconfig.h, libavutil/ffversion.h and the
+	component lists (libavcodec/*_list.c, libavformat/*_list.c), one set for every target. They are configure's
+	output, merged by hand: whatever configure found differently per target (OS, architecture, assembler, compiler)
+	is decided in config.h from the compiler's own macros. ffmpeg-files.xml lists the sources FFmpeg's own build
+	compiles for this configuration. After moving the FFmpeg submodule or changing the component set, rerun configure
+	with the options in config.h's FFMPEG_CONFIGURATION and carry the differences over.
 
 ffmpeg/zlib-ng/zlib.h
-	The zlib API FFmpeg's enabled sources use (matroskadec.c, mov.c, id3v2.c), over hxcpp's zlib-ng, which hxcpp
-	builds in its own zng_ API without ZLIB_COMPAT. Not used with HXCPP_LINK_NO_ZLIB.
+	The zlib API FFmpeg's enabled sources use (matroskadec.c, mov.c, id3v2.c, http.c), over hxcpp's zlib-ng, which
+	hxcpp builds in its own zng_ API without ZLIB_COMPAT. Not used with HXCPP_LINK_NO_ZLIB.
+
+zlib/zconf.h
+	zlib's zconf.h.in, which zlib's own build copies and its repository leaves out. zlib is only built with
+	HXCPP_LINK_NO_ZLIB, with Z_PREFIX and without the gz* files, see zlib-files.xml.

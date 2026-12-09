@@ -6,6 +6,7 @@
 
 		<cache value="true" asLibrary="true" />
 
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
 		<compilerflag value="-DZ_PREFIX" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
