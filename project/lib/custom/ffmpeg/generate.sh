@@ -263,13 +263,15 @@ FFMPEG_NATIVE="$(native_path "$FFMPEG")"
 # standard and code generation flags, and include folders inside FFmpeg (compat headers), written relative to it
 grep -E "^(CPPFLAGS|CFLAGS)=" "$MAK" | sed -E "s/^[A-Z]+=//" | tr ' ' '\n' \
 	| sed -E "s#^-I(src|$FFMPEG|$FFMPEG_NATIVE)/#-I<ffmpeg>/#" \
-	| grep -E "^(-D|-std[=:]|-utf-8$|-experimental:|-Zc:|-I<ffmpeg>/|-f)" \
+	| grep -E "^(-D|[-/]std[=:]|-utf-8$|-experimental:|-Zc:|-I<ffmpeg>/|-f)" \
 	| grep -vE "^-f(PIC|pic|PIE|pie|diagnostics|stack|no-common$)" | awk '!seen[$0]++' > "$OUT/flags.txt" || true
 
-# The system libraries FFmpeg links on this target, other than zlib and mbedTLS, which come from hxcpp
+# The system libraries FFmpeg links on this target, other than zlib and mbedTLS, which come from hxcpp. Written as
+# -lname, which MSVC's config.mak has as name.lib
 grep -E "^EXTRALIBS" "$MAK" | sed -E "s/^[A-Za-z_-]+=//" | sed -E "s/-Wl,-framework,/-framework /g" \
 	| awk '{ for (i = 1; i <= NF; i++) { if ($i == "-framework") { print "-framework " $(i + 1); i++ } else print $i } }' \
-	| grep -E "^(-l|-framework )" | grep -vE "^-l(z|mbed.*)$" | awk '!seen[$0]++' > "$OUT/libs.txt" || true
+	| sed -E "s/^([A-Za-z0-9_]+)\.lib$/-l\1/" \
+	| grep -E "^(-l|-framework )" | grep -vE "^-l(z|zlib|mbed.*)$" | awk '!seen[$0]++' > "$OUT/libs.txt" || true
 
 # The sources make would compile, relative to the FFmpeg folder: compile lines differ between gcc/clang and MSVC, but
 # both name each source through the build's src link (or its full path)
