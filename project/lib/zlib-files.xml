@@ -1,0 +1,28 @@
+<xml>
+
+	<!-- Only built with HXCPP_LINK_NO_ZLIB, when hxcpp leaves its zlib-ng out. Z_PREFIX names every symbol z_*, so it can
+	     not clash with another zlib in the same binary (lime's ZLIB_COMPAT zlib-ng where lime is linked statically). -->
+	<files id="hxffmpeg-zlib">
+
+		<cache value="true" asLibrary="true" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
+		<compilerflag value="-DZ_PREFIX" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+
+		<!-- The gz* files are left out: FFmpeg does not use them -->
+		<file name="${HXFFMPEG_LIB}/zlib/adler32.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/compress.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/crc32.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/deflate.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/infback.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/inffast.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/inflate.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/inftrees.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/trees.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/uncompr.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/zutil.c" />
+
+	</files>
+
+</xml>

@@ -1,0 +1,7 @@
+74e4393595cf2b5857f0da925c4e0dd74ea306e5 (FFmpeg/FFmpeg n9.1, vendored whole)
+
+Vendored whole (tests, docs and tools included); only the files listed in ffmpeg-files.xml are built, with the
+configuration in custom/ffmpeg/<target>. hxffmpeg builds it under the LGPL (no --enable-gpl, --enable-nonfree or
+--enable-version3), see COPYING.LGPLv2.1 and LICENSE.md.
+
+No local changes.

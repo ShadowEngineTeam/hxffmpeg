@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<pragma once="true" />
+
+	<set name="HXFFMPEG_LIB" value="${haxelib:hxffmpeg}/project/lib" />
+
+	<!-- The FFmpeg configuration in project/lib/custom/ffmpeg/<target> (see generate.sh there) -->
+	<set name="HXFFMPEG_TARGET" value="emscripten" if="emscripten" />
+
+	<error value="hxffmpeg has no FFmpeg configuration for this target yet (project/lib/custom/ffmpeg/generate.sh)" unless="HXFFMPEG_TARGET" />
+
+	<!-- hxcpp builds zlib-ng only for haxe.zip, which DCE can remove; include it here so FFmpeg always has it -->
+	<include name="${HXCPP}/src/hx/libs/zlib/Build.xml" unless="HXCPP_LINK_NO_ZLIB" />
+
+	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
+	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
+
+	<files id="haxe">
+		<compilerflag value="-I${haxelib:hxffmpeg}/project/include" />
+	</files>
+
+	<files id="__main__">
+		<compilerflag value="-I${haxelib:hxffmpeg}/project/include" />
+	</files>
+
+	<files id="hxffmpeg">
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg/${HXFFMPEG_TARGET}" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
+		<compilerflag value="-I${haxelib:hxffmpeg}/project/include" />
+		<compilerflag value="-std=c17" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+
+		<file name="${haxelib:hxffmpeg}/project/src/hxffmpeg.c" />
+	</files>
+
+	<target id="haxe">
+		<files id="hxffmpeg" />
+		<files id="hxffmpeg-ffmpeg" />
+		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
+	</target>
+</xml>

@@ -1,0 +1,22 @@
+{
+	"name": "hxffmpeg",
+	"url": "https://github.com/ShadowEngineTeam/hxffmpeg",
+	"license": "MIT",
+	"tags": [
+		"cpp",
+		"emscripten",
+		"webassembly",
+		"ffmpeg",
+		"openfl",
+		"haxeflixel",
+		"video"
+	],
+	"description": "A Haxe/OpenFL library for hardware accelerated video playback with FFmpeg, built from source with hxcpp",
+	"version": "0.1.0",
+	"releasenote": "",
+	"contributors": [
+		"ShadowEngineTeam"
+	],
+	"classPath": "source",
+	"dependencies": {}
+}
