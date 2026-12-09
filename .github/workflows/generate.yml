@@ -171,30 +171,31 @@ jobs:
           pattern: ffmpeg-*
           path: ${{ runner.temp }}/generated
 
-      - name: Update
-        shell: bash
-        run: |
-          for dir in "$RUNNER_TEMP"/generated/ffmpeg-*; do
-            target="${dir##*/ffmpeg-}"
-            rm -rf "project/lib/custom/ffmpeg/$target"
-            cp -R "$dir" "project/lib/custom/ffmpeg/$target"
-          done
-          python3 project/lib/custom/ffmpeg/update-files-xml.py
-
       - name: Commit
         shell: bash
         run: |
-          git add project/lib
-          if git diff --cached --quiet; then
-            echo "Nothing changed"
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Regenerate the FFmpeg configurations" -m "Targets: $(ls "$RUNNER_TEMP/generated" | sed 's/^ffmpeg-//' | tr '\n' ' ')"
-          # Another run may have committed meanwhile; each run writes only its own targets' folders
+          TARGETS="$(ls "$RUNNER_TEMP/generated" | sed 's/^ffmpeg-//' | tr '\n' ' ')"
+
+          # Another run may push meanwhile: each attempt starts from the branch as it is, puts this run's targets in and
+          # rebuilds ffmpeg-files.xml from every target's folder
           for attempt in 1 2 3; do
-            git pull --rebase -q && git push && exit 0
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git reset -q --hard FETCH_HEAD
+            for dir in "$RUNNER_TEMP"/generated/ffmpeg-*; do
+              target="${dir##*/ffmpeg-}"
+              rm -rf "project/lib/custom/ffmpeg/$target"
+              cp -R "$dir" "project/lib/custom/ffmpeg/$target"
+            done
+            python3 project/lib/custom/ffmpeg/update-files-xml.py
+            git add project/lib
+            if git diff --cached --quiet; then
+              echo "Nothing changed"
+              exit 0
+            fi
+            git commit -q -m "Regenerate the FFmpeg configurations" -m "Targets: $TARGETS"
+            git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep 5
           done
           exit 1
