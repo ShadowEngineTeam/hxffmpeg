@@ -23,6 +23,18 @@ haxelib git hxffmpeg https://github.com/ShadowEngineTeam/hxffmpeg.git
 - zlib: FFmpeg uses hxcpp's zlib-ng, which hxffmpeg makes hxcpp build even when DCE removes `haxe.zip`.
   With `-D HXCPP_LINK_NO_ZLIB` hxcpp leaves it out, and hxffmpeg builds its vendored zlib (`project/lib/zlib`) instead.
 
+### Examples
+
+`examples/openfl` plays `examples/assets/video.mp4` (Big Buck Bunny). Build it for the web with
+`lime build webassembly` and serve `export/webassembly/bin` over HTTPS or from localhost. The page shows the
+renderer, the video decoder in use, the time and the subtitles:
+
+- `?renderer=webgpu` or `?renderer=webgl` picks lime's renderer, as in any lime web build.
+- `?video=name.mkv` plays another file from the page's `assets` folder.
+- Tap the middle to pause or resume, the left or right third to seek 5 seconds.
+
+Media streams with HTTP Range requests; a server that ignores them sends the whole file, which then plays from memory.
+
 ### Licensing
 
 **hxffmpeg** is made available under the **MIT License**. Check [LICENSE](./LICENSE) for more information.

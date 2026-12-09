@@ -440,6 +440,10 @@ static int url_fetch(HxFFmpegPlayer *player, int64_t position)
 		player->source = SOURCE_MEMORY;
 		result = player->data ? 0 : AVERROR(ENOMEM);
 	}
+	else if (fetch->status == 404 || fetch->status == 410)
+		result = AVERROR(ENOENT);
+	else if (fetch->status == 401 || fetch->status == 403)
+		result = AVERROR(EACCES);
 	else if (fetch->status != 206)
 		result = AVERROR(EIO);
 	else
@@ -1580,6 +1584,7 @@ static void init_log(void)
 HxFFmpegPlayer *hxffmpeg_player_create(void)
 {
 	pthread_once(&log_once, init_log);
+	web_link();
 
 	HxFFmpegPlayer *player = (HxFFmpegPlayer *)av_mallocz(sizeof(HxFFmpegPlayer));
 

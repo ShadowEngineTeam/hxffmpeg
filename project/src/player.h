@@ -8,6 +8,12 @@
 
 #include <stdint.h>
 
+/*
+ * Does nothing; calling it keeps web.c in the link. Its EM_JS functions define no symbol of their own, so a linker
+ * taking objects from a static library would otherwise leave web.c out.
+ */
+void web_link(void);
+
 /* web_video_state */
 #define WEB_VIDEO_PENDING 0
 #define WEB_VIDEO_HARDWARE 1

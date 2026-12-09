@@ -1,5 +1,9 @@
 #include "player.h"
 
+void web_link(void)
+{
+}
+
 #ifdef __EMSCRIPTEN__
 
 #include <emscripten.h>
@@ -265,7 +269,8 @@ EM_JS(int, web_audio_available, (void), {
 
 EM_JS(void, web_audio_configure, (uintptr_t key, const char *codec, const uint8_t *description, int description_size, int rate, int channels), {
 	var players = Module.hxffmpegAudio || (Module.hxffmpegAudio = {});
-	var entry = { decoder: null, config: null, state: 0, data: [] };
+	/* outputs counts the AudioData decoded, for debugging */
+	var entry = { decoder: null, config: null, state: 0, data: [], outputs: 0 };
 	players[key] = entry;
 
 	var config = { codec: UTF8ToString(codec), sampleRate: rate, numberOfChannels: channels };
@@ -287,6 +292,7 @@ EM_JS(void, web_audio_configure, (uintptr_t key, const char *codec, const uint8_
 			entry.decoder = new AudioDecoder({
 				output: function(data) {
 					if (players[key] !== entry) { data.close(); return; }
+					entry.outputs++;
 					entry.data.push(data);
 				},
 				error: function(error) {
