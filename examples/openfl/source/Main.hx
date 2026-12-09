@@ -1,6 +1,6 @@
 package;
 
-import hxffmpeg.HxFFmpeg;
+import hxffmpeg.impl.VideoBackend;
 import hxffmpeg.openfl.Video;
 
 import lime.graphics.bgfx.BGFXRendererType;
@@ -134,9 +134,9 @@ class Main extends Sprite
 
 		final backend:String = switch (video.videoBackend)
 		{
-			case HxFFmpeg.BACKEND_WEBCODECS_HARDWARE: 'WebCodecs (hardware)';
-			case HxFFmpeg.BACKEND_WEBCODECS: 'WebCodecs';
-			case HxFFmpeg.BACKEND_SOFTWARE: 'FFmpeg (software)';
+			case VideoBackend.WEBCODECS_HARDWARE: 'WebCodecs (hardware)';
+			case VideoBackend.WEBCODECS: 'WebCodecs';
+			case VideoBackend.SOFTWARE: 'FFmpeg (software)';
 			default: '...';
 		}
 

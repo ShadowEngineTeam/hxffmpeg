@@ -1,16 +1,35 @@
-#include "hxffmpeg.h"
-#include "player.h"
+package hxffmpeg.impl;
 
+#if !cpp
+#error 'hxffmpeg supports only C++ target platforms.'
+#end
+
+import haxe.Int64;
+import haxe.io.Bytes;
+
+/**
+ * A media player. FFmpeg reads and demuxes the media on a thread of the player's own; the video is decoded by the
+ * browser's decoder (WebCodecs) where it can, on the GPU where the device allows, else by FFmpeg on another thread.
+ *
+ * `update`, `upload`, `copyFrame` and `readAudio` must be called once a frame from the thread that renders: on the
+ * web, WebCodecs and the GPU device live there.
+ */
+@:buildXml('<include name="${haxelib:hxffmpeg}/project/Build.xml" />')
+@:headerCode('struct HxFFmpegPlayer;')
+@:cppFileCode("
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #ifdef _WIN32
-#include "compat/w32pthreads.h"
+#include \"compat/w32pthreads.h\"
 #else
 #include <pthread.h>
 #endif
 
+extern \"C\"
+{
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/audio_fifo.h>
@@ -20,11 +39,64 @@
 #include <libavutil/time.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
+}
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #include <emscripten/fetch.h>
 #endif
+
+/* Events, as hxffmpeg_player_poll_event returns them; see hxffmpeg.impl.PlayerEvent */
+#define HXFFMPEG_EVENT_NONE 0
+#define HXFFMPEG_EVENT_OPENING 1
+#define HXFFMPEG_EVENT_VIDEO_FORMAT 2
+#define HXFFMPEG_EVENT_AUDIO_FORMAT 3
+#define HXFFMPEG_EVENT_PLAYING 4
+#define HXFFMPEG_EVENT_PAUSED 5
+#define HXFFMPEG_EVENT_STOPPED 6
+#define HXFFMPEG_EVENT_END_REACHED 7
+#define HXFFMPEG_EVENT_ERROR 8
+#define HXFFMPEG_EVENT_LENGTH_CHANGED 9
+#define HXFFMPEG_EVENT_SUBTITLE_CHANGED 10
+
+/* Where the video is decoded; see hxffmpeg.impl.VideoBackend */
+#define HXFFMPEG_BACKEND_NONE 0
+#define HXFFMPEG_BACKEND_WEBCODECS_HARDWARE 1
+#define HXFFMPEG_BACKEND_WEBCODECS 2
+#define HXFFMPEG_BACKEND_SOFTWARE 3
+
+/* WebCodecs, in hxffmpeg.impl.Web: decoders for the player keyed by its address, on the main thread */
+#define WEB_VIDEO_PENDING 0
+#define WEB_VIDEO_HARDWARE 1
+#define WEB_VIDEO_SOFTWARE 2
+#define WEB_VIDEO_UNSUPPORTED 3
+#define WEB_VIDEO_ERROR 4
+
+extern \"C\"
+{
+int web_video_available(void);
+void web_video_configure(uintptr_t key, const char *codec, const uint8_t *description, int description_size, int width, int height);
+int web_video_state(uintptr_t key);
+int web_video_pending(uintptr_t key);
+void web_video_decode(uintptr_t key, const uint8_t *data, int size, double timestamp, int keyframe);
+void web_video_reset(uintptr_t key);
+void web_video_flush(uintptr_t key);
+double web_video_first_timestamp(uintptr_t key);
+int web_video_select(uintptr_t key, double clock, double not_before);
+int web_video_has_frame(uintptr_t key);
+int web_video_upload(uintptr_t key, int renderer, double texture, int width, int height);
+void web_video_dispose(uintptr_t key);
+int web_audio_available(void);
+void web_audio_configure(uintptr_t key, const char *codec, const uint8_t *description, int description_size, int rate, int channels);
+int web_audio_state(uintptr_t key);
+int web_audio_pending(uintptr_t key);
+void web_audio_decode(uintptr_t key, const uint8_t *data, int size, double timestamp);
+void web_audio_reset(uintptr_t key);
+void web_audio_flush(uintptr_t key);
+int web_audio_peek(uintptr_t key, int *frames, int *channels, int *rate, double *timestamp);
+void web_audio_take(uintptr_t key, float *out);
+void web_audio_dispose(uintptr_t key);
+}
 
 /* How far ahead the worker reads: as long as either is below its mark */
 #define READ_AHEAD_VIDEO_US 1500000
@@ -278,7 +350,7 @@ static void fail(HxFFmpegPlayer *player, const char *message, int code)
 	{
 		char reason[AV_ERROR_MAX_STRING_SIZE];
 		av_strerror(code, reason, sizeof(reason));
-		snprintf(player->error, sizeof(player->error), "%s: %s", message, reason);
+		snprintf(player->error, sizeof(player->error), \"%s: %s\", message, reason);
 	}
 	else
 		av_strlcpy(player->error, message, sizeof(player->error));
@@ -386,7 +458,7 @@ static int64_t url_total(emscripten_fetch_t *fetch)
 
 	emscripten_fetch_get_response_headers(fetch, headers, length + 1);
 	int64_t total = -1;
-	const char *range = av_stristr(headers, "content-range:");
+	const char *range = av_stristr(headers, \"content-range:\");
 
 	if (range)
 	{
@@ -404,12 +476,12 @@ static emscripten_fetch_t *url_get(const char *url, int64_t from, int64_t to)
 {
 	emscripten_fetch_attr_t attributes;
 	emscripten_fetch_attr_init(&attributes);
-	strcpy(attributes.requestMethod, "GET");
+	strcpy(attributes.requestMethod, \"GET\");
 	attributes.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY | EMSCRIPTEN_FETCH_SYNCHRONOUS;
 
 	char range[64];
-	const char *headers[] = {"Range", range, NULL};
-	snprintf(range, sizeof(range), "bytes=%lld-%lld", (long long)from, (long long)to);
+	const char *headers[] = {\"Range\", range, NULL};
+	snprintf(range, sizeof(range), \"bytes=%lld-%lld\", (long long)from, (long long)to);
 	attributes.requestHeaders = headers;
 	return emscripten_fetch(&attributes, url);
 }
@@ -610,13 +682,13 @@ static int queue_pop(PacketQueue *queue, Packet *out)
 static void h264_codec(const AVCodecParameters *parameters, char *out, size_t size)
 {
 	if (parameters->extradata_size >= 4 && parameters->extradata[0] == 1)
-		snprintf(out, size, "avc1.%02X%02X%02X", parameters->extradata[1], parameters->extradata[2], parameters->extradata[3]);
+		snprintf(out, size, \"avc1.%02X%02X%02X\", parameters->extradata[1], parameters->extradata[2], parameters->extradata[3]);
 	else
 	{
 		const int profile = parameters->profile >= 0 ? (parameters->profile & 0xFF) : 66;
 		const int constraints = (parameters->profile >= 0 && (parameters->profile & AV_PROFILE_H264_CONSTRAINED)) ? 0x40 : 0;
 		const int level = parameters->level > 0 ? parameters->level : 31;
-		snprintf(out, size, "avc1.%02X%02X%02X", profile, constraints, level);
+		snprintf(out, size, \"avc1.%02X%02X%02X\", profile, constraints, level);
 	}
 }
 
@@ -636,7 +708,7 @@ static int hevc_codec(const AVCodecParameters *parameters, char *out, size_t siz
 	for (int i = 0; i < 32; i++)
 		reversed |= ((compatibility >> i) & 1) << (31 - i);
 
-	int written = snprintf(out, size, "hvc1.%s%d.%X.%c%d", space == 0 ? "" : (space == 1 ? "A" : (space == 2 ? "B" : "C")), profile,
+	int written = snprintf(out, size, \"hvc1.%s%d.%X.%c%d\", space == 0 ? \"\" : (space == 1 ? \"A\" : (space == 2 ? \"B\" : \"C\")), profile,
 		reversed, tier ? 'H' : 'L', hvcc[12]);
 
 	int last = 11;
@@ -645,7 +717,7 @@ static int hevc_codec(const AVCodecParameters *parameters, char *out, size_t siz
 		last--;
 
 	for (int i = 6; i <= last && written > 0 && (size_t)written < size; i++)
-		written += snprintf(out + written, size - (size_t)written, ".%X", hvcc[i]);
+		written += snprintf(out + written, size - (size_t)written, \".%X\", hvcc[i]);
 
 	return 1;
 }
@@ -656,7 +728,7 @@ static void vp9_codec(const AVCodecParameters *parameters, char *out, size_t siz
 	const int depth = descriptor ? descriptor->comp[0].depth : 8;
 	const int profile = parameters->profile >= 0 ? parameters->profile : 0;
 	const int level = parameters->level > 0 ? parameters->level : (parameters->width * parameters->height > 1920 * 1088 ? 51 : 41);
-	snprintf(out, size, "vp09.%02d.%02d.%02d", profile, level, depth);
+	snprintf(out, size, \"vp09.%02d.%02d.%02d\", profile, level, depth);
 }
 
 static int av1_codec(const AVCodecParameters *parameters, char *out, size_t size)
@@ -671,14 +743,14 @@ static int av1_codec(const AVCodecParameters *parameters, char *out, size_t size
 	const int tier = av1c[2] >> 7;
 	const int high = (av1c[2] >> 6) & 1;
 	const int twelve = (av1c[2] >> 5) & 1;
-	snprintf(out, size, "av01.%d.%02d%c.%02d", profile, level, tier ? 'H' : 'M', high ? (twelve ? 12 : 10) : 8);
+	snprintf(out, size, \"av01.%d.%02d%c.%02d\", profile, level, tier ? 'H' : 'M', high ? (twelve ? 12 : 10) : 8);
 	return 1;
 }
 
 /* With the lock held; the codec string stays empty when WebCodecs can not take the stream */
 static void web_codec_for(HxFFmpegPlayer *player, const AVCodecParameters *parameters)
 {
-	player->web_codec[0] = '\0';
+	player->web_codec[0] = '\\0';
 	av_freep(&player->web_description);
 	player->web_description_size = 0;
 
@@ -694,7 +766,7 @@ static void web_codec_for(HxFFmpegPlayer *player, const AVCodecParameters *param
 			description = hevc_codec(parameters, player->web_codec, sizeof(player->web_codec));
 			break;
 		case AV_CODEC_ID_VP8:
-			av_strlcpy(player->web_codec, "vp8", sizeof(player->web_codec));
+			av_strlcpy(player->web_codec, \"vp8\", sizeof(player->web_codec));
 			break;
 		case AV_CODEC_ID_VP9:
 			vp9_codec(parameters, player->web_codec, sizeof(player->web_codec));
@@ -716,7 +788,7 @@ static void web_codec_for(HxFFmpegPlayer *player, const AVCodecParameters *param
 /* With the lock held; the codec string stays empty when WebCodecs can not take the stream */
 static void web_audio_codec_for(HxFFmpegPlayer *player, const AVCodecParameters *parameters)
 {
-	player->web_audio_codec[0] = '\0';
+	player->web_audio_codec[0] = '\\0';
 	av_freep(&player->web_audio_description);
 	player->web_audio_description_size = 0;
 	player->web_audio_rate = parameters->sample_rate;
@@ -740,20 +812,20 @@ static void web_audio_codec_for(HxFFmpegPlayer *player, const AVCodecParameters 
 			if (object == 31)
 				object = 32 + (((extra[0] & 7) << 3) | (extra[1] >> 5));
 
-			snprintf(player->web_audio_codec, sizeof(player->web_audio_codec), "mp4a.40.%d", object);
-			description = av_memdup(extra, (size_t)extra_size);
+			snprintf(player->web_audio_codec, sizeof(player->web_audio_codec), \"mp4a.40.%d\", object);
+			description = (uint8_t *)av_memdup(extra, (size_t)extra_size);
 			description_size = extra_size;
 			break;
 		}
 		case AV_CODEC_ID_MP3:
-			av_strlcpy(player->web_audio_codec, "mp3", sizeof(player->web_audio_codec));
+			av_strlcpy(player->web_audio_codec, \"mp3\", sizeof(player->web_audio_codec));
 			break;
 		case AV_CODEC_ID_OPUS:
-			av_strlcpy(player->web_audio_codec, "opus", sizeof(player->web_audio_codec));
+			av_strlcpy(player->web_audio_codec, \"opus\", sizeof(player->web_audio_codec));
 
 			if (extra_size >= 19)
 			{
-				description = av_memdup(extra, (size_t)extra_size);
+				description = (uint8_t *)av_memdup(extra, (size_t)extra_size);
 				description_size = extra_size;
 			}
 			break;
@@ -762,26 +834,26 @@ static void web_audio_codec_for(HxFFmpegPlayer *player, const AVCodecParameters 
 			if (extra_size < 3 || extra[0] != 2)
 				break;
 
-			av_strlcpy(player->web_audio_codec, "vorbis", sizeof(player->web_audio_codec));
-			description = av_memdup(extra, (size_t)extra_size);
+			av_strlcpy(player->web_audio_codec, \"vorbis\", sizeof(player->web_audio_codec));
+			description = (uint8_t *)av_memdup(extra, (size_t)extra_size);
 			description_size = extra_size;
 			break;
 		case AV_CODEC_ID_FLAC:
-			/* "fLaC" and the STREAMINFO block; FFmpeg keeps only STREAMINFO's 34 bytes */
-			if (extra_size >= 4 && memcmp(extra, "fLaC", 4) == 0)
+			/* \"fLaC\" and the STREAMINFO block; FFmpeg keeps only STREAMINFO's 34 bytes */
+			if (extra_size >= 4 && memcmp(extra, \"fLaC\", 4) == 0)
 			{
-				description = av_memdup(extra, (size_t)extra_size);
+				description = (uint8_t *)av_memdup(extra, (size_t)extra_size);
 				description_size = extra_size;
 			}
-			else if (extra_size >= 34 && (description = av_malloc(8 + 34)))
+			else if (extra_size >= 34 && (description = (uint8_t *)av_malloc(8 + 34)))
 			{
-				memcpy(description, "fLaC\x80\x00\x00\x22", 8);
+				memcpy(description, \"fLaC\\x80\\x00\\x00\\x22\", 8);
 				memcpy(description + 8, extra, 34);
 				description_size = 8 + 34;
 			}
 
 			if (description)
-				av_strlcpy(player->web_audio_codec, "flac", sizeof(player->web_audio_codec));
+				av_strlcpy(player->web_audio_codec, \"flac\", sizeof(player->web_audio_codec));
 			break;
 		default:
 			break;
@@ -798,19 +870,19 @@ static int language_matches(AVStream *stream, const char *language)
 	if (!language || !language[0])
 		return 0;
 
-	const AVDictionaryEntry *entry = av_dict_get(stream->metadata, "language", NULL, 0);
+	const AVDictionaryEntry *entry = av_dict_get(stream->metadata, \"language\", NULL, 0);
 
 	if (entry && (av_strcasecmp(entry->value, language) == 0 || av_strncasecmp(entry->value, language, 2) == 0))
 		return 1;
 
-	entry = av_dict_get(stream->metadata, "title", NULL, 0);
+	entry = av_dict_get(stream->metadata, \"title\", NULL, 0);
 	return entry && av_stristr(entry->value, language) != NULL;
 }
 
-/* The track to take for a language preference: -1 for "none", else a match, else the default one, else the first */
+/* The track to take for a language preference: -1 for \"none\", else a match, else the default one, else the first */
 static int pick_track(AVFormatContext *format, const int *streams, int count, const char *language, int fallback)
 {
-	if (count == 0 || (language && av_strcasecmp(language, "none") == 0))
+	if (count == 0 || (language && av_strcasecmp(language, \"none\") == 0))
 		return -1;
 
 	for (int i = 0; i < count; i++)
@@ -932,7 +1004,7 @@ static int open_subtitles(HxFFmpegPlayer *player)
 	return 0;
 }
 
-/* ASS dialogue as plain text: the text after the eighth comma, {override tags} removed, \N as a new line */
+/* ASS dialogue as plain text: the text after the eighth comma, {override tags} removed, \\N as a new line */
 static char *ass_to_text(const char *ass)
 {
 	const char *text = ass;
@@ -964,25 +1036,25 @@ static char *ass_to_text(const char *ass)
 			tag = 0;
 		else if (!tag)
 		{
-			if (read[0] == '\\' && (read[1] == 'N' || read[1] == 'n'))
+			if (read[0] == '\\\\' && (read[1] == 'N' || read[1] == 'n'))
 			{
-				*write++ = '\n';
+				*write++ = '\\n';
 				read++;
 			}
-			else if (read[0] == '\\' && read[1] == 'h')
+			else if (read[0] == '\\\\' && read[1] == 'h')
 			{
 				*write++ = ' ';
 				read++;
 			}
-			else if (*read != '\r')
+			else if (*read != '\\r')
 				*write++ = *read;
 		}
 	}
 
-	while (write > out && (write[-1] == '\n' || write[-1] == ' '))
+	while (write > out && (write[-1] == '\\n' || write[-1] == ' '))
 		write--;
 
-	*write = '\0';
+	*write = '\\0';
 	return out;
 }
 
@@ -1099,7 +1171,7 @@ static int open_input(HxFFmpegPlayer *player)
 
 	if (player->source == SOURCE_FILE)
 	{
-		player->file = fopen(player->path, "rb");
+		player->file = fopen(player->path, \"rb\");
 
 		if (!player->file)
 		{
@@ -1135,7 +1207,7 @@ static int open_input(HxFFmpegPlayer *player)
 	player->format->flags |= AVFMT_FLAG_CUSTOM_IO;
 
 	/* The name only helps FFmpeg guess the format */
-	int result = avformat_open_input(&player->format, player->path ? player->path : "", NULL, NULL);
+	int result = avformat_open_input(&player->format, player->path ? player->path : \"\", NULL, NULL);
 
 	if (result < 0)
 		return result;
@@ -1172,7 +1244,9 @@ static int open_input(HxFFmpegPlayer *player)
 	if (player->audio_track >= 0 && (result = open_audio(player)) < 0)
 	{
 		/* Plays without sound rather than not at all */
-		av_log(NULL, AV_LOG_WARNING, "hxffmpeg: no audio: %s\n", av_err2str(result));
+		char reason[AV_ERROR_MAX_STRING_SIZE];
+		av_strerror(result, reason, sizeof(reason));
+		av_log(NULL, AV_LOG_WARNING, \"hxffmpeg: no audio: %s\\n\", reason);
 		player->audio_track = -1;
 	}
 
@@ -1295,7 +1369,7 @@ static void read_one(HxFFmpegPlayer *player, AVPacket *packet)
 	{
 		if (result != AVERROR_EOF && !avio_feof(player->format->pb))
 		{
-			fail(player, "Can not read the media", result);
+			fail(player, \"Can not read the media\", result);
 			player->eof = 1;
 			return;
 		}
@@ -1379,7 +1453,7 @@ static void *worker_main(void *opaque)
 
 	if (result < 0)
 	{
-		fail(player, "Can not open the media", result);
+		fail(player, \"Can not open the media\", result);
 		pthread_mutex_unlock(&player->lock);
 		return NULL;
 	}
@@ -1584,7 +1658,6 @@ static void init_log(void)
 HxFFmpegPlayer *hxffmpeg_player_create(void)
 {
 	pthread_once(&log_once, init_log);
-	web_link();
 
 	HxFFmpegPlayer *player = (HxFFmpegPlayer *)av_mallocz(sizeof(HxFFmpegPlayer));
 
@@ -1680,7 +1753,7 @@ static void close_media(HxFFmpegPlayer *player)
 	player->web_resampler_channels = 0;
 	av_freep(&player->web_audio_description);
 	player->web_audio_description_size = 0;
-	player->web_audio_codec[0] = '\0';
+	player->web_audio_codec[0] = '\\0';
 	player->audio_mode = AUDIO_MODE_SOFTWARE;
 	player->audio_config = 0;
 	player->audio_main_config = 0;
@@ -1706,7 +1779,7 @@ static void close_media(HxFFmpegPlayer *player)
 	player->url_position = 0;
 	av_freep(&player->web_description);
 	player->web_description_size = 0;
-	player->web_codec[0] = '\0';
+	player->web_codec[0] = '\\0';
 
 	player->source = SOURCE_NONE;
 	player->size = 0;
@@ -1767,12 +1840,12 @@ void hxffmpeg_player_set_repeat(HxFFmpegPlayer *player, int repeat)
 
 void hxffmpeg_player_set_audio_language(HxFFmpegPlayer *player, const char *language)
 {
-	av_strlcpy(player->audio_language, language ? language : "", sizeof(player->audio_language));
+	av_strlcpy(player->audio_language, language ? language : \"\", sizeof(player->audio_language));
 }
 
 void hxffmpeg_player_set_subtitle_language(HxFFmpegPlayer *player, const char *language)
 {
-	av_strlcpy(player->subtitle_language, language ? language : "", sizeof(player->subtitle_language));
+	av_strlcpy(player->subtitle_language, language ? language : \"\", sizeof(player->subtitle_language));
 }
 
 /* Sources */
@@ -1785,7 +1858,7 @@ static int start_worker(HxFFmpegPlayer *player)
 
 	if (pthread_create(&player->worker, NULL, worker_main, player) != 0)
 	{
-		fail(player, "Can not start the player's thread", AVERROR(EAGAIN));
+		fail(player, \"Can not start the player's thread\", AVERROR(EAGAIN));
 		return AVERROR(EAGAIN);
 	}
 
@@ -1806,14 +1879,14 @@ int hxffmpeg_player_open_file(HxFFmpegPlayer *player, const char *path)
 }
 
 #ifdef __EMSCRIPTEN__
-EM_JS_DEPS(hxffmpeg_player, "$stringToNewUTF8");
+EM_JS_DEPS(hxffmpeg_player, \"$stringToNewUTF8\");
 
 /* Relative to the page, as the worker would read it relative to its own script */
 EM_JS(char *, hxffmpeg_resolve_url, (const char *url), {
 	var text = UTF8ToString(url);
 	try
 	{
-		text = new URL(text, typeof document != "undefined" ? document.baseURI : location.href).href;
+		text = new URL(text, typeof document != \"undefined\" ? document.baseURI : location.href).href;
 	}
 	catch (error) {}
 	return stringToNewUTF8(text);
@@ -1837,7 +1910,7 @@ int hxffmpeg_player_open_url(HxFFmpegPlayer *player, const char *url)
 #else
 	/* Native targets have no network protocols in their FFmpeg yet */
 	pthread_mutex_lock(&player->lock);
-	fail(player, "Can not open URLs on this target", AVERROR_PROTOCOL_NOT_FOUND);
+	fail(player, \"Can not open URLs on this target\", AVERROR_PROTOCOL_NOT_FOUND);
 	pthread_mutex_unlock(&player->lock);
 	return AVERROR_PROTOCOL_NOT_FOUND;
 #endif
@@ -2158,10 +2231,10 @@ int hxffmpeg_player_get_track_name(HxFFmpegPlayer *player, int kind, int track, 
 	if (player->format && track >= 0 && track < count)
 	{
 		AVStream *stream = player->format->streams[streams[track]];
-		const AVDictionaryEntry *entry = av_dict_get(stream->metadata, "title", NULL, 0);
+		const AVDictionaryEntry *entry = av_dict_get(stream->metadata, \"title\", NULL, 0);
 
 		if (!entry)
-			entry = av_dict_get(stream->metadata, "language", NULL, 0);
+			entry = av_dict_get(stream->metadata, \"language\", NULL, 0);
 
 		if (entry)
 			length = copy_string(entry->value, buffer, size);
@@ -2249,7 +2322,7 @@ static void choose_backend(HxFFmpegPlayer *player)
 	const int result = start_software_video(player);
 
 	if (result < 0)
-		fail(player, "Can not decode the video", result);
+		fail(player, \"Can not decode the video\", result);
 	else
 		player->backend = HXFFMPEG_BACKEND_SOFTWARE;
 }
@@ -2710,4 +2783,533 @@ int hxffmpeg_player_read_audio(HxFFmpegPlayer *player, int16_t *out, int max_fra
 	pthread_cond_broadcast(&player->cond);
 	pthread_mutex_unlock(&player->lock);
 	return frames > 0 ? frames : 0;
+}
+")
+class Player
+{
+	/** FFmpeg's version, such as `9.1`. */
+	public static var version(get, never):String;
+
+	/** The options FFmpeg was configured with. */
+	public static var configuration(get, never):String;
+
+	/** Indicates whether the media is playing. */
+	public var isPlaying(get, never):Bool;
+
+	/** The time in the media, in milliseconds. */
+	public var time(get, set):Int64;
+
+	/** The length of the media in milliseconds, `-1` when it is not known. */
+	public var length(get, never):Int64;
+
+	/** Indicates whether the media can seek. */
+	public var isSeekable(get, never):Bool;
+
+	/** The playback rate. */
+	public var rate(get, set):Float;
+
+	/** Why the media could not be played, after `PlayerEvent.ERROR`. */
+	public var error(get, never):Null<String>;
+
+	/** The video's width, `0` without video. */
+	public var videoWidth(get, never):Int;
+
+	/** The video's height, `0` without video. */
+	public var videoHeight(get, never):Int;
+
+	/** The audio's sample rate, `0` without audio. */
+	public var audioRate(get, never):Int;
+
+	/** The audio's channels, 1 or 2, `0` without audio. */
+	public var audioChannels(get, never):Int;
+
+	/** Who decodes the video. */
+	public var videoBackend(get, never):VideoBackend;
+
+	/** Number of audio tracks. */
+	public var audioTrackCount(get, never):Int;
+
+	/** The selected audio track, `-1` for none. */
+	public var audioTrack(get, set):Int;
+
+	/** Number of subtitle tracks. */
+	public var subtitleTrackCount(get, never):Int;
+
+	/** The selected subtitle track, `-1` for none. */
+	public var subtitleTrack(get, set):Int;
+
+	/** The subtitle on screen as plain text, lines separated by `\n`, or `null`. */
+	public var subtitle(get, never):Null<String>;
+
+	@:noCompletion
+	private var handle:Null<cpp.Star<NativePlayer>>;
+
+	@:noCompletion
+	private var text:Bytes = Bytes.alloc(4096);
+
+	/** Initializes a Player object. */
+	public function new():Void
+	{
+		Web.init();
+
+		handle = Native.create();
+	}
+
+	/**
+	 * How many times the media plays again after its end: `0` once, `-1` forever.
+	 * Set it before opening a media.
+	 */
+	public function setRepeat(repeat:Int):Void
+	{
+		if (handle != null)
+			Native.setRepeat(handle, repeat);
+	}
+
+	/**
+	 * The audio track to take: matched against the tracks' language tags and titles; `none` for no audio.
+	 * Set it before opening a media.
+	 */
+	public function setAudioLanguage(language:String):Void
+	{
+		if (handle != null)
+			Native.setAudioLanguage(handle, language);
+	}
+
+	/**
+	 * The subtitle track to take: matched against the tracks' language tags and titles; `none` for no subtitles.
+	 * Set it before opening a media.
+	 */
+	public function setSubtitleLanguage(language:String):Void
+	{
+		if (handle != null)
+			Native.setSubtitleLanguage(handle, language);
+	}
+
+	/** Opens a file. Returns `false` when it can not be read. */
+	public function openFile(path:String):Bool
+	{
+		return handle != null && Native.openFile(handle, path) >= 0;
+	}
+
+	/**
+	 * Opens a URL, streamed with HTTP Range requests; a relative one is resolved against the page.
+	 * Only the web can open URLs for now.
+	 */
+	public function openUrl(url:String):Bool
+	{
+		return handle != null && Native.openUrl(handle, url) >= 0;
+	}
+
+	/** Opens a media from its bytes, which are copied. */
+	public function openBytes(bytes:Bytes):Bool
+	{
+		if (handle == null || bytes.length == 0)
+			return false;
+
+		return Native.openMemory(handle, cast cpp.NativeArray.address(bytes.getData(), 0).constRaw, bytes.length) >= 0;
+	}
+
+	/** Starts playing, or plays again from the start after `stop` or the end. */
+	public function play():Void
+	{
+		if (handle != null)
+			Native.play(handle);
+	}
+
+	/** Pauses playback. */
+	public function pause():Void
+	{
+		if (handle != null)
+			Native.pause(handle);
+	}
+
+	/** Resumes playback; starts a media that was opened and never played. */
+	public function resume():Void
+	{
+		if (handle != null)
+			Native.resume(handle);
+	}
+
+	/** Stops playback and goes back to the start. */
+	public function stop():Void
+	{
+		if (handle != null)
+			Native.stop(handle);
+	}
+
+	/** The next event, `PlayerEvent.NONE` when there is none. */
+	public function pollEvent():PlayerEvent
+	{
+		return handle != null ? Native.pollEvent(handle) : NONE;
+	}
+
+	/** The title or language of an audio track, or `null`. */
+	public function getAudioTrackName(track:Int):Null<String>
+	{
+		return handle != null ? readText(Native.getTrackName(handle, 0, track, rawText(), text.length)) : null;
+	}
+
+	/** The title or language of a subtitle track, or `null`. */
+	public function getSubtitleTrackName(track:Int):Null<String>
+	{
+		return handle != null ? readText(Native.getTrackName(handle, 1, track, rawText(), text.length)) : null;
+	}
+
+	/**
+	 * Advances the clock, feeds the decoders and picks the frame to show. Once a frame, before `upload`.
+	 *
+	 * @return `true` when the frame to show changed.
+	 */
+	public function update():Bool
+	{
+		return handle != null && Native.update(handle) != 0;
+	}
+
+	/**
+	 * Copies the frame to show into a texture of the video's size, on the GPU, when WebCodecs decoded it.
+	 *
+	 * @param renderer What the texture belongs to.
+	 * @param texture The texture's handle, as `bgfx.getInternalTexture` gives it.
+	 * @return `1` when copied, `0` when there was nothing new to copy, `-1` when the frame can only be read with `copyFrame`.
+	 */
+	public function upload(renderer:Renderer, texture:Float):Int
+	{
+		return handle != null ? Native.upload(handle, renderer, texture) : -1;
+	}
+
+	/**
+	 * Copies the frame to show, as RGBA, when FFmpeg decoded it.
+	 *
+	 * @param pixels At least `videoWidth * videoHeight * 4` bytes.
+	 * @return `false` when there is no such frame.
+	 */
+	public function copyFrame(pixels:Bytes):Bool
+	{
+		if (handle == null || pixels.length < videoWidth * videoHeight * 4)
+			return false;
+
+		final source:cpp.RawConstPointer<cpp.UInt8> = Native.getFramePixels(handle);
+
+		if (source == null)
+			return false;
+
+		cpp.Stdlib.nativeMemcpy(cast cpp.NativeArray.address(pixels.getData(), 0).raw, cast source, videoWidth * videoHeight * 4);
+
+		return true;
+	}
+
+	/**
+	 * Takes the audio due by now plus the output's lead, as interleaved signed 16 bit samples.
+	 *
+	 * @param samples Where the audio goes.
+	 * @return The frames written.
+	 */
+	public function readAudio(samples:Bytes):Int
+	{
+		final channels:Int = audioChannels;
+
+		if (handle == null || channels <= 0)
+			return 0;
+
+		return Native.readAudio(handle, cast cpp.NativeArray.address(samples.getData(), 0).raw, Std.int(samples.length / (2 * channels)));
+	}
+
+	/** Stops the player and frees it; the object does nothing after. */
+	public function dispose():Void
+	{
+		if (handle != null)
+		{
+			Native.destroy(handle);
+
+			handle = null;
+		}
+	}
+
+	@:noCompletion
+	private inline function rawText():cpp.RawPointer<cpp.Char>
+	{
+		return cast cpp.NativeArray.address(text.getData(), 0).raw;
+	}
+
+	@:noCompletion
+	private function readText(size:Int):Null<String>
+	{
+		if (size < 0)
+			return null;
+
+		return text.getString(0, size < text.length ? size : text.length - 1);
+	}
+
+	@:noCompletion
+	private static function get_version():String
+	{
+		return Native.version().toString();
+	}
+
+	@:noCompletion
+	private static function get_configuration():String
+	{
+		return Native.configuration().toString();
+	}
+
+	@:noCompletion
+	private function get_isPlaying():Bool
+	{
+		return handle != null && Native.isPlaying(handle) != 0;
+	}
+
+	@:noCompletion
+	private function get_time():Int64
+	{
+		return handle != null ? Native.getTime(handle) : 0;
+	}
+
+	@:noCompletion
+	private function set_time(value:Int64):Int64
+	{
+		if (handle != null)
+			Native.setTime(handle, value);
+
+		return value;
+	}
+
+	@:noCompletion
+	private function get_length():Int64
+	{
+		return handle != null ? Native.getLength(handle) : -1;
+	}
+
+	@:noCompletion
+	private function get_isSeekable():Bool
+	{
+		return handle != null && Native.isSeekable(handle) != 0;
+	}
+
+	@:noCompletion
+	private function get_rate():Float
+	{
+		return handle != null ? Native.getRate(handle) : 1;
+	}
+
+	@:noCompletion
+	private function set_rate(value:Float):Float
+	{
+		if (handle != null)
+			Native.setRate(handle, value);
+
+		return value;
+	}
+
+	@:noCompletion
+	private function get_error():Null<String>
+	{
+		return handle != null ? readText(Native.getError(handle, rawText(), text.length)) : null;
+	}
+
+	@:noCompletion
+	private function get_videoWidth():Int
+	{
+		return handle != null ? Native.getVideoWidth(handle) : 0;
+	}
+
+	@:noCompletion
+	private function get_videoHeight():Int
+	{
+		return handle != null ? Native.getVideoHeight(handle) : 0;
+	}
+
+	@:noCompletion
+	private function get_audioRate():Int
+	{
+		return handle != null ? Native.getAudioRate(handle) : 0;
+	}
+
+	@:noCompletion
+	private function get_audioChannels():Int
+	{
+		return handle != null ? Native.getAudioChannels(handle) : 0;
+	}
+
+	@:noCompletion
+	private function get_videoBackend():VideoBackend
+	{
+		return handle != null ? Native.getVideoBackend(handle) : NONE;
+	}
+
+	@:noCompletion
+	private function get_audioTrackCount():Int
+	{
+		return handle != null ? Native.getAudioTrackCount(handle) : 0;
+	}
+
+	@:noCompletion
+	private function get_audioTrack():Int
+	{
+		return handle != null ? Native.getAudioTrack(handle) : -1;
+	}
+
+	@:noCompletion
+	private function set_audioTrack(value:Int):Int
+	{
+		if (handle != null)
+			Native.setAudioTrack(handle, value);
+
+		return value;
+	}
+
+	@:noCompletion
+	private function get_subtitleTrackCount():Int
+	{
+		return handle != null ? Native.getSubtitleTrackCount(handle) : 0;
+	}
+
+	@:noCompletion
+	private function get_subtitleTrack():Int
+	{
+		return handle != null ? Native.getSubtitleTrack(handle) : -1;
+	}
+
+	@:noCompletion
+	private function set_subtitleTrack(value:Int):Int
+	{
+		if (handle != null)
+			Native.setSubtitleTrack(handle, value);
+
+		return value;
+	}
+
+	@:noCompletion
+	private function get_subtitle():Null<String>
+	{
+		return handle != null ? readText(Native.getSubtitle(handle, rawText(), text.length)) : null;
+	}
+}
+
+@:native('HxFFmpegPlayer')
+@:unreflective
+private extern class NativePlayer {}
+
+/** The player's C++ functions, defined above in this file. */
+@:unreflective
+private extern class Native
+{
+	@:native('hxffmpeg_version')
+	static function version():cpp.ConstCharStar;
+
+	@:native('hxffmpeg_configuration')
+	static function configuration():cpp.ConstCharStar;
+
+	@:native('hxffmpeg_player_create')
+	static function create():cpp.Star<NativePlayer>;
+
+	@:native('hxffmpeg_player_destroy')
+	static function destroy(player:cpp.Star<NativePlayer>):Void;
+
+	@:native('hxffmpeg_player_set_repeat')
+	static function setRepeat(player:cpp.Star<NativePlayer>, repeat:Int):Void;
+
+	@:native('hxffmpeg_player_set_audio_language')
+	static function setAudioLanguage(player:cpp.Star<NativePlayer>, language:cpp.ConstCharStar):Void;
+
+	@:native('hxffmpeg_player_set_subtitle_language')
+	static function setSubtitleLanguage(player:cpp.Star<NativePlayer>, language:cpp.ConstCharStar):Void;
+
+	@:native('hxffmpeg_player_open_file')
+	static function openFile(player:cpp.Star<NativePlayer>, path:cpp.ConstCharStar):Int;
+
+	@:native('hxffmpeg_player_open_url')
+	static function openUrl(player:cpp.Star<NativePlayer>, url:cpp.ConstCharStar):Int;
+
+	@:native('hxffmpeg_player_open_memory')
+	static function openMemory(player:cpp.Star<NativePlayer>, data:cpp.RawConstPointer<cpp.UInt8>, size:cpp.SizeT):Int;
+
+	@:native('hxffmpeg_player_play')
+	static function play(player:cpp.Star<NativePlayer>):Void;
+
+	@:native('hxffmpeg_player_pause')
+	static function pause(player:cpp.Star<NativePlayer>):Void;
+
+	@:native('hxffmpeg_player_resume')
+	static function resume(player:cpp.Star<NativePlayer>):Void;
+
+	@:native('hxffmpeg_player_stop')
+	static function stop(player:cpp.Star<NativePlayer>):Void;
+
+	@:native('hxffmpeg_player_is_playing')
+	static function isPlaying(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_get_time')
+	static function getTime(player:cpp.Star<NativePlayer>):cpp.Int64;
+
+	@:native('hxffmpeg_player_set_time')
+	static function setTime(player:cpp.Star<NativePlayer>, time:cpp.Int64):Void;
+
+	@:native('hxffmpeg_player_get_length')
+	static function getLength(player:cpp.Star<NativePlayer>):cpp.Int64;
+
+	@:native('hxffmpeg_player_is_seekable')
+	static function isSeekable(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_get_rate')
+	static function getRate(player:cpp.Star<NativePlayer>):cpp.Float32;
+
+	@:native('hxffmpeg_player_set_rate')
+	static function setRate(player:cpp.Star<NativePlayer>, rate:cpp.Float32):Void;
+
+	@:native('hxffmpeg_player_poll_event')
+	static function pollEvent(player:cpp.Star<NativePlayer>):PlayerEvent;
+
+	@:native('hxffmpeg_player_get_error')
+	static function getError(player:cpp.Star<NativePlayer>, buffer:cpp.RawPointer<cpp.Char>, size:Int):Int;
+
+	@:native('hxffmpeg_player_get_video_width')
+	static function getVideoWidth(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_get_video_height')
+	static function getVideoHeight(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_get_audio_rate')
+	static function getAudioRate(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_get_audio_channels')
+	static function getAudioChannels(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_get_video_backend')
+	static function getVideoBackend(player:cpp.Star<NativePlayer>):VideoBackend;
+
+	@:native('hxffmpeg_player_get_audio_track_count')
+	static function getAudioTrackCount(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_get_audio_track')
+	static function getAudioTrack(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_set_audio_track')
+	static function setAudioTrack(player:cpp.Star<NativePlayer>, track:Int):Void;
+
+	@:native('hxffmpeg_player_get_subtitle_track_count')
+	static function getSubtitleTrackCount(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_get_subtitle_track')
+	static function getSubtitleTrack(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_set_subtitle_track')
+	static function setSubtitleTrack(player:cpp.Star<NativePlayer>, track:Int):Void;
+
+	@:native('hxffmpeg_player_get_track_name')
+	static function getTrackName(player:cpp.Star<NativePlayer>, kind:Int, track:Int, buffer:cpp.RawPointer<cpp.Char>, size:Int):Int;
+
+	@:native('hxffmpeg_player_get_subtitle')
+	static function getSubtitle(player:cpp.Star<NativePlayer>, buffer:cpp.RawPointer<cpp.Char>, size:Int):Int;
+
+	@:native('hxffmpeg_player_update')
+	static function update(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_upload')
+	static function upload(player:cpp.Star<NativePlayer>, renderer:Renderer, texture:Float):Int;
+
+	@:native('hxffmpeg_player_get_frame_pixels')
+	static function getFramePixels(player:cpp.Star<NativePlayer>):cpp.RawConstPointer<cpp.UInt8>;
+
+	@:native('hxffmpeg_player_read_audio')
+	static function readAudio(player:cpp.Star<NativePlayer>, out:cpp.RawPointer<cpp.Int16>, maxFrames:Int):Int;
 }

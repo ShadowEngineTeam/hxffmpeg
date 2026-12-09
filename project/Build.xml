@@ -15,33 +15,13 @@
 	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
 
+	<!-- hxffmpeg.impl.Player and Web carry their C++ in @:cppFileCode, built with the Haxe code -->
 	<files id="haxe">
-		<compilerflag value="-I${haxelib:hxffmpeg}/project/include" />
-	</files>
-
-	<files id="__main__">
-		<compilerflag value="-I${haxelib:hxffmpeg}/project/include" />
-	</files>
-
-	<files id="hxffmpeg">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg/${HXFFMPEG_TARGET}" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
-		<compilerflag value="-I${haxelib:hxffmpeg}/project/include" />
-		<compilerflag value="-std=c17" />
-		<compilerflag value="-D_GNU_SOURCE" />
-		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
-
-		<file name="${haxelib:hxffmpeg}/project/src/player.c">
-			<depend name="${haxelib:hxffmpeg}/project/include/hxffmpeg.h" />
-			<depend name="${haxelib:hxffmpeg}/project/src/player.h" />
-		</file>
-		<file name="${haxelib:hxffmpeg}/project/src/web.c">
-			<depend name="${haxelib:hxffmpeg}/project/src/player.h" />
-		</file>
 	</files>
 
 	<target id="haxe">
-		<files id="hxffmpeg" />
 		<files id="hxffmpeg-ffmpeg" />
 		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
 	</target>

@@ -3,9 +3,11 @@ package hxffmpeg.openfl;
 #if openfl
 import haxe.Int64;
 import haxe.io.Bytes;
-import haxe.io.BytesData;
 
-import hxffmpeg.HxFFmpeg;
+import hxffmpeg.impl.Player;
+import hxffmpeg.impl.PlayerEvent;
+import hxffmpeg.impl.Renderer;
+import hxffmpeg.impl.VideoBackend;
 
 import lime.app.Event;
 import lime.graphics.bgfx.BGFXRendererType;
@@ -89,8 +91,8 @@ class Video extends Bitmap
 	/** The subtitle on screen, as plain text (lines separated by `\n`), or `null`. */
 	public var subtitle(default, null):Null<String>;
 
-	/** Who decodes the video: `HxFFmpeg.BACKEND_*`. */
-	public var videoBackend(get, never):Int;
+	/** Who decodes the video. */
+	public var videoBackend(get, never):VideoBackend;
 
 	/** Event triggered when the media is opening. */
 	public var onOpening(default, null):Event<Void->Void> = new Event<Void->Void>();
@@ -136,7 +138,7 @@ class Video extends Bitmap
 	public var onAudioFormatSetup(default, null):Event<Void->Void> = new Event<Void->Void>();
 
 	@:noCompletion
-	private var player:Null<cpp.Star<HxFFmpegPlayer>>;
+	private var player:Null<Player>;
 
 	@:noCompletion
 	private var currentMrl:Null<String>;
@@ -152,9 +154,6 @@ class Video extends Bitmap
 
 	@:noCompletion
 	private var lastTime:Int64 = -1;
-
-	@:noCompletion
-	private var textBuffer:Bytes = Bytes.alloc(4096);
 
 	#if lime_miniaudio
 	@:noCompletion
@@ -179,7 +178,7 @@ class Video extends Bitmap
 	{
 		super(new BitmapData(1, 1, true, 0x000000), NEVER, smoothing);
 
-		player = HxFFmpeg.create();
+		player = new Player();
 
 		Lib.current.stage.addEventListener(OpenFLEvent.ENTER_FRAME, updatePlayer);
 	}
@@ -193,7 +192,7 @@ class Video extends Bitmap
 	 */
 	public function load(location:Location, ?options:Array<String>):Bool
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (location == null || player == null)
 			return false;
@@ -224,48 +223,41 @@ class Video extends Bitmap
 			}
 		}
 
-		HxFFmpeg.set_repeat(player, repeat);
-		HxFFmpeg.set_audio_language(player, audioLanguage);
-		HxFFmpeg.set_subtitle_language(player, subtitleLanguage);
+		player.setRepeat(repeat);
+		player.setAudioLanguage(audioLanguage);
+		player.setSubtitleLanguage(subtitleLanguage);
 
 		if ((location is Bytes))
 		{
-			final bytes:Bytes = cast(location, Bytes);
-
-			if (bytes.length == 0)
-				return false;
-
-			final data:BytesData = bytes.getData();
-
 			currentMrl = null;
 
-			return HxFFmpeg.open_memory(player, cast cpp.NativeArray.address(data, 0).constRaw, bytes.length) >= 0;
+			return player.openBytes(cast(location, Bytes));
 		}
 
 		final location:String = cast(location, String);
-		var result:Int = -1;
+		var result:Bool = false;
 
 		if (location.contains('://'))
-			result = HxFFmpeg.open_url(player, location);
+			result = player.openUrl(location);
 		else if (FileSystem.exists(location))
-			result = HxFFmpeg.open_file(player, location);
+			result = player.openFile(location);
 		else if (Assets.exists(location))
 		{
 			final path:String = Assets.getPath(location) ?? location;
 
 			#if emscripten
 			// The page serves assets beside it
-			result = FileSystem.exists(path) ? HxFFmpeg.open_file(player, path) : HxFFmpeg.open_url(player, path);
+			result = FileSystem.exists(path) ? player.openFile(path) : player.openUrl(path);
 			#else
-			result = HxFFmpeg.open_file(player, path);
+			result = player.openFile(path);
 			#end
 		}
 		#if emscripten
 		else
-			result = HxFFmpeg.open_url(player, location);
+			result = player.openUrl(location);
 		#end
 
-		if (result < 0)
+		if (!result)
 			return false;
 
 		currentMrl = location;
@@ -292,12 +284,12 @@ class Video extends Bitmap
 	 */
 	public function play():Bool
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (player == null)
 			return false;
 
-		HxFFmpeg.play(player);
+		player.play();
 
 		return true;
 	}
@@ -305,28 +297,28 @@ class Video extends Bitmap
 	/** Stops playback. */
 	public function stop():Void
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (player != null)
-			HxFFmpeg.stop(player);
+			player.stop();
 	}
 
 	/** Pauses playback. */
 	public function pause():Void
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (player != null)
-			HxFFmpeg.pause(player);
+			player.pause();
 	}
 
 	/** Resumes playback. */
 	public function resume():Void
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (player != null)
-			HxFFmpeg.resume(player);
+			player.resume();
 	}
 
 	/** Toggles the pause state. */
@@ -338,15 +330,16 @@ class Video extends Bitmap
 			resume();
 	}
 
-	/** The name of a track: its title or language. `kind` is `HxFFmpeg.TRACK_AUDIO` or `TRACK_SUBTITLE`. */
-	public function getTrackName(kind:Int, track:Int):Null<String>
+	/** The title or language of an audio track, or `null`. */
+	public function getAudioTrackName(track:Int):Null<String>
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		return player?.getAudioTrackName(track);
+	}
 
-		if (player == null)
-			return null;
-
-		return readText(HxFFmpeg.get_track_name(player, kind, track, rawText(), textBuffer.length));
+	/** The title or language of a subtitle track, or `null`. */
+	public function getSubtitleTrackName(track:Int):Null<String>
+	{
+		return player?.getSubtitleTrackName(track);
 	}
 
 	/** Frees the memory that is used to store the Video object. */
@@ -354,11 +347,11 @@ class Video extends Bitmap
 	{
 		Lib.current.stage.removeEventListener(OpenFLEvent.ENTER_FRAME, updatePlayer);
 
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (player != null)
 		{
-			HxFFmpeg.destroy(player);
+			player.dispose();
 
 			this.player = null;
 		}
@@ -376,64 +369,65 @@ class Video extends Bitmap
 	@:noCompletion
 	private function updatePlayer(_:OpenFLEvent):Void
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (player == null)
 			return;
 
-		HxFFmpeg.update(player);
+		player.update();
 
-		var event:Int = HxFFmpeg.poll_event(player);
+		var event:PlayerEvent = player.pollEvent();
 
-		while (event != HxFFmpeg.EVENT_NONE)
+		while (event != PlayerEvent.NONE)
 		{
 			switch (event)
 			{
-				case HxFFmpeg.EVENT_OPENING:
+				case OPENING:
 					lastTime = -1;
 					onOpening.dispatch();
-				case HxFFmpeg.EVENT_VIDEO_FORMAT:
-					setupFrame(HxFFmpeg.get_video_width(player), HxFFmpeg.get_video_height(player));
-				case HxFFmpeg.EVENT_AUDIO_FORMAT:
-					setupAudio(HxFFmpeg.get_audio_rate(player), HxFFmpeg.get_audio_channels(player));
-				case HxFFmpeg.EVENT_PLAYING:
+				case VIDEO_FORMAT:
+					setupFrame(player.videoWidth, player.videoHeight);
+				case AUDIO_FORMAT:
+					setupAudio(player.audioRate, player.audioChannels);
+				case PLAYING:
 					#if lime_miniaudio
 					if (audioSource != null && !audioSource.playing)
 						audioSource.play();
 					#end
 					onPlaying.dispatch();
-				case HxFFmpeg.EVENT_PAUSED:
+				case PAUSED:
 					pauseAudio();
 					onPaused.dispatch();
-				case HxFFmpeg.EVENT_STOPPED:
+				case STOPPED:
 					pauseAudio();
 					onStopped.dispatch();
-				case HxFFmpeg.EVENT_END_REACHED:
+				case END_REACHED:
 					pauseAudio();
 					onEndReached.dispatch();
-				case HxFFmpeg.EVENT_ERROR:
-					onEncounteredError.dispatch(readText(HxFFmpeg.get_error(player, rawText(), textBuffer.length)) ?? 'Unknown Error');
-				case HxFFmpeg.EVENT_LENGTH_CHANGED:
+				case ERROR:
+					onEncounteredError.dispatch(player.error ?? 'Unknown Error');
+				case LENGTH_CHANGED:
 					onLengthChanged.dispatch(length);
 					onMediaDurationChanged.dispatch(duration);
-				case HxFFmpeg.EVENT_SUBTITLE_CHANGED:
-					subtitle = readText(HxFFmpeg.get_subtitle(player, rawText(), textBuffer.length));
+				case SUBTITLE_CHANGED:
+					subtitle = player.subtitle;
 					onSubtitleChanged.dispatch(subtitle);
+				case NONE:
 			}
 
 			// A callback may have disposed of this video
 			if (this.player == null)
 				return;
 
-			event = HxFFmpeg.poll_event(player);
+			event = player.pollEvent();
 		}
 
 		updateFrame(player);
 		updateAudio(player);
 
-		if (HxFFmpeg.is_playing(player) != 0)
+		if (player.isPlaying)
 		{
-			final time:Int64 = HxFFmpeg.get_time(player);
+			final time:Int64 = player.time;
 
 			if (time != lastTime)
 			{
@@ -445,7 +439,7 @@ class Video extends Bitmap
 	}
 
 	@:noCompletion
-	private function updateFrame(player:cpp.Star<HxFFmpegPlayer>):Void
+	private function updateFrame(player:Player):Void
 	{
 		if (bitmapData == null || bitmapData.__texture == null)
 			return;
@@ -456,14 +450,14 @@ class Video extends Bitmap
 		if (internalTexture == 0)
 			internalTexture = bgfx.getInternalTexture(bitmapData.__texture.__textureID);
 
-		final renderer:Int = switch (bgfx.getRendererType())
+		final renderer:Renderer = switch (bgfx.getRendererType())
 		{
-			case BGFXRendererType.WEBGPU: HxFFmpeg.RENDERER_WEBGPU;
-			case BGFXRendererType.OPENGLES, BGFXRendererType.OPENGL: HxFFmpeg.RENDERER_WEBGL;
-			default: HxFFmpeg.RENDERER_NONE;
+			case BGFXRendererType.WEBGPU: Renderer.WEBGPU;
+			case BGFXRendererType.OPENGLES, BGFXRendererType.OPENGL: Renderer.WEBGL;
+			default: Renderer.NONE;
 		}
 
-		final uploaded:Int = HxFFmpeg.upload(player, renderer, internalTexture);
+		final uploaded:Int = player.upload(renderer, internalTexture);
 
 		if (uploaded > 0)
 		{
@@ -475,12 +469,8 @@ class Video extends Bitmap
 			return;
 
 		// Decoded by FFmpeg, or the GPU could not take the frame: its pixels go up the usual way
-		final source:cpp.RawConstPointer<cpp.UInt8> = HxFFmpeg.get_frame_pixels(player);
-
-		if (source == null || pixels == null || pixelsArray == null)
+		if (pixels == null || pixelsArray == null || !player.copyFrame(pixels))
 			return;
-
-		cpp.Stdlib.nativeMemcpy(cast cpp.NativeArray.address(pixels.getData(), 0).raw, cast source, pixels.length);
 
 		cast(bitmapData.__texture, Texture).uploadFromTypedArray(pixelsArray);
 
@@ -488,7 +478,7 @@ class Video extends Bitmap
 	}
 
 	@:noCompletion
-	private function updateAudio(player:cpp.Star<HxFFmpegPlayer>):Void
+	private function updateAudio(player:Player):Void
 	{
 		#if lime_miniaudio
 		final samples:Null<Bytes> = audioSamples;
@@ -502,7 +492,7 @@ class Video extends Bitmap
 			return;
 
 		final maxFrames:Int = Std.int(samples.length / (2 * audioChannels));
-		var frames:Int = HxFFmpeg.read_audio(player, cast cpp.NativeArray.address(samples.getData(), 0).raw, maxFrames);
+		var frames:Int = player.readAudio(samples);
 
 		while (frames > 0)
 		{
@@ -511,10 +501,10 @@ class Video extends Bitmap
 			if (frames < maxFrames)
 				break;
 
-			frames = HxFFmpeg.read_audio(player, cast cpp.NativeArray.address(samples.getData(), 0).raw, maxFrames);
+			frames = player.readAudio(samples);
 		}
 
-		if (!audioSource.playing && HxFFmpeg.is_playing(player) != 0)
+		if (!audioSource.playing && player.isPlaying)
 			audioSource.play();
 		#end
 	}
@@ -619,21 +609,6 @@ class Video extends Bitmap
 	private override function __enterFrame(_):Void {}
 
 	@:noCompletion
-	private inline function rawText():cpp.RawPointer<cpp.Char>
-	{
-		return cast cpp.NativeArray.address(textBuffer.getData(), 0).raw;
-	}
-
-	@:noCompletion
-	private function readText(size:Int):Null<String>
-	{
-		if (size < 0)
-			return null;
-
-		return textBuffer.getString(0, size < textBuffer.length ? size : textBuffer.length - 1);
-	}
-
-	@:noCompletion
 	private inline function get_onFormatSetup():Event<Void->Void>
 	{
 		return onVideoFormatSetup;
@@ -654,34 +629,34 @@ class Video extends Bitmap
 	@:noCompletion
 	private function get_isPlaying():Bool
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null && HxFFmpeg.is_playing(player) != 0;
+		return player != null && player.isPlaying;
 	}
 
 	@:noCompletion
 	private function get_length():Int64
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null ? HxFFmpeg.get_length(player) : -1;
+		return player != null ? player.length : -1;
 	}
 
 	@:noCompletion
 	private function get_time():Int64
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null ? HxFFmpeg.get_time(player) : 0;
+		return player != null ? player.time : 0;
 	}
 
 	@:noCompletion
 	private function set_time(value:Int64):Int64
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (player != null)
-			HxFFmpeg.set_time(player, value);
+			player.time = value;
 
 		return value;
 	}
@@ -708,18 +683,18 @@ class Video extends Bitmap
 	@:noCompletion
 	private function get_rate():Single
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null ? HxFFmpeg.get_rate(player) : 1;
+		return player != null ? player.rate : 1;
 	}
 
 	@:noCompletion
 	private function set_rate(value:Single):Single
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (player != null)
-			HxFFmpeg.set_rate(player, value);
+			player.rate = value;
 
 		return value;
 	}
@@ -749,25 +724,25 @@ class Video extends Bitmap
 	@:noCompletion
 	private function get_isSeekable():Bool
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null && HxFFmpeg.is_seekable(player) != 0;
+		return player != null && player.isSeekable;
 	}
 
 	@:noCompletion
-	private function get_videoBackend():Int
+	private function get_videoBackend():VideoBackend
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null ? HxFFmpeg.get_video_backend(player) : HxFFmpeg.BACKEND_NONE;
+		return player != null ? player.videoBackend : VideoBackend.NONE;
 	}
 
 	@:noCompletion
 	private function get_videoTrackCount():Int
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null && HxFFmpeg.get_video_width(player) > 0 ? 1 : 0;
+		return player != null && player.videoWidth > 0 ? 1 : 0;
 	}
 
 	@:noCompletion
@@ -785,26 +760,26 @@ class Video extends Bitmap
 	@:noCompletion
 	private function get_audioTrackCount():Int
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null ? HxFFmpeg.get_audio_track_count(player) : 0;
+		return player != null ? player.audioTrackCount : 0;
 	}
 
 	@:noCompletion
 	private function get_audioTrack():Int
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null ? HxFFmpeg.get_audio_track(player) : -1;
+		return player != null ? player.audioTrack : -1;
 	}
 
 	@:noCompletion
 	private function set_audioTrack(value:Int):Int
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (player != null)
-			HxFFmpeg.set_audio_track(player, value);
+			player.audioTrack = value;
 
 		return value;
 	}
@@ -812,26 +787,26 @@ class Video extends Bitmap
 	@:noCompletion
 	private function get_spuTrackCount():Int
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null ? HxFFmpeg.get_subtitle_track_count(player) : 0;
+		return player != null ? player.subtitleTrackCount : 0;
 	}
 
 	@:noCompletion
 	private function get_spuTrack():Int
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
-		return player != null ? HxFFmpeg.get_subtitle_track(player) : -1;
+		return player != null ? player.subtitleTrack : -1;
 	}
 
 	@:noCompletion
 	private function set_spuTrack(value:Int):Int
 	{
-		final player:Null<cpp.Star<HxFFmpegPlayer>> = this.player;
+		final player:Null<Player> = this.player;
 
 		if (player != null)
-			HxFFmpeg.set_subtitle_track(player, value);
+			player.subtitleTrack = value;
 
 		return value;
 	}
