@@ -85,6 +85,12 @@ void hxffmpeg_player_set_subtitle_language(HxFFmpegPlayer *player, const char *l
 int hxffmpeg_player_open_file(HxFFmpegPlayer *player, const char *path);
 /* Media in memory, copied before the call returns. */
 int hxffmpeg_player_open_memory(HxFFmpegPlayer *player, const uint8_t *data, size_t size);
+/*
+ * A URL, streamed with HTTP Range requests, relative ones from the page (the web only, for now). Servers that do not
+ * take ranges send the whole media, which then plays from memory; a cross-origin server must allow Range and
+ * expose Content-Range for seeking past what was read.
+ */
+int hxffmpeg_player_open_url(HxFFmpegPlayer *player, const char *url);
 
 /* Playback */
 /* Starts playing, or plays again from the start after hxffmpeg_player_stop or the end. */

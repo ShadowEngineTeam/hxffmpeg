@@ -254,6 +254,165 @@ EM_JS(void, web_video_dispose, (uintptr_t key), {
 	if (entry.decoder && entry.decoder.state != "closed") entry.decoder.close();
 });
 
+/*
+ * Audio: Module.hxffmpegAudio[key] = { decoder, state (WEB_VIDEO_*), data: decoded AudioData not taken yet, needsKey }
+ * Every audio chunk can start decoding, so all are given as key chunks.
+ */
+
+EM_JS(int, web_audio_available, (void), {
+	return typeof AudioDecoder != "undefined" && typeof EncodedAudioChunk != "undefined" ? 1 : 0;
+});
+
+EM_JS(void, web_audio_configure, (uintptr_t key, const char *codec, const uint8_t *description, int description_size, int rate, int channels), {
+	var players = Module.hxffmpegAudio || (Module.hxffmpegAudio = {});
+	var entry = { decoder: null, config: null, state: 0, data: [] };
+	players[key] = entry;
+
+	var config = { codec: UTF8ToString(codec), sampleRate: rate, numberOfChannels: channels };
+	if (description && description_size > 0) config.description = HEAPU8.slice(description, description + description_size);
+
+	AudioDecoder.isConfigSupported(config).then(function(result) {
+		return result.supported ? result.config || config : null;
+	}, function() {
+		return null;
+	}).then(function(chosen) {
+		if (players[key] !== entry) return;
+		if (!chosen)
+		{
+			entry.state = 3;
+			return;
+		}
+		try
+		{
+			entry.decoder = new AudioDecoder({
+				output: function(data) {
+					if (players[key] !== entry) { data.close(); return; }
+					entry.data.push(data);
+				},
+				error: function(error) {
+					console.error("hxffmpeg: " + error);
+					entry.state = 4;
+				}
+			});
+			entry.decoder.configure(chosen);
+			entry.config = chosen;
+			/* AudioDecoder has no hardware preference; the browser picks */
+			entry.state = 1;
+		}
+		catch (error)
+		{
+			console.error("hxffmpeg: " + error);
+			entry.state = 3;
+		}
+	});
+});
+
+EM_JS(int, web_audio_state, (uintptr_t key), {
+	var entry = Module.hxffmpegAudio && Module.hxffmpegAudio[key];
+	return entry ? entry.state : 3;
+});
+
+EM_JS(int, web_audio_pending, (uintptr_t key), {
+	var entry = Module.hxffmpegAudio && Module.hxffmpegAudio[key];
+	if (!entry || !entry.decoder) return 0;
+	return entry.decoder.decodeQueueSize + entry.data.length;
+});
+
+EM_JS(void, web_audio_decode, (uintptr_t key, const uint8_t *data, int size, double timestamp), {
+	var entry = Module.hxffmpegAudio && Module.hxffmpegAudio[key];
+	if (!entry || !entry.decoder || entry.decoder.state != "configured" || entry.state > 2) return;
+	try
+	{
+		entry.decoder.decode(new EncodedAudioChunk({ type: "key", timestamp: timestamp, data: HEAPU8.slice(data, data + size) }));
+	}
+	catch (error)
+	{
+		console.error("hxffmpeg: " + error);
+		entry.state = 4;
+	}
+});
+
+EM_JS(void, web_audio_reset, (uintptr_t key), {
+	var entry = Module.hxffmpegAudio && Module.hxffmpegAudio[key];
+	if (!entry) return;
+	entry.data.forEach(function(data) { data.close(); });
+	entry.data = [];
+	if (!entry.decoder || entry.decoder.state == "closed") return;
+	/* reset() forgets the configuration, so it is given again */
+	try
+	{
+		entry.decoder.reset();
+		entry.decoder.configure(entry.config);
+	}
+	catch (error)
+	{
+		console.error("hxffmpeg: " + error);
+		entry.state = 4;
+	}
+});
+
+EM_JS(void, web_audio_flush, (uintptr_t key), {
+	var entry = Module.hxffmpegAudio && Module.hxffmpegAudio[key];
+	if (!entry || !entry.decoder || entry.decoder.state != "configured") return;
+	entry.decoder.flush().catch(function() {});
+});
+
+EM_JS(int, web_audio_peek, (uintptr_t key, int *frames, int *channels, int *rate, double *timestamp), {
+	var entry = Module.hxffmpegAudio && Module.hxffmpegAudio[key];
+	if (!entry || entry.data.length == 0) return 0;
+	var data = entry.data[0];
+	HEAP32[frames >> 2] = data.numberOfFrames;
+	HEAP32[channels >> 2] = data.numberOfChannels;
+	HEAP32[rate >> 2] = data.sampleRate;
+	HEAPF64[timestamp >> 3] = data.timestamp;
+	return 1;
+});
+
+EM_JS(void, web_audio_take, (uintptr_t key, float *out), {
+	var entry = Module.hxffmpegAudio && Module.hxffmpegAudio[key];
+	if (!entry || entry.data.length == 0) return;
+	var data = entry.data.shift();
+	var frames = data.numberOfFrames;
+	var channels = data.numberOfChannels;
+
+	if (out)
+	{
+		var plane = new Float32Array(frames);
+		for (var c = 0; c < channels; c++)
+		{
+			try
+			{
+				data.copyTo(plane, { planeIndex: c, format: "f32-planar" });
+			}
+			catch (error)
+			{
+				/* Browsers that can not convert: read the native format and convert here */
+				var format = data.format;
+				var interleaved = format.indexOf("-planar") < 0;
+				var base = format.replace("-planar", "");
+				var options = { planeIndex: interleaved ? 0 : c };
+				var bytes = new ArrayBuffer(data.allocationSize(options));
+				data.copyTo(bytes, options);
+				var source = base == "f32" ? new Float32Array(bytes) : base == "s16" ? new Int16Array(bytes) : base == "s32" ? new Int32Array(bytes) : new Uint8Array(bytes);
+				var scale = base == "f32" ? 1 : base == "s16" ? 1 / 32768 : base == "s32" ? 1 / 2147483648 : 1 / 128;
+				var bias = base == "u8" ? 128 : 0;
+				for (var i = 0; i < frames; i++) plane[i] = (source[interleaved ? i * channels + c : i] - bias) * scale;
+			}
+			HEAPF32.set(plane, (out >> 2) + c * frames);
+		}
+	}
+
+	data.close();
+});
+
+EM_JS(void, web_audio_dispose, (uintptr_t key), {
+	var entry = Module.hxffmpegAudio && Module.hxffmpegAudio[key];
+	if (!entry) return;
+	delete Module.hxffmpegAudio[key];
+	entry.data.forEach(function(data) { data.close(); });
+	if (entry.decoder && entry.decoder.state != "closed") entry.decoder.close();
+});
+
 #else
 
 /* No WebCodecs here: every video is decoded by FFmpeg */
@@ -310,6 +469,50 @@ int web_video_upload(uintptr_t key, int renderer, double texture, int width, int
 }
 
 void web_video_dispose(uintptr_t key)
+{
+}
+
+int web_audio_available(void)
+{
+	return 0;
+}
+
+void web_audio_configure(uintptr_t key, const char *codec, const uint8_t *description, int description_size, int rate, int channels)
+{
+}
+
+int web_audio_state(uintptr_t key)
+{
+	return WEB_VIDEO_UNSUPPORTED;
+}
+
+int web_audio_pending(uintptr_t key)
+{
+	return 0;
+}
+
+void web_audio_decode(uintptr_t key, const uint8_t *data, int size, double timestamp)
+{
+}
+
+void web_audio_reset(uintptr_t key)
+{
+}
+
+void web_audio_flush(uintptr_t key)
+{
+}
+
+int web_audio_peek(uintptr_t key, int *frames, int *channels, int *rate, double *timestamp)
+{
+	return 0;
+}
+
+void web_audio_take(uintptr_t key, float *out)
+{
+}
+
+void web_audio_dispose(uintptr_t key)
 {
 }
 
