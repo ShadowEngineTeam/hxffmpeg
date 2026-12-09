@@ -26,9 +26,9 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LIB="$(cd "$HERE/../.." && pwd)"
-FFMPEG="$LIB/ffmpeg"
-ZLIB="$LIB/zlib"
+LIBDIR="$(cd "$HERE/../.." && pwd)"
+FFMPEG="$LIBDIR/ffmpeg"
+ZLIB="$LIBDIR/zlib"
 
 TARGET="${1:-}"
 
@@ -224,7 +224,6 @@ fi
 if [ "$KIND" = msvc ]; then
 	# The linker finds z.lib through LIB: a -LIBPATH: option would go through MSYS2's path list conversion
 	export LIB="$(cygpath -w "$WORK/libs");${LIB:-}"
-	echo "LIB=$LIB"
 	EXTRA_CFLAGS="-I$(native_path "$ZLIB")"
 	EXTRA_LDFLAGS=
 else
@@ -251,7 +250,7 @@ mkdir -p "$OUT/libavutil" "$OUT/libavcodec" "$OUT/libavformat"
 # The configure line names this machine's tools and temporary folders; keep it without them
 sed -E \
 	-e "/FFMPEG_CONFIGURATION/s# --(extra-cflags|extra-ldflags|cc|cxx|ar|nm|ranlib|strip)=('[^']*'|[^ \"]*)##g" \
-	-e "s#$WORK##g" -e "s#$LIB#<lib>#g" "$WORK/build/config.h" > "$OUT/config.h"
+	-e "s#$WORK##g" -e "s#$LIBDIR#<lib>#g" "$WORK/build/config.h" > "$OUT/config.h"
 cp "$WORK/build/config_components.h" "$OUT/"
 cp "$WORK/build/libavutil/avconfig.h" "$WORK/build/libavutil/ffversion.h" "$OUT/libavutil/"
 cp "$WORK"/build/libavcodec/*_list.c "$OUT/libavcodec/"
