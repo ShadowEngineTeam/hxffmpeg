@@ -6,11 +6,24 @@
 
 	<!-- The FFmpeg configuration in project/lib/custom/ffmpeg/<target> (see generate.sh there) -->
 	<set name="HXFFMPEG_TARGET" value="emscripten" if="emscripten" />
+	<set name="HXFFMPEG_TARGET" value="linux-x86_64" if="linux HXCPP_M64" unless="emscripten" />
 
 	<error value="hxffmpeg has no FFmpeg configuration for this target yet (project/lib/custom/ffmpeg/generate.sh)" unless="HXFFMPEG_TARGET" />
 
 	<!-- hxcpp builds zlib-ng only for haxe.zip, which DCE can remove; include it here so FFmpeg always has it -->
 	<include name="${HXCPP}/src/hx/libs/zlib/Build.xml" unless="HXCPP_LINK_NO_ZLIB" />
+
+	<!--
+		TLS: Linux and Android have none FFmpeg can use, so FFmpeg's https runs on hxcpp's own mbedTLS. An app that uses
+		sys.ssl links that already, as objects; one that does not needs it from here. So it is linked as a static library,
+		from which the linker only takes what is still missing: either way the app carries one copy.
+	-->
+	<set name="HXFFMPEG_MBEDTLS" value="1" if="linux || android" unless="emscripten" />
+	<include name="${HXCPP}/project/thirdparty/mbedtls-files.xml" if="HXFFMPEG_MBEDTLS" />
+
+	<target id="hxffmpeg-mbedtls" output="${LIBPREFIX}hxffmpeg-mbedtls${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_MBEDTLS">
+		<files id="mbedtls" />
+	</target>
 
 	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
@@ -24,5 +37,10 @@
 	<target id="haxe">
 		<files id="hxffmpeg-ffmpeg" />
 		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
+		<!-- After FFmpeg, which needs it -->
+		<section if="HXFFMPEG_MBEDTLS">
+			<target id="hxffmpeg-mbedtls" />
+			<lib name="${LIBPREFIX}hxffmpeg-mbedtls${LIBEXTRA}${LIBEXT}" />
+		</section>
 	</target>
 </xml>

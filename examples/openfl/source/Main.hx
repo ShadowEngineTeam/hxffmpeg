@@ -14,7 +14,7 @@ import openfl.text.TextFormat;
 import openfl.text.TextFormatAlign;
 
 /**
- * Plays assets/video.mp4, or the asset named by `?video=` on the web.
+ * Plays assets/video.mp4, the asset named by `?video=` on the web, or the path or URL given as the first argument.
  * Tap the middle to pause and resume, the left or right third to seek 5 seconds.
  */
 @:cppFileCode("#ifdef __EMSCRIPTEN__\n#include <emscripten.h>\n#endif")
@@ -78,12 +78,12 @@ class Main extends Sprite
 
 		resize();
 
-		final name:String = requestedVideo();
+		final location:String = requestedVideo();
 
-		if (video.load('assets/$name', [':sub-language=eng']))
+		if (video.load(location, [':sub-language=eng']))
 			video.play();
 		else
-			status.text = 'Could not load assets/$name';
+			status.text = 'Could not load $location';
 	}
 
 	function requestedVideo():String
@@ -92,10 +92,15 @@ class Main extends Sprite
 		final search:String = untyped __cpp__('::String(emscripten_run_script_string("new URLSearchParams(location.search).get(\'video\') || \'\'"))');
 
 		if (search != null && search.length > 0 && search.indexOf('/') < 0)
-			return search;
+			return 'assets/$search';
+		#elseif sys
+		final args:Array<String> = Sys.args();
+
+		if (args.length > 0)
+			return args[0];
 		#end
 
-		return 'video.mp4';
+		return 'assets/video.mp4';
 	}
 
 	function onTap(event:MouseEvent):Void

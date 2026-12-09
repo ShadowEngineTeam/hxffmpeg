@@ -14,27 +14,30 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" if="HXCPP_LINK_NO_ZLIB" />
 		<compilerflag value="-DZ_PREFIX" if="HXCPP_LINK_NO_ZLIB" />
 
-		<compilerflag value="-std=c17" />
+		<compilerflag value="-DZLIB_CONST" />
+		<compilerflag value="-DHAVE_AV_CONFIG_H" />
 		<compilerflag value="-D_ISOC11_SOURCE" />
 		<compilerflag value="-D_FILE_OFFSET_BITS=64" />
 		<compilerflag value="-D_LARGEFILE_SOURCE" />
 		<compilerflag value="-D_POSIX_C_SOURCE=200112" />
 		<compilerflag value="-D_XOPEN_SOURCE=600" />
-		<compilerflag value="-DZLIB_CONST" />
-		<compilerflag value="-DHAVE_AV_CONFIG_H" />
-		<compilerflag value="-fomit-frame-pointer" />
-		<compilerflag value="-fno-math-errno" />
-		<compilerflag value="-fno-signed-zeros" />
-		<compilerflag value="-Wno-parentheses" />
-		<compilerflag value="-Wno-switch" />
-		<compilerflag value="-Wno-format-zero-length" />
-		<compilerflag value="-Wno-pointer-sign" />
-		<compilerflag value="-Wno-unused-const-variable" />
-		<compilerflag value="-Wno-bool-operation" />
-		<compilerflag value="-Wno-char-subscripts" />
-		<compilerflag value="-Wno-implicit-const-int-float-conversion" />
-		<compilerflag value="-Wno-deprecated-declarations" />
+		<compilerflag value="-std=c17" unless="isMsvc" />
+		<compilerflag value="-fomit-frame-pointer" unless="isMsvc" />
+		<compilerflag value="-fno-math-errno" unless="isMsvc" />
+		<compilerflag value="-fno-signed-zeros" unless="isMsvc" />
+		<compilerflag value="-Wno-parentheses" unless="isMsvc" />
+		<compilerflag value="-Wno-switch" unless="isMsvc" />
+		<compilerflag value="-Wno-format-zero-length" unless="isMsvc" />
+		<compilerflag value="-Wno-pointer-sign" unless="isMsvc" />
+		<compilerflag value="-Wno-unused-const-variable" unless="isMsvc" />
+		<compilerflag value="-Wno-bool-operation" unless="isMsvc" />
+		<compilerflag value="-Wno-char-subscripts" unless="isMsvc" />
+		<compilerflag value="-Wno-implicit-const-int-float-conversion" unless="isMsvc" />
+		<compilerflag value="-Wno-deprecated-declarations" unless="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+
+		<!-- TLS on Linux and Android: hxcpp's own mbedTLS, so an app links one copy (Build.xml sets HXFFMPEG_MBEDTLS) -->
+		<include name="${HXCPP}/project/thirdparty/mbedtls-flags.xml" if="HXFFMPEG_MBEDTLS" />
 
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aac/aacdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aac/aacdec_ac.c" />
@@ -464,6 +467,28 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/version.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/vscale.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/yuv2rgb.c" />
+
+		<section if="linux HXCPP_M64">
+			<compilerflag value="-DPIC" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/constants.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdct.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdctdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/mpeg4videodsp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/mpegaudiodsp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/mpegvideo.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/http.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpauth.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpcookie.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/network.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tcp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls_mbedtls.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/cpu.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/hscale_fast_bilinear_simd.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/rgb2rgb.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/swscale.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv2rgb.c" />
+		</section>
 
 	</files>
 

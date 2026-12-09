@@ -13,18 +13,18 @@ OUTPUT = os.path.normpath(os.path.join(HERE, "..", "..", "ffmpeg-files.xml"))
 # Target folder -> hxcpp condition
 TARGETS = {
 	"emscripten": "emscripten",
+	"linux-x86_64": "linux HXCPP_M64",
 }
 
-# Flags FFmpeg's own build gives every source (from its Makefile and configure), except the include paths
-CFLAGS = [
-	"-std=c17",
-	"-D_ISOC11_SOURCE",
-	"-D_FILE_OFFSET_BITS=64",
-	"-D_LARGEFILE_SOURCE",
-	"-D_POSIX_C_SOURCE=200112",
-	"-D_XOPEN_SOURCE=600",
+# Defines FFmpeg's Makefile gives every source; configure's own, which differ per target, come from <target>/defines.txt
+DEFINES = [
 	"-DZLIB_CONST",
 	"-DHAVE_AV_CONFIG_H",
+]
+
+# Flags FFmpeg's own build gives every source with gcc and clang (MSVC takes none of them)
+CFLAGS = [
+	"-std=c17",
 	"-fomit-frame-pointer",
 	"-fno-math-errno",
 	"-fno-signed-zeros",
@@ -40,10 +40,16 @@ CFLAGS = [
 ]
 
 
-def read_files(target):
-	path = os.path.join(HERE, target, "files.txt")
+def read_lines(target, name):
+	path = os.path.join(HERE, target, name)
+	if not os.path.exists(path):
+		return []
 	with open(path) as f:
 		return [line.strip() for line in f if line.strip()]
+
+
+def read_files(target):
+	return read_lines(target, "files.txt")
 
 
 def main():
@@ -70,19 +76,29 @@ def main():
 	lines.append('\t\t<compilerflag value="-I${HXFFMPEG_LIB}/zlib" if="HXCPP_LINK_NO_ZLIB" />')
 	lines.append('\t\t<compilerflag value="-DZ_PREFIX" if="HXCPP_LINK_NO_ZLIB" />')
 	lines.append("")
-	for flag in CFLAGS:
+	defines = {name: read_lines(name, "defines.txt") for name in generated}
+	common_defines = [d for d in defines[next(iter(generated))] if all(d in other for other in defines.values())]
+	for flag in DEFINES + [d for d in common_defines if d not in DEFINES]:
 		lines.append('\t\t<compilerflag value="%s" />' % flag)
+	for flag in CFLAGS:
+		lines.append('\t\t<compilerflag value="%s" unless="isMsvc" />' % flag)
 	lines.append('\t\t<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />')
+	lines.append("")
+	lines.append("\t\t<!-- TLS on Linux and Android: hxcpp's own mbedTLS, so an app links one copy (Build.xml sets HXFFMPEG_MBEDTLS) -->")
+	lines.append('\t\t<include name="${HXCPP}/project/thirdparty/mbedtls-flags.xml" if="HXFFMPEG_MBEDTLS" />')
 	lines.append("")
 	for name in common:
 		lines.append('\t\t<file name="${HXFFMPEG_LIB}/ffmpeg/%s" />' % name)
 
 	for target, files in generated.items():
 		extra = sorted(set(files) - set(common))
-		if not extra:
+		extra_defines = [d for d in defines[target] if d not in common_defines]
+		if not extra and not extra_defines:
 			continue
 		lines.append("")
 		lines.append('\t\t<section if="%s">' % TARGETS[target])
+		for flag in extra_defines:
+			lines.append('\t\t\t<compilerflag value="%s" />' % flag)
 		for name in extra:
 			lines.append('\t\t\t<file name="${HXFFMPEG_LIB}/ffmpeg/%s" />' % name)
 		lines.append("\t\t</section>")

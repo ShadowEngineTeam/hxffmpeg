@@ -208,6 +208,8 @@ struct HxFFmpegPlayer
 	size_t size;
 	size_t position;
 	FILE *file;
+	/* Opened by FFmpeg's own protocols (native URLs), so closed by FFmpeg too */
+	int avio_opened;
 	/* URL: the block fetched last, and the whole size, -1 when the server does not say */
 	uint8_t *url_block;
 	int64_t url_block_start;
@@ -1162,12 +1164,73 @@ static void decode_subtitle(HxFFmpegPlayer *player, AVPacket *packet, int64_t pt
 
 /* Worker: opening */
 
+#ifndef __EMSCRIPTEN__
+/*
+ * FFmpeg checks no certificate unless told to. Schannel (Windows) and SecureTransport (Apple) check against the system's
+ * store; mbedTLS (Linux) against the system's bundle, where there is one. Android keeps its authorities one file each,
+ * which FFmpeg's mbedTLS code can not read, so it does not check there yet.
+ */
+static void set_tls_options(AVDictionary **options)
+{
+#if defined(_WIN32) || defined(__APPLE__)
+	av_dict_set(options, \"tls_verify\", \"1\", 0);
+#elif defined(__linux__) && !defined(__ANDROID__)
+	static const char *const bundles[] = {
+		\"/etc/ssl/certs/ca-certificates.crt\",
+		\"/etc/pki/tls/certs/ca-bundle.crt\",
+		\"/etc/ssl/ca-bundle.pem\",
+		\"/etc/pki/tls/cacert.pem\",
+		\"/etc/ssl/cert.pem\",
+	};
+
+	for (size_t i = 0; i < sizeof(bundles) / sizeof(bundles[0]); i++)
+	{
+		FILE *file = fopen(bundles[i], \"rb\");
+
+		if (file)
+		{
+			fclose(file);
+			av_dict_set(options, \"ca_file\", bundles[i], 0);
+			av_dict_set(options, \"tls_verify\", \"1\", 0);
+			return;
+		}
+	}
+#else
+	(void)options;
+#endif
+}
+
+/* FFmpeg reads only http_proxy, so an https URL also takes https_proxy, as curl does. no_proxy still applies */
+static void set_proxy_options(const char *url, AVDictionary **options)
+{
+	if (strncmp(url, \"https://\", 8) != 0)
+		return;
+
+	const char *proxy = getenv(\"https_proxy\");
+
+	if (!proxy || !*proxy)
+		proxy = getenv(\"HTTPS_PROXY\");
+
+	if (proxy && strncmp(proxy, \"http://\", 7) == 0)
+		av_dict_set(options, \"http_proxy\", proxy, 0);
+}
+#endif
+
+/* Stops FFmpeg waiting on the network once the player is closing */
+static int interrupted(void *opaque)
+{
+	return *(volatile int *)&((HxFFmpegPlayer *)opaque)->quit;
+}
+
 static int open_input(HxFFmpegPlayer *player)
 {
 	player->format = avformat_alloc_context();
 
 	if (!player->format)
 		return AVERROR(ENOMEM);
+
+	player->format->interrupt_callback.callback = interrupted;
+	player->format->interrupt_callback.opaque = player;
 
 	uint8_t *buffer = (uint8_t *)av_malloc(AVIO_BUFFER_SIZE);
 
@@ -1188,6 +1251,7 @@ static int open_input(HxFFmpegPlayer *player)
 	}
 	else if (player->source == SOURCE_URL)
 	{
+#ifdef __EMSCRIPTEN__
 		/* The first block says whether the server takes ranges, and the size */
 		const int result = url_fetch(player, 0);
 
@@ -1198,6 +1262,26 @@ static int open_input(HxFFmpegPlayer *player)
 		}
 
 		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, url_read, NULL, url_seek);
+#else
+		/* FFmpeg's http protocol, which seeks with Range requests and reconnects when a connection drops */
+		av_free(buffer);
+
+		AVDictionary *options = NULL;
+		av_dict_set(&options, \"reconnect\", \"1\", 0);
+		av_dict_set(&options, \"reconnect_on_network_error\", \"1\", 0);
+		av_dict_set(&options, \"reconnect_delay_max\", \"5\", 0);
+		av_dict_set(&options, \"rw_timeout\", \"15000000\", 0);
+		set_tls_options(&options);
+		set_proxy_options(player->path, &options);
+
+		const int result = avio_open2(&player->avio, player->path, AVIO_FLAG_READ, &player->format->interrupt_callback, &options);
+		av_dict_free(&options);
+
+		if (result < 0)
+			return result;
+
+		player->avio_opened = 1;
+#endif
 	}
 	else
 		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, memory_read, NULL, memory_seek);
@@ -1658,6 +1742,9 @@ static pthread_once_t log_once = PTHREAD_ONCE_INIT;
 static void init_log(void)
 {
 	av_log_set_level(AV_LOG_ERROR);
+#ifndef __EMSCRIPTEN__
+	avformat_network_init();
+#endif
 }
 
 HxFFmpegPlayer *hxffmpeg_player_create(void)
@@ -1727,13 +1814,16 @@ static void close_media(HxFFmpegPlayer *player)
 		AVIOContext *avio = player->avio;
 		avformat_close_input(&player->format);
 
-		if (avio)
+		if (avio && player->avio_opened)
+			avio_closep(&avio);
+		else if (avio)
 		{
 			av_freep(&avio->buffer);
 			avio_context_free(&avio);
 		}
 
 		player->avio = NULL;
+		player->avio_opened = 0;
 	}
 
 	if (player->file)
@@ -1914,11 +2004,9 @@ int hxffmpeg_player_open_url(HxFFmpegPlayer *player, const char *url)
 	player->source = SOURCE_URL;
 	return start_worker(player);
 #else
-	/* Native targets have no network protocols in their FFmpeg yet */
-	pthread_mutex_lock(&player->lock);
-	fail(player, \"Can not open URLs on this target\", AVERROR_PROTOCOL_NOT_FOUND);
-	pthread_mutex_unlock(&player->lock);
-	return AVERROR_PROTOCOL_NOT_FOUND;
+	player->path = av_strdup(url);
+	player->source = SOURCE_URL;
+	return start_worker(player);
 #endif
 }
 
@@ -2917,8 +3005,7 @@ class Player
 	}
 
 	/**
-	 * Opens a URL, streamed with HTTP Range requests; a relative one is resolved against the page.
-	 * Only the web can open URLs for now.
+	 * Opens a URL, streamed with HTTP Range requests. On the web a relative one is resolved against the page.
 	 */
 	public function openUrl(url:String):Bool
 	{
