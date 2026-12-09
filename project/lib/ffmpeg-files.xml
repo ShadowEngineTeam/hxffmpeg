@@ -19,10 +19,6 @@
 		<compilerflag value="-D_FILE_OFFSET_BITS=64" />
 		<compilerflag value="-D_LARGEFILE_SOURCE" />
 		<compilerflag value="-DZLIB_CONST" />
-		<compilerflag value="-std=c17" />
-		<compilerflag value="-fomit-frame-pointer" />
-		<compilerflag value="-fno-math-errno" />
-		<compilerflag value="-fno-signed-zeros" />
 		<compilerflag value="-Wno-parentheses" unless="isMsvc" />
 		<compilerflag value="-Wno-switch" unless="isMsvc" />
 		<compilerflag value="-Wno-format-zero-length" unless="isMsvc" />
@@ -461,12 +457,20 @@
 		<section if="HXFFMPEG_TARGET_emscripten">
 			<compilerflag value="-D_POSIX_C_SOURCE=200112" />
 			<compilerflag value="-D_XOPEN_SOURCE=600" />
+			<compilerflag value="-std=c17" />
+			<compilerflag value="-fomit-frame-pointer" />
+			<compilerflag value="-fno-math-errno" />
+			<compilerflag value="-fno-signed-zeros" />
 		</section>
 
 		<section if="HXFFMPEG_TARGET_linux-x86_64">
 			<compilerflag value="-D_POSIX_C_SOURCE=200112" />
 			<compilerflag value="-D_XOPEN_SOURCE=600" />
 			<compilerflag value="-DPIC" />
+			<compilerflag value="-std=c17" />
+			<compilerflag value="-fomit-frame-pointer" />
+			<compilerflag value="-fno-math-errno" />
+			<compilerflag value="-fno-signed-zeros" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/constants.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdct.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdctdsp_init.c" />
@@ -490,6 +494,10 @@
 		<section if="HXFFMPEG_TARGET_android-arm64">
 			<compilerflag value="-Dstrtod=avpriv_strtod" />
 			<compilerflag value="-DPIC" />
+			<compilerflag value="-std=c17" />
+			<compilerflag value="-fomit-frame-pointer" />
+			<compilerflag value="-fno-math-errno" />
+			<compilerflag value="-fno-signed-zeros" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/aacpsdsp_init_aarch64.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/aacpsdsp_neon.S" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/ac3dsp_init_aarch64.c" />
@@ -583,6 +591,10 @@
 		<section if="HXFFMPEG_TARGET_android-armv7">
 			<compilerflag value="-Dstrtod=avpriv_strtod" />
 			<compilerflag value="-DPIC" />
+			<compilerflag value="-std=c17" />
+			<compilerflag value="-fomit-frame-pointer" />
+			<compilerflag value="-fno-math-errno" />
+			<compilerflag value="-fno-signed-zeros" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/http.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpauth.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpcookie.c" />
@@ -596,6 +608,10 @@
 		<section if="HXFFMPEG_TARGET_android-x86">
 			<compilerflag value="-Dstrtod=avpriv_strtod" />
 			<compilerflag value="-DPIC" />
+			<compilerflag value="-std=c17" />
+			<compilerflag value="-fomit-frame-pointer" />
+			<compilerflag value="-fno-math-errno" />
+			<compilerflag value="-fno-signed-zeros" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/constants.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdct.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdctdsp_init.c" />
@@ -620,6 +636,10 @@
 		<section if="HXFFMPEG_TARGET_android-x86_64">
 			<compilerflag value="-Dstrtod=avpriv_strtod" />
 			<compilerflag value="-DPIC" />
+			<compilerflag value="-std=c17" />
+			<compilerflag value="-fomit-frame-pointer" />
+			<compilerflag value="-fno-math-errno" />
+			<compilerflag value="-fno-signed-zeros" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/constants.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdct.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdctdsp_init.c" />
@@ -639,6 +659,66 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/rgb2rgb.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/swscale.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv2rgb.c" />
+		</section>
+
+		<section if="HXFFMPEG_TARGET_windows-x86">
+			<compilerflag value="-DWIN32_LEAN_AND_MEAN" />
+			<compilerflag value="-D_USE_MATH_DEFINES" />
+			<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" />
+			<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" />
+			<compilerflag value="-utf-8" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/windows/mscl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/file_open.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/file_open.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/http.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpauth.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpcookie.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ip.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/network.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tcp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls_schannel.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/udp.c" />
+		</section>
+
+		<section if="HXFFMPEG_TARGET_windows-x86_64">
+			<compilerflag value="-DWIN32_LEAN_AND_MEAN" />
+			<compilerflag value="-D_USE_MATH_DEFINES" />
+			<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" />
+			<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" />
+			<compilerflag value="-utf-8" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/windows/mscl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/file_open.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/file_open.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/http.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpauth.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpcookie.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ip.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/network.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tcp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls_schannel.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/udp.c" />
+		</section>
+
+		<section if="HXFFMPEG_TARGET_windows-arm64">
+			<compilerflag value="-DWIN32_LEAN_AND_MEAN" />
+			<compilerflag value="-D_USE_MATH_DEFINES" />
+			<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" />
+			<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" />
+			<compilerflag value="-utf-8" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/windows/mscl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/file_open.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/file_open.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/http.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpauth.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpcookie.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ip.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/network.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tcp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls_schannel.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/udp.c" />
 		</section>
 
 	</files>
