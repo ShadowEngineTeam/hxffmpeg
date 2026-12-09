@@ -1,0 +1,34 @@
+{
+  "dependencies": [
+    {
+      "name": "lime",
+      "type": "git",
+      "ref": "6bbd4246ffcb70dce6697626b0609de4557bccce",
+      "url": "https://github.com/ShadowEngineTeam/lime"
+    },
+    {
+      "name": "openfl",
+      "type": "git",
+      "ref": "1d822dfaaf1bce578ebab013d01fb4ff6e62979f",
+      "url": "https://github.com/ShadowEngineTeam/openfl"
+    },
+    {
+      "name": "hxcpp",
+      "type": "git",
+      "ref": "2435024a10d56bbbf3e775a52a6491a80819b327",
+      "url": "https://github.com/ShadowEngineTeam/libhxcpp"
+    },
+    {
+      "name": "format",
+      "type": "git",
+      "ref": "6e41f83987139febbb078ca5056c9c2f395e99d9",
+      "url": "https://github.com/HaxeFoundation/format"
+    },
+    {
+      "name": "hxp",
+      "type": "git",
+      "ref": "9019664c287ce1322abac47a7317515511cd21ff",
+      "url": "https://github.com/openfl/hxp"
+    }
+  ]
+}

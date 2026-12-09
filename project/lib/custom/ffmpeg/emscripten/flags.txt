@@ -4,3 +4,7 @@
 -D_POSIX_C_SOURCE=200112
 -D_XOPEN_SOURCE=600
 -DZLIB_CONST
+-std=c17
+-fomit-frame-pointer
+-fno-math-errno
+-fno-signed-zeros

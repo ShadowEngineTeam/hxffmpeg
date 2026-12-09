@@ -23,9 +23,137 @@ import haxe.io.Bytes;
 #include <string.h>
 
 #ifdef _WIN32
-#include \"compat/w32pthreads.h\"
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <process.h>
+#include <errno.h>
+
+/* The few pthread calls the player makes, on Windows' own locks, condition variables and threads */
+typedef SRWLOCK hxffmpeg_mutex;
+typedef CONDITION_VARIABLE hxffmpeg_cond;
+typedef INIT_ONCE hxffmpeg_once_flag;
+typedef HANDLE hxffmpeg_thread;
+
+struct HxFFmpegThreadStart
+{
+	void *(*start)(void *);
+	void *arg;
+};
+
+static unsigned __stdcall hxffmpeg_thread_main(void *opaque)
+{
+	const HxFFmpegThreadStart start = *(HxFFmpegThreadStart *)opaque;
+	free(opaque);
+	start.start(start.arg);
+	return 0;
+}
+
+static int hxffmpeg_thread_create(hxffmpeg_thread *thread, const void *attributes, void *(*start)(void *), void *arg)
+{
+	(void)attributes;
+	HxFFmpegThreadStart *data = (HxFFmpegThreadStart *)malloc(sizeof(HxFFmpegThreadStart));
+	if (!data)
+		return ENOMEM;
+	data->start = start;
+	data->arg = arg;
+	*thread = (HANDLE)_beginthreadex(NULL, 0, hxffmpeg_thread_main, data, 0, NULL);
+	if (!*thread)
+	{
+		free(data);
+		return EAGAIN;
+	}
+	return 0;
+}
+
+static int hxffmpeg_thread_join(hxffmpeg_thread thread, void **result)
+{
+	(void)result;
+	WaitForSingleObject(thread, INFINITE);
+	CloseHandle(thread);
+	return 0;
+}
+
+static int hxffmpeg_mutex_init(hxffmpeg_mutex *mutex, const void *attributes)
+{
+	(void)attributes;
+	InitializeSRWLock(mutex);
+	return 0;
+}
+
+static int hxffmpeg_mutex_destroy(hxffmpeg_mutex *mutex)
+{
+	(void)mutex;
+	return 0;
+}
+
+static int hxffmpeg_mutex_lock(hxffmpeg_mutex *mutex)
+{
+	AcquireSRWLockExclusive(mutex);
+	return 0;
+}
+
+static int hxffmpeg_mutex_unlock(hxffmpeg_mutex *mutex)
+{
+	ReleaseSRWLockExclusive(mutex);
+	return 0;
+}
+
+static int hxffmpeg_cond_init(hxffmpeg_cond *cond, const void *attributes)
+{
+	(void)attributes;
+	InitializeConditionVariable(cond);
+	return 0;
+}
+
+static int hxffmpeg_cond_destroy(hxffmpeg_cond *cond)
+{
+	(void)cond;
+	return 0;
+}
+
+static int hxffmpeg_cond_broadcast(hxffmpeg_cond *cond)
+{
+	WakeAllConditionVariable(cond);
+	return 0;
+}
+
+static BOOL CALLBACK hxffmpeg_once_main(PINIT_ONCE once, PVOID routine, PVOID *context)
+{
+	(void)once;
+	(void)context;
+	((void (*)(void))routine)();
+	return TRUE;
+}
+
+static int hxffmpeg_once(hxffmpeg_once_flag *once, void (*routine)(void))
+{
+	InitOnceExecuteOnce(once, hxffmpeg_once_main, (PVOID)routine, NULL);
+	return 0;
+}
+
+#define pthread_mutex_t hxffmpeg_mutex
+#define pthread_cond_t hxffmpeg_cond
+#define pthread_once_t hxffmpeg_once_flag
+#define pthread_t hxffmpeg_thread
+#define PTHREAD_ONCE_INIT INIT_ONCE_STATIC_INIT
+#define pthread_create hxffmpeg_thread_create
+#define pthread_join hxffmpeg_thread_join
+#define pthread_mutex_init hxffmpeg_mutex_init
+#define pthread_mutex_destroy hxffmpeg_mutex_destroy
+#define pthread_mutex_lock hxffmpeg_mutex_lock
+#define pthread_mutex_unlock hxffmpeg_mutex_unlock
+#define pthread_cond_init hxffmpeg_cond_init
+#define pthread_cond_destroy hxffmpeg_cond_destroy
+#define pthread_cond_broadcast hxffmpeg_cond_broadcast
+#define pthread_once hxffmpeg_once
 #else
 #include <pthread.h>
+#include <time.h>
 #endif
 
 extern \"C\"
@@ -368,12 +496,16 @@ static void fail(HxFFmpegPlayer *player, const char *message, int code)
 
 static void timed_wait(HxFFmpegPlayer *player, int64_t microseconds)
 {
+#ifdef _WIN32
+	SleepConditionVariableSRW(&player->cond, &player->lock, (DWORD)((microseconds + 999) / 1000), 0);
+#else
 	struct timespec until;
 	clock_gettime(CLOCK_REALTIME, &until);
 	until.tv_nsec += (long)((microseconds % 1000000) * 1000);
 	until.tv_sec += (time_t)(microseconds / 1000000) + until.tv_nsec / 1000000000;
 	until.tv_nsec %= 1000000000;
 	pthread_cond_timedwait(&player->cond, &player->lock, &until);
+#endif
 }
 
 /* Sources */
@@ -1170,11 +1302,22 @@ static void decode_subtitle(HxFFmpegPlayer *player, AVPacket *packet, int64_t pt
  * store; mbedTLS (Linux) against the system's bundle, where there is one. Android keeps its authorities one file each,
  * which FFmpeg's mbedTLS code can not read, so it does not check there yet.
  */
+/* A CA bundle for https to check servers against, where the system has none FFmpeg can read (Android) */
+static char *ca_file = NULL;
+
 static void set_tls_options(AVDictionary **options)
 {
 #if defined(_WIN32) || defined(__APPLE__)
 	av_dict_set(options, \"tls_verify\", \"1\", 0);
-#elif defined(__linux__) && !defined(__ANDROID__)
+#else
+	if (ca_file)
+	{
+		av_dict_set(options, \"ca_file\", ca_file, 0);
+		av_dict_set(options, \"tls_verify\", \"1\", 0);
+		return;
+	}
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
 	static const char *const bundles[] = {
 		\"/etc/ssl/certs/ca-certificates.crt\",
 		\"/etc/pki/tls/certs/ca-bundle.crt\",
@@ -1195,8 +1338,6 @@ static void set_tls_options(AVDictionary **options)
 			return;
 		}
 	}
-#else
-	(void)options;
 #endif
 }
 
@@ -1988,6 +2129,17 @@ EM_JS(char *, hxffmpeg_resolve_url, (const char *url), {
 	return stringToNewUTF8(text);
 });
 #endif
+
+void hxffmpeg_set_ca_file(const char *path)
+{
+#ifndef __EMSCRIPTEN__
+	av_freep(&ca_file);
+	if (path && path[0])
+		ca_file = av_strdup(path);
+#else
+	(void)path;
+#endif
+}
 
 int hxffmpeg_player_open_url(HxFFmpegPlayer *player, const char *url)
 {
@@ -3009,8 +3161,62 @@ class Player
 	 */
 	public function openUrl(url:String):Bool
 	{
+		#if android
+		writeCertificates();
+		#end
+
 		return handle != null && Native.openUrl(handle, url) >= 0;
 	}
+
+	#if android
+	static var certificatesWritten:Bool = false;
+
+	/**
+	 * Android keeps one file per trusted certificate, and FFmpeg's TLS reads a single bundle: write the system's into
+	 * one, once a run, for https to check servers against. Without it https still works, unchecked.
+	 */
+	static function writeCertificates():Void
+	{
+		if (certificatesWritten)
+			return;
+
+		certificatesWritten = true;
+
+		try
+		{
+			// Android 14 updates them in the Conscrypt module
+			var folder:String = '/apex/com.android.conscrypt/cacerts';
+
+			if (!sys.FileSystem.exists(folder))
+				folder = '/system/etc/security/cacerts';
+
+			final bundle:StringBuf = new StringBuf();
+			final pem:EReg = ~/-----BEGIN CERTIFICATE-----[^-]+-----END CERTIFICATE-----/;
+
+			for (name in sys.FileSystem.readDirectory(folder))
+			{
+				final text:String = sys.io.File.getContent('$folder/$name');
+
+				if (pem.match(text))
+				{
+					bundle.add(pem.matched(0));
+					bundle.add('\n');
+				}
+			}
+
+			if (bundle.length == 0)
+				return;
+
+			final path:String = haxe.io.Path.join([lime.system.System.applicationStorageDirectory, 'hxffmpeg-certificates.pem']);
+			sys.io.File.saveContent(path, bundle.toString());
+			Native.setCaFile(path);
+		}
+		catch (e:Dynamic)
+		{
+			trace('hxffmpeg: could not read the system certificates, https will not check servers: $e');
+		}
+	}
+	#end
 
 	/** Opens a media from its bytes, which are copied. */
 	public function openBytes(bytes:Bytes):Bool
@@ -3329,6 +3535,9 @@ private extern class Native
 
 	@:native('hxffmpeg_player_open_file')
 	static function openFile(player:cpp.Star<NativePlayer>, path:cpp.ConstCharStar):Int;
+
+	@:native('hxffmpeg_set_ca_file')
+	static function setCaFile(path:cpp.ConstCharStar):Void;
 
 	@:native('hxffmpeg_player_open_url')
 	static function openUrl(player:cpp.Star<NativePlayer>, url:cpp.ConstCharStar):Int;

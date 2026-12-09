@@ -1,0 +1,4 @@
+-lm
+-latomic
+-landroid
+-lmediandk
