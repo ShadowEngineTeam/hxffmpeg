@@ -105,7 +105,7 @@ windows_target()
 	AR=lib
 	CFLAGS=
 	TARGET_FLAGS=(
-		--toolchain=msvc --target-os=win32 --arch="$1" --enable-w32threads --enable-bcrypt --enable-schannel
+		--toolchain=msvc --target-os=win32 --arch="$1" --enable-w32threads --enable-schannel
 		"${NETWORK[@]}" "${@:2}"
 	)
 }
