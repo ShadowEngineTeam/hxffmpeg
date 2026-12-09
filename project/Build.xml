@@ -28,9 +28,16 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
 		<compilerflag value="-I${haxelib:hxffmpeg}/project/include" />
 		<compilerflag value="-std=c17" />
+		<compilerflag value="-D_GNU_SOURCE" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 
-		<file name="${haxelib:hxffmpeg}/project/src/hxffmpeg.c" />
+		<file name="${haxelib:hxffmpeg}/project/src/player.c">
+			<depend name="${haxelib:hxffmpeg}/project/include/hxffmpeg.h" />
+			<depend name="${haxelib:hxffmpeg}/project/src/player.h" />
+		</file>
+		<file name="${haxelib:hxffmpeg}/project/src/web.c">
+			<depend name="${haxelib:hxffmpeg}/project/src/player.h" />
+		</file>
 	</files>
 
 	<target id="haxe">
