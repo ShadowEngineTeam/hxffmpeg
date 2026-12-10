@@ -4,14 +4,8 @@
 
 	<set name="HXFFMPEG_LIB" value="${haxelib:hxffmpeg}/project/lib" />
 
-	<!-- hxcpp builds zlib-ng only for haxe.zip, which DCE can remove; include it here so FFmpeg always has it -->
 	<include name="${HXCPP}/src/hx/libs/zlib/Build.xml" unless="HXCPP_LINK_NO_ZLIB" />
 
-	<!--
-		TLS: Linux and Android have none FFmpeg can use, so FFmpeg's https runs on hxcpp's own mbedTLS. An app that uses
-		sys.ssl links that already, as objects; one that does not needs it from here. So it is linked as a static library,
-		from which the linker only takes what is still missing: either way the app carries one copy.
-	-->
 	<set name="HXFFMPEG_MBEDTLS" value="1" if="linux || android" unless="emscripten" />
 	<include name="${HXCPP}/project/thirdparty/mbedtls-files.xml" if="HXFFMPEG_MBEDTLS" />
 
@@ -22,7 +16,6 @@
 	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
 
-	<!-- hxffmpeg.impl.Player and Web carry their C++ in @:cppFileCode, built with the Haxe code -->
 	<files id="haxe">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
@@ -34,14 +27,11 @@
 
 		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
 
-		<!-- After FFmpeg, which needs it -->
 		<section if="HXFFMPEG_MBEDTLS">
 			<target id="hxffmpeg-mbedtls" />
 			<lib name="${LIBPREFIX}hxffmpeg-mbedtls${LIBEXTRA}${LIBEXT}" />
 		</section>
 
-		<!-- The system libraries FFmpeg needs. The web and iOS build static libraries, which link none: emcc needs none,
-		     and include.xml gives iOS apps the frameworks. -->
 		<section if="linux || android">
 			<lib name="-lm" />
 			<lib name="-latomic" />
