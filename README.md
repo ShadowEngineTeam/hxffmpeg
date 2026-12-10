@@ -27,6 +27,5 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **hxffmpeg** is made available under the **MIT License**. Check [LICENSE](./LICENSE) for more information.
 
 **FFmpeg** is made available under the **LGPL version 2.1 or later**. Check [FFmpeg's license](./project/lib/ffmpeg/LICENSE.md) for more information.
-On Linux and Android it is built with **mbedTLS** (from hxcpp, under the **Apache License 2.0**), which makes it **LGPL version 3 or later** there.
 
 **zlib** is made available under the **zlib License**. Check [zlib's license](./project/lib/zlib/LICENSE) for more information.
