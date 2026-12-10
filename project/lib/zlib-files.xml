@@ -1,6 +1,6 @@
 <xml>
 
-	<files id="hxffmpeg-zlib" tags="release">
+	<files id="hxffmpeg-zlib">
 
 		<cache value="true" asLibrary="true" />
 

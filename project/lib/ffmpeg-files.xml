@@ -7,7 +7,7 @@
 	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_ASM" unless="HXFFMPEG_NO_NASM" />
 	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_ASM" unless="isMsvc" />
 
-	<files id="hxffmpeg-ffmpeg" tags="release">
+	<files id="hxffmpeg-ffmpeg">
 
 		<cache value="true" asLibrary="true" />
 
