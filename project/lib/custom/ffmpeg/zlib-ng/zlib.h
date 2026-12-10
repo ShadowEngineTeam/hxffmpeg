@@ -14,7 +14,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* zconf-ng.h includes <unistd.h> when HAVE_UNISTD_H is defined at all, and FFmpeg's config.h defines it as 0 where
+   there is none (Windows) */
+#if defined(HAVE_UNISTD_H) && !HAVE_UNISTD_H
+#pragma push_macro("HAVE_UNISTD_H")
+#undef HAVE_UNISTD_H
 #include <zlib-ng.h>
+#pragma pop_macro("HAVE_UNISTD_H")
+#else
+#include <zlib-ng.h>
+#endif
 
 typedef uint8_t Bytef;
 typedef unsigned int uInt;
