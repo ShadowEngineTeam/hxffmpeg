@@ -191,7 +191,8 @@ class Video extends Bitmap
 	 * Loads a media from the specified location.
 	 *
 	 * @param location A path, an asset, a URL (`http://`, `https://`), or the media's bytes.
-	 * @param options VLC style options: `input-repeat=N` (65535 loops forever), `:sub-language=`, `:audio-language=`.
+	 * @param options VLC style options: `input-repeat=N` (65535 loops forever), `:sub-language=`, `:audio-language=`,
+	 *                `:freetype-font=` (the font file subtitles fall back on).
 	 * @return `true` if the media was loaded successfully, `false` otherwise.
 	 */
 	public function load(location:Location, ?options:Array<String>):Bool
@@ -204,6 +205,7 @@ class Video extends Bitmap
 		var repeat:Int = 0;
 		var audioLanguage:String = '';
 		var subtitleLanguage:String = '';
+		var subtitleFont:String = '';
 
 		if (options != null)
 		{
@@ -224,12 +226,15 @@ class Video extends Bitmap
 					subtitleLanguage = 'none';
 				else if (option == 'no-audio')
 					audioLanguage = 'none';
+				else if (option.startsWith('freetype-font='))
+					subtitleFont = option.substr(14);
 			}
 		}
 
 		player.setRepeat(repeat);
 		player.setAudioLanguage(audioLanguage);
 		player.setSubtitleLanguage(subtitleLanguage);
+		player.setSubtitleFont(subtitleFont);
 
 		if ((location is Bytes))
 		{

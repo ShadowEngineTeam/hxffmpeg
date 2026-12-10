@@ -170,6 +170,9 @@ extern \"C\"
 #include <libavutil/time.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
+
+#include <hxffmpeg_rename.h>
+#include <ass.h>
 }
 
 #ifdef __EMSCRIPTEN__
@@ -390,6 +393,17 @@ struct HxFFmpegPlayer
 	int web_audio_channels;
 
 	AVCodecContext *subtitle_codec;
+	/* libass: the library and renderer live with the media, the track with the subtitle stream. ass_lock guards them
+	   between the worker, which adds events, and the main thread, which renders */
+	pthread_mutex_t ass_lock;
+	char subtitle_font[1024];
+	ASS_Library *ass_library;
+	ASS_Renderer *ass_renderer;
+	ASS_Track *ass_track;
+	/* Main thread: what libass rendered last, valid until it renders again */
+	ASS_Image *ass_images;
+	int ass_width;
+	int ass_height;
 	Cue *cues;
 	int cue_count;
 	int cue_capacity;
@@ -1110,6 +1124,131 @@ static int open_audio(HxFFmpegPlayer *player)
 static void close_subtitles(HxFFmpegPlayer *player)
 {
 	avcodec_free_context(&player->subtitle_codec);
+
+	pthread_mutex_lock(&player->ass_lock);
+
+	if (player->ass_track)
+	{
+		ass_free_track(player->ass_track);
+		player->ass_track = NULL;
+	}
+
+	pthread_mutex_unlock(&player->ass_lock);
+}
+
+static void ass_message(int level, const char *format, va_list arguments, void *data)
+{
+	if (level <= 2)
+		av_vlog(NULL, AV_LOG_WARNING, format, arguments);
+}
+
+/* A font to fall back on where libass has no system fonts to search */
+static const char *default_font(HxFFmpegPlayer *player)
+{
+	if (player->subtitle_font[0])
+		return player->subtitle_font;
+
+#if defined(__ANDROID__)
+	static const char *fonts[] = {\"/system/fonts/Roboto-Regular.ttf\", \"/system/fonts/DroidSans.ttf\"};
+#elif defined(__linux__)
+	static const char *fonts[] = {\"/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf\", \"/usr/share/fonts/TTF/DejaVuSans.ttf\",
+		\"/usr/share/fonts/dejavu/DejaVuSans.ttf\", \"/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf\",
+		\"/usr/share/fonts/noto/NotoSans-Regular.ttf\", \"/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf\"};
+#else
+	static const char *fonts[] = {NULL};
+#endif
+
+	for (size_t i = 0; i < sizeof(fonts) / sizeof(fonts[0]); i++)
+	{
+		FILE *file = fonts[i] ? fopen(fonts[i], \"rb\") : NULL;
+
+		if (file)
+		{
+			fclose(file);
+			return fonts[i];
+		}
+	}
+
+	return NULL;
+}
+
+/* Worker: libass, with the fonts the media carries */
+static void open_ass(HxFFmpegPlayer *player)
+{
+	ASS_Library *library = ass_library_init();
+
+	if (!library)
+		return;
+
+	ass_set_message_cb(library, ass_message, NULL);
+	ass_set_extract_fonts(library, 0);
+
+	for (unsigned i = 0; i < player->format->nb_streams; i++)
+	{
+		const AVStream *stream = player->format->streams[i];
+		const AVCodecParameters *parameters = stream->codecpar;
+
+		if (parameters->codec_type != AVMEDIA_TYPE_ATTACHMENT || !parameters->extradata || parameters->extradata_size <= 0)
+			continue;
+
+		const AVDictionaryEntry *mime = av_dict_get(stream->metadata, \"mimetype\", NULL, 0);
+		const int font = parameters->codec_id == AV_CODEC_ID_TTF || parameters->codec_id == AV_CODEC_ID_OTF
+			|| (mime && (av_stristr(mime->value, \"font\") || av_stristr(mime->value, \"truetype\") || av_stristr(mime->value, \"opentype\")));
+
+		if (font)
+		{
+			const AVDictionaryEntry *name = av_dict_get(stream->metadata, \"filename\", NULL, 0);
+			ass_add_font(library, name ? name->value : \"attachment\", (const char *)parameters->extradata, parameters->extradata_size);
+		}
+	}
+
+	ASS_Renderer *renderer = ass_renderer_init(library);
+
+	if (!renderer)
+	{
+		ass_library_done(library);
+		return;
+	}
+
+	ass_set_fonts(renderer, default_font(player), NULL, ASS_FONTPROVIDER_AUTODETECT, NULL, 1);
+
+	pthread_mutex_lock(&player->ass_lock);
+	player->ass_library = library;
+	player->ass_renderer = renderer;
+	player->ass_width = 0;
+	player->ass_height = 0;
+	pthread_mutex_unlock(&player->ass_lock);
+}
+
+static void close_ass(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->ass_lock);
+
+	if (player->ass_track)
+		ass_free_track(player->ass_track);
+
+	if (player->ass_renderer)
+		ass_renderer_done(player->ass_renderer);
+
+	if (player->ass_library)
+		ass_library_done(player->ass_library);
+
+	player->ass_track = NULL;
+	player->ass_renderer = NULL;
+	player->ass_library = NULL;
+	player->ass_images = NULL;
+	pthread_mutex_unlock(&player->ass_lock);
+}
+
+/* Events from before a seek or a loop come again with the same read order, which libass would take as repeats */
+static void flush_ass(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->ass_lock);
+
+	if (player->ass_track)
+		ass_flush_events(player->ass_track);
+
+	pthread_mutex_unlock(&player->ass_lock);
 }
 
 static void clear_cues(HxFFmpegPlayer *player)
@@ -1142,6 +1281,22 @@ static int open_subtitles(HxFFmpegPlayer *player)
 
 	if (result < 0 || (result = avcodec_open2(player->subtitle_codec, codec, NULL)) < 0)
 		return result;
+
+	/* Text subtitles: FFmpeg's decoders give them as ASS, which libass draws */
+	const AVCodecDescriptor *descriptor = avcodec_descriptor_get(stream->codecpar->codec_id);
+
+	if (descriptor && (descriptor->props & AV_CODEC_PROP_TEXT_SUB))
+	{
+		pthread_mutex_lock(&player->ass_lock);
+
+		if (player->ass_library && (player->ass_track = ass_new_track(player->ass_library)))
+		{
+			if (player->subtitle_codec->subtitle_header && player->subtitle_codec->subtitle_header_size > 0)
+				ass_process_codec_private(player->ass_track, (char *)player->subtitle_codec->subtitle_header, player->subtitle_codec->subtitle_header_size);
+		}
+
+		pthread_mutex_unlock(&player->ass_lock);
+	}
 
 	return 0;
 }
@@ -1282,7 +1437,16 @@ static void decode_subtitle(HxFFmpegPlayer *player, AVPacket *packet, int64_t pt
 		char *text = NULL;
 
 		if (rect->type == SUBTITLE_ASS && rect->ass)
+		{
 			text = ass_to_text(rect->ass);
+
+			pthread_mutex_lock(&player->ass_lock);
+
+			if (player->ass_track)
+				ass_process_chunk(player->ass_track, rect->ass, (int)strlen(rect->ass), start / 1000, (end - start) / 1000);
+
+			pthread_mutex_unlock(&player->ass_lock);
+		}
 		else if (rect->type == SUBTITLE_TEXT && rect->text)
 			text = av_strdup(rect->text);
 
@@ -1483,6 +1647,9 @@ static int open_input(HxFFmpegPlayer *player)
 		player->audio_track = -1;
 	}
 
+	if (player->subtitle_stream_count > 0)
+		open_ass(player);
+
 	if (player->subtitle_track >= 0 && open_subtitles(player) < 0)
 		player->subtitle_track = -1;
 
@@ -1533,6 +1700,8 @@ static void handle_seek(HxFFmpegPlayer *player)
 
 	if (player->subtitle_codec)
 		avcodec_flush_buffers(player->subtitle_codec);
+
+	flush_ass(player);
 
 	pthread_mutex_lock(&player->lock);
 }
@@ -1616,6 +1785,11 @@ static void read_one(HxFFmpegPlayer *player, AVPacket *packet)
 			player->loop_offset = player->last_end > 0 ? player->last_end : (player->length > 0 ? player->length * 1000 : 0);
 			pthread_mutex_unlock(&player->lock);
 			avformat_seek_file(player->format, -1, INT64_MIN, 0, 0, 0);
+
+			if (player->subtitle_codec)
+				avcodec_flush_buffers(player->subtitle_codec);
+
+			flush_ass(player);
 			pthread_mutex_lock(&player->lock);
 		}
 		else
@@ -1901,6 +2075,7 @@ HxFFmpegPlayer *hxffmpeg_player_create(void)
 		return NULL;
 
 	pthread_mutex_init(&player->lock, NULL);
+	pthread_mutex_init(&player->ass_lock, NULL);
 	pthread_cond_init(&player->cond, NULL);
 	player->video_stream = -1;
 	player->audio_track = -1;
@@ -1952,6 +2127,7 @@ static void close_media(HxFFmpegPlayer *player)
 
 	close_audio(player);
 	close_subtitles(player);
+	close_ass(player);
 
 	if (player->format)
 	{
@@ -2063,6 +2239,7 @@ void hxffmpeg_player_destroy(HxFFmpegPlayer *player)
 
 	close_media(player);
 	pthread_cond_destroy(&player->cond);
+	pthread_mutex_destroy(&player->ass_lock);
 	pthread_mutex_destroy(&player->lock);
 	av_free(player->web_pixels);
 	av_free(player);
@@ -2086,6 +2263,11 @@ void hxffmpeg_player_set_audio_language(HxFFmpegPlayer *player, const char *lang
 void hxffmpeg_player_set_subtitle_language(HxFFmpegPlayer *player, const char *language)
 {
 	av_strlcpy(player->subtitle_language, language ? language : \"\", sizeof(player->subtitle_language));
+}
+
+void hxffmpeg_player_set_subtitle_font(HxFFmpegPlayer *player, const char *path)
+{
+	av_strlcpy(player->subtitle_font, path ? path : \"\", sizeof(player->subtitle_font));
 }
 
 /* Sources */
@@ -2539,6 +2721,69 @@ static void update_subtitle(HxFFmpegPlayer *player, int64_t clock)
 	player->cue_count = kept;
 }
 
+/* Draws the subtitles due at clock; 1 when they look different from before */
+static int render_ass(HxFFmpegPlayer *player, int64_t clock)
+{
+	int changed = 0;
+
+	pthread_mutex_lock(&player->ass_lock);
+
+	if (player->ass_renderer && player->ass_track && player->width > 0 && player->height > 0)
+	{
+		if (player->ass_width != player->width || player->ass_height != player->height)
+		{
+			ass_set_frame_size(player->ass_renderer, player->width, player->height);
+			ass_set_storage_size(player->ass_renderer, player->width, player->height);
+			player->ass_width = player->width;
+			player->ass_height = player->height;
+		}
+
+		player->ass_images = ass_render_frame(player->ass_renderer, player->ass_track, clock / 1000, &changed);
+	}
+	else if (player->ass_images)
+	{
+		player->ass_images = NULL;
+		changed = 1;
+	}
+
+	pthread_mutex_unlock(&player->ass_lock);
+	return changed != 0;
+}
+
+/* The subtitles over an RGBA frame */
+static void blend_ass(HxFFmpegPlayer *player, uint8_t *pixels, int width, int height)
+{
+	for (const ASS_Image *image = player->ass_images; image; image = image->next)
+	{
+		const unsigned opacity = 255 - (image->color & 0xFF);
+		const unsigned red = image->color >> 24, green = (image->color >> 16) & 0xFF, blue = (image->color >> 8) & 0xFF;
+		const int w = image->dst_x + image->w <= width ? image->w : width - image->dst_x;
+		const int h = image->dst_y + image->h <= height ? image->h : height - image->dst_y;
+
+		if (opacity == 0 || image->dst_x < 0 || image->dst_y < 0)
+			continue;
+
+		for (int y = 0; y < h; y++)
+		{
+			const uint8_t *source = image->bitmap + (size_t)y * image->stride;
+			uint8_t *target = pixels + ((size_t)(image->dst_y + y) * width + image->dst_x) * 4;
+
+			for (int x = 0; x < w; x++, target += 4)
+			{
+				const unsigned k = (source[x] * opacity + 127) / 255;
+
+				if (k == 0)
+					continue;
+
+				target[0] = (uint8_t)((red * k + target[0] * (255 - k) + 127) / 255);
+				target[1] = (uint8_t)((green * k + target[1] * (255 - k) + 127) / 255);
+				target[2] = (uint8_t)((blue * k + target[2] * (255 - k) + 127) / 255);
+				target[3] = (uint8_t)(k + (target[3] * (255 - k) + 127) / 255);
+			}
+		}
+	}
+}
+
 static void choose_backend(HxFFmpegPlayer *player)
 {
 	const uintptr_t key = (uintptr_t)player;
@@ -2901,6 +3146,9 @@ int hxffmpeg_player_update(HxFFmpegPlayer *player)
 			changed = select_slot(player, clock);
 
 		update_subtitle(player, clock);
+
+		if (render_ass(player, clock))
+			player->frame_changed = 1;
 	}
 
 	/* The end: nothing left to read, decode or show */
@@ -2955,7 +3203,8 @@ int hxffmpeg_player_upload(HxFFmpegPlayer *player, int renderer, double texture)
 	const int changed = player->frame_changed;
 	pthread_mutex_unlock(&player->lock);
 
-	if (backend == HXFFMPEG_BACKEND_SOFTWARE)
+	/* Subtitles are drawn over the frame on the CPU */
+	if (backend == HXFFMPEG_BACKEND_SOFTWARE || player->ass_images)
 		return -1;
 
 	if (!changed)
@@ -2974,7 +3223,7 @@ int hxffmpeg_player_upload(HxFFmpegPlayer *player, int renderer, double texture)
 	return result;
 }
 
-const uint8_t *hxffmpeg_player_get_frame_pixels(HxFFmpegPlayer *player)
+static const uint8_t *get_frame_pixels(HxFFmpegPlayer *player)
 {
 	pthread_mutex_lock(&player->lock);
 	const int backend = player->backend;
@@ -2999,6 +3248,19 @@ const uint8_t *hxffmpeg_player_get_frame_pixels(HxFFmpegPlayer *player)
 		return NULL;
 
 	return player->web_pixels;
+}
+
+int hxffmpeg_player_copy_frame(HxFFmpegPlayer *player, uint8_t *pixels, int size)
+{
+	const uint8_t *source = get_frame_pixels(player);
+	const int needed = player->width * player->height * 4;
+
+	if (!source || size < needed)
+		return 0;
+
+	memcpy(pixels, source, (size_t)needed);
+	blend_ass(player, pixels, player->width, player->height);
+	return 1;
 }
 
 int hxffmpeg_player_read_audio(HxFFmpegPlayer *player, int16_t *out, int max_frames)
@@ -3153,6 +3415,16 @@ class Player
 			Native.setSubtitleLanguage(handle, language);
 	}
 
+	/**
+	 * The font file subtitles fall back on when the media brings none for a style and the system has no font for it.
+	 * Set it before opening a media.
+	 */
+	public function setSubtitleFont(path:String):Void
+	{
+		if (handle != null)
+			Native.setSubtitleFont(handle, path);
+	}
+
 	/** Opens a file. Returns `false` when it can not be read. */
 	public function openFile(path:String):Bool
 	{
@@ -3292,7 +3564,7 @@ class Player
 	 * @param renderer What the texture belongs to.
 	 * @param texture The texture's handle, as `bgfx.getInternalTexture` gives it.
 	 * @return `1` when copied, `2` when an earlier frame was copied while this one is still being prepared, `0` when there was
-	 *         nothing new to copy, `-1` when the frame can only be read with `copyFrame`.
+	 *         nothing new to copy, `-1` when the frame can only be read with `copyFrame` (as while subtitles are on screen).
 	 */
 	public function upload(renderer:Renderer, texture:Float):Int
 	{
@@ -3300,7 +3572,7 @@ class Player
 	}
 
 	/**
-	 * Copies the frame to show, as RGBA, when FFmpeg decoded it.
+	 * Copies the frame to show as RGBA, with the subtitles drawn over it.
 	 *
 	 * @param pixels At least `videoWidth * videoHeight * 4` bytes.
 	 * @return `false` when there is no such frame.
@@ -3310,14 +3582,7 @@ class Player
 		if (handle == null || pixels.length < videoWidth * videoHeight * 4)
 			return false;
 
-		final source:cpp.RawConstPointer<cpp.UInt8> = Native.getFramePixels(handle);
-
-		if (source == null)
-			return false;
-
-		cpp.Stdlib.nativeMemcpy(cast cpp.NativeArray.address(pixels.getData(), 0).raw, cast source, videoWidth * videoHeight * 4);
-
-		return true;
+		return Native.copyFrame(handle, cast cpp.NativeArray.address(pixels.getData(), 0).raw, pixels.length) != 0;
 	}
 
 	/**
@@ -3536,6 +3801,9 @@ private extern class Native
 	@:native('hxffmpeg_player_set_subtitle_language')
 	static function setSubtitleLanguage(player:cpp.Star<NativePlayer>, language:cpp.ConstCharStar):Void;
 
+	@:native('hxffmpeg_player_set_subtitle_font')
+	static function setSubtitleFont(player:cpp.Star<NativePlayer>, path:cpp.ConstCharStar):Void;
+
 	@:native('hxffmpeg_player_open_file')
 	static function openFile(player:cpp.Star<NativePlayer>, path:cpp.ConstCharStar):Int;
 
@@ -3632,8 +3900,8 @@ private extern class Native
 	@:native('hxffmpeg_player_upload')
 	static function upload(player:cpp.Star<NativePlayer>, renderer:Renderer, texture:Float):Int;
 
-	@:native('hxffmpeg_player_get_frame_pixels')
-	static function getFramePixels(player:cpp.Star<NativePlayer>):cpp.RawConstPointer<cpp.UInt8>;
+	@:native('hxffmpeg_player_copy_frame')
+	static function copyFrame(player:cpp.Star<NativePlayer>, pixels:cpp.RawPointer<cpp.UInt8>, size:Int):Int;
 
 	@:native('hxffmpeg_player_read_audio')
 	static function readAudio(player:cpp.Star<NativePlayer>, out:cpp.RawPointer<cpp.Int16>, maxFrames:Int):Int;

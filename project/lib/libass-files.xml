@@ -1,0 +1,196 @@
+<xml>
+
+	<!-- libass and what it needs (FriBidi, FreeType, HarfBuzz), under names of their own: hxffmpeg_rename.h -->
+
+	<set name="HXFFMPEG_LIBASS_NASM" value="1" if="HXFFMPEG_NASM windows || HXFFMPEG_NASM HXFFMPEG_X86_64" />
+
+	<files id="hxffmpeg-fribidi" c_standard="11">
+
+		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/fribidi/config.h" />
+
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" unless="isMsvc" />
+		<compilerflag value="/FI${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/fribidi" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/fribidi/lib" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-DFRIBIDI_LIB_STATIC" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
+
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-arabic.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-bidi-types.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-bidi.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-brackets.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-char-sets-cap-rtl.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-char-sets-cp1255.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-char-sets-cp1256.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-char-sets-iso8859-6.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-char-sets-iso8859-8.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-char-sets-utf8.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-char-sets.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-deprecated.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-joining-types.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-joining.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-mirroring.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-run.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi-shape.c" />
+		<file name="${HXFFMPEG_LIB}/fribidi/lib/fribidi.c" />
+
+	</files>
+
+	<files id="hxffmpeg-freetype" c_standard="11">
+
+		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/freetype/freetype/config/ftoption.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/freetype/freetype/config/ftmodule.h" />
+
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" unless="isMsvc" />
+		<compilerflag value="/FI${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/freetype" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/freetype/include" />
+		<compilerflag value="-DFT2_BUILD_LIBRARY" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
+
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftsystem.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftinit.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftdebug.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftbase.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftbbox.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftbitmap.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftglyph.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftsynth.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/fttype1.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftmm.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/truetype/truetype.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/type1/type1.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/cff/cff.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/cid/type1cid.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/psaux/psaux.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/pshinter/pshinter.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/psnames/psnames.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/sfnt/sfnt.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/autofit/autofit.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/smooth/smooth.c" />
+
+	</files>
+
+	<files id="hxffmpeg-harfbuzz">
+
+		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
+
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" unless="isMsvc" />
+		<compilerflag value="/FI${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/harfbuzz/src" />
+		<compilerflag value="-DHAVE_PTHREAD" unless="windows" />
+
+		<file name="${HXFFMPEG_LIB}/custom/harfbuzz/harfbuzz.cc" />
+
+	</files>
+
+	<files id="hxffmpeg-libass" c_standard="11">
+
+		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/libass/config.h" />
+
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" unless="isMsvc" />
+		<compilerflag value="/FI${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libass" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/freetype" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/freetype/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/fribidi" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/fribidi/lib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/harfbuzz/src" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-DFRIBIDI_LIB_STATIC" />
+		<compilerflag value="-DHXFFMPEG_NO_NASM" unless="HXFFMPEG_LIBASS_NASM" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+
+		<section unless="isMsvc">
+			<compilerflag value="-std=c11" unlessApi="500" />
+			<compilerflag value="-D_GNU_SOURCE" />
+			<compilerflag value="-D_XPLATFORM_SOURCE" />
+			<compilerflag value="-fno-math-errno" />
+		</section>
+
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_arabic_charmap.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_bitmap.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_bitmap_engine.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_blur.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_cache.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_drawing.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_filesystem.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_font.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_fontselect.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_library.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_outline.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_parse.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_rasterizer.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_render.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_render_api.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_shaper.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_string.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_strtod.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/c/c_be_blur.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/c/c_blend_bitmaps.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/c/c_blur.c" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/c/c_rasterizer.c" />
+
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_coretext.c" if="macos || ios" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/ass_directwrite.c" if="windows" />
+
+		<section if="HXCPP_ARM64" unless="windows">
+			<compilerflag value="-DPRIVATE_PREFIX=hxffmpeg_ass_" />
+			<compilerflag value="-DPREFIX" if="macos || ios" />
+
+			<file name="${HXFFMPEG_LIB}/libass/libass/aarch64/asm.S" />
+			<file name="${HXFFMPEG_LIB}/libass/libass/aarch64/be_blur.S" />
+			<file name="${HXFFMPEG_LIB}/libass/libass/aarch64/blend_bitmaps.S" />
+			<file name="${HXFFMPEG_LIB}/libass/libass/aarch64/blur.S" />
+			<file name="${HXFFMPEG_LIB}/libass/libass/aarch64/rasterizer.S" />
+		</section>
+
+	</files>
+
+	<!-- Not on 32-bit x86 ELF yet: libass's x86inc leaves its constants position-dependent there -->
+	<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_LIBASS_NASM">
+
+		<cache value="true" asLibrary="true" />
+		<assembler name="nasm" />
+
+		<compilerflag value="-f" />
+		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
+		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="macho64" if="macos || iphonesim" />
+		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
+		<compilerflag value="-DARCH_X86_64=1" if="HXFFMPEG_X86_64" />
+		<compilerflag value="-DARCH_X86_64=0" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DPIC=1" />
+		<compilerflag value="-Dprivate_prefix=hxffmpeg_ass" />
+		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
+		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DSTACK_ALIGNMENT=16" unless="windows" />
+		<compilerflag value="-DFORCE_VEX_ENCODING=1" unless="HXCPP_NO_ARCH_LEVEL || iphonesim" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass/" />
+
+		<file name="${HXFFMPEG_LIB}/libass/libass/x86/be_blur.asm" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/x86/blend_bitmaps.asm" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/x86/blur.asm" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/x86/cpuid.asm" />
+		<file name="${HXFFMPEG_LIB}/libass/libass/x86/rasterizer.asm" />
+
+	</files>
+
+</xml>

@@ -31,3 +31,11 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **zlib** is made available under the **zlib License**. Check [zlib's license](https://github.com/madler/zlib/blob/99623ef7097352da7993ba614161fd6a311e046e/LICENSE) for more information.
 
 **dav1d** is made available under the **BSD 2-Clause License**. Check [dav1d's license](https://code.videolan.org/videolan/dav1d/-/blob/6c7bee685677fd997a431302be4fea8ea4017606/COPYING) for more information.
+
+**libass** is made available under the **ISC License**. Check [libass's license](https://github.com/libass/libass/blob/4a05d8127f525943ebf45fdc6497c9e665947f0d/COPYING) for more information.
+
+**FreeType** is made available under the **FreeType License**. Check [FreeType's license](https://github.com/freetype/freetype/blob/37515cf56ba3349656049edbed89ffc6f6466f2d/LICENSE.TXT) for more information.
+
+**HarfBuzz** is made available under the **Old MIT License**. Check [HarfBuzz's license](https://github.com/harfbuzz/harfbuzz/blob/ed51d202cfd0c29372d3ee056eb0dc715688a410/COPYING) for more information.
+
+**FriBidi** is made available under the **LGPL version 2.1 or later**. Check [FriBidi's license](https://github.com/fribidi/fribidi/blob/15393e4937aa95bcf865d92143735746aeb654fa/COPYING) for more information.

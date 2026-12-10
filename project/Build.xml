@@ -16,10 +16,13 @@
 	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
 	<include name="${HXFFMPEG_LIB}/dav1d-files.xml" />
+	<include name="${HXFFMPEG_LIB}/libass-files.xml" />
 
 	<files id="haxe">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
 	</files>
 
 	<target id="haxe">
@@ -29,6 +32,12 @@
 		<files id="hxffmpeg-dav1d-8bpc" />
 		<files id="hxffmpeg-dav1d-16bpc" />
 		<files id="hxffmpeg-dav1d-nasm" if="HXFFMPEG_NASM" />
+		<!-- Linked in this order: libass needs the rest -->
+		<files id="hxffmpeg-libass" />
+		<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_LIBASS_NASM" />
+		<files id="hxffmpeg-harfbuzz" />
+		<files id="hxffmpeg-freetype" />
+		<files id="hxffmpeg-fribidi" />
 
 		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
 
@@ -58,6 +67,7 @@
 			<lib name="shell32.lib" />
 			<lib name="psapi.lib" />
 			<lib name="advapi32.lib" />
+			<lib name="gdi32.lib" />
 		</section>
 
 		<section if="mingw">
@@ -71,6 +81,7 @@
 			<lib name="-lshell32" />
 			<lib name="-lpsapi" />
 			<lib name="-ladvapi32" />
+			<lib name="-lgdi32" />
 		</section>
 
 		<section if="macos">
@@ -79,6 +90,7 @@
 			<flag name="-framework" value="Security" />
 			<flag name="-framework" value="CoreVideo" />
 			<flag name="-framework" value="CoreMedia" />
+			<flag name="-framework" value="CoreText" />
 		</section>
 	</target>
 </xml>

@@ -10,3 +10,19 @@
 	path = project/lib/dav1d
 	url = https://code.videolan.org/videolan/dav1d
 	shallow = true
+[submodule "project/lib/libass"]
+	path = project/lib/libass
+	url = https://github.com/libass/libass
+	shallow = true
+[submodule "project/lib/freetype"]
+	path = project/lib/freetype
+	url = https://github.com/freetype/freetype
+	shallow = true
+[submodule "project/lib/harfbuzz"]
+	path = project/lib/harfbuzz
+	url = https://github.com/harfbuzz/harfbuzz
+	shallow = true
+[submodule "project/lib/fribidi"]
+	path = project/lib/fribidi
+	url = https://github.com/fribidi/fribidi
+	shallow = true
