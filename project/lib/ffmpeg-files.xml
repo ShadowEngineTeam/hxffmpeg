@@ -37,6 +37,7 @@
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="-DHXFFMPEG_NO_X86_INLINE" if="HXFFMPEG_X86_32 debug" unless="isMsvc" />
 		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
+		<compilerflag value="-marm" if="HXCPP_ARMV7" unless="isMsvc" />
 
 		<section if="windows">
 			<compilerflag value="-DWIN32_LEAN_AND_MEAN" />
