@@ -535,7 +535,8 @@ class Video extends Bitmap
 				case 1:
 					__setRenderDirty();
 				case 3:
-					if (texture.drawPlanes(player.hardwarePlane(0), player.hardwarePlane(1), player.hardwareLayout()))
+					if (texture.drawPlanes(player.hardwarePlane(0), player.hardwarePlane(1), player.hardwareLayout(), player.hardwareScale(0),
+						player.hardwareScale(1)))
 						__setRenderDirty();
 					else
 						player.setZeroCopy(false);

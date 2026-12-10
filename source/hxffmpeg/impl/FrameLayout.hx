@@ -24,4 +24,7 @@ enum abstract FrameLayout(Int) from Int to Int
 
 	/** The planes are rectangle textures (`GL_TEXTURE_RECTANGLE`), sampled in pixels. */
 	var RECT = 128;
+
+	/** One external texture (`GL_TEXTURE_EXTERNAL_OES`) that the GL samples as RGB; no chroma plane. */
+	var EXTERNAL = 256;
 }

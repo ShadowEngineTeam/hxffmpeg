@@ -175,14 +175,16 @@ class Texture extends TextureBase
 	 * @param luma The GL name of the Y plane's texture.
 	 * @param chroma The GL name of the UV plane's texture.
 	 * @param layout The frame's `FrameLayout` flags.
+	 * @param scaleX The share of the planes' width that is picture.
+	 * @param scaleY The share of the planes' height that is picture.
 	 * @return `false` when the GL can not draw into the texture.
 	 */
-	public function drawPlanes(luma:Int, chroma:Int, layout:Int):Bool
+	public function drawPlanes(luma:Int, chroma:Int, layout:Int, scaleX:Float = 1, scaleY:Float = 1):Bool
 	{
 		if (__planes == null)
 			__planes = Planes.create(__context.gl, __width, __height);
 
-		return __planes?.drawTextures(GLObject.fromInt(TEXTURE, luma), GLObject.fromInt(TEXTURE, chroma), layout, __textureID) ?? false;
+		return __planes?.drawTextures(GLObject.fromInt(TEXTURE, luma), GLObject.fromInt(TEXTURE, chroma), layout, scaleX, scaleY, __textureID) ?? false;
 	}
 
 	public override function dispose():Void
@@ -201,17 +203,14 @@ class Texture extends TextureBase
 @:access(openfl.display3D.Context3D)
 private class Planes
 {
-	private static inline final TEXTURE_RECTANGLE:Int = 0x84F5;
-
 	private final gl:WebGLRenderContext;
 	private final width:Int;
 	private final height:Int;
 	private final chromaWidth:Int;
 	private final chromaHeight:Int;
 	private final pass:Pass;
-	/** For rectangle textures, made when first needed. */
-	private var rectPass:Null<Pass>;
-	private var rectFailed:Bool = false;
+	/** For rectangle and external textures, made when first needed. */
+	private final otherPasses:Map<Int, Null<Pass>> = [];
 	private final buffer:GLBuffer;
 	private final framebuffer:GLFramebuffer;
 	private final lumaTexture:GLTexture;
@@ -224,7 +223,7 @@ private class Planes
 	public static function create(gl:WebGLRenderContext, width:Int, height:Int):Null<Planes>
 	{
 		final attribute:Int = gl.getParameter(gl.MAX_VERTEX_ATTRIBS) - 1;
-		final pass:Null<Pass> = Pass.create(gl, attribute, false);
+		final pass:Null<Pass> = Pass.create(gl, attribute, PassKind.PLANES_2D);
 		return pass != null ? new Planes(gl, width, height, pass, attribute) : null;
 	}
 
@@ -238,7 +237,7 @@ private class Planes
 		chromaWidth = (width + 1) >> 1;
 		chromaHeight = (height + 1) >> 1;
 
-		final saved:SavedState = new SavedState(gl, attribute, false);
+		final saved:SavedState = new SavedState(gl, attribute, gl.TEXTURE_2D);
 
 		buffer = gl.createBuffer();
 		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -275,7 +274,7 @@ private class Planes
 		if (data.length < lumaSize + chromaSize || gl.getVertexAttrib(attribute, gl.VERTEX_ATTRIB_ARRAY_ENABLED) != 0)
 			return false;
 
-		final saved:SavedState = new SavedState(gl, attribute, false);
+		final saved:SavedState = new SavedState(gl, attribute, gl.TEXTURE_2D);
 
 		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 		gl.activeTexture(gl.TEXTURE0);
@@ -285,35 +284,37 @@ private class Planes
 		gl.bindTexture(gl.TEXTURE_2D, lumaTexture);
 		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.LUMINANCE, gl.UNSIGNED_BYTE, data.subarray(0, lumaSize));
 
-		final drawn:Bool = draw(pass, gl.TEXTURE_2D, lumaTexture, chromaTexture, layout, texture);
+		final drawn:Bool = draw(pass, gl.TEXTURE_2D, lumaTexture, chromaTexture, layout, 1, 1, texture);
 		saved.restore(gl);
 		return drawn;
 	}
 
-	/** Draws planes already in GL textures. `false` when the GL can not draw into `texture`. */
-	public function drawTextures(luma:GLTexture, chroma:GLTexture, layout:Int, texture:GLTexture):Bool
+	/**
+	 * Draws planes already in GL textures, `scaleX` and `scaleY` of which are picture.
+	 * `false` when the GL can not draw into `texture`.
+	 */
+	public function drawTextures(luma:GLTexture, chroma:GLTexture, layout:Int, scaleX:Float, scaleY:Float, texture:GLTexture):Bool
 	{
-		final rect:Bool = (layout & FrameLayout.RECT) != 0;
+		final kind:PassKind = (layout & FrameLayout.EXTERNAL) != 0 ? EXTERNAL : (layout & FrameLayout.RECT) != 0 ? PLANES_RECT : PLANES_2D;
 
-		if (rect && rectPass == null && !rectFailed)
-		{
-			rectPass = Pass.create(gl, attribute, true);
-			rectFailed = rectPass == null;
-		}
+		if (kind != PLANES_2D && !otherPasses.exists(kind))
+			otherPasses.set(kind, Pass.create(gl, attribute, kind));
 
-		final chosen:Null<Pass> = rect ? rectPass : pass;
+		final chosen:Null<Pass> = kind == PLANES_2D ? pass : otherPasses.get(kind);
 
 		if (chosen == null || gl.getVertexAttrib(attribute, gl.VERTEX_ATTRIB_ARRAY_ENABLED) != 0)
 			return false;
 
-		final saved:SavedState = new SavedState(gl, attribute, rect);
-		final drawn:Bool = draw(chosen, rect ? TEXTURE_RECTANGLE : gl.TEXTURE_2D, luma, chroma, layout, texture);
+		final planeTarget:Int = kind.target();
+		final saved:SavedState = new SavedState(gl, attribute, planeTarget);
+		final drawn:Bool = draw(chosen, planeTarget, luma, chroma, layout, scaleX, scaleY, texture);
 		saved.restore(gl);
 		return drawn;
 	}
 
 	/** With the state saved by the caller. */
-	private function draw(pass:Pass, planeTarget:Int, luma:GLTexture, chroma:GLTexture, layout:Int, texture:GLTexture):Bool
+	private function draw(pass:Pass, planeTarget:Int, luma:GLTexture, chroma:GLTexture, layout:Int, scaleX:Float, scaleY:Float,
+			texture:GLTexture):Bool
 	{
 		gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
 
@@ -331,7 +332,7 @@ private class Planes
 		gl.activeTexture(gl.TEXTURE0);
 		gl.bindTexture(planeTarget, luma);
 
-		pass.use(gl, layout, width, height);
+		pass.use(gl, layout, width, height, scaleX, scaleY);
 
 		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
 		gl.enableVertexAttribArray(attribute);
@@ -352,7 +353,9 @@ private class Planes
 	public function dispose():Void
 	{
 		pass.dispose(gl);
-		rectPass?.dispose(gl);
+
+		for (other in otherPasses)
+			other?.dispose(gl);
 		gl.deleteBuffer(buffer);
 		gl.deleteFramebuffer(framebuffer);
 		gl.deleteTexture(lumaTexture);
@@ -360,7 +363,30 @@ private class Planes
 	}
 }
 
-/** The NV12 to RGBA program, for 2D or rectangle textures. */
+/** What a pass samples. */
+private enum abstract PassKind(Int) to Int
+{
+	/** NV12 planes in 2D textures. */
+	var PLANES_2D = 0;
+
+	/** NV12 planes in rectangle textures, as on macOS. */
+	var PLANES_RECT = 1;
+
+	/** One external texture the GL turns into RGB, as on Android. */
+	var EXTERNAL = 2;
+
+	public inline function target():Int
+	{
+		return switch (cast this : PassKind)
+		{
+			case PLANES_RECT: 0x84F5;
+			case EXTERNAL: 0x8D65;
+			default: 0x0DE1;
+		}
+	}
+}
+
+/** The program that draws a frame's textures as RGBA. */
 private class Pass
 {
 	private static final VERTEX:String = "attribute vec2 aPosition;
@@ -369,6 +395,16 @@ void main()
 {
 	vTexCoord = aPosition * 0.5 + 0.5;
 	gl_Position = vec4(aPosition, 0.0, 1.0);
+}";
+
+	private static final EXTERNAL_FRAGMENT:String = "#extension GL_OES_EGL_image_external : require
+precision mediump float;
+varying vec2 vTexCoord;
+uniform samplerExternalOES uY;
+uniform vec2 uScale;
+void main()
+{
+	gl_FragColor = vec4(texture2D(uY, vTexCoord * uScale).rgb, 1.0);
 }";
 
 	private static final SAMPLERS_2D:String = "uniform sampler2D uY;
@@ -395,10 +431,12 @@ varying vec2 vTexCoord;
 uniform vec3 uRange;
 uniform vec4 uMatrix;
 uniform float uChromaRG;
+uniform vec2 uScale;
 void main()
 {
-	float y = (LUMA(vTexCoord).r - uRange.x) * uRange.y;
-	vec4 uv = CHROMA(vTexCoord);
+	vec2 p = vTexCoord * uScale;
+	float y = (LUMA(p).r - uRange.x) * uRange.y;
+	vec4 uv = CHROMA(p);
 	vec2 c = (mix(uv.ra, uv.rg, uChromaRG) - 128.0 / 255.0) * uRange.z;
 	gl_FragColor = vec4(y + uMatrix.x * c.y, y - uMatrix.y * c.x - uMatrix.z * c.y, y + uMatrix.w * c.x, 1.0);
 }";
@@ -408,11 +446,17 @@ void main()
 	private final matrixLocation:GLUniformLocation;
 	private final chromaLocation:GLUniformLocation;
 	private final sizeLocation:GLUniformLocation;
+	private final scaleLocation:GLUniformLocation;
 
 	/** `null` when the shaders do not build. */
-	public static function create(gl:WebGLRenderContext, attribute:Int, rect:Bool):Null<Pass>
+	public static function create(gl:WebGLRenderContext, attribute:Int, kind:PassKind):Null<Pass>
 	{
-		final fragmentSource:String = rect ? "#extension GL_ARB_texture_rectangle : enable\n" + SAMPLERS_RECT + FRAGMENT : SAMPLERS_2D + FRAGMENT;
+		final fragmentSource:String = switch (kind)
+		{
+			case PLANES_RECT: "#extension GL_ARB_texture_rectangle : enable\n" + SAMPLERS_RECT + FRAGMENT;
+			case EXTERNAL: EXTERNAL_FRAGMENT;
+			default: SAMPLERS_2D + FRAGMENT;
+		}
 		final vertex:Null<GLShader> = compile(gl, gl.VERTEX_SHADER, VERTEX);
 		final fragment:Null<GLShader> = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
 
@@ -471,12 +515,14 @@ void main()
 		matrixLocation = gl.getUniformLocation(program, "uMatrix");
 		chromaLocation = gl.getUniformLocation(program, "uChromaRG");
 		sizeLocation = gl.getUniformLocation(program, "uSize");
+		scaleLocation = gl.getUniformLocation(program, "uScale");
 		gl.useProgram(previous);
 	}
 
-	public function use(gl:WebGLRenderContext, layout:Int, width:Int, height:Int):Void
+	public function use(gl:WebGLRenderContext, layout:Int, width:Int, height:Int, scaleX:Float, scaleY:Float):Void
 	{
 		gl.useProgram(program);
+		gl.uniform2f(scaleLocation, scaleX, scaleY);
 		gl.uniform1f(chromaLocation, (layout & FrameLayout.CHROMA_RG) != 0 ? 1 : 0);
 		gl.uniform2f(sizeLocation, width, height);
 
@@ -509,21 +555,21 @@ private class SavedState
 	private final activeTexture:Int;
 	private final texture0:GLTexture;
 	private final texture1:GLTexture;
-	private final rect:Bool;
-	private final rect0:GLTexture;
-	private final rect1:GLTexture;
+	/** Where the planes are bound, when not TEXTURE_2D, and what was bound there */
+	private final planeTarget:Int;
+	private final plane0:GLTexture;
+	private final plane1:GLTexture;
 	private final viewport:Int32Array;
 	private final colorMask:Array<Bool>;
 	private final capabilities:Array<Bool>;
 	private final unpackAlignment:Int;
 
-	private static inline final TEXTURE_RECTANGLE:Int = 0x84F5;
-	private static inline final TEXTURE_BINDING_RECTANGLE:Int = 0x84F6;
-
-	public function new(gl:WebGLRenderContext, attribute:Int, rect:Bool):Void
+	public function new(gl:WebGLRenderContext, attribute:Int, planeTarget:Int):Void
 	{
 		this.attribute = attribute;
-		this.rect = rect;
+		this.planeTarget = planeTarget;
+		final other:Bool = planeTarget != gl.TEXTURE_2D;
+		final binding:Int = planeTarget == 0x84F5 ? 0x84F6 : 0x8D67;
 		framebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING);
 		program = gl.getParameter(gl.CURRENT_PROGRAM);
 		arrayBuffer = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
@@ -531,14 +577,14 @@ private class SavedState
 		gl.activeTexture(gl.TEXTURE1);
 		texture1 = gl.getParameter(gl.TEXTURE_BINDING_2D);
 
-		final rectBound1:Int = rect ? gl.getParameter(TEXTURE_BINDING_RECTANGLE) : 0;
-		rect1 = rectBound1;
+		final planeBound1:Int = other ? gl.getParameter(binding) : 0;
+		plane1 = planeBound1;
 
 		gl.activeTexture(gl.TEXTURE0);
 		texture0 = gl.getParameter(gl.TEXTURE_BINDING_2D);
 
-		final rectBound0:Int = rect ? gl.getParameter(TEXTURE_BINDING_RECTANGLE) : 0;
-		rect0 = rectBound0;
+		final planeBound0:Int = other ? gl.getParameter(binding) : 0;
+		plane0 = planeBound0;
 		viewport = gl.getParameter(gl.VIEWPORT);
 		colorMask = gl.getParameter(gl.COLOR_WRITEMASK);
 		capabilities = [for (capability in capabilityList(gl)) gl.isEnabled(capability)];
@@ -554,14 +600,14 @@ private class SavedState
 		gl.activeTexture(gl.TEXTURE1);
 		gl.bindTexture(gl.TEXTURE_2D, texture1);
 
-		if (rect)
-			gl.bindTexture(TEXTURE_RECTANGLE, rect1);
+		if (planeTarget != gl.TEXTURE_2D)
+			gl.bindTexture(planeTarget, plane1);
 
 		gl.activeTexture(gl.TEXTURE0);
 		gl.bindTexture(gl.TEXTURE_2D, texture0);
 
-		if (rect)
-			gl.bindTexture(TEXTURE_RECTANGLE, rect0);
+		if (planeTarget != gl.TEXTURE_2D)
+			gl.bindTexture(planeTarget, plane0);
 		gl.activeTexture(activeTexture);
 		gl.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
 		gl.colorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);

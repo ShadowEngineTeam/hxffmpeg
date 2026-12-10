@@ -182,6 +182,13 @@ extern \"C\"
 #include <va/va.h>
 #include <va/va_drmcommon.h>
 #include <libavutil/hwcontext_vaapi.h>
+#elif defined(__ANDROID__)
+#include <dlfcn.h>
+#include <unistd.h>
+#include <android/hardware_buffer.h>
+#include <media/NdkImageReader.h>
+#include <libavcodec/mediacodec.h>
+#include <libavutil/hwcontext_mediacodec.h>
 #elif defined(__APPLE__)
 #include <TargetConditionals.h>
 #include <dlfcn.h>
@@ -352,6 +359,8 @@ typedef struct FrameSlot
 #define FRAME_CHROMA_RG 64
 /* The planes are rectangle textures, sampled in pixels */
 #define FRAME_RECT 128
+/* One external texture (GL_TEXTURE_EXTERNAL_OES) the GL samples as RGB */
+#define FRAME_EXTERNAL 256
 
 typedef struct Cue
 {
@@ -418,6 +427,9 @@ struct HxFFmpegPlayer
 	/* Main thread: what draws hardware frames into the renderer's textures, and the colours of the last one */
 	void *interop;
 	int hardware_layout;
+	/* Android: the AImageReader the system's decoder draws into, and whether the open decoder does */
+	void *reader;
+	int video_surface;
 
 	AVCodecContext *audio_codec;
 	SwrContext *resampler;
@@ -2456,8 +2468,119 @@ static int open_video(HxFFmpegPlayer *player, const AVCodec *codec, enum AVHWDev
 	}
 
 	player->video_codec = context;
+	player->video_surface = 0;
 	return 0;
 }
+
+#ifdef __ANDROID__
+/* MediaCodec renders into an AImageReader's window; the reader's buffers are GPU images. Its API is 26's, looked up */
+#define READER_FORMAT_PRIVATE 0x22
+#define READER_USAGE_GPU_SAMPLED_IMAGE 0x100ULL
+
+typedef struct ReaderApi
+{
+	media_status_t (*NewWithUsage)(int32_t, int32_t, int32_t, uint64_t, int32_t, AImageReader **);
+	media_status_t (*GetWindow)(AImageReader *, ANativeWindow **);
+	media_status_t (*AcquireLatestImage)(AImageReader *, AImage **);
+	void (*Delete)(AImageReader *);
+	void (*ImageDelete)(AImage *);
+	media_status_t (*GetHardwareBuffer)(const AImage *, AHardwareBuffer **);
+	media_status_t (*GetCropRect)(const AImage *, AImageCropRect *);
+	media_status_t (*GetWidth)(const AImage *, int32_t *);
+	media_status_t (*GetHeight)(const AImage *, int32_t *);
+	int loaded;
+} ReaderApi;
+
+static ReaderApi reader_api;
+static pthread_once_t reader_once = PTHREAD_ONCE_INIT;
+
+static void load_reader_api(void)
+{
+	void *library = dlopen(\"libmediandk.so\", RTLD_NOW | RTLD_LOCAL);
+
+	if (!library)
+		return;
+
+	*(void **)&reader_api.NewWithUsage = dlsym(library, \"AImageReader_newWithUsage\");
+	*(void **)&reader_api.GetWindow = dlsym(library, \"AImageReader_getWindow\");
+	*(void **)&reader_api.AcquireLatestImage = dlsym(library, \"AImageReader_acquireLatestImage\");
+	*(void **)&reader_api.Delete = dlsym(library, \"AImageReader_delete\");
+	*(void **)&reader_api.ImageDelete = dlsym(library, \"AImage_delete\");
+	*(void **)&reader_api.GetHardwareBuffer = dlsym(library, \"AImage_getHardwareBuffer\");
+	*(void **)&reader_api.GetCropRect = dlsym(library, \"AImage_getCropRect\");
+	*(void **)&reader_api.GetWidth = dlsym(library, \"AImage_getWidth\");
+	*(void **)&reader_api.GetHeight = dlsym(library, \"AImage_getHeight\");
+	reader_api.loaded = reader_api.NewWithUsage && reader_api.GetWindow && reader_api.AcquireLatestImage && reader_api.Delete &&
+		reader_api.ImageDelete && reader_api.GetHardwareBuffer && reader_api.GetCropRect && reader_api.GetWidth && reader_api.GetHeight;
+}
+
+/* The system's decoder, drawing into the reader's window: its frames are AV_PIX_FMT_MEDIACODEC */
+static int open_video_surface(HxFFmpegPlayer *player, const AVCodec *codec)
+{
+	pthread_once(&reader_once, load_reader_api);
+
+	if (!reader_api.loaded)
+		return AVERROR(ENOSYS);
+
+	const AVCodecParameters *parameters = player->format->streams[player->video_stream]->codecpar;
+
+	/* One reader for the media: an image from it may still be on screen */
+	if (!player->reader && reader_api.NewWithUsage(parameters->width, parameters->height, READER_FORMAT_PRIVATE,
+								 READER_USAGE_GPU_SAMPLED_IMAGE, 4, (AImageReader **)&player->reader) != AMEDIA_OK)
+	{
+		player->reader = NULL;
+		return AVERROR(ENOSYS);
+	}
+
+	ANativeWindow *window = NULL;
+
+	if (reader_api.GetWindow((AImageReader *)player->reader, &window) != AMEDIA_OK || !window)
+		return AVERROR(ENOSYS);
+
+	AVBufferRef *device = av_hwdevice_ctx_alloc(AV_HWDEVICE_TYPE_MEDIACODEC);
+
+	if (!device)
+		return AVERROR(ENOMEM);
+
+	((AVMediaCodecDeviceContext *)((AVHWDeviceContext *)device->data)->hwctx)->native_window = window;
+	int result = av_hwdevice_ctx_init(device);
+	AVCodecContext *context = result >= 0 ? avcodec_alloc_context3(codec) : NULL;
+
+	if (!context)
+	{
+		av_buffer_unref(&device);
+		return result < 0 ? result : AVERROR(ENOMEM);
+	}
+
+	result = avcodec_parameters_to_context(context, parameters);
+	context->pkt_timebase = AV_TIME_BASE_Q;
+	context->hw_device_ctx = device;
+	context->opaque = player;
+	context->get_format = pick_format;
+	player->hardware_format = AV_PIX_FMT_MEDIACODEC;
+
+	if (result >= 0)
+		result = avcodec_open2(context, codec, NULL);
+
+	if (result < 0)
+	{
+		avcodec_free_context(&context);
+		return result;
+	}
+
+	player->video_codec = context;
+	player->video_surface = 1;
+	return 0;
+}
+
+static void free_reader(HxFFmpegPlayer *player)
+{
+	if (player->reader)
+		reader_api.Delete((AImageReader *)player->reader);
+
+	player->reader = NULL;
+}
+#endif
 
 /* Opens the first decoder that opens, from `stage` on */
 static int open_video_from(HxFFmpegPlayer *player, int stage)
@@ -2478,7 +2601,13 @@ static int open_video_from(HxFFmpegPlayer *player, int stage)
 			if (!system)
 				continue;
 
-			result = open_video(player, system, AV_HWDEVICE_TYPE_NONE);
+			result = AVERROR(ENOSYS);
+#ifdef __ANDROID__
+			if (player->zero_copy)
+				result = open_video_surface(player, system);
+#endif
+			if (result < 0)
+				result = open_video(player, system, AV_HWDEVICE_TYPE_NONE);
 		}
 		else if (stage < STAGE_SOFTWARE)
 		{
@@ -2511,12 +2640,17 @@ static int open_video_from(HxFFmpegPlayer *player, int stage)
 /* Video thread, without the lock: the decoder failed, so the next one takes over */
 static int fall_back(HxFFmpegPlayer *player)
 {
-	if (player->video_stage >= STAGE_SOFTWARE)
+	pthread_mutex_lock(&player->lock);
+	/* A decoder drawing into a window GL no longer takes opens again, giving pixels */
+	const int again = player->video_surface && !player->zero_copy;
+	pthread_mutex_unlock(&player->lock);
+
+	if (!again && player->video_stage >= STAGE_SOFTWARE)
 		return 0;
 
 	avcodec_free_context(&player->video_codec);
 
-	if (open_video_from(player, player->video_stage + 1) < 0)
+	if (open_video_from(player, player->video_stage + (again ? 0 : 1)) < 0)
 	{
 		pthread_mutex_lock(&player->lock);
 		fail(player, \"Can not decode the video\", AVERROR_DECODER_NOT_FOUND);
@@ -2650,6 +2784,14 @@ static void *video_worker_main(void *opaque)
 			/* Subtitles are drawn over RGBA */
 			const int keep = player->zero_copy && player->subtitle_track < 0 && keeps_frame(frame);
 			pthread_mutex_unlock(&player->lock);
+
+			/* Only a window takes these: it no longer does */
+			if (frame->format == AV_PIX_FMT_MEDIACODEC && !keep)
+			{
+				av_frame_unref(frame);
+				failed = 1;
+				break;
+			}
 
 			if (frame->hw_frames_ctx && !keep)
 			{
@@ -3629,6 +3771,207 @@ static int apple_present(HxFFmpegPlayer *player, const AVFrame *frame)
 }
 #endif
 
+#ifdef __ANDROID__
+/* Each shown frame is rendered into the reader, and the image's hardware buffer goes under an external GL texture */
+#define INTEROP_EGL_NONE 0x3038
+#define INTEROP_EGL_NATIVE_BUFFER_ANDROID 0x3140
+#define INTEROP_EGL_IMAGE_PRESERVED 0x30D2
+#define INTEROP_TEXTURE_EXTERNAL 0x8D65
+#define INTEROP_TEXTURE_BINDING_EXTERNAL 0x8D67
+#define INTEROP_TEXTURE_MAG_FILTER 0x2800
+#define INTEROP_TEXTURE_MIN_FILTER 0x2801
+#define INTEROP_TEXTURE_WRAP_S 0x2802
+#define INTEROP_TEXTURE_WRAP_T 0x2803
+#define INTEROP_LINEAR 0x2601
+#define INTEROP_CLAMP_TO_EDGE 0x812F
+
+typedef struct AndroidInterop
+{
+	void *library;
+	void *display;
+	unsigned int texture;
+	void *image;
+	AImage *held;
+	/* A frame rendered into the reader whose image has not come yet */
+	int pending;
+	double scale[2];
+
+	void *(*GetProcAddress)(const char *);
+	void *(*GetCurrentDisplay)(void);
+	void *(*GetCurrentContext)(void);
+	void *(*CreateImage)(void *, void *, unsigned int, void *, const int32_t *);
+	unsigned int (*DestroyImage)(void *, void *);
+	void *(*GetNativeClientBuffer)(const AHardwareBuffer *);
+	void (*ImageTargetTexture2D)(unsigned int, void *);
+	void (*GetIntegerv)(unsigned int, int *);
+	void (*GenTextures)(int, unsigned int *);
+	void (*DeleteTextures)(int, const unsigned int *);
+	void (*BindTexture)(unsigned int, unsigned int);
+	void (*TexParameteri)(unsigned int, unsigned int, int);
+} AndroidInterop;
+
+static void android_release_image(AndroidInterop *interop)
+{
+	if (interop->image)
+		interop->DestroyImage(interop->display, interop->image);
+
+	if (interop->held)
+		reader_api.ImageDelete(interop->held);
+
+	interop->image = NULL;
+	interop->held = NULL;
+}
+
+/* Main thread, with the renderer's GL context current */
+static void android_free(AndroidInterop *interop)
+{
+	if (!interop)
+		return;
+
+	if (interop->DestroyImage)
+		android_release_image(interop);
+
+	if (interop->texture)
+		interop->DeleteTextures(1, &interop->texture);
+
+	if (interop->library)
+		dlclose(interop->library);
+
+	av_free(interop);
+}
+
+static void *android_function(AndroidInterop *interop, const char *name)
+{
+	void *function = dlsym(interop->library, name);
+	return function ? function : interop->GetProcAddress(name);
+}
+
+#define INTEROP_LOAD(field, name) \\
+	if (!(*(void **)&interop->field = android_function(interop, name))) \\
+		goto fail;
+
+static AndroidInterop *android_create(void)
+{
+	void *library = dlopen(\"libEGL.so\", RTLD_NOW | RTLD_NOLOAD);
+
+	if (!library)
+		return NULL;
+
+	AndroidInterop *interop = (AndroidInterop *)av_mallocz(sizeof(AndroidInterop));
+
+	if (!interop)
+	{
+		dlclose(library);
+		return NULL;
+	}
+
+	interop->library = library;
+
+	if (!(*(void **)&interop->GetProcAddress = dlsym(library, \"eglGetProcAddress\")))
+		goto fail;
+
+	INTEROP_LOAD(GetCurrentDisplay, \"eglGetCurrentDisplay\");
+	INTEROP_LOAD(GetCurrentContext, \"eglGetCurrentContext\");
+	INTEROP_LOAD(CreateImage, \"eglCreateImageKHR\");
+	INTEROP_LOAD(DestroyImage, \"eglDestroyImageKHR\");
+	INTEROP_LOAD(GetNativeClientBuffer, \"eglGetNativeClientBufferANDROID\");
+	INTEROP_LOAD(ImageTargetTexture2D, \"glEGLImageTargetTexture2DOES\");
+	INTEROP_LOAD(GetIntegerv, \"glGetIntegerv\");
+	INTEROP_LOAD(GenTextures, \"glGenTextures\");
+	INTEROP_LOAD(DeleteTextures, \"glDeleteTextures\");
+	INTEROP_LOAD(BindTexture, \"glBindTexture\");
+	INTEROP_LOAD(TexParameteri, \"glTexParameteri\");
+
+	if (!interop->GetCurrentContext() || !(interop->display = interop->GetCurrentDisplay()))
+		goto fail;
+
+	{
+		int bound = 0;
+		interop->GetIntegerv(INTEROP_TEXTURE_BINDING_EXTERNAL, &bound);
+		interop->GenTextures(1, &interop->texture);
+		interop->BindTexture(INTEROP_TEXTURE_EXTERNAL, interop->texture);
+		interop->TexParameteri(INTEROP_TEXTURE_EXTERNAL, INTEROP_TEXTURE_MIN_FILTER, INTEROP_LINEAR);
+		interop->TexParameteri(INTEROP_TEXTURE_EXTERNAL, INTEROP_TEXTURE_MAG_FILTER, INTEROP_LINEAR);
+		interop->TexParameteri(INTEROP_TEXTURE_EXTERNAL, INTEROP_TEXTURE_WRAP_S, INTEROP_CLAMP_TO_EDGE);
+		interop->TexParameteri(INTEROP_TEXTURE_EXTERNAL, INTEROP_TEXTURE_WRAP_T, INTEROP_CLAMP_TO_EDGE);
+		interop->BindTexture(INTEROP_TEXTURE_EXTERNAL, (unsigned int)bound);
+	}
+
+	return interop;
+
+fail:
+	android_free(interop);
+	return NULL;
+}
+
+static int android_present(HxFFmpegPlayer *player, const AVFrame *frame, int changed)
+{
+	AndroidInterop *interop = (AndroidInterop *)player->interop;
+
+	if (!player->reader || (!interop && !(player->interop = interop = android_create())))
+		return 0;
+
+	if (changed)
+	{
+		/* The codec's buffer goes to the reader's window; the frame keeps nothing after */
+		if (av_mediacodec_release_buffer((AVMediaCodecBuffer *)frame->data[3], 1) < 0)
+			return 2;
+
+		interop->pending = 1;
+	}
+
+	AImage *image = NULL;
+
+	/* The image comes a moment after the render */
+	for (int waited = 0; waited < 30 && reader_api.AcquireLatestImage((AImageReader *)player->reader, &image) != AMEDIA_OK; waited++)
+	{
+		image = NULL;
+		usleep(1000);
+	}
+
+	if (!image)
+		return 2;
+
+	interop->pending = 0;
+	AHardwareBuffer *buffer = NULL;
+	void *client = reader_api.GetHardwareBuffer(image, &buffer) == AMEDIA_OK && buffer ? interop->GetNativeClientBuffer(buffer) : NULL;
+	const int32_t attributes[] = {INTEROP_EGL_IMAGE_PRESERVED, 1, INTEROP_EGL_NONE};
+	void *egl_image = client ? interop->CreateImage(interop->display, NULL, INTEROP_EGL_NATIVE_BUFFER_ANDROID, client, attributes) : NULL;
+
+	if (!egl_image)
+	{
+		reader_api.ImageDelete(image);
+		return 0;
+	}
+
+	int bound = 0;
+	interop->GetIntegerv(INTEROP_TEXTURE_BINDING_EXTERNAL, &bound);
+	interop->BindTexture(INTEROP_TEXTURE_EXTERNAL, interop->texture);
+	interop->ImageTargetTexture2D(INTEROP_TEXTURE_EXTERNAL, egl_image);
+	interop->BindTexture(INTEROP_TEXTURE_EXTERNAL, (unsigned int)bound);
+
+	/* The texture holds the buffer now; the previous image goes */
+	android_release_image(interop);
+	interop->image = egl_image;
+	interop->held = image;
+
+	/* Buffers are aligned past the picture */
+	AImageCropRect crop;
+	int32_t width = 0, height = 0;
+
+	if (reader_api.GetCropRect(image, &crop) == AMEDIA_OK && reader_api.GetWidth(image, &width) == AMEDIA_OK &&
+		reader_api.GetHeight(image, &height) == AMEDIA_OK && width > 0 && height > 0 && crop.right > 0 && crop.bottom > 0)
+	{
+		interop->scale[0] = (double)crop.right / width;
+		interop->scale[1] = (double)crop.bottom / height;
+	}
+	else
+		interop->scale[0] = interop->scale[1] = 1;
+
+	return 3;
+}
+#endif
+
 static int keeps_frame(const AVFrame *frame)
 {
 #ifdef _WIN32
@@ -3637,6 +3980,8 @@ static int keeps_frame(const AVFrame *frame)
 	return frame->format == AV_PIX_FMT_VAAPI;
 #elif defined(__APPLE__)
 	return frame->format == AV_PIX_FMT_VIDEOTOOLBOX;
+#elif defined(__ANDROID__)
+	return frame->format == AV_PIX_FMT_MEDIACODEC;
 #else
 	(void)frame;
 	return 0;
@@ -3651,6 +3996,8 @@ static void free_interop(HxFFmpegPlayer *player)
 	va_free((VaInterop *)player->interop);
 #elif defined(__APPLE__)
 	apple_free((AppleInterop *)player->interop);
+#elif defined(__ANDROID__)
+	android_free((AndroidInterop *)player->interop);
 #endif
 	player->interop = NULL;
 }
@@ -3680,7 +4027,14 @@ int hxffmpeg_player_present_hardware(HxFFmpegPlayer *player, int target)
 	if (!frame || !frame->buf[0])
 		return 0;
 
-	if (!changed)
+#ifdef __ANDROID__
+	/* A frame rendered earlier whose image had not come */
+	const int pending = player->interop && ((AndroidInterop *)player->interop)->pending;
+#else
+	const int pending = 0;
+#endif
+
+	if (!changed && !pending)
 		return 2;
 
 	int result = 0;
@@ -3692,6 +4046,12 @@ int hxffmpeg_player_present_hardware(HxFFmpegPlayer *player, int target)
 #elif defined(__APPLE__)
 	result = apple_present(player, frame);
 	(void)target;
+#elif defined(__ANDROID__)
+	result = android_present(player, frame, changed);
+	(void)target;
+
+	if (result == 2)
+		return 2;
 #else
 	(void)target;
 #endif
@@ -3705,6 +4065,9 @@ int hxffmpeg_player_present_hardware(HxFFmpegPlayer *player, int target)
 		sampling = ((AppleInterop *)player->interop)->sampling;
 #endif
 		player->hardware_layout = FRAME_NV12 | colour_flags(frame, player->height, 0) | (result == 3 ? sampling : 0);
+#ifdef __ANDROID__
+		player->hardware_layout = FRAME_EXTERNAL;
+#endif
 		return result;
 	}
 
@@ -3721,6 +4084,9 @@ int hxffmpeg_player_hardware_plane(HxFFmpegPlayer *player, int plane)
 #elif defined(__APPLE__)
 	const AppleInterop *interop = (const AppleInterop *)player->interop;
 	return interop && plane >= 0 && plane < 2 ? (int)interop->textures[plane] : 0;
+#elif defined(__ANDROID__)
+	const AndroidInterop *interop = (const AndroidInterop *)player->interop;
+	return interop && plane == 0 ? (int)interop->texture : 0;
 #else
 	(void)player;
 	(void)plane;
@@ -3731,6 +4097,19 @@ int hxffmpeg_player_hardware_plane(HxFFmpegPlayer *player, int plane)
 int hxffmpeg_player_hardware_layout(HxFFmpegPlayer *player)
 {
 	return player->hardware_layout;
+}
+
+/* Main thread: the share of the planes' width (axis 0) or height (1) that is picture */
+double hxffmpeg_player_hardware_scale(HxFFmpegPlayer *player, int axis)
+{
+#ifdef __ANDROID__
+	const AndroidInterop *interop = (const AndroidInterop *)player->interop;
+	return interop && axis >= 0 && axis < 2 ? interop->scale[axis] : 1;
+#else
+	(void)player;
+	(void)axis;
+	return 1;
+#endif
 }
 
 /* Lifetime */
@@ -3807,6 +4186,14 @@ static void close_media(HxFFmpegPlayer *player)
 		av_frame_free(&player->slots[i].hw);
 		player->slots[i].ready = 0;
 	}
+
+#ifdef __ANDROID__
+	/* The image on screen is the reader's */
+	if (player->interop)
+		android_release_image((AndroidInterop *)player->interop);
+
+	free_reader(player);
+#endif
 
 	close_audio(player);
 	close_subtitles(player);
@@ -5621,6 +6008,12 @@ class Player
 		return handle != null ? Native.hardwarePlane(handle, plane) : 0;
 	}
 
+	/** The share of the planes' width (`0`) or height (`1`) that is picture, for `presentHardware`'s `3`. */
+	public function hardwareScale(axis:Int):Float
+	{
+		return handle != null ? Native.hardwareScale(handle, axis) : 1;
+	}
+
 	/** `FrameLayout` flags of the planes `presentHardware` gave `3` for. */
 	public function hardwareLayout():Int
 	{
@@ -6016,6 +6409,9 @@ private extern class Native
 
 	@:native('hxffmpeg_player_hardware_plane')
 	static function hardwarePlane(player:cpp.Star<NativePlayer>, plane:Int):Int;
+
+	@:native('hxffmpeg_player_hardware_scale')
+	static function hardwareScale(player:cpp.Star<NativePlayer>, axis:Int):Float;
 
 	@:native('hxffmpeg_player_hardware_layout')
 	static function hardwareLayout(player:cpp.Star<NativePlayer>):Int;
