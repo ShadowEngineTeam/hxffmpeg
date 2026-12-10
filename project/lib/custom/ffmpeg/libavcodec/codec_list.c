@@ -24,4 +24,5 @@ static const FFCodec * const codec_list[] = {
     &ff_subrip_decoder,
     &ff_text_decoder,
     &ff_webvtt_decoder,
+    &ff_libdav1d_decoder,
     NULL };

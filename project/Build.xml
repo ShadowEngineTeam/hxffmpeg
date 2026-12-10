@@ -15,6 +15,7 @@
 
 	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
+	<include name="${HXFFMPEG_LIB}/dav1d-files.xml" />
 
 	<files id="haxe">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
@@ -24,6 +25,10 @@
 	<target id="haxe">
 		<files id="hxffmpeg-ffmpeg" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
+		<files id="hxffmpeg-dav1d" />
+		<files id="hxffmpeg-dav1d-8bpc" />
+		<files id="hxffmpeg-dav1d-16bpc" />
+		<files id="hxffmpeg-dav1d-nasm" if="HXFFMPEG_NASM" />
 
 		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
 

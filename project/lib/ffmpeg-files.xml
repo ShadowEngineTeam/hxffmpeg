@@ -15,6 +15,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/stdbit" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg/zlib-ng" unless="HXCPP_LINK_NO_ZLIB" />
 		<compilerflag value="-I${ZLIB_DIR}" unless="HXCPP_LINK_NO_ZLIB" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" if="HXCPP_LINK_NO_ZLIB" />
@@ -207,6 +208,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/jrevdct.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/kbdwin.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/lcevctab.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libdav1d.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mathtables.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/me_cmp.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mediacodec.c" />

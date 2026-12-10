@@ -235,7 +235,7 @@
 #define HXFFMPEG_NEW_ASSEMBLER 0
 #endif
 #define FFMPEG_CONFIG_H
-#define FFMPEG_CONFIGURATION "--disable-everything --disable-programs --disable-doc --disable-autodetect --disable-debug --disable-stripping --disable-unstable --disable-avdevice --disable-avfilter --disable-iconv --enable-zlib --enable-swscale --enable-swresample --enable-cross-compile --enable-demuxer='matroska,mov,ogg,mpegts,avi,flv,ass,srt,webvtt' --enable-decoder='h264,hevc,vp8,vp9,mpeg4,theora,aac,mp3float,mp3,opus,vorbis,flac,ac3,eac3,pcm_s16le,pcm_s24le,pcm_f32le,ass,ssa,subrip,srt,webvtt,mov_text,text' --enable-parser='h264,hevc,vp8,vp9,av1,mpeg4video,aac,mpegaudio,opus,vorbis,flac,ac3' --enable-bsf='extract_extradata,vp9_superframe_split,h264_mp4toannexb,hevc_mp4toannexb'" HXFFMPEG_CONFIGURATION_OS
+#define FFMPEG_CONFIGURATION "--disable-everything --disable-programs --disable-doc --disable-autodetect --disable-debug --disable-stripping --disable-unstable --disable-avdevice --disable-avfilter --disable-iconv --enable-zlib --enable-swscale --enable-swresample --enable-cross-compile --enable-libdav1d --enable-demuxer='matroska,mov,ogg,mpegts,avi,flv,ass,srt,webvtt' --enable-decoder='libdav1d,h264,hevc,vp8,vp9,mpeg4,theora,aac,mp3float,mp3,opus,vorbis,flac,ac3,eac3,pcm_s16le,pcm_s24le,pcm_f32le,ass,ssa,subrip,srt,webvtt,mov_text,text' --enable-parser='h264,hevc,vp8,vp9,av1,mpeg4video,aac,mpegaudio,opus,vorbis,flac,ac3' --enable-bsf='extract_extradata,vp9_superframe_split,h264_mp4toannexb,hevc_mp4toannexb'" HXFFMPEG_CONFIGURATION_OS
 #define FFMPEG_LICENSE HXFFMPEG_LICENSE
 #define CONFIG_THIS_YEAR 2026
 #define FFMPEG_DATADIR "/usr/local/share/ffmpeg"
@@ -776,7 +776,7 @@
 #define CONFIG_LIBBS2B 0
 #define CONFIG_LIBCACA 0
 #define CONFIG_LIBCODEC2 0
-#define CONFIG_LIBDAV1D 0
+#define CONFIG_LIBDAV1D 1
 #define CONFIG_LIBDC1394 0
 #define CONFIG_LIBFLITE 0
 #define CONFIG_LIBFONTCONFIG 0

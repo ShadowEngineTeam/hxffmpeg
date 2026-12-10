@@ -1,0 +1,290 @@
+<xml>
+
+	<files id="hxffmpeg-dav1d">
+
+		<cache value="true" asLibrary="true" />
+		<addTwice value="1" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/dav1d" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/dav1d" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include" />
+		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || emscripten" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+
+		<section if="isMsvc">
+			<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/compat/msvc" />
+			<compilerflag value="/std:c11" />
+			<compilerflag value="-wd4028" />
+			<compilerflag value="-wd4090" />
+			<compilerflag value="-wd4996" />
+			<compilerflag value="-wd5287" />
+		</section>
+
+		<section unless="isMsvc">
+			<compilerflag value="-std=c11" />
+			<compilerflag value="-Wno-maybe-uninitialized" />
+			<compilerflag value="-Wno-missing-field-initializers" />
+			<compilerflag value="-Wno-unused-parameter" />
+			<compilerflag value="-msse2" if="HXFFMPEG_X86_32" />
+			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86_32" />
+			<compilerflag value="-fomit-frame-pointer" unless="debug" />
+			<compilerflag value="-ffast-math" unless="debug" />
+		</section>
+
+		<file name="${HXFFMPEG_LIB}/dav1d/src/cdf.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/cpu.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/ctx.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/data.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/decode.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/dequant_tables.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/getbits.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/intra_edge.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/itx_1d.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/lf_mask.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/lib.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/log.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/mem.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/msac.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/obu.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/pal.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/picture.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/qm.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/ref.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/refmvs.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/scan.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/tables.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/thread_task.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/warpmv.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/wedge.c" />
+
+		<section if="windows">
+			<file name="${HXFFMPEG_LIB}/dav1d/src/win32/thread.c" />
+		</section>
+
+		<section if="HXFFMPEG_X86_ASM">
+			<file name="${HXFFMPEG_LIB}/dav1d/src/x86/cpu.c" />
+		</section>
+
+		<section if="HXCPP_ARM64 || HXCPP_ARMV7">
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/cpu.c" />
+		</section>
+
+		<section if="HXCPP_ARM64" unless="windows">
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/itx.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/lf_mask.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/looprestoration_common.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/msac.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/refmvs.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/cdef.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/filmgrain.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/ipred.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/loopfilter.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/looprestoration.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/mc.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/mc_dotprod.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/cdef16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/filmgrain16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/ipred16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/itx16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/loopfilter16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/looprestoration16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/mc16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/64/mc16_sve.S" />
+		</section>
+
+		<section if="HXCPP_ARMV7" unless="windows">
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/itx.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/looprestoration_common.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/msac.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/refmvs.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/cdef.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/filmgrain.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/ipred.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/loopfilter.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/looprestoration.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/mc.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/cdef16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/filmgrain16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/ipred16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/itx16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/loopfilter16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/looprestoration16.S" />
+			<file name="${HXFFMPEG_LIB}/dav1d/src/arm/32/mc16.S" />
+		</section>
+
+	</files>
+
+	<!-- dav1d builds these once per bit depth -->
+	<files id="hxffmpeg-dav1d-8bpc">
+
+		<cache value="true" asLibrary="true" />
+		<addTwice value="1" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/dav1d" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/dav1d" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include" />
+		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || emscripten" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+
+		<section if="isMsvc">
+			<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/compat/msvc" />
+			<compilerflag value="/std:c11" />
+			<compilerflag value="-wd4028" />
+			<compilerflag value="-wd4090" />
+			<compilerflag value="-wd4996" />
+			<compilerflag value="-wd5287" />
+		</section>
+
+		<section unless="isMsvc">
+			<compilerflag value="-std=c11" />
+			<compilerflag value="-Wno-maybe-uninitialized" />
+			<compilerflag value="-Wno-missing-field-initializers" />
+			<compilerflag value="-Wno-unused-parameter" />
+			<compilerflag value="-msse2" if="HXFFMPEG_X86_32" />
+			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86_32" />
+			<compilerflag value="-fomit-frame-pointer" unless="debug" />
+			<compilerflag value="-ffast-math" unless="debug" />
+		</section>
+		<objprefix value="8bpc_" />
+		<compilerflag value="-DBITDEPTH=8" />
+
+		<file name="${HXFFMPEG_LIB}/dav1d/src/cdef_apply_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/cdef_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/fg_apply_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/filmgrain_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/ipred_prepare_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/ipred_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/itx_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/lf_apply_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/loopfilter_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/looprestoration_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/lr_apply_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/mc_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/recon_tmpl.c" />
+
+	</files>
+
+	<files id="hxffmpeg-dav1d-16bpc">
+
+		<cache value="true" asLibrary="true" />
+		<addTwice value="1" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/dav1d" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/dav1d" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include" />
+		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || emscripten" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+
+		<section if="isMsvc">
+			<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/compat/msvc" />
+			<compilerflag value="/std:c11" />
+			<compilerflag value="-wd4028" />
+			<compilerflag value="-wd4090" />
+			<compilerflag value="-wd4996" />
+			<compilerflag value="-wd5287" />
+		</section>
+
+		<section unless="isMsvc">
+			<compilerflag value="-std=c11" />
+			<compilerflag value="-Wno-maybe-uninitialized" />
+			<compilerflag value="-Wno-missing-field-initializers" />
+			<compilerflag value="-Wno-unused-parameter" />
+			<compilerflag value="-msse2" if="HXFFMPEG_X86_32" />
+			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86_32" />
+			<compilerflag value="-fomit-frame-pointer" unless="debug" />
+			<compilerflag value="-ffast-math" unless="debug" />
+		</section>
+		<objprefix value="16bpc_" />
+		<compilerflag value="-DBITDEPTH=16" />
+
+		<file name="${HXFFMPEG_LIB}/dav1d/src/cdef_apply_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/cdef_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/fg_apply_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/filmgrain_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/ipred_prepare_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/ipred_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/itx_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/lf_apply_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/loopfilter_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/looprestoration_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/lr_apply_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/mc_tmpl.c" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/recon_tmpl.c" />
+
+	</files>
+
+	<files id="hxffmpeg-dav1d-nasm" if="HXFFMPEG_NASM">
+
+		<cache value="true" asLibrary="true" />
+		<assembler name="nasm" />
+
+		<compilerflag value="-f" />
+		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
+		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="macho64" if="macos || iphonesim" />
+		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
+		<compilerflag value="elf32" if="HXFFMPEG_X86_32" unless="windows" />
+		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
+		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DSTACK_ALIGNMENT=16" if="linux HXFFMPEG_X86_32" />
+		<compilerflag value="-DFORCE_VEX_ENCODING=1" unless="HXCPP_NO_ARCH_LEVEL || iphonesim" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/dav1d/" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/src/" />
+
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/cpuid.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/lf_mask.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/msac.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/pal.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/refmvs.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/itx_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/cdef_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/cdef_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/itx_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/cdef_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/itx_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/filmgrain_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/ipred_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/loopfilter_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/looprestoration_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/mc_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/filmgrain_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/ipred_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/loopfilter_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/looprestoration_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/mc_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/filmgrain_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/ipred_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/loopfilter_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/looprestoration_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/mc_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/cdef16_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/filmgrain16_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/ipred16_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/itx16_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/loopfilter16_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/looprestoration16_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/mc16_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/cdef16_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/filmgrain16_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/ipred16_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/itx16_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/loopfilter16_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/looprestoration16_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/mc16_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/cdef16_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/filmgrain16_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/ipred16_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/itx16_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/loopfilter16_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/looprestoration16_sse.asm" />
+		<file name="${HXFFMPEG_LIB}/dav1d/src/x86/mc16_sse.asm" />
+
+	</files>
+
+</xml>

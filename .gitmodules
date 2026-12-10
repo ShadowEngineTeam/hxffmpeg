@@ -6,3 +6,7 @@
 	path = project/lib/zlib
 	url = https://github.com/madler/zlib
 	shallow = true
+[submodule "project/lib/dav1d"]
+	path = project/lib/dav1d
+	url = https://code.videolan.org/videolan/dav1d
+	shallow = true
