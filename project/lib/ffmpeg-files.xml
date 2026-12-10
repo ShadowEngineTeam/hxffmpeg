@@ -525,9 +525,8 @@
 
 		<!-- TLS: SChannel on Windows, Secure Transport on Apple platforms, hxcpp's mbedTLS on Linux and Android -->
 		<section if="windows">
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/file_open.c" />
-
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/file_open.c" />
+			<!-- libavcodec/ and libavformat/file_open.c are each library's own copy of libavutil's, for separate
+			     libraries; linked together as here, they would define its functions three times -->
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ip.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls_schannel.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/udp.c" />
