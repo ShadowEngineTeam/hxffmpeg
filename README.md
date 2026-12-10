@@ -39,3 +39,5 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **HarfBuzz** is made available under the **Old MIT License**. Check [HarfBuzz's license](https://github.com/harfbuzz/harfbuzz/blob/ed51d202cfd0c29372d3ee056eb0dc715688a410/COPYING) for more information.
 
 **FriBidi** is made available under the **LGPL version 2.1 or later**. Check [FriBidi's license](https://github.com/fribidi/fribidi/blob/15393e4937aa95bcf865d92143735746aeb654fa/COPYING) for more information.
+
+**libxml2** is made available under the **MIT License**. Check [libxml2's license](https://github.com/GNOME/libxml2/blob/96498992efa48d52b0e8b83058bd88dbdaf153c1/Copyright) for more information.

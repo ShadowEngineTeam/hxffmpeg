@@ -14,12 +14,16 @@
 		<cache value="true" asLibrary="true" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config_components.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/libxml2/include/libxml/xmlversion.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
 		<addTwice value="1" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/stdbit" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libxml2/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libxml2/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg/zlib-ng" unless="HXCPP_LINK_NO_ZLIB" />
 		<compilerflag value="-I${ZLIB_DIR}" unless="HXCPP_LINK_NO_ZLIB" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" if="HXCPP_LINK_NO_ZLIB" />
@@ -999,6 +1003,8 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/codec2.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/codecstring.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/concatdec.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dash.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dashdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dauddec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dcstr.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/demux.c" />
@@ -1072,6 +1078,8 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/img2_alias_pix.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/img2_brender_pix.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/img2dec.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/imf_cpl.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/imfdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/imx.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ingenientdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ipmovie.c" />
@@ -1418,6 +1426,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/yuv2rgb.c" />
 
 		<section unless="emscripten">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/file.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/http.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpauth.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpcookie.c" />

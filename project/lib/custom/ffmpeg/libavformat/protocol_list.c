@@ -1,5 +1,6 @@
 static const URLProtocol * const url_protocols[] = {
 #if !defined(__EMSCRIPTEN__) /* protocols.c does not include config.h */
+    &ff_file_protocol,
     &ff_http_protocol,
     &ff_httpproxy_protocol,
     &ff_https_protocol,

@@ -17,6 +17,7 @@
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
 	<include name="${HXFFMPEG_LIB}/dav1d-files.xml" />
 	<include name="${HXFFMPEG_LIB}/libass-files.xml" />
+	<include name="${HXFFMPEG_LIB}/libxml2-files.xml" />
 
 	<files id="haxe">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
@@ -32,6 +33,7 @@
 		<files id="hxffmpeg-dav1d-8bpc" />
 		<files id="hxffmpeg-dav1d-16bpc" />
 		<files id="hxffmpeg-dav1d-nasm" if="HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libxml2" />
 		<!-- Linked in this order: libass needs the rest -->
 		<files id="hxffmpeg-libass" />
 		<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM" />

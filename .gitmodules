@@ -26,3 +26,7 @@
 	path = project/lib/fribidi
 	url = https://github.com/fribidi/fribidi
 	shallow = true
+[submodule "project/lib/libxml2"]
+	path = project/lib/libxml2
+	url = https://github.com/GNOME/libxml2
+	shallow = true

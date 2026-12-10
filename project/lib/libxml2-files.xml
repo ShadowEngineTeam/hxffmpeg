@@ -1,0 +1,47 @@
+<xml>
+
+	<!-- libxml2's parser and tree, for FFmpeg's DASH and IMF demuxers, under names of its own: hxffmpeg_rename.h -->
+
+	<files id="hxffmpeg-libxml2" c_standard="11">
+
+		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/libxml2/config.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/libxml2/include/libxml/xmlversion.h" />
+
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" unless="isMsvc" />
+		<compilerflag value="/FI${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libxml2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libxml2/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libxml2/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libxml2" />
+		<compilerflag value="-D_XOPEN_SOURCE=600" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-Wno-array-bounds" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/custom/libxml2/keep.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/buf.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/chvalid.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/dict.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/encoding.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/entities.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/error.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/globals.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/hash.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/list.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/parser.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/parserInternals.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/SAX2.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/threads.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/tree.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/uri.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/valid.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/xmlIO.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/xmlmemory.c" />
+		<file name="${HXFFMPEG_LIB}/libxml2/xmlstring.c" />
+
+	</files>
+
+</xml>

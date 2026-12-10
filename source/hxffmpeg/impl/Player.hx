@@ -1522,6 +1522,37 @@ static void set_proxy_options(const char *url, AVDictionary **options)
 	if (proxy && strncmp(proxy, \"http://\", 7) == 0)
 		av_dict_set(options, \"http_proxy\", proxy, 0);
 }
+
+/* What a playlist or manifest (HLS, DASH) opens, its segments, with the options the player opens URLs with: from a
+   file, files and the web; from anywhere else, only the web */
+static int open_nested(AVFormatContext *format, AVIOContext **pb, const char *url, int flags, AVDictionary **options)
+{
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)format->opaque;
+	AVDictionary *merged = NULL;
+
+	if (options)
+		av_dict_copy(&merged, *options, 0);
+
+	av_dict_set(&merged, \"protocol_whitelist\", player->source == SOURCE_FILE ? \"file,http,https,tcp,tls\" : \"http,https,tcp,tls\", 0);
+	av_dict_set(&merged, \"reconnect\", \"1\", AV_DICT_DONT_OVERWRITE);
+	av_dict_set(&merged, \"reconnect_on_network_error\", \"1\", AV_DICT_DONT_OVERWRITE);
+	av_dict_set(&merged, \"reconnect_delay_max\", \"5\", AV_DICT_DONT_OVERWRITE);
+	av_dict_set(&merged, \"rw_timeout\", \"15000000\", AV_DICT_DONT_OVERWRITE);
+	set_tls_options(&merged);
+	set_proxy_options(url, &merged);
+
+	const int result = avio_open2(pb, url, flags, &format->interrupt_callback, &merged);
+
+	if (options)
+	{
+		av_dict_free(options);
+		*options = merged;
+	}
+	else
+		av_dict_free(&merged);
+
+	return result;
+}
 #endif
 
 /* Stops FFmpeg waiting on the network once the player is closing */
@@ -1539,6 +1570,10 @@ static int open_input(HxFFmpegPlayer *player)
 
 	player->format->interrupt_callback.callback = interrupted;
 	player->format->interrupt_callback.opaque = player;
+#ifndef __EMSCRIPTEN__
+	player->format->opaque = player;
+	player->format->io_open = open_nested;
+#endif
 
 	uint8_t *buffer = (uint8_t *)av_malloc(AVIO_BUFFER_SIZE);
 
