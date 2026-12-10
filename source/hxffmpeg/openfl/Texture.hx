@@ -7,6 +7,7 @@ import openfl.display3D.Context3D;
 import openfl.display3D.Context3DTextureFormat;
 import openfl.display3D.textures.TextureBase;
 
+#if lime_bgfx
 /** A bgfx texture that video frames are uploaded to. */
 @:access(openfl.display3D.Context3D)
 class Texture extends TextureBase
@@ -70,4 +71,57 @@ class Texture extends TextureBase
 		return false;
 	}
 }
+#else
+/** An OpenGL texture that video frames, in RGBA, are uploaded to. */
+@:access(openfl.display3D.Context3D)
+class Texture extends TextureBase
+{
+	@:noCompletion
+	private var __frameSize:Int = 0;
+
+	/**
+	 * Initializes a Texture object.
+	 * 
+	 * @param context The context to use for texture operations.
+	 * @param width The width dimension to allocate for the texture.
+	 * @param height The height dimension to allocate for the texture.
+	 */
+	public function new(context:Context3D, width:Int, height:Int):Void
+	{
+		super(context);
+
+		__width = width;
+
+		__height = height;
+
+		__frameSize = width * height * 4;
+
+		final gl = __context.gl;
+
+		__textureTarget = gl.TEXTURE_2D;
+		__internalFormat = gl.RGBA;
+		__format = gl.RGBA;
+
+		__context.__bindGLTexture2D(__textureID);
+		gl.texImage2D(__textureTarget, 0, __internalFormat, __width, __height, 0, __format, gl.UNSIGNED_BYTE, null);
+		// Left bound: OpenFL keeps track of what is bound, and binds what it draws with
+	}
+
+	/**
+	 * Updates the texture content with new data from a typed array.
+	 * 
+	 * @param data The new pixel data.
+	 */
+	public function uploadFromTypedArray(data:UInt8Array):Void
+	{
+		if (data.length != __frameSize)
+			return;
+
+		final gl = __context.gl;
+
+		__context.__bindGLTexture2D(__textureID);
+		gl.texSubImage2D(__textureTarget, 0, 0, 0, __width, __height, __format, gl.UNSIGNED_BYTE, data);
+	}
+}
+#end
 #end

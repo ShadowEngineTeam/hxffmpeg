@@ -10,7 +10,9 @@ import hxffmpeg.impl.Renderer;
 import hxffmpeg.impl.VideoBackend;
 
 import lime.app.Event;
+#if lime_bgfx
 import lime.graphics.bgfx.BGFXRendererType;
+#end
 import lime.utils.UInt8Array;
 
 import openfl.Lib;
@@ -21,14 +23,6 @@ import openfl.utils.Assets;
 
 import sys.FileSystem;
 
-#if lime_miniaudio
-import cpp.Pointer;
-
-import lime.media.AudioBuffer;
-import lime.media.AudioSource;
-import lime.media.miniaudio.MAAudioRingBuffer;
-import lime.media.miniaudio.MAAudioRingBufferConfig;
-#end
 
 using StringTools;
 
@@ -40,7 +34,6 @@ using StringTools;
 @:access(openfl.display3D.textures.TextureBase)
 @:access(openfl.display3D.Context3D)
 @:access(openfl.display.BitmapData)
-@:access(lime.media.AudioBuffer)
 class Video extends Bitmap
 {
 	/** The media resource locator (MRL). */
@@ -155,16 +148,14 @@ class Video extends Bitmap
 	@:noCompletion
 	private var lastTime:Int64 = -1;
 
-	#if lime_miniaudio
 	@:noCompletion
-	private var audioSource:Null<AudioSource>;
+	private var audioStream:Null<AudioStream>;
 
 	@:noCompletion
 	private var audioSamples:Null<Bytes>;
 
 	@:noCompletion
 	private var audioChannels:Int = 0;
-	#end
 
 	@:noCompletion
 	private var audioSourceInitialGain:Float = 1;
@@ -407,10 +398,8 @@ class Video extends Bitmap
 				case AUDIO_FORMAT:
 					setupAudio(player.audioRate, player.audioChannels);
 				case PLAYING:
-					#if lime_miniaudio
-					if (audioSource != null && !audioSource.playing)
-						audioSource.play();
-					#end
+					if (audioStream != null)
+						audioStream.play();
 					onPlaying.dispatch();
 				case PAUSED:
 					pauseAudio();
@@ -461,6 +450,7 @@ class Video extends Bitmap
 		if (bitmapData == null || bitmapData.__texture == null)
 			return;
 
+		#if lime_bgfx
 		final bgfx = bitmapData.__texture.__context.bgfx;
 
 		// bgfx makes the texture on its next frame; the handle is looked up once, as WebGPU's lookup has a cost
@@ -484,6 +474,7 @@ class Video extends Bitmap
 
 		if (uploaded == 0)
 			return;
+		#end
 
 		// Decoded by FFmpeg, or the GPU could not take the frame: its pixels go up the usual way
 		if (pixels == null || pixelsArray == null || !player.copyFrame(pixels))
@@ -497,32 +488,27 @@ class Video extends Bitmap
 	@:noCompletion
 	private function updateAudio(player:Player):Void
 	{
-		#if lime_miniaudio
 		final samples:Null<Bytes> = audioSamples;
+		final stream:Null<AudioStream> = audioStream;
 
-		if (audioSource == null || samples == null || audioChannels <= 0)
-			return;
-
-		final ringBuffer:Null<MAAudioRingBuffer> = audioSource.buffer?.__srcMAAudioRingBuffer;
-
-		if (ringBuffer == null)
+		if (stream == null || samples == null || audioChannels <= 0)
 			return;
 
 		final maxFrames:Int = Std.int(samples.length / (2 * audioChannels));
 
 		/*
-		 * The player hands out audio up to a tenth of a second ahead. More than that waiting in the ring buffer means the
-		 * output is not taking it on time: suspended until the page gets a click (browsers do that), or stalled. That audio
-		 * would play late for good, so until it is gone, new audio is thrown away and the sound lines up with the video again.
+		 * The player hands out audio up to a tenth of a second ahead. More than that waiting to play means the output is
+		 * not taking it on time: suspended until the page gets a click (browsers do that), or stalled. That audio would
+		 * play late for good, so until it is gone, new audio is thrown away and the sound lines up with the video again.
 		 */
-		final behind:Bool = ringBuffer.get_length_in_pcm_frames() > Std.int(player.audioRate * AUDIO_MAX_QUEUED);
+		final behind:Bool = stream.queued > Std.int(player.audioRate * AUDIO_MAX_QUEUED);
 
 		var frames:Int = player.readAudio(samples);
 
 		while (frames > 0)
 		{
 			if (!behind)
-				ringBuffer.write_pcm_frames(Pointer.ofArray(samples.getData()), frames);
+				stream.write(samples, frames);
 
 			if (frames < maxFrames)
 				break;
@@ -530,9 +516,8 @@ class Video extends Bitmap
 			frames = player.readAudio(samples);
 		}
 
-		if (!audioSource.playing && player.isPlaying)
-			audioSource.play();
-		#end
+		if (!stream.playing && player.isPlaying)
+			stream.play();
 	}
 
 	@:noCompletion
@@ -551,7 +536,7 @@ class Video extends Bitmap
 
 		bitmapData.rect.setTo(0, 0, width, height);
 
-		bitmapData.__texture = new Texture(Lib.current.stage.context3D, width, height, RGBA);
+		bitmapData.__texture = new Texture(Lib.current.stage.context3D, width, height #if lime_bgfx , RGBA #end);
 		bitmapData.__textureContext = bitmapData.__texture.__textureContext;
 		bitmapData.__resize(width, height);
 		bitmapData.__isValid = true;
@@ -566,69 +551,44 @@ class Video extends Bitmap
 	@:noCompletion
 	private function setupAudio(rate:Int, channels:Int):Void
 	{
-		#if lime_miniaudio
 		disposeAudio();
 
 		if (rate <= 0 || channels <= 0)
 			return;
 
-		final ringBufferConfig:MAAudioRingBufferConfig = MAAudioRingBufferConfig.init(S16, channels, rate, rate * 2);
+		final stream:AudioStream = new AudioStream(rate, channels);
 
-		final ringBuffer:MAAudioRingBuffer = MAAudioRingBuffer.init(ringBufferConfig);
-
-		if (ringBuffer == null)
+		if (!stream.isValid())
 			return;
 
-		final audioBuffer:AudioBuffer = new AudioBuffer();
-		audioBuffer.frames = ringBuffer.get_length_in_pcm_frames();
-		audioBuffer.sampleRate = ringBufferConfig.sampleRate;
-		audioBuffer.channels = ringBufferConfig.channels;
-		audioBuffer.format = ringBufferConfig.format;
-		audioBuffer.__srcMAAudioRingBuffer = ringBuffer;
+		stream.gain = audioSourceInitialGain;
 
-		final source:AudioSource = new AudioSource();
-		source.buffer = audioBuffer;
-		source.init();
-		source.gain = audioSourceInitialGain;
-
-		audioSource = source;
+		audioStream = stream;
 		audioChannels = channels;
 		// A quarter second at a time
 		audioSamples = Bytes.alloc(Std.int(rate / 4) * channels * 2);
 
 		onAudioFormatSetup.dispatch();
-		#end
 	}
 
 	@:noCompletion
 	private function pauseAudio():Void
 	{
-		#if lime_miniaudio
-		if (audioSource != null && audioSource.playing)
-			audioSource.pause();
-		#end
+		if (audioStream != null)
+			audioStream.pause();
 	}
 
 	@:noCompletion
 	private function disposeAudio():Void
 	{
-		#if lime_miniaudio
-		final source:Null<AudioSource> = audioSource;
-
-		if (source != null)
+		if (audioStream != null)
 		{
-			source.dispose();
-
-			// The buffer owns the ring buffer, freed with it
-			if (source.buffer != null)
-				source.buffer.dispose();
-
-			audioSource = null;
+			audioStream.dispose();
+			audioStream = null;
 		}
 
 		audioSamples = null;
 		audioChannels = 0;
-		#end
 	}
 
 	@:noCompletion
@@ -728,10 +688,8 @@ class Video extends Bitmap
 	@:noCompletion
 	private function get_volume():Float
 	{
-		#if lime_miniaudio
-		if (audioSource != null)
-			return audioSource.gain;
-		#end
+		if (audioStream != null)
+			return audioStream.gain;
 
 		return audioSourceInitialGain;
 	}
@@ -739,10 +697,8 @@ class Video extends Bitmap
 	@:noCompletion
 	private function set_volume(value:Float):Float
 	{
-		#if lime_miniaudio
-		if (audioSource != null)
-			audioSource.gain = value;
-		#end
+		if (audioStream != null)
+			audioStream.gain = value;
 
 		return audioSourceInitialGain = value;
 	}

@@ -3,7 +3,9 @@ package;
 import hxffmpeg.impl.VideoBackend;
 import hxffmpeg.openfl.Video;
 
+#if lime_bgfx
 import lime.graphics.bgfx.BGFXRendererType;
+#end
 
 import openfl.Lib;
 import openfl.display.Sprite;
@@ -129,6 +131,7 @@ class Main extends Sprite
 		frames = 0;
 		fpsTime = now;
 
+		#if lime_bgfx
 		final renderer:String = switch (stage.context3D?.bgfx?.getRendererType())
 		{
 			case BGFXRendererType.WEBGPU: 'WebGPU';
@@ -136,6 +139,9 @@ class Main extends Sprite
 			case null: 'none';
 			case other: 'bgfx $other';
 		}
+		#else
+		final renderer:String = 'OpenGL';
+		#end
 
 		final backend:String = switch (video.videoBackend)
 		{
