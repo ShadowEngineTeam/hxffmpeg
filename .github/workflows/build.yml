@@ -89,6 +89,7 @@ jobs:
 
       - name: Setup Android
         if: ${{ matrix.name == 'Android' }}
+        working-directory: examples/openfl
         run: |
           case "$(uname -s)-$(uname -m)" in
             Darwin-arm64) HOST=arm64-apple-darwin ;;
