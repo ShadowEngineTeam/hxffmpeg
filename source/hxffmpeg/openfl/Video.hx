@@ -253,7 +253,15 @@ class Video extends Bitmap
 			// The page serves assets beside it
 			result = FileSystem.exists(path) ? player.openFile(path) : player.openUrl(path);
 			#else
-			result = player.openFile(path);
+			if (FileSystem.exists(path))
+				result = player.openFile(path);
+			else
+			{
+				final bytes:Null<Bytes> = Assets.getBytes(location);
+
+				if (bytes != null)
+					result = player.openBytes(bytes);
+			}
 			#end
 		}
 		#if emscripten

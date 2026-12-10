@@ -5,11 +5,12 @@
 	<set name="HXFFMPEG_X86_32" value="1" if="HXFFMPEG_X86" unless="HXFFMPEG_X86_64" />
 	<set name="HXFFMPEG_X86_ASM" value="1" if="HXFFMPEG_X86" />
 	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_ASM" unless="HXFFMPEG_NO_NASM" />
-	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_ASM" unless="isMsvc" />
+	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_ASM" unless="isMsvc || HXFFMPEG_X86_32 debug" />
 
 	<files id="hxffmpeg-ffmpeg">
 
 		<cache value="true" asLibrary="true" />
+		<addTwice value="1" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
@@ -34,6 +35,7 @@
 		<compilerflag value="-fno-common" if="macos || iphoneos || iphonesim" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
+		<compilerflag value="-DHXFFMPEG_NO_X86_INLINE" if="HXFFMPEG_X86_32 debug" unless="isMsvc" />
 
 		<section if="windows">
 			<compilerflag value="-DWIN32_LEAN_AND_MEAN" />
@@ -523,6 +525,10 @@
 
 		<section if="android">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/strtod.c" />
+		</section>
+
+		<section if="isMsvc debug">
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/dce.c" />
 		</section>
 
 		<section if="HXFFMPEG_NASM || HXFFMPEG_X86_INLINE">

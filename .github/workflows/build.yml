@@ -33,8 +33,8 @@ jobs:
           - { name: macOS x86_64, os: macos-26, args: "mac -64 -D HXCPP_M64", path: "export/macos/bin" }
           - { name: macOS ARM64, os: macos-26, args: "mac -arm64 -D HXCPP_ARM64", path: "export/macos/bin" }
           - { name: Android, os: macos-26, args: "android -ONLY_ARM64", path: "export/android/bin/app/build/outputs/apk" }
-          - { name: iOS, os: macos-26, args: "ios -nosign", path: "export/ios/build/Release-iphoneos" }
-          - { name: iOS (Simulator), os: macos-26, args: "ios -simulator -nosign", path: "export/ios/build/Release-iphonesimulator" }
+          - { name: iOS, os: macos-26, args: "ios -nosign", path: "export/ios/build/*-iphoneos" }
+          - { name: iOS (Simulator), os: macos-26, args: "ios -simulator -nosign", path: "export/ios/build/*-iphonesimulator" }
           - { name: Emscripten, os: ubuntu-22.04, args: "webassembly", path: "export/webassembly/bin" }
     defaults:
       run:

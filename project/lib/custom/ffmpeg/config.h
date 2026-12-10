@@ -86,7 +86,12 @@
 #define HXFFMPEG_X86ASM HXFFMPEG_X86
 #endif
 #define HXFFMPEG_INLINE_ASM (!HXFFMPEG_WEB && !HXFFMPEG_MSVC)
+/* Unoptimised 32-bit x86 has too few registers left for it */
+#if defined(HXFFMPEG_NO_X86_INLINE)
+#define HXFFMPEG_X86_INLINE 0
+#else
 #define HXFFMPEG_X86_INLINE (HXFFMPEG_INLINE_ASM && HXFFMPEG_X86)
+#endif
 #define HXFFMPEG_X86_ASM (HXFFMPEG_X86ASM || HXFFMPEG_X86_INLINE)
 /* 32-bit position-independent code: its inline assembly reaches FFmpeg's constants through the compiler (named
    constraints) rather than by absolute address, a text relocation, and so has a register less (the GOT's), as
