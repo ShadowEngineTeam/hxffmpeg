@@ -54,14 +54,11 @@ jobs:
       - name: Setup Linux
         if: ${{ startsWith(matrix.name, 'Linux') }}
         run: |
-          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc
-          echo "deb http://apt.llvm.org/jammy/ llvm-toolchain-jammy-23 main" | sudo tee /etc/apt/sources.list.d/llvm.list
           sudo apt-get update
           case "${{ matrix.name }}" in
-            "Linux i686") sudo apt-get install -y clang-23 lld-23 gcc-12-i686-linux-gnu g++-12-i686-linux-gnu nasm ;;
-            "Linux ARMV7") sudo apt-get install -y clang-23 lld-23 gcc-12-arm-linux-gnueabihf g++-12-arm-linux-gnueabihf ;;
-            "Linux x86_64") sudo apt-get install -y clang-23 lld-23 gcc-12 g++-12 nasm ;;
-            *) sudo apt-get install -y clang-23 lld-23 gcc-12 g++-12 ;;
+            "Linux i686") sudo apt-get install -y g++-i686-linux-gnu nasm ;;
+            "Linux ARMV7") sudo apt-get install -y g++-arm-linux-gnueabihf ;;
+            "Linux x86_64") sudo apt-get install -y nasm ;;
           esac
 
       - name: Setup NASM
@@ -120,13 +117,10 @@ jobs:
             cd $example
             case "${{ matrix.name }}" in
               "Linux ARMV7")
-                CC="clang-23 --target=arm-linux-gnueabihf" CXX="clang++-23 --target=arm-linux-gnueabihf" HXCPP_USE_LD="lld-23" linux32 haxelib run lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }}
+                CXX=arm-linux-gnueabihf-g++ HXCPP_AR=arm-linux-gnueabihf-ar HXCPP_RANLIB=arm-linux-gnueabihf-ranlib HXCPP_STRIP=arm-linux-gnueabihf-strip haxelib run lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }}
                 ;;
               "Linux i686")
-                CC="clang-23 --target=i686-linux-gnu" CXX="clang++-23 --target=i686-linux-gnu" HXCPP_USE_LD="lld-23" linux32 haxelib run lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }}
-                ;;
-              "Linux x86_64"|"Linux ARM64")
-                CC="clang-23" CXX="clang++-23" HXCPP_USE_LD="lld-23" haxelib run lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }}
+                CXX=i686-linux-gnu-g++ HXCPP_STRIP=i686-linux-gnu-strip linux32 haxelib run lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }}
                 ;;
               *)
                 haxelib run lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }}
