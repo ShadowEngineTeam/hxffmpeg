@@ -1,9 +1,5 @@
 <xml>
 
-	<!--
-		Every x86 build uses FFmpeg's assembly. With MSVC this needs hxcpp from ShadowEngineTeam/libhxcpp 2b2278f on,
-		which stops passing MSVC's assembler options to NASM
-	-->
 	<set name="HXFFMPEG_X86" value="1" if="HXCPP_M64 || HXCPP_M32 || HXCPP_X86 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || HXCPP_ARMV7S || HXCPP_ARMV6 || emscripten" />
 	<set name="HXFFMPEG_X86_64" value="1" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
 	<set name="HXFFMPEG_X86_32" value="1" if="HXFFMPEG_X86" unless="HXFFMPEG_X86_64" />
@@ -11,21 +7,9 @@
 	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_ASM" unless="HXFFMPEG_NO_NASM" />
 	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_ASM" unless="isMsvc" />
 
-	<!--
-		FFmpeg's sources, as its own build picks them for hxffmpeg's configuration (custom/ffmpeg/config.h) on each
-		platform. Sections follow hxcpp's defines: the platform (windows, macos, iphoneos/iphonesim, android, linux,
-		emscripten) and the architecture (HXCPP_ARM64, HXCPP_M64 / HXCPP_X86_64, ...).
-
-		Optimised in debug builds too: FFmpeg relies on the compiler removing dead code (calls under if (CONFIG_X) to
-		functions that are not built) and is far too slow unoptimised. The release tag gives MSVC -O2 (as configure
-		does) in place of -Od; the gcc and clang toolchains add nothing in debug, so -O2 comes from here. In release
-		builds they add -O2 after these flags, where configure would use -O3 (MinGW takes hxcpp's -D O3).
-	-->
 	<files id="hxffmpeg-ffmpeg" tags="release">
 
 		<cache value="true" asLibrary="true" />
-
-		<compilerflag value="-O2" if="debug" unless="isMsvc" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
@@ -42,7 +26,7 @@
 		<compilerflag value="-D_LARGEFILE_SOURCE" />
 		<compilerflag value="-DZLIB_CONST" />
 		<compilerflag value="-DPIC" unless="windows || emscripten" />
-		<compilerflag value="-DPIC" if="mingw HXFFMPEG_X86_64" /><!-- RIP-relative inline assembly, as configure has it -->
+		<compilerflag value="-DPIC" if="mingw HXFFMPEG_X86_64" /> <!-- RIP-relative inline assembly, as configure has it -->
 		<compilerflag value="-D_POSIX_C_SOURCE=200112" if="linux || emscripten" />
 		<compilerflag value="-D_XOPEN_SOURCE=600" if="linux || emscripten" />
 		<compilerflag value="-Dstrtod=avpriv_strtod" if="android" />
@@ -58,7 +42,6 @@
 			<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" />
 		</section>
 
-		<!-- As configure has it for MinGW: C99 printf formats from msvcrt, and the C library's POSIX functions -->
 		<section if="mingw">
 			<compilerflag value="-D__USE_MINGW_ANSI_STDIO=1" />
 			<compilerflag value="-U__STRICT_ANSI__" />
@@ -67,7 +50,6 @@
 		</section>
 
 		<section if="isMsvc">
-			<!-- MSVC's own stdatomic.h needs /experimental:c11atomics; configure uses FFmpeg's Win32 one instead -->
 			<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/atomics" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/atomics/win32" />
 			<compilerflag value="/std:c17" />
@@ -515,7 +497,6 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/vscale.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/yuv2rgb.c" />
 
-		<!-- Network: http(s) through tcp and tls; the web has no sockets -->
 		<section unless="emscripten">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/http.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/httpauth.c" />
@@ -525,10 +506,7 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls.c" />
 		</section>
 
-		<!-- TLS: SChannel on Windows, Secure Transport on Apple platforms, hxcpp's mbedTLS on Linux and Android -->
 		<section if="windows">
-			<!-- libavcodec/ and libavformat/file_open.c are each library's own copy of libavutil's, for separate
-			     libraries; linked together as here, they would define its functions three times -->
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ip.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls_schannel.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/udp.c" />
@@ -547,7 +525,6 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/strtod.c" />
 		</section>
 
-		<!-- x86: the C side of FFmpeg's assembly (config.h says which x86 has which) -->
 		<section if="HXFFMPEG_NASM || HXFFMPEG_X86_INLINE">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/constants.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdct.c" />
@@ -563,7 +540,6 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv2rgb.c" />
 		</section>
 
-		<!-- All inline assembly, which MSVC has none of -->
 		<section if="HXFFMPEG_X86_INLINE">
 			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libswscale/x86/hscale_fast_bilinear_simd.c" />
 		</section>
@@ -610,7 +586,6 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/x86/resample_init.c" />
 		</section>
 
-		<!-- AArch64 assembly and NEON -->
 		<section if="HXCPP_ARM64" unless="windows">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/aacpsdsp_init_aarch64.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/aacpsdsp_neon.S" />
@@ -696,7 +671,6 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/aarch64/yuv2rgb_neon.S" />
 		</section>
 
-		<!-- ARMv7 assembly, NEON and VFP -->
 		<section if="HXCPP_ARMV7" unless="windows">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/aacpsdsp_init_arm.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/aacpsdsp_neon.S" />
@@ -803,12 +777,6 @@
 
 	</files>
 
-	<!--
-		FFmpeg's x86 assembly, for NASM (2.14 or newer) on the PATH; -D HXFFMPEG_NO_NASM builds without it, slower. Its
-		own group, as NASM takes none of the compiler's flags. Five files come from custom/ffmpeg, whose x86inc.asm makes
-		32-bit ELF position-independent (see VENDORED_FROM.txt).
-		The SSE functions are VEX-encoded where hxcpp builds the C code for AVX, as configure's x86_sse2avx does.
-	-->
 	<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM">
 
 		<cache value="true" asLibrary="true" />
