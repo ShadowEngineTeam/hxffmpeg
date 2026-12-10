@@ -1524,7 +1524,7 @@ static void set_proxy_options(const char *url, AVDictionary **options)
 }
 
 /* What a playlist or manifest (HLS, DASH) opens, its segments, with the options the player opens URLs with: from a
-   file, files and the web; from anywhere else, only the web */
+   file (a path or a file: URL), files and the web; from anywhere else, only the web */
 static int open_nested(AVFormatContext *format, AVIOContext **pb, const char *url, int flags, AVDictionary **options)
 {
 	HxFFmpegPlayer *player = (HxFFmpegPlayer *)format->opaque;
@@ -1533,7 +1533,8 @@ static int open_nested(AVFormatContext *format, AVIOContext **pb, const char *ur
 	if (options)
 		av_dict_copy(&merged, *options, 0);
 
-	av_dict_set(&merged, \"protocol_whitelist\", player->source == SOURCE_FILE ? \"file,http,https,tcp,tls\" : \"http,https,tcp,tls\", 0);
+	const int local = player->source == SOURCE_FILE || (player->source == SOURCE_URL && av_strncasecmp(player->path, \"file:\", 5) == 0);
+	av_dict_set(&merged, \"protocol_whitelist\", local ? \"file,http,https,tcp,tls\" : \"http,https,tcp,tls\", 0);
 	av_dict_set(&merged, \"reconnect\", \"1\", AV_DICT_DONT_OVERWRITE);
 	av_dict_set(&merged, \"reconnect_on_network_error\", \"1\", AV_DICT_DONT_OVERWRITE);
 	av_dict_set(&merged, \"reconnect_delay_max\", \"5\", AV_DICT_DONT_OVERWRITE);
