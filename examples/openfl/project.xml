@@ -11,4 +11,6 @@
 
 	<haxelib name="openfl" />
 	<haxelib name="hxffmpeg" />
+
+	<define name="HXCPP_NO_ARCH_LEVEL" />
 </project>
