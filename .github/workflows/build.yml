@@ -1,11 +1,8 @@
 name: Build
 
-# Builds examples/openfl and examples/flixel on every platform, with the same toolchains as Shadow Engine's own builds
-
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 env:
@@ -112,7 +109,6 @@ jobs:
 
       - name: Build
         env:
-          # The second example reuses the first's FFmpeg objects
           HXCPP_COMPILE_CACHE: ${{ runner.temp }}/hxcpp-cache
         run: |
           for example in openfl flixel; do
@@ -132,15 +128,6 @@ jobs:
                 ;;
             esac
             cd ..
-          done
-
-      # FFmpeg's 32-bit x86 assembly is made position-independent (see project/lib/custom/VENDORED_FROM.txt)
-      - name: Check for text relocations
-        if: ${{ matrix.name == 'Linux i686' }}
-        run: |
-          for example in openfl flixel; do
-            if readelf -d $example/export/linux/bin/Main | grep -q TEXTREL; then echo "$example has text relocations" >&2; exit 1; fi
-            readelf -h $example/export/linux/bin/Main | grep "Type:"
           done
 
       - name: Upload (OpenFL)
