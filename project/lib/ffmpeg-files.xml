@@ -36,6 +36,7 @@
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="-DHXFFMPEG_NO_X86_INLINE" if="HXFFMPEG_X86_32 debug" unless="isMsvc" />
+		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 
 		<section if="windows">
 			<compilerflag value="-DWIN32_LEAN_AND_MEAN" />
@@ -863,7 +864,7 @@
 
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/aes.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/cpuid.asm" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/emms.asm" /><!-- for MSVC x86_64, which has no other way to empty MMX state -->
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/emms.asm" /><!-- where the compiler has no _mm_empty -->
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/crc.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/fixed_dsp.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/float_dsp.asm" />
