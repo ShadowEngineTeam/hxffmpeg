@@ -21,4 +21,7 @@ enum abstract FrameLayout(Int) from Int to Int
 
 	/** The NV12 chroma plane's U and V are red and green, not luminance and alpha. */
 	var CHROMA_RG = 64;
+
+	/** The planes are rectangle textures (`GL_TEXTURE_RECTANGLE`), sampled in pixels. */
+	var RECT = 128;
 }

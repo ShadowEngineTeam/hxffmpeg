@@ -182,6 +182,14 @@ extern \"C\"
 #include <va/va.h>
 #include <va/va_drmcommon.h>
 #include <libavutil/hwcontext_vaapi.h>
+#elif defined(__APPLE__)
+#include <TargetConditionals.h>
+#include <dlfcn.h>
+#include <CoreVideo/CoreVideo.h>
+#if TARGET_OS_IPHONE
+#include <objc/message.h>
+#include <objc/runtime.h>
+#endif
 #endif
 
 #include <hxffmpeg_rename.h>
@@ -342,6 +350,8 @@ typedef struct FrameSlot
 #define FRAME_HARDWARE 32
 /* The chroma plane's U and V are its red and green, not luminance and alpha */
 #define FRAME_CHROMA_RG 64
+/* The planes are rectangle textures, sampled in pixels */
+#define FRAME_RECT 128
 
 typedef struct Cue
 {
@@ -3398,12 +3408,235 @@ static int va_present(HxFFmpegPlayer *player, const AVFrame *frame)
 }
 #endif
 
+#ifdef __APPLE__
+/* VideoToolbox frames are IOSurfaces: each plane goes under a GL texture without a copy. GL is the renderer's, looked up */
+#define INTEROP_TEXTURE_2D 0x0DE1
+#define INTEROP_TEXTURE_BINDING_2D 0x8069
+#define INTEROP_TEXTURE_RECTANGLE 0x84F5
+#define INTEROP_TEXTURE_BINDING_RECTANGLE 0x84F6
+#define INTEROP_TEXTURE_MAG_FILTER 0x2800
+#define INTEROP_TEXTURE_MIN_FILTER 0x2801
+#define INTEROP_TEXTURE_WRAP_S 0x2802
+#define INTEROP_TEXTURE_WRAP_T 0x2803
+#define INTEROP_LINEAR 0x2601
+#define INTEROP_CLAMP_TO_EDGE 0x812F
+#define INTEROP_UNSIGNED_BYTE 0x1401
+#define INTEROP_UNSIGNED_SHORT 0x1403
+#define INTEROP_RED 0x1903
+#define INTEROP_RG 0x8227
+#define INTEROP_R8 0x8229
+#define INTEROP_RG8 0x822B
+#define INTEROP_R16 0x822A
+#define INTEROP_RG16 0x822C
+#define INTEROP_LUMINANCE 0x1909
+#define INTEROP_LUMINANCE_ALPHA 0x190A
+
+typedef struct AppleInterop
+{
+	unsigned int textures[2];
+	/* FRAME_* flags for how the planes are sampled */
+	int sampling;
+#if TARGET_OS_IPHONE
+	CVOpenGLESTextureCacheRef cache;
+	CVOpenGLESTextureRef planes[2];
+#else
+	int luminance;
+	void *(*CurrentContext)(void);
+	int (*TexImageIOSurface2D)(void *, unsigned int, unsigned int, int, int, unsigned int, unsigned int, IOSurfaceRef, unsigned int);
+	void (*GenTextures)(int, unsigned int *);
+	void (*DeleteTextures)(int, const unsigned int *);
+#endif
+	void (*GetIntegerv)(unsigned int, int *);
+	void (*BindTexture)(unsigned int, unsigned int);
+	void (*TexParameteri)(unsigned int, unsigned int, int);
+} AppleInterop;
+
+#define INTEROP_LOAD(field, name) \\
+	if (!(*(void **)&interop->field = dlsym(RTLD_DEFAULT, name))) \\
+		goto fail;
+
+static void apple_release_planes(AppleInterop *interop)
+{
+#if TARGET_OS_IPHONE
+	for (int i = 0; i < 2; i++)
+	{
+		if (interop->planes[i])
+			CFRelease(interop->planes[i]);
+
+		interop->planes[i] = NULL;
+		interop->textures[i] = 0;
+	}
+#else
+	(void)interop;
+#endif
+}
+
+/* Main thread, with the renderer's GL context current */
+static void apple_free(AppleInterop *interop)
+{
+	if (!interop)
+		return;
+
+	apple_release_planes(interop);
+#if TARGET_OS_IPHONE
+	if (interop->cache)
+		CFRelease(interop->cache);
+#else
+	if (interop->textures[0])
+		interop->DeleteTextures(2, interop->textures);
+#endif
+	av_free(interop);
+}
+
+static void apple_parameters(AppleInterop *interop, unsigned int target, unsigned int texture)
+{
+	interop->BindTexture(target, texture);
+	interop->TexParameteri(target, INTEROP_TEXTURE_MIN_FILTER, INTEROP_LINEAR);
+	interop->TexParameteri(target, INTEROP_TEXTURE_MAG_FILTER, INTEROP_LINEAR);
+	interop->TexParameteri(target, INTEROP_TEXTURE_WRAP_S, INTEROP_CLAMP_TO_EDGE);
+	interop->TexParameteri(target, INTEROP_TEXTURE_WRAP_T, INTEROP_CLAMP_TO_EDGE);
+}
+
+static AppleInterop *apple_create(void)
+{
+	AppleInterop *interop = (AppleInterop *)av_mallocz(sizeof(AppleInterop));
+
+	if (!interop)
+		return NULL;
+
+	INTEROP_LOAD(GetIntegerv, \"glGetIntegerv\");
+	INTEROP_LOAD(BindTexture, \"glBindTexture\");
+	INTEROP_LOAD(TexParameteri, \"glTexParameteri\");
+
+#if TARGET_OS_IPHONE
+	{
+		/* [EAGLContext currentContext] */
+		Class type = objc_getClass(\"EAGLContext\");
+		id context = type ? ((id(*)(Class, SEL))objc_msgSend)(type, sel_registerName(\"currentContext\")) : nil;
+
+		if (!context || CVOpenGLESTextureCacheCreate(kCFAllocatorDefault, NULL, (CVEAGLContext)context, NULL, &interop->cache) != kCVReturnSuccess)
+			goto fail;
+	}
+#else
+	INTEROP_LOAD(CurrentContext, \"CGLGetCurrentContext\");
+	INTEROP_LOAD(TexImageIOSurface2D, \"CGLTexImageIOSurface2D\");
+	INTEROP_LOAD(GenTextures, \"glGenTextures\");
+	INTEROP_LOAD(DeleteTextures, \"glDeleteTextures\");
+
+	if (!interop->CurrentContext())
+		goto fail;
+
+	{
+		int bound = 0;
+		interop->GetIntegerv(INTEROP_TEXTURE_BINDING_RECTANGLE, &bound);
+		interop->GenTextures(2, interop->textures);
+		apple_parameters(interop, INTEROP_TEXTURE_RECTANGLE, interop->textures[0]);
+		apple_parameters(interop, INTEROP_TEXTURE_RECTANGLE, interop->textures[1]);
+		interop->BindTexture(INTEROP_TEXTURE_RECTANGLE, (unsigned int)bound);
+	}
+#endif
+
+	return interop;
+
+fail:
+	apple_free(interop);
+	return NULL;
+}
+
+static int apple_present(HxFFmpegPlayer *player, const AVFrame *frame)
+{
+	CVPixelBufferRef buffer = (CVPixelBufferRef)frame->data[3];
+	AppleInterop *interop = (AppleInterop *)player->interop;
+
+	if (!buffer || CVPixelBufferGetPlaneCount(buffer) != 2)
+		return 0;
+
+	if (!interop && !(player->interop = interop = apple_create()))
+		return 0;
+
+	const OSType format = CVPixelBufferGetPixelFormatType(buffer);
+	const int deep = format == kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange || format == kCVPixelFormatType_420YpCbCr10BiPlanarFullRange;
+
+	apple_release_planes(interop);
+
+#if TARGET_OS_IPHONE
+	/* Half floats and 16 bit normalised formats are not for GLES 2: 8 bit only */
+	if (deep)
+		return 0;
+
+	for (int i = 0; i < 2; i++)
+	{
+		if (CVOpenGLESTextureCacheCreateTextureFromImage(kCFAllocatorDefault, interop->cache, buffer, NULL, INTEROP_TEXTURE_2D,
+				i ? INTEROP_RG : INTEROP_RED, (int)CVPixelBufferGetWidthOfPlane(buffer, i), (int)CVPixelBufferGetHeightOfPlane(buffer, i),
+				i ? INTEROP_RG : INTEROP_RED, INTEROP_UNSIGNED_BYTE, i, &interop->planes[i]) != kCVReturnSuccess)
+		{
+			apple_release_planes(interop);
+			return 0;
+		}
+
+		interop->textures[i] = CVOpenGLESTextureGetName(interop->planes[i]);
+	}
+
+	int bound = 0;
+	interop->GetIntegerv(INTEROP_TEXTURE_BINDING_2D, &bound);
+	apple_parameters(interop, CVOpenGLESTextureGetTarget(interop->planes[0]), interop->textures[0]);
+	apple_parameters(interop, CVOpenGLESTextureGetTarget(interop->planes[1]), interop->textures[1]);
+	interop->BindTexture(INTEROP_TEXTURE_2D, (unsigned int)bound);
+	CVOpenGLESTextureCacheFlush(interop->cache, 0);
+	interop->sampling = FRAME_CHROMA_RG;
+	return 3;
+#else
+	IOSurfaceRef surface = CVPixelBufferGetIOSurface(buffer);
+
+	if (!surface)
+		return 0;
+
+	void *context = interop->CurrentContext();
+	int bound = 0;
+	interop->GetIntegerv(INTEROP_TEXTURE_BINDING_RECTANGLE, &bound);
+	int failed = 0;
+
+	for (int i = 0; i < 2 && !failed; i++)
+	{
+		const int width = (int)CVPixelBufferGetWidthOfPlane(buffer, i), height = (int)CVPixelBufferGetHeightOfPlane(buffer, i);
+		interop->BindTexture(INTEROP_TEXTURE_RECTANGLE, interop->textures[i]);
+
+		/* Red and red-green where the context has them, else luminance and luminance-alpha */
+		if (!interop->luminance && interop->TexImageIOSurface2D(context, INTEROP_TEXTURE_RECTANGLE, deep ? (i ? INTEROP_RG16 : INTEROP_R16) : (i ? INTEROP_RG8 : INTEROP_R8),
+										width, height, i ? INTEROP_RG : INTEROP_RED, deep ? INTEROP_UNSIGNED_SHORT : INTEROP_UNSIGNED_BYTE, surface, i) == 0)
+			continue;
+
+		if (deep || i)
+		{
+			if (interop->luminance)
+				failed = interop->TexImageIOSurface2D(context, INTEROP_TEXTURE_RECTANGLE, INTEROP_LUMINANCE_ALPHA, width, height, INTEROP_LUMINANCE_ALPHA,
+					INTEROP_UNSIGNED_BYTE, surface, i) != 0;
+			else
+				failed = 1;
+		}
+		else
+		{
+			interop->luminance = 1;
+			failed = interop->TexImageIOSurface2D(context, INTEROP_TEXTURE_RECTANGLE, INTEROP_LUMINANCE, width, height, INTEROP_LUMINANCE,
+				INTEROP_UNSIGNED_BYTE, surface, i) != 0;
+		}
+	}
+
+	interop->BindTexture(INTEROP_TEXTURE_RECTANGLE, (unsigned int)bound);
+	interop->sampling = FRAME_RECT | (interop->luminance ? 0 : FRAME_CHROMA_RG);
+	return failed ? 0 : 3;
+#endif
+}
+#endif
+
 static int keeps_frame(const AVFrame *frame)
 {
 #ifdef _WIN32
 	return frame->format == AV_PIX_FMT_D3D11;
 #elif defined(__linux__) && !defined(__ANDROID__)
 	return frame->format == AV_PIX_FMT_VAAPI;
+#elif defined(__APPLE__)
+	return frame->format == AV_PIX_FMT_VIDEOTOOLBOX;
 #else
 	(void)frame;
 	return 0;
@@ -3416,6 +3649,8 @@ static void free_interop(HxFFmpegPlayer *player)
 	d3d_free((D3DInterop *)player->interop);
 #elif defined(__linux__) && !defined(__ANDROID__)
 	va_free((VaInterop *)player->interop);
+#elif defined(__APPLE__)
+	apple_free((AppleInterop *)player->interop);
 #endif
 	player->interop = NULL;
 }
@@ -3454,13 +3689,22 @@ int hxffmpeg_player_present_hardware(HxFFmpegPlayer *player, int target)
 #elif defined(__linux__) && !defined(__ANDROID__)
 	result = va_present(player, frame);
 	(void)target;
+#elif defined(__APPLE__)
+	result = apple_present(player, frame);
+	(void)target;
 #else
 	(void)target;
 #endif
 
 	if (result)
 	{
-		player->hardware_layout = FRAME_NV12 | colour_flags(frame, player->height, 0) | (result == 3 ? FRAME_CHROMA_RG : 0);
+		int sampling = 0;
+#if defined(__linux__) && !defined(__ANDROID__)
+		sampling = FRAME_CHROMA_RG;
+#elif defined(__APPLE__)
+		sampling = ((AppleInterop *)player->interop)->sampling;
+#endif
+		player->hardware_layout = FRAME_NV12 | colour_flags(frame, player->height, 0) | (result == 3 ? sampling : 0);
 		return result;
 	}
 
@@ -3473,6 +3717,9 @@ int hxffmpeg_player_hardware_plane(HxFFmpegPlayer *player, int plane)
 {
 #if defined(__linux__) && !defined(__ANDROID__)
 	const VaInterop *interop = (const VaInterop *)player->interop;
+	return interop && plane >= 0 && plane < 2 ? (int)interop->textures[plane] : 0;
+#elif defined(__APPLE__)
+	const AppleInterop *interop = (const AppleInterop *)player->interop;
 	return interop && plane >= 0 && plane < 2 ? (int)interop->textures[plane] : 0;
 #else
 	(void)player;
