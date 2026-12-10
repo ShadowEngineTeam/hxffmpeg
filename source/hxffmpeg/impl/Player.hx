@@ -2419,10 +2419,23 @@ static int open_video_from(HxFFmpegPlayer *player, int stage)
 
 			result = open_video(player, system, AV_HWDEVICE_TYPE_NONE);
 		}
-		else if (!codec)
-			continue;
+		else if (stage < STAGE_SOFTWARE)
+		{
+			if (!codec)
+				continue;
+
+			result = open_video(player, codec, hardware_types[stage - 1]);
+		}
 		else
-			result = open_video(player, codec, stage < STAGE_SOFTWARE ? hardware_types[stage - 1] : AV_HWDEVICE_TYPE_NONE);
+		{
+			/* FFmpeg's own AV1 decoder only drives hardware */
+			const AVCodec *software = id == AV_CODEC_ID_AV1 ? avcodec_find_decoder_by_name(\"libdav1d\") : NULL;
+
+			if (!software && !(software = codec))
+				continue;
+
+			result = open_video(player, software, AV_HWDEVICE_TYPE_NONE);
+		}
 
 		if (result >= 0)
 		{
