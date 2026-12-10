@@ -17,4 +17,7 @@ enum abstract VideoBackend(Int) from Int to Int
 
 	/** FFmpeg's decoder, on the device's hardware decoder. */
 	var HARDWARE = 4;
+
+	/** bgfx's decoder, on the GPU straight into the texture. */
+	var GPU = 5;
 }

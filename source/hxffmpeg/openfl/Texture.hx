@@ -8,6 +8,8 @@ import openfl.display3D.Context3DTextureFormat;
 import openfl.display3D.textures.TextureBase;
 
 #if lime_bgfx
+import lime.graphics.bgfx.BGFXTexture;
+
 /** A bgfx texture that video frames are uploaded to. */
 @:access(openfl.display3D.Context3D)
 class Texture extends TextureBase
@@ -47,6 +49,19 @@ class Texture extends TextureBase
 			return;
 
 		__context.bgfx.updateTexture2D(__textureID, 0, 0, 0, 0, __width, __height, __context.bgfx.copy(data));
+	}
+
+	/**
+	 * Takes a texture made for bgfx's video decoder in place of this one's own, which is destroyed.
+	 * Frames can not be uploaded to it after.
+	 */
+	public function useVideoTexture(texture:BGFXTexture):Void
+	{
+		if (__textureID != null)
+			__context.bgfx.destroyTexture(__textureID);
+
+		__textureID = texture;
+		__frameSize = -1;
 	}
 
 	@:noCompletion

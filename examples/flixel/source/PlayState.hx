@@ -127,6 +127,7 @@ class PlayState extends FlxState
 			case VideoBackend.WEBCODECS: 'WebCodecs';
 			case VideoBackend.SOFTWARE: 'FFmpeg (software)';
 			case VideoBackend.HARDWARE: 'FFmpeg (hardware)';
+			case VideoBackend.GPU: 'bgfx (hardware)';
 			default: '...';
 		}
 

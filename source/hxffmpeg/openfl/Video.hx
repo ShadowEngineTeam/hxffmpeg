@@ -11,7 +11,13 @@ import hxffmpeg.impl.VideoBackend;
 
 import lime.app.Event;
 #if lime_bgfx
+import hxffmpeg.util.DecoderStatus;
+
+import lime.graphics.bgfx.BGFXMemoryRef;
 import lime.graphics.bgfx.BGFXRendererType;
+import lime.graphics.bgfx.BGFXTexture;
+import lime.graphics.bgfx.BGFXTextureFormat;
+import lime.system.CFFIPointer;
 #end
 import lime.utils.UInt8Array;
 
@@ -148,6 +154,21 @@ class Video extends Bitmap
 	@:noCompletion
 	private var lastTime:Int64 = -1;
 
+	#if lime_bgfx
+	/** The texture bgfx's video decoder writes to, while it decodes the video. */
+	@:noCompletion
+	private var gpuTexture:Null<BGFXTexture>;
+
+	@:noCompletion
+	private var gpuChecked:Int = 0;
+
+	@:noCompletion
+	private var gpuFailed:Int = 0;
+
+	@:noCompletion
+	private var gpuPresented:Int = 0;
+	#end
+
 	@:noCompletion
 	private var audioStream:Null<AudioStream>;
 
@@ -174,6 +195,9 @@ class Video extends Bitmap
 		super(new BitmapData(1, 1, true, 0x000000), NEVER, smoothing);
 
 		player = new Player();
+		#if lime_bgfx
+		player.setGpuWanted(true);
+		#end
 
 		Lib.current.stage.addEventListener(OpenFLEvent.ENTER_FRAME, updatePlayer);
 	}
@@ -369,6 +393,9 @@ class Video extends Bitmap
 		pixels = null;
 		pixelsArray = null;
 		internalTexture = 0;
+		#if lime_bgfx
+		gpuTexture = null;
+		#end
 
 		if (bitmapData != null)
 			bitmapData.dispose();
@@ -448,10 +475,23 @@ class Video extends Bitmap
 	private function updateFrame(player:Player):Void
 	{
 		if (bitmapData == null || bitmapData.__texture == null)
+		{
+			#if lime_bgfx
+			declineGpu(player);
+			#end
+
 			return;
+		}
 
 		#if lime_bgfx
 		final bgfx = bitmapData.__texture.__context.bgfx;
+
+		final texture:Null<Texture> = Std.downcast(bitmapData.__texture, Texture);
+
+		if (texture == null)
+			declineGpu(player);
+		else if (updateGpu(player, texture))
+			return;
 
 		// bgfx makes the texture on its next frame; the handle is looked up once, as WebGPU's lookup has a cost
 		if (internalTexture == 0)
@@ -484,6 +524,119 @@ class Video extends Bitmap
 
 		__setRenderDirty();
 	}
+
+	#if lime_bgfx
+	/** Hands the video to bgfx's decoder while it takes it; `false` when the frames come the usual way. */
+	@:noCompletion
+	private function updateGpu(player:Player, texture:Texture):Bool
+	{
+		final bgfx = texture.__context.bgfx;
+		final video:Null<BGFXTexture> = gpuTexture ?? startGpu(player, texture);
+
+		if (video == null)
+			return false;
+
+		// Fell back to FFmpeg, or the texture was replaced (drawn into): a plain texture again
+		if (player.videoBackend != VideoBackend.GPU || texture.__textureID != video)
+		{
+			if (player.videoBackend == VideoBackend.GPU)
+				player.setGpu(false);
+
+			setupFrame(player.videoWidth, player.videoHeight, true);
+			return false;
+		}
+
+		final size:Int = player.gpuPrepare();
+
+		if (size > 0)
+		{
+			final frame:BGFXMemoryRef = bgfx.alloc(size);
+
+			if (player.gpuFillFrame((frame : CFFIPointer).get()))
+				bgfx.updateTexture2D(video, 0, 0, 0, 0, texture.__width, texture.__height, frame);
+		}
+
+		if (player.gpuTickDue())
+		{
+			final tick:BGFXMemoryRef = bgfx.alloc(Player.gpuTickSize());
+
+			if (player.gpuFillTick((tick : CFFIPointer).get()))
+			{
+				bgfx.updateTexture2D(video, 0, 0, 0, 0, texture.__width, texture.__height, tick);
+				__setRenderDirty();
+			}
+		}
+
+		checkGpu(player, video);
+		return true;
+	}
+
+	/** No texture of the video's own to offer bgfx's decoder: FFmpeg decodes. */
+	@:noCompletion
+	private function declineGpu(player:Player):Void
+	{
+		if (player.gpuCodec() >= 0)
+			player.setGpu(false);
+	}
+
+	/** Offers bgfx's decoder a texture for the video; `null` when it is not for it. */
+	@:noCompletion
+	private function startGpu(player:Player, texture:Texture):Null<BGFXTexture>
+	{
+		if (player.gpuCodec() < 0)
+			return null;
+
+		final bgfx = texture.__context.bgfx;
+		final init:BGFXMemoryRef = bgfx.alloc(player.gpuInitSize());
+		final created:Null<BGFXTexture> = player.gpuFillInit((init : CFFIPointer).get())
+			? bgfx.createTexture2D(texture.__width, texture.__height, false, 1, BGFXTextureFormat.RGBA8, 0, init)
+			: null;
+
+		if (created == null)
+		{
+			player.setGpu(false);
+			return null;
+		}
+
+		texture.useVideoTexture(created);
+		gpuTexture = created;
+		gpuChecked = gpuFailed = gpuPresented = 0;
+		player.setGpu(true);
+		return created;
+	}
+
+	/** Where lime reports how bgfx's decoder does, FFmpeg takes over from a decoder that fails. */
+	@:noCompletion
+	private function checkGpu(player:Player, video:BGFXTexture):Void
+	{
+		if (!DecoderStatus.available())
+			return;
+
+		final submitted:Int = player.gpuSubmitted();
+
+		if (submitted < gpuChecked + 30)
+			return;
+
+		gpuChecked = submitted;
+
+		final status = DecoderStatus.get(bitmapData.__texture.__context.bgfx, video);
+		final failing:Bool = status == null
+			|| (status.decoded == 0 && status.failed > 0)
+			|| (status.failed > gpuFailed + 8 && status.presented == gpuPresented);
+
+		if (status != null)
+		{
+			gpuFailed = status.failed;
+			gpuPresented = status.presented;
+		}
+
+		if (failing)
+		{
+			player.setGpu(false);
+			setupFrame(player.videoWidth, player.videoHeight, true);
+		}
+	}
+	#end
 
 	@:noCompletion
 	private function updateAudio(player:Player):Void
@@ -521,12 +674,21 @@ class Video extends Bitmap
 	}
 
 	@:noCompletion
-	private function setupFrame(width:Int, height:Int):Void
+	private function setupFrame(width:Int, height:Int, fresh:Bool = false):Void
 	{
 		if (width <= 0 || height <= 0 || Lib.current.stage?.context3D == null)
 			return;
 
-		if (bitmapData != null && bitmapData.__texture != null && bitmapData.width == width && bitmapData.height == height)
+		#if lime_bgfx
+		// A texture bgfx's decoder had is no good for uploads, nor for another media's decoder
+		if (gpuTexture != null)
+		{
+			fresh = true;
+			gpuTexture = null;
+		}
+		#end
+
+		if (!fresh && bitmapData != null && bitmapData.__texture != null && bitmapData.width == width && bitmapData.height == height)
 			return;
 
 		if (bitmapData != null)

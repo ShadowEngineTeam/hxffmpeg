@@ -201,6 +201,7 @@ extern \"C\"
 #define HXFFMPEG_BACKEND_WEBCODECS 2
 #define HXFFMPEG_BACKEND_SOFTWARE 3
 #define HXFFMPEG_BACKEND_HARDWARE 4
+#define HXFFMPEG_BACKEND_GPU 5
 
 /* WebCodecs, in hxffmpeg.impl.Web: decoders for the player keyed by its address, on the main thread */
 #define WEB_VIDEO_PENDING 0
@@ -426,6 +427,28 @@ struct HxFFmpegPlayer
 	int hardware_frames;
 	int video_stage;
 	int video_serial;
+
+	/* Video for bgfx's decoder, which decodes into the texture itself: set by the worker, then used on the main thread */
+	int gpu_codec;
+	/* Bytes of each NAL unit's size before it, 0 when the stream has start codes already */
+	int gpu_nal_length;
+	uint8_t *gpu_params;
+	int gpu_params_size;
+	int gpu_wanted;
+	int gpu_state;
+	int gpu_reset;
+	int gpu_serial;
+	int64_t gpu_first;
+	int64_t gpu_last;
+	int gpu_submitted;
+	int64_t gpu_tick_clock;
+	int gpu_tick_submitted;
+	uint8_t *gpu_bits;
+	int gpu_bits_size;
+	int gpu_bits_capacity;
+	struct GpuAu *gpu_aus;
+	int gpu_au_count;
+	int gpu_au_capacity;
 
 	/* Format, set by the worker */
 	int state;
@@ -1023,6 +1046,279 @@ static void web_audio_codec_for(HxFFmpegPlayer *player, const AVCodecParameters 
 
 	player->web_audio_description = description;
 	player->web_audio_description_size = description ? description_size : 0;
+}
+
+/* bgfx's video decoder takes H.264 and H.265 as Annex B, AV1 as OBUs; the layouts below are bgfx's own */
+
+#define GPU_UNTRIED 0
+#define GPU_ON 1
+#define GPU_OFF 2
+
+#define GPU_H264 0
+#define GPU_H265 1
+#define GPU_AV1 2
+
+#define GPU_INIT_MAGIC 0x00494456u
+#define GPU_FRAME_MAGIC 0x00464456u
+#define GPU_FRAME_SET 0x01
+
+/* Microseconds of video handed to the decoder ahead of the clock */
+#define GPU_LEAD 500000
+#define GPU_MAX_AUS 64
+
+typedef struct GpuMemory
+{
+	uint8_t *data;
+	uint32_t size;
+} GpuMemory;
+
+typedef struct GpuInit
+{
+	uint32_t magic;
+	int32_t codec;
+	const uint8_t *parameter_sets;
+	uint32_t parameter_sets_size;
+	uint32_t cached_au_bytes;
+	uint8_t flags;
+} GpuInit;
+
+typedef struct GpuAu
+{
+	uint32_t size;
+	int64_t pts;
+} GpuAu;
+
+typedef struct GpuFrame
+{
+	uint32_t magic;
+	const uint8_t *bitstream;
+	const GpuAu *aus;
+	uint32_t num_aus;
+	int64_t presentation_time;
+	uint8_t flags;
+} GpuFrame;
+
+static int gpu_append(uint8_t **buffer, int *size, int *capacity, const uint8_t *data, int length, int start_code)
+{
+	const int needed = *size + length + (start_code ? 4 : 0);
+
+	if (needed > *capacity)
+	{
+		const int grown = needed > *capacity * 2 ? needed : *capacity * 2;
+		uint8_t *bigger = (uint8_t *)av_realloc(*buffer, (size_t)grown);
+
+		if (!bigger)
+			return 0;
+
+		*buffer = bigger;
+		*capacity = grown;
+	}
+
+	if (start_code)
+	{
+		static const uint8_t code[4] = {0, 0, 0, 1};
+		memcpy(*buffer + *size, code, 4);
+		*size += 4;
+	}
+
+	memcpy(*buffer + *size, data, (size_t)length);
+	*size += length;
+	return 1;
+}
+
+/* avcC or hvcC parameter sets as Annex B; 0 when the record is cut short */
+static int gpu_params_from_record(HxFFmpegPlayer *player, const uint8_t *data, int size, int hevc)
+{
+	int capacity = 0;
+	int at;
+	int arrays;
+
+	if (hevc)
+	{
+		if (size < 23)
+			return 0;
+
+		player->gpu_nal_length = (data[21] & 3) + 1;
+		arrays = data[22];
+		at = 23;
+	}
+	else
+	{
+		if (size < 7)
+			return 0;
+
+		player->gpu_nal_length = (data[4] & 3) + 1;
+		arrays = 2;
+		at = 5;
+	}
+
+	for (int array = 0; array < arrays; array++)
+	{
+		int count;
+
+		if (hevc)
+		{
+			if (at + 3 > size)
+				return 0;
+
+			count = (data[at + 1] << 8) | data[at + 2];
+			at += 3;
+		}
+		else
+		{
+			if (at + 1 > size)
+				return 0;
+
+			count = array == 0 ? data[at] & 31 : data[at];
+			at++;
+		}
+
+		for (int i = 0; i < count; i++)
+		{
+			if (at + 2 > size)
+				return 0;
+
+			const int length = (data[at] << 8) | data[at + 1];
+			at += 2;
+
+			if (at + length > size || !gpu_append(&player->gpu_params, &player->gpu_params_size, &capacity, data + at, length, 1))
+				return 0;
+
+			at += length;
+		}
+	}
+
+	return player->gpu_params_size > 0;
+}
+
+/* With the lock held, from the worker once the media is open */
+static void gpu_codec_for(HxFFmpegPlayer *player, const AVCodecParameters *parameters)
+{
+	av_freep(&player->gpu_params);
+	player->gpu_params_size = 0;
+	player->gpu_nal_length = 0;
+	player->gpu_codec = -1;
+
+	const uint8_t *extra = parameters->extradata;
+	const int extra_size = parameters->extradata_size;
+
+	if (!extra || extra_size <= 0 || parameters->width <= 0 || parameters->height <= 0 || parameters->width > 65535 || parameters->height > 65535)
+		return;
+
+	int codec = -1;
+	int done = 0;
+	int capacity = 0;
+
+	switch (parameters->codec_id)
+	{
+		case AV_CODEC_ID_H264:
+		case AV_CODEC_ID_HEVC:
+			codec = parameters->codec_id == AV_CODEC_ID_H264 ? GPU_H264 : GPU_H265;
+
+			if (extra[0] == 1)
+				done = gpu_params_from_record(player, extra, extra_size, codec == GPU_H265);
+			else
+				done = gpu_append(&player->gpu_params, &player->gpu_params_size, &capacity, extra, extra_size, 0);
+			break;
+		case AV_CODEC_ID_AV1:
+		{
+			codec = GPU_AV1;
+			/* av1C: four bytes, then the sequence header OBU */
+			const int record = extra_size >= 4 && (extra[0] & 0x80);
+			const uint8_t *obus = record ? extra + 4 : extra;
+			const int obus_size = record ? extra_size - 4 : extra_size;
+			done = obus_size > 0 && gpu_append(&player->gpu_params, &player->gpu_params_size, &capacity, obus, obus_size, 0);
+			break;
+		}
+		default:
+			break;
+	}
+
+	if (done)
+		player->gpu_codec = codec;
+	else
+	{
+		av_freep(&player->gpu_params);
+		player->gpu_params_size = 0;
+		player->gpu_nal_length = 0;
+	}
+}
+
+static void gpu_clear(HxFFmpegPlayer *player)
+{
+	player->gpu_bits_size = 0;
+	player->gpu_au_count = 0;
+}
+
+static void gpu_free(HxFFmpegPlayer *player)
+{
+	av_freep(&player->gpu_params);
+	av_freep(&player->gpu_bits);
+	av_freep(&player->gpu_aus);
+	player->gpu_params_size = 0;
+	player->gpu_bits_capacity = 0;
+	player->gpu_au_capacity = 0;
+	player->gpu_codec = -1;
+	player->gpu_state = GPU_UNTRIED;
+	gpu_clear(player);
+}
+
+/* One packet as an access unit, start codes put in place of the sizes */
+static int gpu_stage(HxFFmpegPlayer *player, const AVPacket *packet, int64_t pts)
+{
+	if (player->gpu_au_count >= player->gpu_au_capacity)
+	{
+		const int grown = player->gpu_au_capacity ? player->gpu_au_capacity * 2 : 16;
+		GpuAu *bigger = (GpuAu *)av_realloc(player->gpu_aus, sizeof(GpuAu) * (size_t)grown);
+
+		if (!bigger)
+			return 0;
+
+		player->gpu_aus = bigger;
+		player->gpu_au_capacity = grown;
+	}
+
+	const int before = player->gpu_bits_size;
+	const int length_size = player->gpu_nal_length;
+
+	if (length_size == 0)
+	{
+		if (!gpu_append(&player->gpu_bits, &player->gpu_bits_size, &player->gpu_bits_capacity, packet->data, packet->size, 0))
+			return 0;
+	}
+	else
+	{
+		int at = 0;
+
+		while (at + length_size <= packet->size)
+		{
+			uint32_t length = 0;
+
+			for (int i = 0; i < length_size; i++)
+				length = (length << 8) | packet->data[at + i];
+
+			at += length_size;
+
+			if (length > (uint32_t)(packet->size - at))
+				break;
+
+			if (!gpu_append(&player->gpu_bits, &player->gpu_bits_size, &player->gpu_bits_capacity, packet->data + at, (int)length, 1))
+			{
+				player->gpu_bits_size = before;
+				return 0;
+			}
+
+			at += (int)length;
+		}
+	}
+
+	if (player->gpu_bits_size == before)
+		return 0;
+
+	player->gpu_aus[player->gpu_au_count].size = (uint32_t)(player->gpu_bits_size - before);
+	player->gpu_aus[player->gpu_au_count].pts = pts;
+	player->gpu_au_count++;
+	return 1;
 }
 
 /* Streams */
@@ -1703,6 +1999,7 @@ static int open_input(HxFFmpegPlayer *player)
 		player->width = parameters->width;
 		player->height = parameters->height;
 		web_codec_for(player, parameters);
+		gpu_codec_for(player, parameters);
 		push_event(player, HXFFMPEG_EVENT_VIDEO_FORMAT);
 	}
 
@@ -2436,6 +2733,7 @@ HxFFmpegPlayer *hxffmpeg_player_create(void)
 	player->audio_mode = AUDIO_MODE_SOFTWARE;
 	player->audio_main_serial = -1;
 	player->rate = 1.0f;
+	player->gpu_codec = -1;
 	return player;
 }
 
@@ -2544,6 +2842,7 @@ static void close_media(HxFFmpegPlayer *player)
 	av_freep(&player->web_description);
 	player->web_description_size = 0;
 	player->web_codec[0] = '\\0';
+	gpu_free(player);
 
 	player->source = SOURCE_NONE;
 	player->size = 0;
@@ -3140,6 +3439,10 @@ static void choose_backend(HxFFmpegPlayer *player)
 {
 	const uintptr_t key = (uintptr_t)player;
 
+	/* The Haxe side is yet to offer bgfx's decoder a texture */
+	if (player->gpu_wanted && player->gpu_state == GPU_UNTRIED)
+		return;
+
 	if (!player->web_configured && player->web_codec[0] && web_video_available())
 	{
 		web_video_configure(key, player->web_codec, player->web_description, player->web_description_size, player->width, player->height);
@@ -3433,6 +3736,221 @@ static int select_slot(HxFFmpegPlayer *player, int64_t clock)
 	return 1;
 }
 
+/* bgfx's decoder, on the main thread. The texture lives on the Haxe side: these fill the memory bgfx gives it */
+
+int hxffmpeg_player_gpu_codec(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	int codec = -1;
+
+	if (player->state == STATE_READY && player->video_stream >= 0 && player->backend == HXFFMPEG_BACKEND_NONE && player->gpu_state == GPU_UNTRIED)
+	{
+		/* Subtitles are drawn on the CPU, over a frame this decoder never hands out */
+		if (player->gpu_wanted && player->gpu_codec >= 0 && hxffmpeg_hardware && !getenv(\"HXFFMPEG_NO_HARDWARE\") && player->subtitle_track < 0)
+			codec = player->gpu_codec;
+		else
+			player->gpu_state = GPU_OFF;
+	}
+
+	pthread_mutex_unlock(&player->lock);
+	return codec;
+}
+
+void hxffmpeg_player_set_gpu_wanted(HxFFmpegPlayer *player, int wanted)
+{
+	pthread_mutex_lock(&player->lock);
+	player->gpu_wanted = wanted;
+	pthread_mutex_unlock(&player->lock);
+}
+
+int hxffmpeg_player_gpu_init_size(HxFFmpegPlayer *player)
+{
+	return (int)sizeof(GpuInit) + player->gpu_params_size;
+}
+
+int hxffmpeg_player_gpu_fill_init(HxFFmpegPlayer *player, double memory)
+{
+	GpuMemory *target = (GpuMemory *)(uintptr_t)memory;
+
+	if (!target || player->gpu_codec < 0 || target->size < sizeof(GpuInit) + (uint32_t)player->gpu_params_size)
+		return 0;
+
+	GpuInit init;
+	memset(&init, 0, sizeof(init));
+	init.magic = GPU_INIT_MAGIC;
+	init.codec = player->gpu_codec;
+	init.parameter_sets = target->data + sizeof(GpuInit);
+	init.parameter_sets_size = (uint32_t)player->gpu_params_size;
+	memcpy(target->data, &init, sizeof(init));
+	memcpy(target->data + sizeof(GpuInit), player->gpu_params, (size_t)player->gpu_params_size);
+	return 1;
+}
+
+/* Whether the texture took the stream. Turned off later, FFmpeg decodes again from where the clock is */
+void hxffmpeg_player_set_gpu(HxFFmpegPlayer *player, int on)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (on && player->gpu_state == GPU_UNTRIED)
+	{
+		player->gpu_state = GPU_ON;
+		player->backend = HXFFMPEG_BACKEND_GPU;
+		player->gpu_reset = 1;
+		player->gpu_serial = player->serial;
+		player->gpu_first = -1;
+		player->gpu_last = -1;
+		player->gpu_submitted = 0;
+		player->gpu_tick_clock = -1;
+		player->gpu_tick_submitted = 0;
+		gpu_clear(player);
+	}
+	else if (!on)
+	{
+		player->gpu_state = GPU_OFF;
+		gpu_clear(player);
+
+		if (player->backend == HXFFMPEG_BACKEND_GPU)
+		{
+			player->backend = HXFFMPEG_BACKEND_NONE;
+			request_seek(player, player->started ? clock_now(player) : player->not_before);
+		}
+	}
+
+	pthread_mutex_unlock(&player->lock);
+}
+
+/* Takes the packets due soon as access units; returns the memory they need, 0 for none */
+int hxffmpeg_player_gpu_prepare(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (player->backend != HXFFMPEG_BACKEND_GPU)
+	{
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+
+	if (player->gpu_serial != player->serial)
+	{
+		gpu_clear(player);
+		player->gpu_serial = player->serial;
+		player->gpu_reset = 1;
+		player->gpu_first = -1;
+		player->gpu_last = -1;
+	}
+
+	while (player->gpu_au_count < GPU_MAX_AUS && player->video_queue.count > 0)
+	{
+		const Packet *next = &player->video_queue.items[player->video_queue.head];
+		const int64_t base = player->started ? clock_now(player) : player->gpu_first;
+
+		if (next->serial == player->serial && player->gpu_first >= 0 && next->pts > base + GPU_LEAD)
+			break;
+
+		Packet packet;
+		queue_pop(&player->video_queue, &packet);
+
+		/* After a reset the decoder starts at a key frame */
+		const int usable = packet.serial == player->serial && (!player->gpu_reset || player->gpu_au_count > 0 || (packet.packet->flags & AV_PKT_FLAG_KEY));
+
+		if (usable && gpu_stage(player, packet.packet, packet.pts))
+		{
+			if (player->gpu_first < 0 || packet.pts < player->gpu_first)
+				player->gpu_first = packet.pts;
+
+			player->gpu_last = packet.pts;
+		}
+
+		av_packet_free(&packet.packet);
+	}
+
+	pthread_cond_broadcast(&player->cond);
+
+	const int size = player->gpu_au_count > 0 ? (int)(sizeof(GpuFrame) + sizeof(GpuAu) * (size_t)player->gpu_au_count) + player->gpu_bits_size : 0;
+	pthread_mutex_unlock(&player->lock);
+	return size;
+}
+
+int hxffmpeg_player_gpu_fill_frame(HxFFmpegPlayer *player, double memory)
+{
+	GpuMemory *target = (GpuMemory *)(uintptr_t)memory;
+
+	pthread_mutex_lock(&player->lock);
+
+	const size_t aus = sizeof(GpuAu) * (size_t)player->gpu_au_count;
+
+	if (!target || player->gpu_au_count == 0 || target->size < sizeof(GpuFrame) + aus + (size_t)player->gpu_bits_size)
+	{
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+
+	GpuFrame frame;
+	memset(&frame, 0, sizeof(frame));
+	frame.magic = GPU_FRAME_MAGIC;
+	frame.aus = (const GpuAu *)(target->data + sizeof(GpuFrame));
+	frame.bitstream = target->data + sizeof(GpuFrame) + aus;
+	frame.num_aus = (uint32_t)player->gpu_au_count;
+	frame.presentation_time = player->started ? clock_now(player) : player->not_before;
+	frame.flags = player->gpu_reset ? GPU_FRAME_SET : 0;
+	memcpy(target->data, &frame, sizeof(frame));
+	memcpy(target->data + sizeof(GpuFrame), player->gpu_aus, aus);
+	memcpy(target->data + sizeof(GpuFrame) + aus, player->gpu_bits, (size_t)player->gpu_bits_size);
+
+	player->gpu_submitted += player->gpu_au_count;
+	player->gpu_reset = 0;
+	gpu_clear(player);
+	pthread_mutex_unlock(&player->lock);
+	return 1;
+}
+
+int hxffmpeg_player_gpu_tick_size(void)
+{
+	return (int)sizeof(GpuFrame);
+}
+
+/* Whether the picture to show may have changed since the last tick */
+int hxffmpeg_player_gpu_tick_due(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int due = player->backend == HXFFMPEG_BACKEND_GPU && player->started
+		&& (clock_now(player) != player->gpu_tick_clock || player->gpu_submitted != player->gpu_tick_submitted);
+	pthread_mutex_unlock(&player->lock);
+	return due;
+}
+
+/* The time to show: the decoder writes the picture due by then into the texture */
+int hxffmpeg_player_gpu_fill_tick(HxFFmpegPlayer *player, double memory)
+{
+	GpuMemory *target = (GpuMemory *)(uintptr_t)memory;
+
+	pthread_mutex_lock(&player->lock);
+
+	if (!target || target->size < sizeof(GpuFrame) || player->backend != HXFFMPEG_BACKEND_GPU || !player->started)
+	{
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+
+	GpuFrame frame;
+	memset(&frame, 0, sizeof(frame));
+	frame.magic = GPU_FRAME_MAGIC;
+	frame.presentation_time = clock_now(player);
+	memcpy(target->data, &frame, sizeof(frame));
+	player->gpu_tick_clock = frame.presentation_time;
+	player->gpu_tick_submitted = player->gpu_submitted;
+	pthread_mutex_unlock(&player->lock);
+	return 1;
+}
+
+int hxffmpeg_player_gpu_submitted(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int submitted = player->gpu_submitted;
+	pthread_mutex_unlock(&player->lock);
+	return submitted;
+}
+
 int hxffmpeg_player_update(HxFFmpegPlayer *player)
 {
 	const uintptr_t key = (uintptr_t)player;
@@ -3477,6 +3995,8 @@ int hxffmpeg_player_update(HxFFmpegPlayer *player)
 			if (slot >= 0)
 				first = player->slots[slot].pts;
 		}
+		else if (player->backend == HXFFMPEG_BACKEND_GPU && player->gpu_submitted > 0)
+			first = player->gpu_first;
 
 		if (first >= 0 || (player->eof && player->video_queue.count == 0))
 		{
@@ -3927,6 +4447,86 @@ class Player
 	}
 
 	/**
+	 * Lets bgfx's video decoder take the video, which `Video` does where lime has bgfx. Until it is offered a texture
+	 * with `gpuCodec`, the player waits instead of decoding with FFmpeg.
+	 */
+	public function setGpuWanted(wanted:Bool):Void
+	{
+		if (handle != null)
+			Native.setGpuWanted(handle, wanted ? 1 : 0);
+	}
+
+	/**
+	 * The codec for bgfx's decoder, `-1` when the video is not for it: H.264 `0`, H.265 `1`, AV1 `2` (bgfx's `VideoCodec`).
+	 * After `-1` the player does not ask again for this media.
+	 */
+	public function gpuCodec():Int
+	{
+		return handle != null ? Native.gpuCodec(handle) : -1;
+	}
+
+	/** The bytes of the memory `gpuFillInit` fills. */
+	public function gpuInitSize():Int
+	{
+		return handle != null ? Native.gpuInitSize(handle) : 0;
+	}
+
+	/**
+	 * Fills memory from `bgfx.alloc`, for `createTexture2D`, with what bgfx's decoder needs to start.
+	 *
+	 * @param memory The memory's native pointer, as `CFFIPointer.get` gives it.
+	 */
+	public function gpuFillInit(memory:Float):Bool
+	{
+		return handle != null && Native.gpuFillInit(handle, memory) != 0;
+	}
+
+	/**
+	 * Whether bgfx's decoder took the video. Turned off after it did, FFmpeg decodes again from the time shown.
+	 */
+	public function setGpu(on:Bool):Void
+	{
+		if (handle != null)
+			Native.setGpu(handle, on ? 1 : 0);
+	}
+
+	/** Takes the video due soon for bgfx's decoder; returns the bytes `gpuFillFrame` needs, `0` for nothing. */
+	public function gpuPrepare():Int
+	{
+		return handle != null ? Native.gpuPrepare(handle) : 0;
+	}
+
+	/** Fills memory from `bgfx.alloc`, for `updateTexture2D`, with what `gpuPrepare` took. */
+	public function gpuFillFrame(memory:Float):Bool
+	{
+		return handle != null && Native.gpuFillFrame(handle, memory) != 0;
+	}
+
+	/** The bytes of the memory `gpuFillTick` fills. */
+	public static function gpuTickSize():Int
+	{
+		return Native.gpuTickSize();
+	}
+
+	/** Whether `gpuFillTick` has a new time to show. */
+	public function gpuTickDue():Bool
+	{
+		return handle != null && Native.gpuTickDue(handle) != 0;
+	}
+
+	/** Fills memory from `bgfx.alloc`, for `updateTexture2D`, with the time to show; `false` before playback starts. */
+	public function gpuFillTick(memory:Float):Bool
+	{
+		return handle != null && Native.gpuFillTick(handle, memory) != 0;
+	}
+
+	/** Access units handed to bgfx's decoder since it took the video. */
+	public function gpuSubmitted():Int
+	{
+		return handle != null ? Native.gpuSubmitted(handle) : 0;
+	}
+
+	/**
 	 * Copies the frame to show as RGBA, with the subtitles drawn over it.
 	 *
 	 * @param pixels At least `videoWidth * videoHeight * 4` bytes.
@@ -4267,6 +4867,39 @@ private extern class Native
 
 	@:native('hxffmpeg_player_upload')
 	static function upload(player:cpp.Star<NativePlayer>, renderer:Renderer, texture:Float):Int;
+
+	@:native('hxffmpeg_player_set_gpu_wanted')
+	static function setGpuWanted(player:cpp.Star<NativePlayer>, wanted:Int):Void;
+
+	@:native('hxffmpeg_player_gpu_codec')
+	static function gpuCodec(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_gpu_init_size')
+	static function gpuInitSize(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_gpu_fill_init')
+	static function gpuFillInit(player:cpp.Star<NativePlayer>, memory:Float):Int;
+
+	@:native('hxffmpeg_player_set_gpu')
+	static function setGpu(player:cpp.Star<NativePlayer>, on:Int):Void;
+
+	@:native('hxffmpeg_player_gpu_prepare')
+	static function gpuPrepare(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_gpu_fill_frame')
+	static function gpuFillFrame(player:cpp.Star<NativePlayer>, memory:Float):Int;
+
+	@:native('hxffmpeg_player_gpu_tick_size')
+	static function gpuTickSize():Int;
+
+	@:native('hxffmpeg_player_gpu_tick_due')
+	static function gpuTickDue(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_gpu_fill_tick')
+	static function gpuFillTick(player:cpp.Star<NativePlayer>, memory:Float):Int;
+
+	@:native('hxffmpeg_player_gpu_submitted')
+	static function gpuSubmitted(player:cpp.Star<NativePlayer>):Int;
 
 	@:native('hxffmpeg_player_copy_frame')
 	static function copyFrame(player:cpp.Star<NativePlayer>, pixels:cpp.RawPointer<cpp.UInt8>, size:Int):Int;
