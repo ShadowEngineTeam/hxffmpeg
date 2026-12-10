@@ -479,14 +479,14 @@ class Video extends Bitmap
 	@:noCompletion
 	private function updateFrame(player:Player):Void
 	{
-		if (bitmapData == null || bitmapData.__texture == null)
-		{
-			#if lime_bgfx
+		#if lime_bgfx
+		// Without a stage there will be no texture for bgfx's decoder; otherwise the video's texture is still to come
+		if (Lib.current.stage?.context3D == null)
 			declineGpu(player);
-			#end
+		#end
 
+		if (bitmapData == null || bitmapData.__texture == null)
 			return;
-		}
 
 		#if lime_bgfx
 		final bgfx = bitmapData.__texture.__context.bgfx;
@@ -494,8 +494,9 @@ class Video extends Bitmap
 		final texture:Null<Texture> = Std.downcast(bitmapData.__texture, Texture);
 
 		if (texture == null)
-			declineGpu(player);
-		else if (updateGpu(player, texture))
+			return;
+
+		if (updateGpu(player, texture))
 			return;
 
 		// bgfx makes the texture on its next frame; the handle is looked up once, as WebGPU's lookup has a cost
