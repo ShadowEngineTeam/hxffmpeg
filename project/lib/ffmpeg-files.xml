@@ -7,7 +7,9 @@
 	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_ASM" unless="HXFFMPEG_NO_NASM" />
 	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_ASM" unless="isMsvc || HXFFMPEG_X86_32 debug" />
 
-	<files id="hxffmpeg-ffmpeg">
+	<files id="hxffmpeg-ffmpeg" c_standard="17">
+
+		<!-- c_standard is read from hxcpp 5; the unlessApi="500" flags stand in for it before -->
 
 		<cache value="true" asLibrary="true" />
 		<addTwice value="1" />
@@ -55,14 +57,14 @@
 		</section>
 
 		<section if="isMsvc">
+			<compilerflag value="/std:c17" unlessApi="500" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/atomics" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/atomics/win32" />
-			<compilerflag value="/std:c17" />
 			<compilerflag value="-utf-8" />
 		</section>
 
 		<section unless="isMsvc">
-			<compilerflag value="-std=c17" />
+			<compilerflag value="-std=c17" unlessApi="500" />
 			<compilerflag value="-fomit-frame-pointer" />
 			<compilerflag value="-fno-math-errno" />
 			<compilerflag value="-fno-signed-zeros" />
@@ -1500,7 +1502,6 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videodsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/me_cmp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/opusdsp_init.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/pngdsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/proresdsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/qpeldsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/rv34dsp_init.c" />

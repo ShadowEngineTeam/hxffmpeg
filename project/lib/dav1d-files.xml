@@ -1,6 +1,8 @@
 <xml>
 
-	<files id="hxffmpeg-dav1d">
+	<files id="hxffmpeg-dav1d" c_standard="11">
+
+		<!-- c_standard is read from hxcpp 5; the unlessApi="500" flags stand in for it before -->
 
 		<cache value="true" asLibrary="true" />
 		<addTwice value="1" />
@@ -14,8 +16,8 @@
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 
 		<section if="isMsvc">
+			<compilerflag value="/std:c11" unlessApi="500" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/compat/msvc" />
-			<compilerflag value="/std:c11" />
 			<compilerflag value="-wd4028" />
 			<compilerflag value="-wd4090" />
 			<compilerflag value="-wd4996" />
@@ -23,7 +25,7 @@
 		</section>
 
 		<section unless="isMsvc">
-			<compilerflag value="-std=c11" />
+			<compilerflag value="-std=c11" unlessApi="500" />
 			<compilerflag value="-Wno-maybe-uninitialized" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
@@ -117,7 +119,7 @@
 	</files>
 
 	<!-- dav1d builds these once per bit depth -->
-	<files id="hxffmpeg-dav1d-8bpc">
+	<files id="hxffmpeg-dav1d-8bpc" c_standard="11">
 
 		<cache value="true" asLibrary="true" />
 		<addTwice value="1" />
@@ -131,8 +133,8 @@
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 
 		<section if="isMsvc">
+			<compilerflag value="/std:c11" unlessApi="500" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/compat/msvc" />
-			<compilerflag value="/std:c11" />
 			<compilerflag value="-wd4028" />
 			<compilerflag value="-wd4090" />
 			<compilerflag value="-wd4996" />
@@ -140,7 +142,7 @@
 		</section>
 
 		<section unless="isMsvc">
-			<compilerflag value="-std=c11" />
+			<compilerflag value="-std=c11" unlessApi="500" />
 			<compilerflag value="-Wno-maybe-uninitialized" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
@@ -168,7 +170,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-dav1d-16bpc">
+	<files id="hxffmpeg-dav1d-16bpc" c_standard="11">
 
 		<cache value="true" asLibrary="true" />
 		<addTwice value="1" />
@@ -182,8 +184,8 @@
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 
 		<section if="isMsvc">
+			<compilerflag value="/std:c11" unlessApi="500" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/compat/msvc" />
-			<compilerflag value="/std:c11" />
 			<compilerflag value="-wd4028" />
 			<compilerflag value="-wd4090" />
 			<compilerflag value="-wd4996" />
@@ -191,7 +193,7 @@
 		</section>
 
 		<section unless="isMsvc">
-			<compilerflag value="-std=c11" />
+			<compilerflag value="-std=c11" unlessApi="500" />
 			<compilerflag value="-Wno-maybe-uninitialized" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
