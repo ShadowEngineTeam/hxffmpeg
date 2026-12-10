@@ -2,14 +2,13 @@
 
 	<!--
 		x86 builds that use FFmpeg's assembly: all but 32-bit Android, whose shared library may not have the text
-		relocations it needs (see config.h). Not with MSVC unless -D HXFFMPEG_MSVC_NASM: hxcpp passes MSVC's assembler
-		options to every .asm file, which NASM refuses
+		relocations it needs (see config.h). With MSVC this needs hxcpp from ShadowEngineTeam/libhxcpp 2b2278f on,
+		which stops passing MSVC's assembler options to NASM
 	-->
 	<set name="HXFFMPEG_X86" value="1" if="HXCPP_M64 || HXCPP_M32 || HXCPP_X86 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || HXCPP_ARMV7S || HXCPP_ARMV6 || emscripten" />
 	<set name="HXFFMPEG_X86_64" value="1" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
 	<set name="HXFFMPEG_X86_32" value="1" if="HXFFMPEG_X86" unless="HXFFMPEG_X86_64" />
 	<set name="HXFFMPEG_X86_ASM" value="1" if="HXFFMPEG_X86_64 || HXFFMPEG_X86_32 windows || HXFFMPEG_X86_32 linux" />
-	<set name="HXFFMPEG_NO_NASM" value="1" if="isMsvc" unless="HXFFMPEG_MSVC_NASM" />
 	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_ASM" unless="HXFFMPEG_NO_NASM" />
 	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_ASM" unless="isMsvc" />
 
@@ -560,10 +559,14 @@
 
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/cpu.c" />
 
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/hscale_fast_bilinear_simd.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/rgb2rgb.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/swscale.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv2rgb.c" />
+		</section>
+
+		<!-- All inline assembly, which MSVC has none of -->
+		<section if="HXFFMPEG_X86_INLINE">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/hscale_fast_bilinear_simd.c" />
 		</section>
 
 		<section if="HXFFMPEG_NASM">
@@ -886,6 +889,7 @@
 
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/aes.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/cpuid.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/emms.asm" /><!-- for MSVC x86_64, which has no other way to empty MMX state -->
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/crc.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/fixed_dsp.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/float_dsp.asm" />
