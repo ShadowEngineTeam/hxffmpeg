@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<meta title="hxffmpeg Flixel" package="org.shadowengineteam.hxffmpeg.flixel" version="1.0.0" company="ShadowEngineTeam" />
+	<app main="Main" path="export" file="Main" />
+
+	<window width="1280" height="720" fps="60" background="#000000" />
+	<window width="0" height="0" resizable="true" if="webassembly" />
+
+	<source path="source" />
+	<assets path="../assets" rename="assets" exclude="CREDITS.txt" />
+
+	<haxelib name="flixel" />
+	<haxelib name="hxffmpeg" />
+</project>

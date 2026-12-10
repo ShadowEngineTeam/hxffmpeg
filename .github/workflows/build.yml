@@ -1,6 +1,6 @@
 name: Build
 
-# Builds examples/openfl on every platform, with the same toolchains as Shadow Engine's own builds
+# Builds examples/openfl and examples/flixel on every platform, with the same toolchains as Shadow Engine's own builds
 
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: examples/openfl
+        working-directory: examples
     steps:
       - name: Checkout
         uses: actions/checkout@main
@@ -76,8 +76,9 @@ jobs:
       - name: Install Libraries
         run: |
           haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet
-          haxelib run hmm install --quiet
-          haxelib dev hxffmpeg ../..
+          for example in openfl flixel; do
+            (cd $example && haxelib run hmm install --quiet && haxelib dev hxffmpeg ../..)
+          done
 
       - name: Setup Emscripten
         if: ${{ matrix.name == 'Emscripten' }}
@@ -110,32 +111,48 @@ jobs:
           haxelib run lime config ANDROID_SETUP true
 
       - name: Build
+        env:
+          # The second example reuses the first's FFmpeg objects
+          HXCPP_COMPILE_CACHE: ${{ runner.temp }}/hxcpp-cache
         run: |
-          case "${{ matrix.name }}" in
-            "Linux ARMV7")
-              CC="clang-23 --target=arm-linux-gnueabihf" CXX="clang++-23 --target=arm-linux-gnueabihf" HXCPP_USE_LD="lld-23" linux32 haxelib run lime build ${{ matrix.args }} -D ASTC
-              ;;
-            "Linux i686")
-              CC="clang-23 --target=i686-linux-gnu" CXX="clang++-23 --target=i686-linux-gnu" HXCPP_USE_LD="lld-23" linux32 haxelib run lime build ${{ matrix.args }} -D ASTC
-              ;;
-            "Linux x86_64"|"Linux ARM64")
-              CC="clang-23" CXX="clang++-23" HXCPP_USE_LD="lld-23" haxelib run lime build ${{ matrix.args }} -D ASTC
-              ;;
-            *)
-              haxelib run lime build ${{ matrix.args }} -D ASTC
-              ;;
-          esac
+          for example in openfl flixel; do
+            cd $example
+            case "${{ matrix.name }}" in
+              "Linux ARMV7")
+                CC="clang-23 --target=arm-linux-gnueabihf" CXX="clang++-23 --target=arm-linux-gnueabihf" HXCPP_USE_LD="lld-23" linux32 haxelib run lime build ${{ matrix.args }} -D ASTC
+                ;;
+              "Linux i686")
+                CC="clang-23 --target=i686-linux-gnu" CXX="clang++-23 --target=i686-linux-gnu" HXCPP_USE_LD="lld-23" linux32 haxelib run lime build ${{ matrix.args }} -D ASTC
+                ;;
+              "Linux x86_64"|"Linux ARM64")
+                CC="clang-23" CXX="clang++-23" HXCPP_USE_LD="lld-23" haxelib run lime build ${{ matrix.args }} -D ASTC
+                ;;
+              *)
+                haxelib run lime build ${{ matrix.args }} -D ASTC
+                ;;
+            esac
+            cd ..
+          done
 
       # FFmpeg's 32-bit x86 assembly is made position-independent (see project/lib/custom/VENDORED_FROM.txt)
       - name: Check for text relocations
         if: ${{ matrix.name == 'Linux i686' }}
         run: |
-          if readelf -d export/linux/bin/Main | grep -q TEXTREL; then echo "Main has text relocations" >&2; exit 1; fi
-          readelf -h export/linux/bin/Main | grep "Type:"
+          for example in openfl flixel; do
+            if readelf -d $example/export/linux/bin/Main | grep -q TEXTREL; then echo "$example has text relocations" >&2; exit 1; fi
+            readelf -h $example/export/linux/bin/Main | grep "Type:"
+          done
 
-      - name: Upload
+      - name: Upload (OpenFL)
         uses: actions/upload-artifact@main
         with:
           name: hxffmpeg-openfl-${{ matrix.name }}
           path: examples/openfl/${{ matrix.path }}
+          if-no-files-found: error
+
+      - name: Upload (Flixel)
+        uses: actions/upload-artifact@main
+        with:
+          name: hxffmpeg-flixel-${{ matrix.name }}
+          path: examples/flixel/${{ matrix.path }}
           if-no-files-found: error
