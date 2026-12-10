@@ -74,7 +74,7 @@ jobs:
         run: |
           haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet
           for example in openfl flixel; do
-            (cd $example && haxelib run hmm install --quiet && haxelib dev hxffmpeg ../..)
+            (cd $example && haxelib run hmm install --quiet)
           done
 
       - name: Setup Emscripten
