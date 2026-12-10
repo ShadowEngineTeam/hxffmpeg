@@ -75,18 +75,18 @@
 #define HXFFMPEG_ARM 0
 #endif
 
-/* x86 uses FFmpeg's NASM assembly (ffmpeg-files.xml assembles it; HXFFMPEG_NO_NASM goes without) and, on x86_64 with
-   GCC or clang, its inline assembly. 32-bit x86 has neither outside Windows: its assembly is not position-independent,
-   and the text relocations that needs are refused by lld and Android. ARMv7 and AArch64 use their assembly (GNU as
-   syntax, so never on Windows) */
+/* x86 uses FFmpeg's NASM assembly (ffmpeg-files.xml assembles it; HXFFMPEG_NO_NASM goes without) and, with GCC or
+   clang, its inline assembly. 32-bit x86 Android has neither: that assembly is not position-independent, and
+   Android refuses the text relocations it needs (32-bit Linux links its program without PIE for it instead). ARMv7
+   and AArch64 use their assembly (GNU as syntax, so never on Windows) */
 #define HXFFMPEG_X86 (HXFFMPEG_X86_32 || HXFFMPEG_X86_64)
 #if defined(HXFFMPEG_NO_NASM)
 #define HXFFMPEG_X86ASM 0
 #else
-#define HXFFMPEG_X86ASM (HXFFMPEG_X86_64 || (HXFFMPEG_X86_32 && HXFFMPEG_WINDOWS))
+#define HXFFMPEG_X86ASM (HXFFMPEG_X86_64 || (HXFFMPEG_X86_32 && (HXFFMPEG_WINDOWS || HXFFMPEG_LINUX)))
 #endif
-#define HXFFMPEG_INLINE_ASM (!HXFFMPEG_WEB && !HXFFMPEG_MSVC && !HXFFMPEG_X86_32)
-#define HXFFMPEG_X86_INLINE (HXFFMPEG_INLINE_ASM && HXFFMPEG_X86_64)
+#define HXFFMPEG_INLINE_ASM (!HXFFMPEG_WEB && !HXFFMPEG_MSVC && !(HXFFMPEG_X86_32 && HXFFMPEG_ANDROID))
+#define HXFFMPEG_X86_INLINE (HXFFMPEG_INLINE_ASM && HXFFMPEG_X86)
 #define HXFFMPEG_X86_ASM (HXFFMPEG_X86ASM || HXFFMPEG_X86_INLINE)
 #define HXFFMPEG_X86_32_ASM (HXFFMPEG_X86_ASM && HXFFMPEG_X86_32)
 #define HXFFMPEG_X86_64_ASM (HXFFMPEG_X86_ASM && HXFFMPEG_X86_64)

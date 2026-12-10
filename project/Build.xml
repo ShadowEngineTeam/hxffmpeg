@@ -31,6 +31,10 @@
 	<target id="haxe">
 		<files id="hxffmpeg-ffmpeg" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
+
+		<!-- FFmpeg's 32-bit x86 assembly and inline assembly use absolute addresses, which a PIE would need text
+		     relocations for: the program is linked where it is loaded instead -->
+		<flag value="-no-pie" if="HXFFMPEG_X86_32 linux" />
 		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
 
 		<!-- After FFmpeg, which needs it -->

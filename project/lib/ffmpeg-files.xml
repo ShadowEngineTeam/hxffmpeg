@@ -1,13 +1,17 @@
 <xml>
 
 	<!--
-		x86 builds that use FFmpeg's NASM assembly: all of x86_64, and 32-bit Windows (see config.h). Not with MSVC
-		unless -D HXFFMPEG_MSVC_NASM: hxcpp passes MSVC's assembler options to every .asm file, which NASM refuses
+		x86 builds that use FFmpeg's assembly: all but 32-bit Android, whose shared library may not have the text
+		relocations it needs (see config.h). Not with MSVC unless -D HXFFMPEG_MSVC_NASM: hxcpp passes MSVC's assembler
+		options to every .asm file, which NASM refuses
 	-->
-	<set name="HXFFMPEG_X86_64" value="1" if="HXCPP_M64 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || emscripten" />
+	<set name="HXFFMPEG_X86" value="1" if="HXCPP_M64 || HXCPP_M32 || HXCPP_X86 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || HXCPP_ARMV7S || HXCPP_ARMV6 || emscripten" />
+	<set name="HXFFMPEG_X86_64" value="1" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
+	<set name="HXFFMPEG_X86_32" value="1" if="HXFFMPEG_X86" unless="HXFFMPEG_X86_64" />
+	<set name="HXFFMPEG_X86_ASM" value="1" if="HXFFMPEG_X86_64 || HXFFMPEG_X86_32 windows || HXFFMPEG_X86_32 linux" />
 	<set name="HXFFMPEG_NO_NASM" value="1" if="isMsvc" unless="HXFFMPEG_MSVC_NASM" />
-	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_64 || windows" unless="HXFFMPEG_NO_NASM || HXCPP_ARM64 || HXCPP_ARMV7 || emscripten" />
-	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_64" unless="isMsvc" />
+	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_ASM" unless="HXFFMPEG_NO_NASM" />
+	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_ASM" unless="isMsvc" />
 
 	<!--
 		FFmpeg's sources, as its own build picks them for hxffmpeg's configuration (custom/ffmpeg/config.h) on each
@@ -799,7 +803,7 @@
 
 	<!--
 		FFmpeg's x86 assembly, for NASM (2.14 or newer) on the PATH; -D HXFFMPEG_NO_NASM builds without it, slower. Its
-		own group, as NASM takes none of the compiler's flags. 32-bit x86 assembles only for Windows (see config.h).
+		own group, as NASM takes none of the compiler's flags. 32-bit ELF is not position-independent (see config.h).
 		The SSE functions are VEX-encoded where hxcpp builds the C code for AVX, as configure's x86_sse2avx does.
 	-->
 	<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM">
@@ -811,7 +815,8 @@
 		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
 		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
 		<compilerflag value="macho64" if="macos || iphonesim" />
-		<compilerflag value="elf64" if="linux || android" />
+		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
+		<compilerflag value="elf32" if="HXFFMPEG_X86_32 linux" />
 		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
 		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
 		<compilerflag value="-DHXFFMPEG_AVX" unless="HXCPP_NO_ARCH_LEVEL || iphonesim" />
