@@ -3,6 +3,10 @@
 	<files id="hxffmpeg-zlib">
 
 		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />

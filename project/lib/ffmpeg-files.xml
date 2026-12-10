@@ -12,6 +12,10 @@
 		<!-- c_standard is read from hxcpp 5; the unlessApi="500" flags stand in for it before -->
 
 		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config_components.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/libxml2/include/libxml/xmlversion.h" />
@@ -45,6 +49,11 @@
 		<compilerflag value="-fno-common" if="macos || iphoneos || iphonesim" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
+		<compilerflag value="-DHXFFMPEG_AUDIO" if="HXFFMPEG_AUDIO" />
+		<compilerflag value="-DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
+		<compilerflag value="-DHXFFMPEG_IMAGES" if="HXFFMPEG_IMAGES" />
+		<compilerflag value="-DHXFFMPEG_DASH" if="HXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_FULL" if="HXFFMPEG_FULL" />
 		<compilerflag value="-DHXFFMPEG_NO_X86_INLINE" if="HXFFMPEG_X86_32 debug" unless="isMsvc" />
 		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-marm" if="HXCPP_ARMV7" unless="isMsvc" />
@@ -1074,7 +1083,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/codecstring.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/concatdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dash.c" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dashdec.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dashdec.c" if="HXFFMPEG_DASH" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dauddec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dcstr.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/demux.c" />
@@ -1148,8 +1157,8 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/img2_alias_pix.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/img2_brender_pix.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/img2dec.c" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/imf_cpl.c" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/imfdec.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/imf_cpl.c" if="HXFFMPEG_FULL" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/imfdec.c" if="HXFFMPEG_FULL" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/imx.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ingenientdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ipmovie.c" />

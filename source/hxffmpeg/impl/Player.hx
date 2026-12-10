@@ -208,6 +208,42 @@ extern \"C\"
 #include <ass.h>
 }
 
+#ifndef HXFFMPEG_SUBTITLES
+/* Built without subtitles: libass is not linked, and no stream is taken as subtitles */
+#undef ass_library_init
+#undef ass_library_done
+#undef ass_set_message_cb
+#undef ass_set_extract_fonts
+#undef ass_add_font
+#undef ass_renderer_init
+#undef ass_renderer_done
+#undef ass_set_fonts
+#undef ass_new_track
+#undef ass_free_track
+#undef ass_process_codec_private
+#undef ass_process_chunk
+#undef ass_flush_events
+#undef ass_set_frame_size
+#undef ass_set_storage_size
+#undef ass_render_frame
+#define ass_library_init() ((ASS_Library *)NULL)
+#define ass_library_done(library) ((void)0)
+#define ass_set_message_cb(library, callback, data) ((void)0)
+#define ass_set_extract_fonts(library, extract) ((void)0)
+#define ass_add_font(library, name, data, size) ((void)0)
+#define ass_renderer_init(library) ((ASS_Renderer *)NULL)
+#define ass_renderer_done(renderer) ((void)0)
+#define ass_set_fonts(renderer, font, family, provider, config, update) ((void)0)
+#define ass_new_track(library) ((ASS_Track *)NULL)
+#define ass_free_track(track) ((void)0)
+#define ass_process_codec_private(track, data, size) ((void)0)
+#define ass_process_chunk(track, data, size, start, duration) ((void)0)
+#define ass_flush_events(track) ((void)0)
+#define ass_set_frame_size(renderer, width, height) ((void)0)
+#define ass_set_storage_size(renderer, width, height) ((void)0)
+#define ass_render_frame(renderer, track, now, changed) ((ASS_Image *)NULL)
+#endif
+
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #include <emscripten/fetch.h>
@@ -2016,8 +2052,10 @@ static int open_input(HxFFmpegPlayer *player)
 
 		if (stream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO && player->audio_stream_count < MAX_TRACKS)
 			player->audio_streams[player->audio_stream_count++] = (int)i;
+#ifdef HXFFMPEG_SUBTITLES
 		else if (stream->codecpar->codec_type == AVMEDIA_TYPE_SUBTITLE && player->subtitle_stream_count < MAX_TRACKS)
 			player->subtitle_streams[player->subtitle_stream_count++] = (int)i;
+#endif
 	}
 
 	pthread_mutex_lock(&player->lock);

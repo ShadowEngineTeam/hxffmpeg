@@ -18,6 +18,8 @@ Then add it to your **project.xml** file
 
 x86 builds need [NASM](https://www.nasm.us) on the `PATH`, or `-D HXFFMPEG_NO_NASM` to build without it.
 
+Only video formats are built by default. `-D HXFFMPEG_AUDIO`, `HXFFMPEG_SUBTITLES`, `HXFFMPEG_IMAGES` and `HXFFMPEG_DASH` add audio-only formats, subtitles, images and DASH; `-D HXFFMPEG_FULL` adds them all.
+
 ### Usage Example
 
 Check out the [Examples Folder](examples/) for examples on how to use this library with OpenFL.

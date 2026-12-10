@@ -5,6 +5,10 @@
 	<files id="hxffmpeg-libxml2" c_standard="11">
 
 		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
 		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/libxml2/config.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/libxml2/include/libxml/xmlversion.h" />

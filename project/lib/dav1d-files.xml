@@ -5,6 +5,10 @@
 		<!-- c_standard is read from hxcpp 5; the unlessApi="500" flags stand in for it before -->
 
 		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
 		<depend name="${HXFFMPEG_LIB}/custom/dav1d/config.h" />
 		<addTwice value="1" />
 
@@ -123,6 +127,10 @@
 	<files id="hxffmpeg-dav1d-8bpc" c_standard="11">
 
 		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
 		<depend name="${HXFFMPEG_LIB}/custom/dav1d/config.h" />
 		<addTwice value="1" />
 
@@ -175,6 +183,10 @@
 	<files id="hxffmpeg-dav1d-16bpc" c_standard="11">
 
 		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
 		<depend name="${HXFFMPEG_LIB}/custom/dav1d/config.h" />
 		<addTwice value="1" />
 

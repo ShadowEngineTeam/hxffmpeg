@@ -4,6 +4,12 @@
 
 	<set name="HXFFMPEG_LIB" value="${haxelib:hxffmpeg}/project/lib" />
 
+	<!-- Video by default; these add more, HXFFMPEG_FULL all of them -->
+	<set name="HXFFMPEG_AUDIO" value="1" if="HXFFMPEG_FULL" />
+	<set name="HXFFMPEG_SUBTITLES" value="1" if="HXFFMPEG_FULL" />
+	<set name="HXFFMPEG_IMAGES" value="1" if="HXFFMPEG_FULL" />
+	<set name="HXFFMPEG_DASH" value="1" if="HXFFMPEG_FULL" />
+
 	<include name="${HXCPP}/src/hx/libs/zlib/Build.xml" unless="HXCPP_LINK_NO_ZLIB" />
 
 	<set name="HXFFMPEG_MBEDTLS" value="1" if="linux || android" unless="emscripten" />
@@ -24,6 +30,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
+		<compilerflag value="-DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
 		<section if="linux" unless="android">
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
@@ -37,13 +44,19 @@
 		<files id="hxffmpeg-dav1d-8bpc" />
 		<files id="hxffmpeg-dav1d-16bpc" />
 		<files id="hxffmpeg-dav1d-nasm" if="HXFFMPEG_NASM" />
-		<files id="hxffmpeg-libxml2" />
-		<!-- Linked in this order: libass needs the rest -->
-		<files id="hxffmpeg-libass" />
-		<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM" />
-		<files id="hxffmpeg-harfbuzz" />
-		<files id="hxffmpeg-freetype" />
-		<files id="hxffmpeg-fribidi" />
+		<files id="hxffmpeg-libxml2" if="HXFFMPEG_DASH" />
+		<section if="HXFFMPEG_SUBTITLES">
+			<!-- Linked in this order: libass needs the rest -->
+			<files id="hxffmpeg-libass" />
+			<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM" />
+			<files id="hxffmpeg-harfbuzz" />
+			<files id="hxffmpeg-freetype" />
+			<files id="hxffmpeg-fribidi" />
+		</section>
+
+		<!-- What no list or call reaches is left out of the link -->
+		<flag value="-Wl,--gc-sections" if="linux" unless="HXFFMPEG_NO_DCE || emscripten" />
+		<flag value="-Wl,-dead_strip" if="macos || iphoneos || iphonesim" unless="HXFFMPEG_NO_DCE" />
 
 		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
 
