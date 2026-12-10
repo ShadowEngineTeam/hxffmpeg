@@ -29,3 +29,5 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **FFmpeg** is made available under the **LGPL version 2.1 or later**. Check [FFmpeg's license](https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/LICENSE.md) for more information.
 
 **zlib** is made available under the **zlib License**. Check [zlib's license](https://github.com/madler/zlib/blob/99623ef7097352da7993ba614161fd6a311e046e/LICENSE) for more information.
+
+**dav1d** is made available under the **BSD 2-Clause License**. Check [dav1d's license](https://code.videolan.org/videolan/dav1d/-/blob/6c7bee685677fd997a431302be4fea8ea4017606/COPYING) for more information.
