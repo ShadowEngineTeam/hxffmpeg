@@ -9,6 +9,9 @@ ffmpeg/
 	compiles for this configuration. After moving the FFmpeg submodule or changing the component set, rerun configure
 	with the options in config.h's FFMPEG_CONFIGURATION and carry the differences over.
 
+	config.asm and config_components.asm are the same for NASM: config_components.asm is configure's, and config.asm
+	holds only the keys the x86 assembly reads, with the x86 it targets told by the object format NASM is given.
+
 ffmpeg/zlib-ng/zlib.h
 	The zlib API FFmpeg's enabled sources use (matroskadec.c, mov.c, id3v2.c, http.c), over hxcpp's zlib-ng, which
 	hxcpp builds in its own zng_ API without ZLIB_COMPAT. Not used with HXCPP_LINK_NO_ZLIB.

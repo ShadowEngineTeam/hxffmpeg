@@ -2,9 +2,11 @@
 
 	<!-- Only built with HXCPP_LINK_NO_ZLIB, when hxcpp leaves its zlib-ng out. Z_PREFIX names every symbol z_*, so it can
 	     not clash with another zlib in the same binary (lime's ZLIB_COMPAT zlib-ng where lime is linked statically). -->
-	<files id="hxffmpeg-zlib">
+	<files id="hxffmpeg-zlib" tags="release">
 
 		<cache value="true" asLibrary="true" />
+
+		<compilerflag value="-O2" if="debug" unless="isMsvc" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />

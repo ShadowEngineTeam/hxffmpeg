@@ -1,13 +1,29 @@
 <xml>
 
 	<!--
+		x86 builds that use FFmpeg's NASM assembly: all of x86_64, and 32-bit Windows (see config.h). Not with MSVC
+		unless -D HXFFMPEG_MSVC_NASM: hxcpp passes MSVC's assembler options to every .asm file, which NASM refuses
+	-->
+	<set name="HXFFMPEG_X86_64" value="1" if="HXCPP_M64 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || emscripten" />
+	<set name="HXFFMPEG_NO_NASM" value="1" if="isMsvc" unless="HXFFMPEG_MSVC_NASM" />
+	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_64 || windows" unless="HXFFMPEG_NO_NASM || HXCPP_ARM64 || HXCPP_ARMV7 || emscripten" />
+	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_64" unless="isMsvc" />
+
+	<!--
 		FFmpeg's sources, as its own build picks them for hxffmpeg's configuration (custom/ffmpeg/config.h) on each
 		platform. Sections follow hxcpp's defines: the platform (windows, macos, iphoneos/iphonesim, android, linux,
 		emscripten) and the architecture (HXCPP_ARM64, HXCPP_M64 / HXCPP_X86_64, ...).
+
+		Optimised in debug builds too: FFmpeg relies on the compiler removing dead code (calls under if (CONFIG_X) to
+		functions that are not built) and is far too slow unoptimised. The release tag gives MSVC -O2 (as configure
+		does) in place of -Od; the gcc and clang toolchains add nothing in debug, so -O2 comes from here. In release
+		builds they add -O2 after these flags, where configure would use -O3 (MinGW takes hxcpp's -D O3).
 	-->
-	<files id="hxffmpeg-ffmpeg">
+	<files id="hxffmpeg-ffmpeg" tags="release">
 
 		<cache value="true" asLibrary="true" />
+
+		<compilerflag value="-O2" if="debug" unless="isMsvc" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
@@ -24,17 +40,28 @@
 		<compilerflag value="-D_LARGEFILE_SOURCE" />
 		<compilerflag value="-DZLIB_CONST" />
 		<compilerflag value="-DPIC" unless="windows || emscripten" />
+		<compilerflag value="-DPIC" if="mingw HXFFMPEG_X86_64" /><!-- RIP-relative inline assembly, as configure has it -->
 		<compilerflag value="-D_POSIX_C_SOURCE=200112" if="linux || emscripten" />
 		<compilerflag value="-D_XOPEN_SOURCE=600" if="linux || emscripten" />
 		<compilerflag value="-Dstrtod=avpriv_strtod" if="android" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/dispatch_semaphore" if="macos || iphoneos || iphonesim" />
+		<compilerflag value="-fno-common" if="macos || iphoneos || iphonesim" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 
 		<section if="windows">
 			<compilerflag value="-DWIN32_LEAN_AND_MEAN" />
 			<compilerflag value="-D_USE_MATH_DEFINES" />
 			<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" />
 			<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" />
+		</section>
+
+		<!-- As configure has it for MinGW: C99 printf formats from msvcrt, and the C library's POSIX functions -->
+		<section if="mingw">
+			<compilerflag value="-D__USE_MINGW_ANSI_STDIO=1" />
+			<compilerflag value="-U__STRICT_ANSI__" />
+			<compilerflag value="-D_POSIX_C_SOURCE=200112" />
+			<compilerflag value="-D_XOPEN_SOURCE=600" />
 		</section>
 
 		<section if="isMsvc">
@@ -498,8 +525,6 @@
 
 		<!-- TLS: SChannel on Windows, Secure Transport on Apple platforms, hxcpp's mbedTLS on Linux and Android -->
 		<section if="windows">
-			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/windows/mscl.c" />
-
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/file_open.c" />
 
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/file_open.c" />
@@ -521,8 +546,8 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/strtod.c" />
 		</section>
 
-		<!-- x86_64 inline assembly (no NASM); MSVC has none, and 32-bit x86 uses C only (see config.h) -->
-		<section if="HXCPP_M64 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || windows || emscripten">
+		<!-- x86: the C side of FFmpeg's assembly (config.h says which x86 has which) -->
+		<section if="HXFFMPEG_NASM || HXFFMPEG_X86_INLINE">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/constants.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdct.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fdctdsp_init.c" />
@@ -538,7 +563,49 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv2rgb.c" />
 		</section>
 
-		<!-- AArch64 assembly and NEON; 32-bit ARM uses C only -->
+		<section if="HXFFMPEG_NASM">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/aacpsdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/ac3dsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/blockdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/bswapdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/flacdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h263dsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_intrapred_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_qpel.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264chroma_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264dsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h26x/h2656dsp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/dsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/pred_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hpeldsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/idctdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/me_cmp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/opusdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/qpeldsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/sbrdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/videodsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vorbisdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp3dsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp8dsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9dsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9dsp_init_10bpp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9dsp_init_12bpp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9dsp_init_16bpp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/xvididct_init.c" />
+
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/aes_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/fixed_dsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/float_dsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/imgutils_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/lls_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/tx_float_init.c" />
+
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/x86/audio_convert_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/x86/rematrix_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/x86/resample_init.c" />
+		</section>
+
+		<!-- AArch64 assembly and NEON -->
 		<section if="HXCPP_ARM64" unless="windows">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/aacpsdsp_init_aarch64.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/aacpsdsp_neon.S" />
@@ -593,7 +660,6 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/vp9mc_16bpp_neon.S" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/vp9mc_aarch64.S" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/vp9mc_neon.S" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/neon/mpegvideo.c" />
 
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/aarch64/aes.S" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/aarch64/aes_init.c" />
@@ -624,6 +690,217 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/aarch64/xyz2rgb_neon.S" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/aarch64/yuv2rgb_neon.S" />
 		</section>
+
+		<!-- ARMv7 assembly, NEON and VFP -->
+		<section if="HXCPP_ARMV7" unless="windows">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/aacpsdsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/aacpsdsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/ac3dsp_arm.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/ac3dsp_armv6.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/ac3dsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/ac3dsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/blockdsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/blockdsp_init_neon.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/blockdsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/flacdsp_arm.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/flacdsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/h264chroma_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/h264cmc_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/h264dsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/h264dsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/h264idct_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/h264pred_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/h264pred_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/h264qpel_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/h264qpel_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hevcdsp_deblock_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hevcdsp_idct_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hevcdsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hevcdsp_init_neon.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hevcdsp_qpel_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hevcdsp_sao_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hpeldsp_arm.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hpeldsp_armv6.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hpeldsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hpeldsp_init_armv6.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hpeldsp_init_neon.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/hpeldsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/idctdsp_arm.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/idctdsp_armv6.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/idctdsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/idctdsp_init_armv5te.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/idctdsp_init_armv6.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/idctdsp_init_neon.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/idctdsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/jrevdct_arm.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/me_cmp_armv6.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/me_cmp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/mpegaudiodsp_fixed_armv6.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/mpegaudiodsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/mpegvideo_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/mpegvideo_armv5te.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/mpegvideo_armv5te_s.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/mpegvideo_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/sbrdsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/sbrdsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/simple_idct_arm.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/simple_idct_armv5te.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/simple_idct_armv6.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/simple_idct_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/startcode_armv6.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/videodsp_armv5te.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/videodsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/videodsp_init_armv5te.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vorbisdsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vorbisdsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp3dsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp3dsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp8_armv6.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp8dsp_armv6.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp8dsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp8dsp_init_armv6.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp8dsp_init_neon.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp8dsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp9dsp_init_10bpp_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp9dsp_init_12bpp_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp9dsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp9itxfm_16bpp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp9itxfm_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp9lpf_16bpp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp9lpf_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp9mc_16bpp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/vp9mc_neon.S" />
+
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/cpu.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/float_dsp_init_arm.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/float_dsp_init_neon.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/float_dsp_init_vfp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/float_dsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/float_dsp_vfp.S" />
+
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/arm/audio_convert_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/arm/audio_convert_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/arm/resample.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/arm/resample_init.c" />
+
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/arm/hscale.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/arm/output.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/arm/rgb2yuv_neon_16.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/arm/rgb2yuv_neon_32.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/arm/swscale.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/arm/swscale_unscaled.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/arm/yuv2rgb_neon.S" />
+		</section>
+
+		<section if="HXCPP_ARM64 || HXCPP_ARMV7" unless="windows">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/neon/mpegvideo.c" />
+		</section>
+
+	</files>
+
+	<!--
+		FFmpeg's x86 assembly, for NASM (2.14 or newer) on the PATH; -D HXFFMPEG_NO_NASM builds without it, slower. Its
+		own group, as NASM takes none of the compiler's flags. 32-bit x86 assembles only for Windows (see config.h).
+		The SSE functions are VEX-encoded where hxcpp builds the C code for AVX, as configure's x86_sse2avx does.
+	-->
+	<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM">
+
+		<cache value="true" asLibrary="true" />
+		<assembler name="nasm" />
+
+		<compilerflag value="-f" />
+		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
+		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="macho64" if="macos || iphonesim" />
+		<compilerflag value="elf64" if="linux || android" />
+		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
+		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DHXFFMPEG_AVX" unless="HXCPP_NO_ARCH_LEVEL || iphonesim" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg/" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/" />
+		<compilerflag value="-Pconfig.asm" />
+
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/aacpsdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/ac3dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/ac3dsp_downmix.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/blockdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/bswapdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/dct32.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/flacdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fpel.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h263_loopfilter.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_chromamc.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_chromamc_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_deblock.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_deblock_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_idct.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_idct_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_intrapred.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_intrapred_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_qpel_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_qpel_8bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_weight.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_weight_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h26x/h2656_inter.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/add_res.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/deblock.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/dequant.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/idct.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/mc.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/pred.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/sao.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/sao_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hpeldsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/idctdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/imdct36.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/me_cmp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/opusdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/qpel.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/qpeldsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/sbrdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/simple_idct.asm" /><!-- 32-bit only -->
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/simple_idct10.asm" /><!-- 64-bit only -->
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/videodsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vorbisdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp3dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp8dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp8dsp_loopfilter.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9intrapred.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9intrapred_16bpp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9itxfm.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9itxfm_16bpp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9itxfm_16bpp_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9itxfm_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9itxfm_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9lpf.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9lpf_16bpp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9mc.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9mc_16bpp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/xvididct.asm" />
+
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/aes.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/cpuid.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/crc.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/fixed_dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/float_dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/imgutils.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/lls.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/tx_float.asm" />
+
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/x86/audio_convert.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/x86/rematrix.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/x86/resample.asm" />
+
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/input.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/output.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/range_convert.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/rgb_2_rgb.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/scale.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/scale_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv2yuvX.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv_2_rgb.asm" />
 
 	</files>
 

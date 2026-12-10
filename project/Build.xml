@@ -30,6 +30,7 @@
 
 	<target id="haxe">
 		<files id="hxffmpeg-ffmpeg" />
+		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
 
 		<!-- After FFmpeg, which needs it -->
@@ -50,7 +51,7 @@
 			<lib name="-lmediandk" />
 		</section>
 
-		<section if="windows">
+		<section if="windows" unless="mingw">
 			<lib name="secur32.lib" />
 			<lib name="ncrypt.lib" />
 			<lib name="crypt32.lib" />
@@ -61,6 +62,19 @@
 			<lib name="shell32.lib" />
 			<lib name="psapi.lib" />
 			<lib name="advapi32.lib" />
+		</section>
+
+		<section if="mingw">
+			<lib name="-lsecur32" />
+			<lib name="-lncrypt" />
+			<lib name="-lcrypt32" />
+			<lib name="-lws2_32" />
+			<lib name="-lole32" />
+			<lib name="-luser32" />
+			<lib name="-lbcrypt" />
+			<lib name="-lshell32" />
+			<lib name="-lpsapi" />
+			<lib name="-ladvapi32" />
 		</section>
 
 		<section if="macos">

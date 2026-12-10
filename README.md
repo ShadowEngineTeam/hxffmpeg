@@ -16,6 +16,8 @@ Then add it to your **project.xml** file
 <haxelib name="hxffmpeg" />
 ```
 
+x86_64 builds need [NASM](https://www.nasm.us) on the `PATH`, or `-D HXFFMPEG_NO_NASM` to build without it.
+
 ### Usage Example
 
 Check out the [Examples Folder](examples/) for examples on how to use this library with OpenFL.
