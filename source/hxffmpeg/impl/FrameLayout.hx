@@ -15,4 +15,7 @@ enum abstract FrameLayout(Int) from Int to Int
 
 	/** Y and UV use all of 0 to 255, in place of 16 to 235 and 16 to 240. */
 	var FULL_RANGE = 16;
+
+	/** Kept on the GPU: drawn with `Player.presentHardware`, `copyFrame` can not give it. */
+	var HARDWARE = 32;
 }

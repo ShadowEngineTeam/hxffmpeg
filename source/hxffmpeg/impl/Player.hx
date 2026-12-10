@@ -173,6 +173,11 @@ extern \"C\"
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
 
+#ifdef _WIN32
+#include <d3d11_1.h>
+#include <libavutil/hwcontext_d3d11va.h>
+#endif
+
 #include <hxffmpeg_rename.h>
 #include <ass.h>
 }
@@ -318,6 +323,8 @@ typedef struct FrameSlot
 	int ready;
 	/* FRAME_* */
 	int layout;
+	/* The decoder's own frame, kept on the GPU, for FRAME_HARDWARE */
+	AVFrame *hw;
 } FrameSlot;
 
 /* RGBA, or NV12 with its matrix and range for the GPU to convert */
@@ -326,6 +333,7 @@ typedef struct FrameSlot
 #define FRAME_BT709 4
 #define FRAME_BT2020 8
 #define FRAME_FULL_RANGE 16
+#define FRAME_HARDWARE 32
 
 typedef struct Cue
 {
@@ -388,6 +396,9 @@ struct HxFFmpegPlayer
 	int audio_track;
 	int subtitle_track;
 	int planar;
+	int zero_copy;
+	/* Main thread: what draws hardware frames into the renderer's textures */
+	void *interop;
 
 	AVCodecContext *audio_codec;
 	SwrContext *resampler;
@@ -2240,6 +2251,9 @@ static void *worker_main(void *opaque)
 
 /* Software video */
 
+static int keeps_frame(const AVFrame *frame);
+static void free_interop(HxFFmpegPlayer *player);
+
 int hxffmpeg_hardware = 1;
 
 static const enum AVHWDeviceType hardware_types[] = {
@@ -2392,6 +2406,8 @@ static int open_video(HxFFmpegPlayer *player, const AVCodec *codec, enum AVHWDev
 	{
 		result = av_hwdevice_ctx_create(&context->hw_device_ctx, type, NULL, NULL, 0);
 		context->opaque = player;
+		/* Frames kept in the slots are surfaces the decoder can not use meanwhile */
+		context->extra_hw_frames = FRAME_SLOTS + 1;
 		context->get_format = pick_format;
 	}
 
@@ -2595,7 +2611,12 @@ static void *video_worker_main(void *opaque)
 			last_pts = pts;
 			const AVFrame *source = frame;
 
-			if (frame->hw_frames_ctx)
+			pthread_mutex_lock(&player->lock);
+			/* Subtitles are drawn over RGBA */
+			const int keep = player->zero_copy && player->subtitle_track < 0 && keeps_frame(frame);
+			pthread_mutex_unlock(&player->lock);
+
+			if (frame->hw_frames_ctx && !keep)
 			{
 				if (av_hwframe_transfer_data(transfer, frame, 0) < 0)
 				{
@@ -2629,13 +2650,26 @@ static void *video_worker_main(void *opaque)
 			}
 
 			const int drop = slot < 0 || pts < player->not_before;
-			/* Subtitles are drawn over RGBA */
 			const int planar = player->planar && player->subtitle_track < 0;
 			pthread_mutex_unlock(&player->lock);
 
-			if (!drop)
+			if (!drop && keep)
 			{
 				FrameSlot *target = &player->slots[slot];
+				av_frame_unref(target->hw);
+				av_frame_move_ref(target->hw, frame);
+
+				pthread_mutex_lock(&player->lock);
+				target->pts = pts;
+				target->serial = serial;
+				target->layout = FRAME_HARDWARE;
+				target->ready = 1;
+				pthread_mutex_unlock(&player->lock);
+			}
+			else if (!drop)
+			{
+				FrameSlot *target = &player->slots[slot];
+				av_frame_unref(target->hw);
 				const int width = player->width, height = player->height;
 				player->scaler = sws_getCachedContext(player->scaler, source->width, source->height, (enum AVPixelFormat)source->format,
 					width, height, planar ? AV_PIX_FMT_NV12 : AV_PIX_FMT_RGBA, SWS_BILINEAR, NULL, NULL, NULL);
@@ -2728,9 +2762,10 @@ static int start_software_video(HxFFmpegPlayer *player)
 	for (int i = 0; i < FRAME_SLOTS; i++)
 	{
 		player->slots[i].pixels = (uint8_t *)av_malloc((size_t)size);
+		player->slots[i].hw = av_frame_alloc();
 		player->slots[i].ready = 0;
 
-		if (!player->slots[i].pixels)
+		if (!player->slots[i].pixels || !player->slots[i].hw)
 			return AVERROR(ENOMEM);
 	}
 
@@ -2740,6 +2775,434 @@ static int start_software_video(HxFFmpegPlayer *player)
 		return AVERROR(EAGAIN);
 
 	player->video_worker_running = 1;
+	return 0;
+}
+
+/* Hardware frames into GL */
+
+#ifdef _WIN32
+/* WGL_NV_DX_interop2: D3D11 frames go through the video processor into a BGRA texture GL shares, then one GPU copy into the
+   video's texture. opengl32 is the renderer's: its functions are looked up, not linked */
+#define INTEROP_READ_FRAMEBUFFER 0x8CA8
+#define INTEROP_READ_FRAMEBUFFER_BINDING 0x8CAA
+#define INTEROP_TEXTURE_2D 0x0DE1
+#define INTEROP_TEXTURE_BINDING_2D 0x8069
+#define INTEROP_COLOR_ATTACHMENT0 0x8CE0
+#define INTEROP_FRAMEBUFFER_COMPLETE 0x8CD5
+#define INTEROP_ACCESS_READ_ONLY 0x0000
+
+typedef struct D3DInterop
+{
+	ID3D11Device *device;
+	ID3D11VideoDevice *video_device;
+	ID3D11VideoContext *video_context;
+	ID3D11VideoContext1 *video_context1;
+	ID3D11VideoProcessorEnumerator *enumerator;
+	ID3D11VideoProcessor *processor;
+	ID3D11Texture2D *texture;
+	ID3D11VideoProcessorOutputView *output;
+	int in_width, in_height, width, height;
+	DXGI_FORMAT in_format;
+	HANDLE gl_device, gl_object;
+	unsigned int gl_texture, gl_framebuffer;
+
+	void(WINAPI *GetIntegerv)(unsigned int, int *);
+	void(WINAPI *BindTexture)(unsigned int, unsigned int);
+	void(WINAPI *GenTextures)(int, unsigned int *);
+	void(WINAPI *DeleteTextures)(int, const unsigned int *);
+	void(WINAPI *CopyTexSubImage2D)(unsigned int, int, int, int, int, int, int, int);
+	void(WINAPI *GenFramebuffers)(int, unsigned int *);
+	void(WINAPI *DeleteFramebuffers)(int, const unsigned int *);
+	void(WINAPI *BindFramebuffer)(unsigned int, unsigned int);
+	void(WINAPI *FramebufferTexture2D)(unsigned int, unsigned int, unsigned int, unsigned int, int);
+	unsigned int(WINAPI *CheckFramebufferStatus)(unsigned int);
+	HANDLE(WINAPI *DXOpenDevice)(void *);
+	BOOL(WINAPI *DXCloseDevice)(HANDLE);
+	HANDLE(WINAPI *DXRegisterObject)(HANDLE, void *, unsigned int, unsigned int, unsigned int);
+	BOOL(WINAPI *DXUnregisterObject)(HANDLE, HANDLE);
+	BOOL(WINAPI *DXLockObjects)(HANDLE, int, HANDLE *);
+	BOOL(WINAPI *DXUnlockObjects)(HANDLE, int, HANDLE *);
+} D3DInterop;
+
+#define INTEROP_RELEASE(object) \\
+	do \\
+	{ \\
+		if (object) \\
+		{ \\
+			(object)->Release(); \\
+			(object) = NULL; \\
+		} \\
+	} while (0)
+
+static void *gl_function(const char *name)
+{
+	HMODULE module = GetModuleHandleA(\"opengl32.dll\");
+
+	if (!module)
+		return NULL;
+
+	void *function = (void *)GetProcAddress(module, name);
+
+	if (!function)
+	{
+		typedef PROC(WINAPI * GetProc)(LPCSTR);
+		GetProc get = (GetProc)(void *)GetProcAddress(module, \"wglGetProcAddress\");
+		function = get ? (void *)get(name) : NULL;
+		const intptr_t value = (intptr_t)function;
+
+		if (value >= -1 && value <= 3)
+			function = NULL;
+	}
+
+	return function;
+}
+
+static void d3d_release_processor(D3DInterop *interop)
+{
+	if (interop->gl_object)
+	{
+		interop->DXUnregisterObject(interop->gl_device, interop->gl_object);
+		interop->gl_object = NULL;
+	}
+
+	if (interop->gl_framebuffer)
+		interop->DeleteFramebuffers(1, &interop->gl_framebuffer);
+
+	if (interop->gl_texture)
+		interop->DeleteTextures(1, &interop->gl_texture);
+
+	interop->gl_framebuffer = 0;
+	interop->gl_texture = 0;
+	INTEROP_RELEASE(interop->output);
+	INTEROP_RELEASE(interop->texture);
+	INTEROP_RELEASE(interop->processor);
+	INTEROP_RELEASE(interop->enumerator);
+	interop->width = interop->height = 0;
+}
+
+/* Main thread, with the renderer's GL context current */
+static void d3d_free(D3DInterop *interop)
+{
+	if (!interop)
+		return;
+
+	d3d_release_processor(interop);
+
+	if (interop->gl_device)
+		interop->DXCloseDevice(interop->gl_device);
+
+	INTEROP_RELEASE(interop->video_context1);
+	INTEROP_RELEASE(interop->video_context);
+	INTEROP_RELEASE(interop->video_device);
+	INTEROP_RELEASE(interop->device);
+	av_free(interop);
+}
+
+#define INTEROP_LOAD(field, name) \\
+	if (!(*(void **)&interop->field = gl_function(name))) \\
+		goto fail;
+
+static D3DInterop *d3d_create(ID3D11Device *device)
+{
+	typedef HGLRC(WINAPI * CurrentContext)(void);
+	CurrentContext current = (CurrentContext)gl_function(\"wglGetCurrentContext\");
+
+	/* No desktop GL here, as with ANGLE */
+	if (!current || !current())
+		return NULL;
+
+	D3DInterop *interop = (D3DInterop *)av_mallocz(sizeof(D3DInterop));
+
+	if (!interop)
+		return NULL;
+
+	INTEROP_LOAD(GetIntegerv, \"glGetIntegerv\");
+	INTEROP_LOAD(BindTexture, \"glBindTexture\");
+	INTEROP_LOAD(GenTextures, \"glGenTextures\");
+	INTEROP_LOAD(DeleteTextures, \"glDeleteTextures\");
+	INTEROP_LOAD(CopyTexSubImage2D, \"glCopyTexSubImage2D\");
+	INTEROP_LOAD(GenFramebuffers, \"glGenFramebuffers\");
+	INTEROP_LOAD(DeleteFramebuffers, \"glDeleteFramebuffers\");
+	INTEROP_LOAD(BindFramebuffer, \"glBindFramebuffer\");
+	INTEROP_LOAD(FramebufferTexture2D, \"glFramebufferTexture2D\");
+	INTEROP_LOAD(CheckFramebufferStatus, \"glCheckFramebufferStatus\");
+	INTEROP_LOAD(DXOpenDevice, \"wglDXOpenDeviceNV\");
+	INTEROP_LOAD(DXCloseDevice, \"wglDXCloseDeviceNV\");
+	INTEROP_LOAD(DXRegisterObject, \"wglDXRegisterObjectNV\");
+	INTEROP_LOAD(DXUnregisterObject, \"wglDXUnregisterObjectNV\");
+	INTEROP_LOAD(DXLockObjects, \"wglDXLockObjectsNV\");
+	INTEROP_LOAD(DXUnlockObjects, \"wglDXUnlockObjectsNV\");
+
+	interop->device = device;
+	device->AddRef();
+
+	if (FAILED(device->QueryInterface(__uuidof(ID3D11VideoDevice), (void **)&interop->video_device)))
+		goto fail;
+
+	{
+		ID3D11DeviceContext *context = NULL;
+		device->GetImmediateContext(&context);
+		const HRESULT result = context->QueryInterface(__uuidof(ID3D11VideoContext), (void **)&interop->video_context);
+
+		if (SUCCEEDED(result) && FAILED(context->QueryInterface(__uuidof(ID3D11VideoContext1), (void **)&interop->video_context1)))
+			interop->video_context1 = NULL;
+
+		context->Release();
+
+		if (FAILED(result))
+			goto fail;
+	}
+
+	if (!(interop->gl_device = interop->DXOpenDevice(device)))
+		goto fail;
+
+	return interop;
+
+fail:
+	d3d_free(interop);
+	return NULL;
+}
+
+static int d3d_setup_processor(D3DInterop *interop, int in_width, int in_height, DXGI_FORMAT in_format, int width, int height)
+{
+	if (interop->processor && interop->in_width == in_width && interop->in_height == in_height && interop->in_format == in_format &&
+		interop->width == width && interop->height == height)
+		return 1;
+
+	d3d_release_processor(interop);
+
+	D3D11_VIDEO_PROCESSOR_CONTENT_DESC content;
+	memset(&content, 0, sizeof(content));
+	content.InputFrameFormat = D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE;
+	content.InputWidth = in_width;
+	content.InputHeight = in_height;
+	content.OutputWidth = width;
+	content.OutputHeight = height;
+	content.Usage = D3D11_VIDEO_USAGE_PLAYBACK_NORMAL;
+
+	if (FAILED(interop->video_device->CreateVideoProcessorEnumerator(&content, &interop->enumerator)))
+		return 0;
+
+	UINT support = 0;
+
+	if (FAILED(interop->enumerator->CheckVideoProcessorFormat(in_format, &support)) || !(support & D3D11_VIDEO_PROCESSOR_FORMAT_SUPPORT_INPUT))
+		return 0;
+
+	if (FAILED(interop->enumerator->CheckVideoProcessorFormat(DXGI_FORMAT_B8G8R8A8_UNORM, &support)) ||
+		!(support & D3D11_VIDEO_PROCESSOR_FORMAT_SUPPORT_OUTPUT))
+		return 0;
+
+	if (FAILED(interop->video_device->CreateVideoProcessor(interop->enumerator, 0, &interop->processor)))
+		return 0;
+
+	D3D11_TEXTURE2D_DESC texture;
+	memset(&texture, 0, sizeof(texture));
+	texture.Width = width;
+	texture.Height = height;
+	texture.MipLevels = 1;
+	texture.ArraySize = 1;
+	texture.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+	texture.SampleDesc.Count = 1;
+	texture.Usage = D3D11_USAGE_DEFAULT;
+	texture.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+
+	D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC view;
+	memset(&view, 0, sizeof(view));
+	view.ViewDimension = D3D11_VPOV_DIMENSION_TEXTURE2D;
+
+	interop->GenTextures(1, &interop->gl_texture);
+
+	/* Some drivers only share textures made shareable */
+	for (int attempt = 0; attempt < 2 && !interop->gl_object; attempt++)
+	{
+		texture.MiscFlags = attempt ? D3D11_RESOURCE_MISC_SHARED : 0;
+		INTEROP_RELEASE(interop->texture);
+
+		if (FAILED(interop->device->CreateTexture2D(&texture, NULL, &interop->texture)))
+			continue;
+
+		interop->gl_object = interop->DXRegisterObject(interop->gl_device, interop->texture, interop->gl_texture, INTEROP_TEXTURE_2D,
+			INTEROP_ACCESS_READ_ONLY);
+	}
+
+	if (!interop->gl_object ||
+		FAILED(interop->video_device->CreateVideoProcessorOutputView(interop->texture, interop->enumerator, &view, &interop->output)))
+		return 0;
+
+	int framebuffer = 0;
+	interop->GetIntegerv(INTEROP_READ_FRAMEBUFFER_BINDING, &framebuffer);
+	interop->GenFramebuffers(1, &interop->gl_framebuffer);
+	interop->DXLockObjects(interop->gl_device, 1, &interop->gl_object);
+	interop->BindFramebuffer(INTEROP_READ_FRAMEBUFFER, interop->gl_framebuffer);
+	interop->FramebufferTexture2D(INTEROP_READ_FRAMEBUFFER, INTEROP_COLOR_ATTACHMENT0, INTEROP_TEXTURE_2D, interop->gl_texture, 0);
+	const int complete = interop->CheckFramebufferStatus(INTEROP_READ_FRAMEBUFFER) == INTEROP_FRAMEBUFFER_COMPLETE;
+	interop->BindFramebuffer(INTEROP_READ_FRAMEBUFFER, (unsigned int)framebuffer);
+	interop->DXUnlockObjects(interop->gl_device, 1, &interop->gl_object);
+
+	if (!complete)
+		return 0;
+
+	interop->in_width = in_width;
+	interop->in_height = in_height;
+	interop->in_format = in_format;
+	interop->width = width;
+	interop->height = height;
+	return 1;
+}
+
+static DXGI_COLOR_SPACE_TYPE d3d_color_space(const AVFrame *frame, int height)
+{
+	const int full = frame->color_range == AVCOL_RANGE_JPEG;
+
+	if (frame->colorspace == AVCOL_SPC_BT2020_NCL || frame->colorspace == AVCOL_SPC_BT2020_CL)
+	{
+		if (frame->color_trc == AVCOL_TRC_SMPTE2084)
+			return DXGI_COLOR_SPACE_YCBCR_STUDIO_G2084_LEFT_P2020;
+
+		return full ? DXGI_COLOR_SPACE_YCBCR_FULL_G22_LEFT_P2020 : DXGI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P2020;
+	}
+
+	if (frame->colorspace == AVCOL_SPC_BT709 || (frame->colorspace == AVCOL_SPC_UNSPECIFIED && height > 576))
+		return full ? DXGI_COLOR_SPACE_YCBCR_FULL_G22_LEFT_P709 : DXGI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P709;
+
+	return full ? DXGI_COLOR_SPACE_YCBCR_FULL_G22_LEFT_P601 : DXGI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P601;
+}
+
+static int d3d_present(HxFFmpegPlayer *player, const AVFrame *frame, unsigned int target)
+{
+	AVHWFramesContext *frames = (AVHWFramesContext *)frame->hw_frames_ctx->data;
+	AVD3D11VADeviceContext *device = (AVD3D11VADeviceContext *)frames->device_ctx->hwctx;
+	D3DInterop *interop = (D3DInterop *)player->interop;
+
+	if (interop && interop->device != device->device)
+	{
+		d3d_free(interop);
+		player->interop = interop = NULL;
+	}
+
+	if (!interop && !(player->interop = interop = d3d_create(device->device)))
+		return 0;
+
+	ID3D11Texture2D *source = (ID3D11Texture2D *)frame->data[0];
+	D3D11_TEXTURE2D_DESC source_desc;
+	source->GetDesc(&source_desc);
+
+	if (!d3d_setup_processor(interop, frame->width, frame->height, source_desc.Format, player->width, player->height))
+		return 0;
+
+	D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC input_desc;
+	memset(&input_desc, 0, sizeof(input_desc));
+	input_desc.ViewDimension = D3D11_VPIV_DIMENSION_TEXTURE2D;
+	input_desc.Texture2D.ArraySlice = (UINT)(intptr_t)frame->data[1];
+
+	ID3D11VideoProcessorInputView *input = NULL;
+
+	if (FAILED(interop->video_device->CreateVideoProcessorInputView(source, interop->enumerator, &input_desc, &input)))
+		return 0;
+
+	RECT source_rect = {0, 0, frame->width, frame->height};
+	RECT target_rect = {0, 0, player->width, player->height};
+	D3D11_VIDEO_PROCESSOR_STREAM stream;
+	memset(&stream, 0, sizeof(stream));
+	stream.Enable = TRUE;
+	stream.pInputSurface = input;
+
+	device->lock(device->lock_ctx);
+
+	if (interop->video_context1)
+	{
+		interop->video_context1->VideoProcessorSetStreamColorSpace1(interop->processor, 0, d3d_color_space(frame, player->height));
+		interop->video_context1->VideoProcessorSetOutputColorSpace1(interop->processor, DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709);
+	}
+	else
+	{
+		D3D11_VIDEO_PROCESSOR_COLOR_SPACE space;
+		memset(&space, 0, sizeof(space));
+		space.YCbCr_Matrix = frame->colorspace == AVCOL_SPC_BT709 || (frame->colorspace == AVCOL_SPC_UNSPECIFIED && player->height > 576);
+		space.Nominal_Range = frame->color_range == AVCOL_RANGE_JPEG ? D3D11_VIDEO_PROCESSOR_NOMINAL_RANGE_0_255 : D3D11_VIDEO_PROCESSOR_NOMINAL_RANGE_16_235;
+		interop->video_context->VideoProcessorSetStreamColorSpace(interop->processor, 0, &space);
+		memset(&space, 0, sizeof(space));
+		interop->video_context->VideoProcessorSetOutputColorSpace(interop->processor, &space);
+	}
+
+	interop->video_context->VideoProcessorSetStreamFrameFormat(interop->processor, 0, D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE);
+	interop->video_context->VideoProcessorSetStreamSourceRect(interop->processor, 0, TRUE, &source_rect);
+	interop->video_context->VideoProcessorSetStreamDestRect(interop->processor, 0, TRUE, &target_rect);
+	interop->video_context->VideoProcessorSetOutputTargetRect(interop->processor, TRUE, &target_rect);
+	const HRESULT result = interop->video_context->VideoProcessorBlt(interop->processor, interop->output, 0, 1, &stream);
+
+	device->unlock(device->lock_ctx);
+	input->Release();
+
+	if (FAILED(result) || !interop->DXLockObjects(interop->gl_device, 1, &interop->gl_object))
+		return 0;
+
+	int framebuffer = 0, texture = 0;
+	interop->GetIntegerv(INTEROP_READ_FRAMEBUFFER_BINDING, &framebuffer);
+	interop->GetIntegerv(INTEROP_TEXTURE_BINDING_2D, &texture);
+	interop->BindFramebuffer(INTEROP_READ_FRAMEBUFFER, interop->gl_framebuffer);
+	interop->BindTexture(INTEROP_TEXTURE_2D, target);
+	interop->CopyTexSubImage2D(INTEROP_TEXTURE_2D, 0, 0, 0, 0, 0, player->width, player->height);
+	interop->BindTexture(INTEROP_TEXTURE_2D, (unsigned int)texture);
+	interop->BindFramebuffer(INTEROP_READ_FRAMEBUFFER, (unsigned int)framebuffer);
+	interop->DXUnlockObjects(interop->gl_device, 1, &interop->gl_object);
+	return 1;
+}
+#endif
+
+static int keeps_frame(const AVFrame *frame)
+{
+#ifdef _WIN32
+	return frame->format == AV_PIX_FMT_D3D11;
+#else
+	(void)frame;
+	return 0;
+#endif
+}
+
+static void free_interop(HxFFmpegPlayer *player)
+{
+#ifdef _WIN32
+	d3d_free((D3DInterop *)player->interop);
+#endif
+	player->interop = NULL;
+}
+
+/* Main thread: with the renderer's GL context current, hardware frames are kept on the GPU and drawn into its textures */
+void hxffmpeg_player_set_zero_copy(HxFFmpegPlayer *player, int on)
+{
+	pthread_mutex_lock(&player->lock);
+	player->zero_copy = on;
+	pthread_mutex_unlock(&player->lock);
+
+	if (!on)
+		free_interop(player);
+}
+
+/* Main thread: 1 drawn into `target` (a GL texture name), 2 nothing new, 0 failed, and hardware frames come as pixels from now on */
+int hxffmpeg_player_present_hardware(HxFFmpegPlayer *player, int target)
+{
+	pthread_mutex_lock(&player->lock);
+	const int slot = player->backend == HXFFMPEG_BACKEND_SOFTWARE ? player->shown_slot : -1;
+	const AVFrame *frame = slot >= 0 && (player->slots[slot].layout & FRAME_HARDWARE) ? player->slots[slot].hw : NULL;
+	const int changed = player->frame_changed;
+	player->frame_changed = 0;
+	pthread_mutex_unlock(&player->lock);
+
+	if (!frame || !frame->buf[0])
+		return 0;
+
+	if (!changed)
+		return 2;
+
+#ifdef _WIN32
+	if (d3d_present(player, frame, (unsigned int)target))
+		return 1;
+#else
+	(void)target;
+#endif
+
+	hxffmpeg_player_set_zero_copy(player, 0);
 	return 0;
 }
 
@@ -2814,6 +3277,7 @@ static void close_media(HxFFmpegPlayer *player)
 	for (int i = 0; i < FRAME_SLOTS; i++)
 	{
 		av_freep(&player->slots[i].pixels);
+		av_frame_free(&player->slots[i].hw);
 		player->slots[i].ready = 0;
 	}
 
@@ -2931,6 +3395,7 @@ void hxffmpeg_player_destroy(HxFFmpegPlayer *player)
 		return;
 
 	close_media(player);
+	free_interop(player);
 	pthread_cond_destroy(&player->cond);
 	pthread_mutex_destroy(&player->ass_lock);
 	pthread_mutex_destroy(&player->lock);
@@ -4190,7 +4655,7 @@ int hxffmpeg_player_copy_frame(HxFFmpegPlayer *player, uint8_t *pixels, int size
 	const int width = player->width, height = player->height;
 	const int needed = layout & FRAME_NV12 ? width * height + (width + 1) / 2 * 2 * ((height + 1) / 2) : width * height * 4;
 
-	if (!source || size < needed)
+	if (!source || size < needed || (layout & FRAME_HARDWARE))
 		return 0;
 
 	memcpy(pixels, source, (size_t)needed);
@@ -4602,6 +5067,26 @@ class Player
 			Native.setPlanar(handle, on ? 1 : 0);
 	}
 
+	/**
+	 * Keeps hardware frames on the GPU for `presentHardware`, where the platform can (Windows: D3D11 into desktop GL).
+	 * Call from the thread that renders.
+	 */
+	public function setZeroCopy(on:Bool):Void
+	{
+		if (handle != null)
+			Native.setZeroCopy(handle, on ? 1 : 0);
+	}
+
+	/**
+	 * Draws a `FrameLayout.HARDWARE` frame into a GL texture of the video's size, with the renderer's context current.
+	 *
+	 * @return `1` drawn, `2` nothing new, `0` failed: the frame is lost and frames come as pixels from then on.
+	 */
+	public function presentHardware(glTexture:Int):Int
+	{
+		return handle != null ? Native.presentHardware(handle, glTexture) : 0;
+	}
+
 	/** `FrameLayout` flags of the frame `copyFrame` gives next. */
 	public function frameLayout():Int
 	{
@@ -4982,6 +5467,12 @@ private extern class Native
 
 	@:native('hxffmpeg_player_gpu_submitted')
 	static function gpuSubmitted(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_set_zero_copy')
+	static function setZeroCopy(player:cpp.Star<NativePlayer>, on:Int):Void;
+
+	@:native('hxffmpeg_player_present_hardware')
+	static function presentHardware(player:cpp.Star<NativePlayer>, glTexture:Int):Int;
 
 	@:native('hxffmpeg_player_set_planar')
 	static function setPlanar(player:cpp.Star<NativePlayer>, on:Int):Void;

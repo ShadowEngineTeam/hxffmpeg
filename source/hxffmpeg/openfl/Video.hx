@@ -38,6 +38,7 @@ using StringTools;
  * FFmpeg's own decoders where it can not. Frames go to the GPU without passing through the CPU on WebGPU and WebGL 2;
  * audio plays through a lime `AudioSource`, like hxvlc's.
  */
+@:access(lime.graphics.opengl.GLObject)
 @:access(openfl.display3D.textures.TextureBase)
 @:access(openfl.display3D.Context3D)
 @:access(openfl.display.BitmapData)
@@ -200,6 +201,7 @@ class Video extends Bitmap
 		player.setGpuWanted(true);
 		#else
 		player.setPlanar(true);
+		player.setZeroCopy(true);
 		#end
 
 		Lib.current.stage.addEventListener(OpenFLEvent.ENTER_FRAME, updatePlayer);
@@ -517,6 +519,19 @@ class Video extends Bitmap
 
 		if (uploaded == 0)
 			return;
+		#end
+
+		#if !lime_bgfx
+		if ((player.frameLayout() & FrameLayout.HARDWARE) != 0)
+		{
+			final texture:Null<Texture> = Std.downcast(bitmapData.__texture, Texture);
+
+			// On failure the frame is lost; the next ones come as pixels
+			if (texture != null && player.presentHardware(texture.__textureID.id) == 1)
+				__setRenderDirty();
+
+			return;
+		}
 		#end
 
 		// Decoded by FFmpeg, or the GPU could not take the frame: its pixels go up the usual way
