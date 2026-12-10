@@ -159,6 +159,28 @@ static int hxffmpeg_once(hxffmpeg_once_flag *once, void (*routine)(void))
 #include <time.h>
 #endif
 
+#ifdef _WIN32
+#include <d3d11_1.h>
+#elif defined(__linux__) && !defined(__ANDROID__)
+#include <dlfcn.h>
+#include <unistd.h>
+#include <va/va.h>
+#include <va/va_drmcommon.h>
+#elif defined(__ANDROID__)
+#include <dlfcn.h>
+#include <unistd.h>
+#include <android/hardware_buffer.h>
+#include <media/NdkImageReader.h>
+#elif defined(__APPLE__)
+#include <TargetConditionals.h>
+#include <dlfcn.h>
+#include <CoreVideo/CoreVideo.h>
+#if TARGET_OS_IPHONE
+#include <objc/message.h>
+#include <objc/runtime.h>
+#endif
+#endif
+
 extern \"C\"
 {
 #include <libavcodec/avcodec.h>
@@ -174,29 +196,12 @@ extern \"C\"
 #include <libswscale/swscale.h>
 
 #ifdef _WIN32
-#include <d3d11_1.h>
 #include <libavutil/hwcontext_d3d11va.h>
 #elif defined(__linux__) && !defined(__ANDROID__)
-#include <dlfcn.h>
-#include <unistd.h>
-#include <va/va.h>
-#include <va/va_drmcommon.h>
 #include <libavutil/hwcontext_vaapi.h>
 #elif defined(__ANDROID__)
-#include <dlfcn.h>
-#include <unistd.h>
-#include <android/hardware_buffer.h>
-#include <media/NdkImageReader.h>
 #include <libavcodec/mediacodec.h>
 #include <libavutil/hwcontext_mediacodec.h>
-#elif defined(__APPLE__)
-#include <TargetConditionals.h>
-#include <dlfcn.h>
-#include <CoreVideo/CoreVideo.h>
-#if TARGET_OS_IPHONE
-#include <objc/message.h>
-#include <objc/runtime.h>
-#endif
 #endif
 
 #include <hxffmpeg_rename.h>
