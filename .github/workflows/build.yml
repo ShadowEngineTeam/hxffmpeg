@@ -126,6 +126,13 @@ jobs:
               ;;
           esac
 
+      # FFmpeg's 32-bit x86 assembly is made position-independent (see project/lib/custom/VENDORED_FROM.txt)
+      - name: Check for text relocations
+        if: ${{ matrix.name == 'Linux i686' }}
+        run: |
+          if readelf -d export/linux/bin/Main | grep -q TEXTREL; then echo "Main has text relocations" >&2; exit 1; fi
+          readelf -h export/linux/bin/Main | grep "Type:"
+
       - name: Upload
         uses: actions/upload-artifact@main
         with:

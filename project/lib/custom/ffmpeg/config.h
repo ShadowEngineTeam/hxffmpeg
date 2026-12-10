@@ -76,18 +76,26 @@
 #endif
 
 /* x86 uses FFmpeg's NASM assembly (ffmpeg-files.xml assembles it; HXFFMPEG_NO_NASM goes without) and, with GCC or
-   clang, its inline assembly. 32-bit x86 Android has neither: that assembly is not position-independent, and
-   Android refuses the text relocations it needs (32-bit Linux links its program without PIE for it instead). ARMv7
-   and AArch64 use their assembly (GNU as syntax, so never on Windows) */
+   clang, its inline assembly, with a few files from custom/ffmpeg whose x86inc.asm makes 32-bit ELF
+   position-independent, as Android needs (FFmpeg's addresses its constants absolutely there: text relocations).
+   ARMv7 and AArch64 use their assembly (GNU as syntax, so never on Windows) */
 #define HXFFMPEG_X86 (HXFFMPEG_X86_32 || HXFFMPEG_X86_64)
 #if defined(HXFFMPEG_NO_NASM)
 #define HXFFMPEG_X86ASM 0
 #else
-#define HXFFMPEG_X86ASM (HXFFMPEG_X86_64 || (HXFFMPEG_X86_32 && (HXFFMPEG_WINDOWS || HXFFMPEG_LINUX)))
+#define HXFFMPEG_X86ASM HXFFMPEG_X86
 #endif
-#define HXFFMPEG_INLINE_ASM (!HXFFMPEG_WEB && !HXFFMPEG_MSVC && !(HXFFMPEG_X86_32 && HXFFMPEG_ANDROID))
+#define HXFFMPEG_INLINE_ASM (!HXFFMPEG_WEB && !HXFFMPEG_MSVC)
 #define HXFFMPEG_X86_INLINE (HXFFMPEG_INLINE_ASM && HXFFMPEG_X86)
 #define HXFFMPEG_X86_ASM (HXFFMPEG_X86ASM || HXFFMPEG_X86_INLINE)
+/* 32-bit position-independent code: its inline assembly reaches FFmpeg's constants through the compiler (named
+   constraints) rather than by absolute address, a text relocation, and so has a register less (the GOT's), as
+   configure finds there */
+#if HXFFMPEG_X86_32 && (defined(__PIC__) || defined(__pie__))
+#define HXFFMPEG_PIC32 1
+#else
+#define HXFFMPEG_PIC32 0
+#endif
 #define HXFFMPEG_X86_32_ASM (HXFFMPEG_X86_ASM && HXFFMPEG_X86_32)
 #define HXFFMPEG_X86_64_ASM (HXFFMPEG_X86_ASM && HXFFMPEG_X86_64)
 #define HXFFMPEG_AARCH64_ASM (HXFFMPEG_AARCH64 && !HXFFMPEG_WINDOWS)
@@ -602,7 +610,7 @@
 #define HAVE_GNU_AS HXFFMPEG_ARM_ASM
 #define HAVE_GNU_WINDRES 0
 #define HAVE_IBM_ASM 0
-#define HAVE_INLINE_ASM_DIRECT_SYMBOL_REFS HXFFMPEG_X86_INLINE
+#define HAVE_INLINE_ASM_DIRECT_SYMBOL_REFS (HXFFMPEG_X86_INLINE && !HXFFMPEG_PIC32)
 #define HAVE_INLINE_ASM_NONLOCAL_LABELS HXFFMPEG_INLINE_ASM
 #define HAVE_LOONGSON_MMI_MNEMONICS 0
 #define HAVE_PRAGMA_DEPRECATED 1
@@ -611,7 +619,7 @@
 #define HAVE_SYMVER_GNU_ASM HXFFMPEG_LINUX_KERNEL
 #define HAVE_VFP_ARGS HXFFMPEG_VFP_ARGS
 #define HAVE_X86_6REGS HXFFMPEG_X86_INLINE
-#define HAVE_X86_7REGS HXFFMPEG_X86_INLINE
+#define HAVE_X86_7REGS (HXFFMPEG_X86_INLINE && !HXFFMPEG_PIC32)
 #define HAVE_XFORM_ASM 0
 #define HAVE_XMM_CLOBBERS HXFFMPEG_X86_INLINE
 #define HAVE_CUDAFUNCTIONS_CUMEMHOSTALLOC 0
