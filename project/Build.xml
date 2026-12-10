@@ -53,6 +53,10 @@
 			<lib name="-latomic" />
 		</section>
 
+		<section if="linux" unless="android">
+			<lib name="-ldl" />
+		</section>
+
 		<section if="android">
 			<lib name="-landroid" />
 			<lib name="-lmediandk" />

@@ -30,3 +30,15 @@
 	path = project/lib/libxml2
 	url = https://github.com/GNOME/libxml2
 	shallow = true
+[submodule "project/lib/vulkan-headers"]
+	path = project/lib/vulkan-headers
+	url = https://github.com/KhronosGroup/Vulkan-Headers
+	shallow = true
+[submodule "project/lib/nv-codec-headers"]
+	path = project/lib/nv-codec-headers
+	url = https://github.com/FFmpeg/nv-codec-headers
+	shallow = true
+[submodule "project/lib/libva"]
+	path = project/lib/libva
+	url = https://github.com/intel/libva
+	shallow = true

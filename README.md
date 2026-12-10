@@ -41,3 +41,9 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **FriBidi** is made available under the **LGPL version 2.1 or later**. Check [FriBidi's license](https://github.com/fribidi/fribidi/blob/15393e4937aa95bcf865d92143735746aeb654fa/COPYING) for more information.
 
 **libxml2** is made available under the **MIT License**. Check [libxml2's license](https://github.com/GNOME/libxml2/blob/96498992efa48d52b0e8b83058bd88dbdaf153c1/Copyright) for more information.
+
+**Vulkan-Headers** are made available under the **Apache License 2.0** or the **MIT License**. Check [Vulkan-Headers' license](https://github.com/KhronosGroup/Vulkan-Headers/blob/d277a0a3cda9c682708c93279f0c72cd6b0ae3f3/LICENSE.md) for more information.
+
+**nv-codec-headers** are made available under the **MIT License**. Check [nv-codec-headers' license](https://github.com/FFmpeg/nv-codec-headers/blob/0a6fba9a2820628b8103464f4c8753ee05838baa/include/ffnvcodec/dynlink_loader.h) for more information.
+
+**libva** is made available under the **MIT License**. Check [libva's license](https://github.com/intel/libva/blob/710eb465c6277ee2cac3e6948767b01eebe7e77a/COPYING) for more information.

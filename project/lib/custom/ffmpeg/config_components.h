@@ -955,19 +955,39 @@
 #else
 #define CONFIG_AV1_DXVA2_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_AV1_NVDEC_HWACCEL 1
+#else
 #define CONFIG_AV1_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_AV1_NVDEC_CUARRAY_HWACCEL 1
+#else
 #define CONFIG_AV1_NVDEC_CUARRAY_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_AV1_VAAPI_HWACCEL 1
+#else
 #define CONFIG_AV1_VAAPI_HWACCEL 0
+#endif
 #define CONFIG_AV1_VDPAU_HWACCEL 0
 #if defined(__APPLE__)
 #define CONFIG_AV1_VIDEOTOOLBOX_HWACCEL 1
 #else
 #define CONFIG_AV1_VIDEOTOOLBOX_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_AV1_VULKAN_HWACCEL 1
+#else
 #define CONFIG_AV1_VULKAN_HWACCEL 0
+#endif
 #define CONFIG_DPX_VULKAN_HWACCEL 0
 #define CONFIG_FFV1_VULKAN_HWACCEL 0
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_H263_VAAPI_HWACCEL 1
+#else
 #define CONFIG_H263_VAAPI_HWACCEL 0
+#endif
 #if defined(__APPLE__)
 #define CONFIG_H263_VIDEOTOOLBOX_HWACCEL 1
 #else
@@ -989,16 +1009,32 @@
 #else
 #define CONFIG_H264_DXVA2_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_H264_NVDEC_HWACCEL 1
+#else
 #define CONFIG_H264_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_H264_NVDEC_CUARRAY_HWACCEL 1
+#else
 #define CONFIG_H264_NVDEC_CUARRAY_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_H264_VAAPI_HWACCEL 1
+#else
 #define CONFIG_H264_VAAPI_HWACCEL 0
+#endif
 #define CONFIG_H264_VDPAU_HWACCEL 0
 #if defined(__APPLE__)
 #define CONFIG_H264_VIDEOTOOLBOX_HWACCEL 1
 #else
 #define CONFIG_H264_VIDEOTOOLBOX_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_H264_VULKAN_HWACCEL 1
+#else
 #define CONFIG_H264_VULKAN_HWACCEL 0
+#endif
 #if defined(_WIN32)
 #define CONFIG_HEVC_D3D11VA_HWACCEL 1
 #else
@@ -1015,20 +1051,52 @@
 #else
 #define CONFIG_HEVC_DXVA2_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_HEVC_NVDEC_HWACCEL 1
+#else
 #define CONFIG_HEVC_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_HEVC_NVDEC_CUARRAY_HWACCEL 1
+#else
 #define CONFIG_HEVC_NVDEC_CUARRAY_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_HEVC_VAAPI_HWACCEL 1
+#else
 #define CONFIG_HEVC_VAAPI_HWACCEL 0
+#endif
 #define CONFIG_HEVC_VDPAU_HWACCEL 0
 #if defined(__APPLE__)
 #define CONFIG_HEVC_VIDEOTOOLBOX_HWACCEL 1
 #else
 #define CONFIG_HEVC_VIDEOTOOLBOX_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_HEVC_VULKAN_HWACCEL 1
+#else
 #define CONFIG_HEVC_VULKAN_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_MJPEG_NVDEC_HWACCEL 1
+#else
 #define CONFIG_MJPEG_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_MJPEG_VAAPI_HWACCEL 1
+#else
 #define CONFIG_MJPEG_VAAPI_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_MPEG1_NVDEC_HWACCEL 1
+#else
 #define CONFIG_MPEG1_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_MPEG1_NVDEC_CUARRAY_HWACCEL 1
+#else
 #define CONFIG_MPEG1_NVDEC_CUARRAY_HWACCEL 0
+#endif
 #define CONFIG_MPEG1_VDPAU_HWACCEL 0
 #if defined(__APPLE__)
 #define CONFIG_MPEG1_VIDEOTOOLBOX_HWACCEL 1
@@ -1051,18 +1119,42 @@
 #else
 #define CONFIG_MPEG2_DXVA2_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_MPEG2_NVDEC_HWACCEL 1
+#else
 #define CONFIG_MPEG2_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_MPEG2_NVDEC_CUARRAY_HWACCEL 1
+#else
 #define CONFIG_MPEG2_NVDEC_CUARRAY_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_MPEG2_VAAPI_HWACCEL 1
+#else
 #define CONFIG_MPEG2_VAAPI_HWACCEL 0
+#endif
 #define CONFIG_MPEG2_VDPAU_HWACCEL 0
 #if defined(__APPLE__)
 #define CONFIG_MPEG2_VIDEOTOOLBOX_HWACCEL 1
 #else
 #define CONFIG_MPEG2_VIDEOTOOLBOX_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_MPEG4_NVDEC_HWACCEL 1
+#else
 #define CONFIG_MPEG4_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_MPEG4_NVDEC_CUARRAY_HWACCEL 1
+#else
 #define CONFIG_MPEG4_NVDEC_CUARRAY_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_MPEG4_VAAPI_HWACCEL 1
+#else
 #define CONFIG_MPEG4_VAAPI_HWACCEL 0
+#endif
 #define CONFIG_MPEG4_VDPAU_HWACCEL 0
 #if defined(__APPLE__)
 #define CONFIG_MPEG4_VIDEOTOOLBOX_HWACCEL 1
@@ -1097,13 +1189,37 @@
 #else
 #define CONFIG_VC1_DXVA2_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VC1_NVDEC_HWACCEL 1
+#else
 #define CONFIG_VC1_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VC1_NVDEC_CUARRAY_HWACCEL 1
+#else
 #define CONFIG_VC1_NVDEC_CUARRAY_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VC1_VAAPI_HWACCEL 1
+#else
 #define CONFIG_VC1_VAAPI_HWACCEL 0
+#endif
 #define CONFIG_VC1_VDPAU_HWACCEL 0
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VP8_NVDEC_HWACCEL 1
+#else
 #define CONFIG_VP8_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VP8_NVDEC_CUARRAY_HWACCEL 1
+#else
 #define CONFIG_VP8_NVDEC_CUARRAY_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VP8_VAAPI_HWACCEL 1
+#else
 #define CONFIG_VP8_VAAPI_HWACCEL 0
+#endif
 #if defined(_WIN32)
 #define CONFIG_VP9_D3D11VA_HWACCEL 1
 #else
@@ -1120,17 +1236,37 @@
 #else
 #define CONFIG_VP9_DXVA2_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VP9_NVDEC_HWACCEL 1
+#else
 #define CONFIG_VP9_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VP9_NVDEC_CUARRAY_HWACCEL 1
+#else
 #define CONFIG_VP9_NVDEC_CUARRAY_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VP9_VAAPI_HWACCEL 1
+#else
 #define CONFIG_VP9_VAAPI_HWACCEL 0
+#endif
 #define CONFIG_VP9_VDPAU_HWACCEL 0
 #if defined(__APPLE__)
 #define CONFIG_VP9_VIDEOTOOLBOX_HWACCEL 1
 #else
 #define CONFIG_VP9_VIDEOTOOLBOX_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VP9_VULKAN_HWACCEL 1
+#else
 #define CONFIG_VP9_VULKAN_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_VVC_VAAPI_HWACCEL 1
+#else
 #define CONFIG_VVC_VAAPI_HWACCEL 0
+#endif
 #if defined(_WIN32)
 #define CONFIG_WMV3_D3D11VA_HWACCEL 1
 #else
@@ -1147,9 +1283,21 @@
 #else
 #define CONFIG_WMV3_DXVA2_HWACCEL 0
 #endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_WMV3_NVDEC_HWACCEL 1
+#else
 #define CONFIG_WMV3_NVDEC_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_WMV3_NVDEC_CUARRAY_HWACCEL 1
+#else
 #define CONFIG_WMV3_NVDEC_CUARRAY_HWACCEL 0
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+#define CONFIG_WMV3_VAAPI_HWACCEL 1
+#else
 #define CONFIG_WMV3_VAAPI_HWACCEL 0
+#endif
 #define CONFIG_WMV3_VDPAU_HWACCEL 0
 #define CONFIG_AAC_PARSER 1
 #define CONFIG_AAC_LATM_PARSER 1
