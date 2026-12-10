@@ -5,6 +5,7 @@
 		<!-- c_standard is read from hxcpp 5; the unlessApi="500" flags stand in for it before -->
 
 		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/dav1d/config.h" />
 		<addTwice value="1" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/dav1d" />
@@ -122,6 +123,7 @@
 	<files id="hxffmpeg-dav1d-8bpc" c_standard="11">
 
 		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/dav1d/config.h" />
 		<addTwice value="1" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/dav1d" />
@@ -173,6 +175,7 @@
 	<files id="hxffmpeg-dav1d-16bpc" c_standard="11">
 
 		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/dav1d/config.h" />
 		<addTwice value="1" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/dav1d" />
@@ -224,6 +227,7 @@
 	<files id="hxffmpeg-dav1d-nasm" if="HXFFMPEG_NASM">
 
 		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/dav1d/config.asm" />
 		<assembler name="nasm" />
 
 		<compilerflag value="-f" />

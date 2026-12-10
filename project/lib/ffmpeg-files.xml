@@ -12,6 +12,8 @@
 		<!-- c_standard is read from hxcpp 5; the unlessApi="500" flags stand in for it before -->
 
 		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config_components.h" />
 		<addTwice value="1" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
@@ -1502,6 +1504,7 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videodsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/me_cmp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/opusdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/pngdsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/proresdsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/qpeldsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/rv34dsp_init.c" />
@@ -1583,6 +1586,8 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/mpegvideoencdsp_neon.S" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/opusdsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/opusdsp_neon.S" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/pngdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/pngdsp_neon.S" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/rv40dsp_init_aarch64.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/sbrdsp_init_aarch64.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/sbrdsp_neon.S" />
@@ -1775,6 +1780,10 @@
 	<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM">
 
 		<cache value="true" asLibrary="true" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config.asm" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config_components.asm" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavutil/x86/x86inc.asm" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavutil/x86/x86inc_pic32.asm" />
 		<assembler name="nasm" />
 
 		<compilerflag value="-f" />

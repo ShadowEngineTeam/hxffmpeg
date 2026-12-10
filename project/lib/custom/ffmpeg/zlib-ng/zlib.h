@@ -2,13 +2,8 @@
 #define HXFFMPEG_ZLIB_H
 
 /*
- * The zlib API the FFmpeg sources hxffmpeg builds use (libavformat/matroskadec.c, mov.c, id3v2.c, and http.c on native
- * targets, for gzip responses), over
- * hxcpp's zlib-ng. hxcpp builds zlib-ng in its own API (zng_ names, no ZLIB_COMPAT), and hxffmpeg includes
- * hxcpp's zlib Build.xml so it is linked even when DCE drops haxe.zip. With HXCPP_LINK_NO_ZLIB hxcpp leaves
- * zlib-ng out, and this header is not used: FFmpeg gets the vendored zlib (project/lib/zlib) instead.
- *
- * Covers only what those files call. A new FFmpeg component that uses more of zlib needs it added here.
+ * FFmpeg's zlib API over hxcpp's zlib-ng, which hxcpp builds in its own API (zng_ names). With HXCPP_LINK_NO_ZLIB
+ * this header is not used: FFmpeg gets the vendored zlib instead. Covers only what the built FFmpeg sources call.
  */
 
 #include <stddef.h>
@@ -37,6 +32,8 @@ typedef zng_stream *z_streamp;
 #define inflateInit2(strm, windowBits) zng_inflateInit2(strm, windowBits)
 #define inflate(strm, flush) zng_inflate(strm, flush)
 #define inflateEnd(strm) zng_inflateEnd(strm)
+#define inflateReset(strm) zng_inflateReset(strm)
+#define inflateSync(strm) zng_inflateSync(strm)
 #define zlibVersion() zlibng_version()
 #define zlibCompileFlags() zng_zlibCompileFlags()
 
