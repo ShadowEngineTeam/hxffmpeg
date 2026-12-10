@@ -55,6 +55,25 @@
 			<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" />
 		</section>
 
+		<section if="macos || iphoneos || iphonesim">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/videotoolbox.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/videotoolbox_av1.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/videotoolbox_vp9.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_videotoolbox.c" />
+		</section>
+
+		<section if="windows">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dxva2.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dxva2_av1.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dxva2_h264.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dxva2_hevc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dxva2_mpeg2.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dxva2_vc1.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dxva2_vp9.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_d3d11va.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_dxva2.c" />
+		</section>
+
 		<section if="mingw">
 			<compilerflag value="-D__USE_MINGW_ANSI_STDIO=1" />
 			<compilerflag value="-U__STRICT_ANSI__" />

@@ -14,4 +14,7 @@ enum abstract VideoBackend(Int) from Int to Int
 
 	/** FFmpeg's decoder, on the player's threads. */
 	var SOFTWARE = 3;
+
+	/** FFmpeg's decoder, on the device's hardware decoder. */
+	var HARDWARE = 4;
 }

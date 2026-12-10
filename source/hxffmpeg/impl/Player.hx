@@ -166,7 +166,9 @@ extern \"C\"
 #include <libavutil/audio_fifo.h>
 #include <libavutil/avstring.h>
 #include <libavutil/cpu.h>
+#include <libavutil/hwcontext.h>
 #include <libavutil/imgutils.h>
+#include <libavutil/pixdesc.h>
 #include <libavutil/time.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
@@ -198,6 +200,7 @@ extern \"C\"
 #define HXFFMPEG_BACKEND_WEBCODECS_HARDWARE 1
 #define HXFFMPEG_BACKEND_WEBCODECS 2
 #define HXFFMPEG_BACKEND_SOFTWARE 3
+#define HXFFMPEG_BACKEND_HARDWARE 4
 
 /* WebCodecs, in hxffmpeg.impl.Web: decoders for the player keyed by its address, on the main thread */
 #define WEB_VIDEO_PENDING 0
@@ -419,6 +422,8 @@ struct HxFFmpegPlayer
 	struct SwsContext *scaler;
 	FrameSlot slots[FRAME_SLOTS];
 	int shown_slot;
+	enum AVPixelFormat hardware_format;
+	int hardware_frames;
 	int video_serial;
 
 	/* Format, set by the worker */
@@ -1927,10 +1932,72 @@ static void *worker_main(void *opaque)
 
 /* Software video */
 
+int hxffmpeg_hardware = 1;
+
+static const enum AVHWDeviceType hardware_types[] = {
+#if defined(_WIN32)
+	AV_HWDEVICE_TYPE_D3D11VA,
+	AV_HWDEVICE_TYPE_DXVA2,
+#elif defined(__APPLE__)
+	AV_HWDEVICE_TYPE_VIDEOTOOLBOX,
+#elif !defined(__ANDROID__) && !defined(__EMSCRIPTEN__)
+	AV_HWDEVICE_TYPE_VAAPI,
+	AV_HWDEVICE_TYPE_CUDA,
+	AV_HWDEVICE_TYPE_VULKAN,
+#endif
+	AV_HWDEVICE_TYPE_NONE
+};
+
+static enum AVPixelFormat pick_format(AVCodecContext *context, const enum AVPixelFormat *formats)
+{
+	const HxFFmpegPlayer *player = (const HxFFmpegPlayer *)context->opaque;
+
+	for (const enum AVPixelFormat *format = formats; *format != AV_PIX_FMT_NONE; format++)
+	{
+		if (*format == player->hardware_format)
+			return *format;
+	}
+
+	/* The hardware turned the stream down: FFmpeg decodes it in software */
+	for (const enum AVPixelFormat *format = formats; *format != AV_PIX_FMT_NONE; format++)
+	{
+		if (!(av_pix_fmt_desc_get(*format)->flags & AV_PIX_FMT_FLAG_HWACCEL))
+			return *format;
+	}
+
+	return AV_PIX_FMT_NONE;
+}
+
+static void open_hardware(HxFFmpegPlayer *player, const AVCodec *codec)
+{
+	for (const enum AVHWDeviceType *type = hardware_types; *type != AV_HWDEVICE_TYPE_NONE; type++)
+	{
+		const AVCodecHWConfig *config = NULL;
+
+		for (int i = 0; (config = avcodec_get_hw_config(codec, i)); i++)
+		{
+			if ((config->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX) && config->device_type == *type)
+				break;
+		}
+
+		AVBufferRef *device = NULL;
+
+		if (!config || av_hwdevice_ctx_create(&device, *type, NULL, NULL, 0) < 0)
+			continue;
+
+		player->hardware_format = config->pix_fmt;
+		player->video_codec->hw_device_ctx = device;
+		player->video_codec->opaque = player;
+		player->video_codec->get_format = pick_format;
+		return;
+	}
+}
+
 static void *video_worker_main(void *opaque)
 {
 	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
 	AVFrame *frame = av_frame_alloc();
+	AVFrame *transfer = av_frame_alloc();
 	int serial = -1;
 
 	pthread_mutex_lock(&player->lock);
@@ -2003,17 +2070,31 @@ static void *video_worker_main(void *opaque)
 			const int drop = slot < 0 || pts < player->not_before;
 			pthread_mutex_unlock(&player->lock);
 
-			if (!drop)
+			const AVFrame *source = frame;
+
+			if (!drop && frame->hw_frames_ctx)
+			{
+				source = av_hwframe_transfer_data(transfer, frame, 0) >= 0 ? transfer : NULL;
+
+				if (source && !player->hardware_frames)
+				{
+					pthread_mutex_lock(&player->lock);
+					player->hardware_frames = 1;
+					pthread_mutex_unlock(&player->lock);
+				}
+			}
+
+			if (!drop && source)
 			{
 				FrameSlot *target = &player->slots[slot];
-				player->scaler = sws_getCachedContext(player->scaler, frame->width, frame->height, (enum AVPixelFormat)frame->format,
+				player->scaler = sws_getCachedContext(player->scaler, source->width, source->height, (enum AVPixelFormat)source->format,
 					player->width, player->height, AV_PIX_FMT_RGBA, SWS_BILINEAR, NULL, NULL, NULL);
 
 				if (player->scaler)
 				{
 					uint8_t *planes[4] = {target->pixels, NULL, NULL, NULL};
 					int strides[4] = {player->width * 4, 0, 0, 0};
-					sws_scale(player->scaler, (const uint8_t *const *)frame->data, frame->linesize, 0, frame->height, planes, strides);
+					sws_scale(player->scaler, (const uint8_t *const *)source->data, source->linesize, 0, source->height, planes, strides);
 
 					pthread_mutex_lock(&player->lock);
 					target->pts = pts;
@@ -2023,6 +2104,7 @@ static void *video_worker_main(void *opaque)
 				}
 			}
 
+			av_frame_unref(transfer);
 			av_frame_unref(frame);
 		}
 
@@ -2037,6 +2119,7 @@ static void *video_worker_main(void *opaque)
 	}
 
 	pthread_mutex_unlock(&player->lock);
+	av_frame_free(&transfer);
 	av_frame_free(&frame);
 	return NULL;
 }
@@ -2064,6 +2147,11 @@ static int start_software_video(HxFFmpegPlayer *player)
 	player->video_codec->thread_count = cpus > 4 ? 4 : (cpus > 1 ? cpus : 1);
 	player->video_codec->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
 	player->video_codec->pkt_timebase = AV_TIME_BASE_Q;
+	player->hardware_format = AV_PIX_FMT_NONE;
+	player->hardware_frames = 0;
+
+	if (hxffmpeg_hardware)
+		open_hardware(player, codec);
 
 	if ((result = avcodec_open2(player->video_codec, codec, NULL)) < 0)
 		return result;
@@ -2629,7 +2717,10 @@ int hxffmpeg_player_get_audio_channels(HxFFmpegPlayer *player)
 
 int hxffmpeg_player_get_video_backend(HxFFmpegPlayer *player)
 {
-	return player->backend;
+	pthread_mutex_lock(&player->lock);
+	const int backend = player->backend == HXFFMPEG_BACKEND_SOFTWARE && player->hardware_frames ? HXFFMPEG_BACKEND_HARDWARE : player->backend;
+	pthread_mutex_unlock(&player->lock);
+	return backend;
 }
 
 /* Tracks */
@@ -3359,6 +3450,9 @@ class Player
 	/** The options FFmpeg was configured with. */
 	public static var configuration(get, never):String;
 
+	/** Indicates whether players opened from now on may decode on the device's hardware. */
+	public static var hardware(get, set):Bool;
+
 	/** Indicates whether the media is playing. */
 	public var isPlaying(get, never):Bool;
 
@@ -3673,6 +3767,19 @@ class Player
 	private static function get_configuration():String
 	{
 		return Native.configuration().toString();
+	}
+
+	@:noCompletion
+	private static function get_hardware():Bool
+	{
+		return untyped __cpp__('hxffmpeg_hardware != 0');
+	}
+
+	@:noCompletion
+	private static function set_hardware(value:Bool):Bool
+	{
+		untyped __cpp__('hxffmpeg_hardware = {0} ? 1 : 0', value);
+		return value;
 	}
 
 	@:noCompletion

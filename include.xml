@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
-	<!-- FFmpeg's https on iOS runs on SecureTransport and libass finds fonts through Core Text. hxcpp builds a static
-	     library there, so the app links the frameworks -->
+	<!-- hxcpp builds a static library on iOS, so the app links the frameworks -->
 	<dependency name="Security.framework" if="ios" />
 	<dependency name="CoreFoundation.framework" if="ios" />
 	<dependency name="CoreText.framework" if="ios" />
+	<dependency name="CoreMedia.framework" if="ios" />
+	<dependency name="CoreVideo.framework" if="ios" />
+	<dependency name="VideoToolbox.framework" if="ios" />
 </project>

@@ -93,6 +93,7 @@
 			<flag name="-framework" value="CoreVideo" />
 			<flag name="-framework" value="CoreMedia" />
 			<flag name="-framework" value="CoreText" />
+			<flag name="-framework" value="VideoToolbox" />
 		</section>
 	</target>
 </xml>
