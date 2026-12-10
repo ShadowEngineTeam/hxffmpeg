@@ -5,10 +5,9 @@
  * differs between targets is decided here from the compiler's own macros.
  */
 
-/* x86 uses its NASM assembly where libass-files.xml assembles it (not with HXFFMPEG_NO_NASM, nor on 32-bit x86 but
-   Windows), AArch64 its GNU as assembly, so not on Windows */
+/* x86 uses its NASM assembly unless HXFFMPEG_NO_NASM, AArch64 its GNU as assembly, so not on Windows */
 #if (defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)) && !defined(_M_ARM64EC)
-#if !defined(HXFFMPEG_NO_NASM) && (defined(__x86_64__) || defined(_M_X64) || defined(_WIN32))
+#if !defined(HXFFMPEG_NO_NASM)
 #define CONFIG_ASM 1
 #define ARCH_X86 1
 #if defined(__x86_64__) || defined(_M_X64)

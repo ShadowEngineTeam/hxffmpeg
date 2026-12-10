@@ -2,8 +2,6 @@
 
 	<!-- libass and what it needs (FriBidi, FreeType, HarfBuzz), under names of their own: hxffmpeg_rename.h -->
 
-	<set name="HXFFMPEG_LIBASS_NASM" value="1" if="HXFFMPEG_NASM windows || HXFFMPEG_NASM HXFFMPEG_X86_64" />
-
 	<files id="hxffmpeg-fribidi" c_standard="11">
 
 		<cache value="true" asLibrary="true" />
@@ -113,7 +111,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/harfbuzz/src" />
 		<compilerflag value="-DHAVE_CONFIG_H" />
 		<compilerflag value="-DFRIBIDI_LIB_STATIC" />
-		<compilerflag value="-DHXFFMPEG_NO_NASM" unless="HXFFMPEG_LIBASS_NASM" />
+		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 
 		<section unless="isMsvc">
@@ -164,8 +162,7 @@
 
 	</files>
 
-	<!-- Not on 32-bit x86 ELF yet: libass's x86inc leaves its constants position-dependent there -->
-	<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_LIBASS_NASM">
+	<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM">
 
 		<cache value="true" asLibrary="true" />
 		<assembler name="nasm" />
@@ -175,6 +172,7 @@
 		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
 		<compilerflag value="macho64" if="macos || iphonesim" />
 		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
+		<compilerflag value="elf32" if="HXFFMPEG_X86_32" unless="windows" />
 		<compilerflag value="-DARCH_X86_64=1" if="HXFFMPEG_X86_64" />
 		<compilerflag value="-DARCH_X86_64=0" unless="HXFFMPEG_X86_64" />
 		<compilerflag value="-DPIC=1" />

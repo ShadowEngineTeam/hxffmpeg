@@ -34,7 +34,7 @@
 		<files id="hxffmpeg-dav1d-nasm" if="HXFFMPEG_NASM" />
 		<!-- Linked in this order: libass needs the rest -->
 		<files id="hxffmpeg-libass" />
-		<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_LIBASS_NASM" />
+		<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM" />
 		<files id="hxffmpeg-harfbuzz" />
 		<files id="hxffmpeg-freetype" />
 		<files id="hxffmpeg-fribidi" />
