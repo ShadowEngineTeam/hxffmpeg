@@ -1,0 +1,18 @@
+package hxffmpeg.impl;
+
+/** Flags for the layout of a frame from `Player.copyFrame`. */
+enum abstract FrameLayout(Int) from Int to Int
+{
+	/** Four bytes a pixel. */
+	var RGBA = 1;
+
+	/** A full size Y plane, then a half size plane of interleaved U and V. BT.601 unless a matrix flag is set. */
+	var NV12 = 2;
+
+	var BT709 = 4;
+
+	var BT2020 = 8;
+
+	/** Y and UV use all of 0 to 255, in place of 16 to 235 and 16 to 240. */
+	var FULL_RANGE = 16;
+}

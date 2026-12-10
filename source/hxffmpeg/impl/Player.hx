@@ -316,7 +316,16 @@ typedef struct FrameSlot
 	int serial;
 	/* 0 free, 1 decoded */
 	int ready;
+	/* FRAME_* */
+	int layout;
 } FrameSlot;
+
+/* RGBA, or NV12 with its matrix and range for the GPU to convert */
+#define FRAME_RGBA 1
+#define FRAME_NV12 2
+#define FRAME_BT709 4
+#define FRAME_BT2020 8
+#define FRAME_FULL_RANGE 16
 
 typedef struct Cue
 {
@@ -378,6 +387,7 @@ struct HxFFmpegPlayer
 	int video_stream;
 	int audio_track;
 	int subtitle_track;
+	int planar;
 
 	AVCodecContext *audio_codec;
 	SwrContext *resampler;
@@ -2619,23 +2629,45 @@ static void *video_worker_main(void *opaque)
 			}
 
 			const int drop = slot < 0 || pts < player->not_before;
+			/* Subtitles are drawn over RGBA */
+			const int planar = player->planar && player->subtitle_track < 0;
 			pthread_mutex_unlock(&player->lock);
 
 			if (!drop)
 			{
 				FrameSlot *target = &player->slots[slot];
+				const int width = player->width, height = player->height;
 				player->scaler = sws_getCachedContext(player->scaler, source->width, source->height, (enum AVPixelFormat)source->format,
-					player->width, player->height, AV_PIX_FMT_RGBA, SWS_BILINEAR, NULL, NULL, NULL);
+					width, height, planar ? AV_PIX_FMT_NV12 : AV_PIX_FMT_RGBA, SWS_BILINEAR, NULL, NULL, NULL);
 
 				if (player->scaler)
 				{
-					uint8_t *planes[4] = {target->pixels, NULL, NULL, NULL};
-					int strides[4] = {player->width * 4, 0, 0, 0};
+					uint8_t *planes[4] = {target->pixels, planar ? target->pixels + width * height : NULL, NULL, NULL};
+					int strides[4] = {planar ? width : width * 4, planar ? (width + 1) / 2 * 2 : 0, 0, 0};
 					sws_scale(player->scaler, (const uint8_t *const *)source->data, source->linesize, 0, source->height, planes, strides);
+
+					int layout = FRAME_RGBA;
+
+					if (planar)
+					{
+						const enum AVPixelFormat format = (enum AVPixelFormat)source->format;
+						const int squeezed = format == AV_PIX_FMT_YUVJ420P || format == AV_PIX_FMT_YUVJ422P || format == AV_PIX_FMT_YUVJ444P;
+						layout = FRAME_NV12;
+
+						if (source->colorspace == AVCOL_SPC_BT709 || (source->colorspace == AVCOL_SPC_UNSPECIFIED && height > 576))
+							layout |= FRAME_BT709;
+						else if (source->colorspace == AVCOL_SPC_BT2020_NCL || source->colorspace == AVCOL_SPC_BT2020_CL)
+							layout |= FRAME_BT2020;
+
+						/* sws carries the range through, but squeezes the JPEG formats to limited */
+						if (source->color_range == AVCOL_RANGE_JPEG && !squeezed)
+							layout |= FRAME_FULL_RANGE;
+					}
 
 					pthread_mutex_lock(&player->lock);
 					target->pts = pts;
 					target->serial = serial;
+					target->layout = layout;
 					target->ready = 1;
 					pthread_mutex_unlock(&player->lock);
 				}
@@ -4135,16 +4167,37 @@ static const uint8_t *get_frame_pixels(HxFFmpegPlayer *player)
 	return player->web_pixels;
 }
 
+/* Main thread: FRAME_* of the frame copy_frame gives next */
+int hxffmpeg_player_frame_layout(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int layout = player->backend == HXFFMPEG_BACKEND_SOFTWARE && player->shown_slot >= 0 ? player->slots[player->shown_slot].layout : FRAME_RGBA;
+	pthread_mutex_unlock(&player->lock);
+	return layout;
+}
+
+void hxffmpeg_player_set_planar(HxFFmpegPlayer *player, int on)
+{
+	pthread_mutex_lock(&player->lock);
+	player->planar = on;
+	pthread_mutex_unlock(&player->lock);
+}
+
 int hxffmpeg_player_copy_frame(HxFFmpegPlayer *player, uint8_t *pixels, int size)
 {
+	const int layout = hxffmpeg_player_frame_layout(player);
 	const uint8_t *source = get_frame_pixels(player);
-	const int needed = player->width * player->height * 4;
+	const int width = player->width, height = player->height;
+	const int needed = layout & FRAME_NV12 ? width * height + (width + 1) / 2 * 2 * ((height + 1) / 2) : width * height * 4;
 
 	if (!source || size < needed)
 		return 0;
 
 	memcpy(pixels, source, (size_t)needed);
-	blend_ass(player, pixels, player->width, player->height);
+
+	if (layout & FRAME_RGBA)
+		blend_ass(player, pixels, width, height);
+
 	return 1;
 }
 
@@ -4540,7 +4593,23 @@ class Player
 	}
 
 	/**
-	 * Copies the frame to show as RGBA, with the subtitles drawn over it.
+	 * Lets FFmpeg's frames come as NV12 (a full size Y plane, then interleaved half size UV) for the GPU to convert,
+	 * except while subtitles are on. `frameLayout` says which the next `copyFrame` gives.
+	 */
+	public function setPlanar(on:Bool):Void
+	{
+		if (handle != null)
+			Native.setPlanar(handle, on ? 1 : 0);
+	}
+
+	/** `FrameLayout` flags of the frame `copyFrame` gives next. */
+	public function frameLayout():Int
+	{
+		return handle != null ? Native.frameLayout(handle) : FrameLayout.RGBA;
+	}
+
+	/**
+	 * Copies the frame to show: RGBA with the subtitles drawn over it, or NV12 (see `setPlanar`).
 	 *
 	 * @param pixels At least `videoWidth * videoHeight * 4` bytes.
 	 * @return `false` when there is no such frame.
@@ -4913,6 +4982,12 @@ private extern class Native
 
 	@:native('hxffmpeg_player_gpu_submitted')
 	static function gpuSubmitted(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_set_planar')
+	static function setPlanar(player:cpp.Star<NativePlayer>, on:Int):Void;
+
+	@:native('hxffmpeg_player_frame_layout')
+	static function frameLayout(player:cpp.Star<NativePlayer>):Int;
 
 	@:native('hxffmpeg_player_copy_frame')
 	static function copyFrame(player:cpp.Star<NativePlayer>, pixels:cpp.RawPointer<cpp.UInt8>, size:Int):Int;

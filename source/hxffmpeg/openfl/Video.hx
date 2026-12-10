@@ -5,6 +5,7 @@ import haxe.Int64;
 import haxe.io.Bytes;
 
 import hxffmpeg.impl.Player;
+import hxffmpeg.impl.FrameLayout;
 import hxffmpeg.impl.PlayerEvent;
 import hxffmpeg.impl.Renderer;
 import hxffmpeg.impl.VideoBackend;
@@ -197,6 +198,8 @@ class Video extends Bitmap
 		player = new Player();
 		#if lime_bgfx
 		player.setGpuWanted(true);
+		#else
+		player.setPlanar(true);
 		#end
 
 		Lib.current.stage.addEventListener(OpenFLEvent.ENTER_FRAME, updatePlayer);
@@ -520,7 +523,27 @@ class Video extends Bitmap
 		if (pixels == null || pixelsArray == null || !player.copyFrame(pixels))
 			return;
 
-		cast(bitmapData.__texture, Texture).uploadFromTypedArray(pixelsArray);
+		final texture:Null<Texture> = Std.downcast(bitmapData.__texture, Texture);
+
+		if (texture == null)
+			return;
+
+		#if !lime_bgfx
+		final layout:Int = player.frameLayout();
+
+		if ((layout & FrameLayout.NV12) != 0)
+		{
+			// The GL can not convert: later frames come as RGBA
+			if (!texture.uploadNV12(pixelsArray, layout))
+				player.setPlanar(false);
+			else
+				__setRenderDirty();
+
+			return;
+		}
+		#end
+
+		texture.uploadFromTypedArray(pixelsArray);
 
 		__setRenderDirty();
 	}

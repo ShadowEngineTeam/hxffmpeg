@@ -1,6 +1,8 @@
 package hxffmpeg.openfl;
 
 #if openfl
+import hxffmpeg.impl.FrameLayout;
+
 import lime.utils.UInt8Array;
 
 import openfl.display3D.Context3D;
@@ -87,12 +89,25 @@ class Texture extends TextureBase
 	}
 }
 #else
-/** An OpenGL texture that video frames, in RGBA, are uploaded to. */
+import lime.graphics.WebGLRenderContext;
+import lime.graphics.opengl.GLBuffer;
+import lime.graphics.opengl.GLFramebuffer;
+import lime.graphics.opengl.GLProgram;
+import lime.graphics.opengl.GLShader;
+import lime.graphics.opengl.GLTexture;
+import lime.graphics.opengl.GLUniformLocation;
+import lime.utils.Float32Array;
+import lime.utils.Int32Array;
+
+/** An OpenGL texture that video frames are uploaded to, as RGBA or as NV12 converted on the GPU. */
 @:access(openfl.display3D.Context3D)
 class Texture extends TextureBase
 {
 	@:noCompletion
 	private var __frameSize:Int = 0;
+
+	@:noCompletion
+	private var __planes:Null<Planes>;
 
 	/**
 	 * Initializes a Texture object.
@@ -136,6 +151,305 @@ class Texture extends TextureBase
 
 		__context.__bindGLTexture2D(__textureID);
 		gl.texSubImage2D(__textureTarget, 0, 0, 0, __width, __height, __format, gl.UNSIGNED_BYTE, data);
+	}
+
+	/**
+	 * Converts an NV12 frame into the texture.
+	 *
+	 * @param data The Y plane, then the interleaved UV plane.
+	 * @param layout The frame's `FrameLayout` flags.
+	 * @return `false` when the GL can not draw into the texture; send RGBA then.
+	 */
+	public function uploadNV12(data:UInt8Array, layout:Int):Bool
+	{
+		if (__planes == null)
+			__planes = Planes.create(__context.gl, __width, __height);
+
+		return __planes?.convert(data, layout, __textureID) ?? false;
+	}
+
+	public override function dispose():Void
+	{
+		if (__planes != null)
+		{
+			__planes.dispose();
+			__planes = null;
+		}
+
+		super.dispose();
+	}
+}
+
+/** The Y and UV textures of an NV12 frame and the pass that draws them as RGBA into another texture. */
+@:access(openfl.display3D.Context3D)
+private class Planes
+{
+	private static final VERTEX:String = "attribute vec2 aPosition;
+varying vec2 vTexCoord;
+void main()
+{
+	vTexCoord = aPosition * 0.5 + 0.5;
+	gl_Position = vec4(aPosition, 0.0, 1.0);
+}";
+
+	private static final FRAGMENT:String = "#ifdef GL_ES
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+#endif
+varying vec2 vTexCoord;
+uniform sampler2D uY;
+uniform sampler2D uUV;
+uniform vec3 uRange;
+uniform vec4 uMatrix;
+void main()
+{
+	float y = (texture2D(uY, vTexCoord).r - uRange.x) * uRange.y;
+	vec2 c = (texture2D(uUV, vTexCoord).ra - 128.0 / 255.0) * uRange.z;
+	gl_FragColor = vec4(y + uMatrix.x * c.y, y - uMatrix.y * c.x - uMatrix.z * c.y, y + uMatrix.w * c.x, 1.0);
+}";
+
+	private final gl:WebGLRenderContext;
+	private final width:Int;
+	private final height:Int;
+	private final chromaWidth:Int;
+	private final chromaHeight:Int;
+	private final program:GLProgram;
+	private final rangeLocation:GLUniformLocation;
+	private final matrixLocation:GLUniformLocation;
+	private final buffer:GLBuffer;
+	private final framebuffer:GLFramebuffer;
+	private final lumaTexture:GLTexture;
+	private final chromaTexture:GLTexture;
+	/** The last attribute: OpenFL's own start at 0. lime can not read back where one points, so this one is left disabled. */
+	private final attribute:Int;
+	private var target:Null<GLTexture>;
+
+	/** `null` when the shaders do not build. */
+	public static function create(gl:WebGLRenderContext, width:Int, height:Int):Null<Planes>
+	{
+		final vertex:Null<GLShader> = compile(gl, gl.VERTEX_SHADER, VERTEX);
+		final fragment:Null<GLShader> = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+
+		if (vertex == null || fragment == null)
+			return null;
+
+		final attribute:Int = gl.getParameter(gl.MAX_VERTEX_ATTRIBS) - 1;
+		final program:GLProgram = gl.createProgram();
+		gl.attachShader(program, vertex);
+		gl.attachShader(program, fragment);
+		gl.bindAttribLocation(program, attribute, "aPosition");
+		gl.linkProgram(program);
+		gl.deleteShader(vertex);
+		gl.deleteShader(fragment);
+
+		if (gl.getProgramParameter(program, gl.LINK_STATUS) == 0)
+		{
+			gl.deleteProgram(program);
+			return null;
+		}
+
+		return new Planes(gl, width, height, program, attribute);
+	}
+
+	private static function compile(gl:WebGLRenderContext, type:Int, source:String):Null<GLShader>
+	{
+		final shader:GLShader = gl.createShader(type);
+
+		gl.shaderSource(shader, source);
+		gl.compileShader(shader);
+
+		if (gl.getShaderParameter(shader, gl.COMPILE_STATUS) != 0)
+			return shader;
+
+		trace("hxffmpeg: NV12 shader: " + gl.getShaderInfoLog(shader));
+		gl.deleteShader(shader);
+		return null;
+	}
+
+	private function new(gl:WebGLRenderContext, width:Int, height:Int, program:GLProgram, attribute:Int):Void
+	{
+		this.gl = gl;
+		this.attribute = attribute;
+		this.width = width;
+		this.height = height;
+		this.program = program;
+		chromaWidth = (width + 1) >> 1;
+		chromaHeight = (height + 1) >> 1;
+
+		final saved:SavedState = new SavedState(gl, attribute);
+
+		gl.useProgram(program);
+		gl.uniform1i(gl.getUniformLocation(program, "uY"), 0);
+		gl.uniform1i(gl.getUniformLocation(program, "uUV"), 1);
+		rangeLocation = gl.getUniformLocation(program, "uRange");
+		matrixLocation = gl.getUniformLocation(program, "uMatrix");
+
+		buffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1.0, -1.0, 3.0, -1.0, -1.0, 3.0]), gl.STATIC_DRAW);
+
+		gl.activeTexture(gl.TEXTURE0);
+		lumaTexture = plane(gl, gl.LUMINANCE, width, height);
+		chromaTexture = plane(gl, gl.LUMINANCE_ALPHA, chromaWidth, chromaHeight);
+
+		framebuffer = gl.createFramebuffer();
+
+		saved.restore(gl);
+	}
+
+	private static function plane(gl:WebGLRenderContext, format:Int, width:Int, height:Int):GLTexture
+	{
+		final texture:GLTexture = gl.createTexture();
+
+		gl.bindTexture(gl.TEXTURE_2D, texture);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+		gl.texImage2D(gl.TEXTURE_2D, 0, format, width, height, 0, format, gl.UNSIGNED_BYTE, null);
+		return texture;
+	}
+
+	/** `false` when the GL can not draw into `texture`. */
+	public function convert(data:UInt8Array, layout:Int, texture:GLTexture):Bool
+	{
+		final lumaSize:Int = width * height;
+		final chromaSize:Int = chromaWidth * chromaHeight * 2;
+
+		if (data.length < lumaSize + chromaSize || gl.getVertexAttrib(attribute, gl.VERTEX_ATTRIB_ARRAY_ENABLED) != 0)
+			return false;
+
+		final saved:SavedState = new SavedState(gl, attribute);
+
+		gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+
+		if (target != texture)
+		{
+			gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+			target = texture;
+
+			if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) != gl.FRAMEBUFFER_COMPLETE)
+			{
+				saved.restore(gl);
+				return false;
+			}
+		}
+
+		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+		gl.activeTexture(gl.TEXTURE1);
+		gl.bindTexture(gl.TEXTURE_2D, chromaTexture);
+		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, chromaWidth, chromaHeight, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE,
+			data.subarray(lumaSize, lumaSize + chromaSize));
+		gl.activeTexture(gl.TEXTURE0);
+		gl.bindTexture(gl.TEXTURE_2D, lumaTexture);
+		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.LUMINANCE, gl.UNSIGNED_BYTE, data.subarray(0, lumaSize));
+
+		gl.useProgram(program);
+
+		if ((layout & FrameLayout.FULL_RANGE) != 0)
+			gl.uniform3f(rangeLocation, 0, 1, 1);
+		else
+			gl.uniform3f(rangeLocation, 16 / 255, 255 / 219, 255 / 224);
+
+		if ((layout & FrameLayout.BT709) != 0)
+			gl.uniform4f(matrixLocation, 1.5748, 0.187324, 0.468124, 1.8556);
+		else if ((layout & FrameLayout.BT2020) != 0)
+			gl.uniform4f(matrixLocation, 1.4746, 0.164553, 0.571353, 1.8814);
+		else
+			gl.uniform4f(matrixLocation, 1.402, 0.344136, 0.714136, 1.772);
+
+		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+		gl.enableVertexAttribArray(attribute);
+		gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0);
+
+		gl.viewport(0, 0, width, height);
+		gl.disable(gl.BLEND);
+		gl.disable(gl.SCISSOR_TEST);
+		gl.disable(gl.DEPTH_TEST);
+		gl.disable(gl.STENCIL_TEST);
+		gl.disable(gl.CULL_FACE);
+		gl.colorMask(true, true, true, true);
+
+		gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+		saved.restore(gl);
+		return true;
+	}
+
+	public function dispose():Void
+	{
+		gl.deleteProgram(program);
+		gl.deleteBuffer(buffer);
+		gl.deleteFramebuffer(framebuffer);
+		gl.deleteTexture(lumaTexture);
+		gl.deleteTexture(chromaTexture);
+	}
+}
+
+/** The GL state the NV12 pass touches, put back as it was so OpenFL's view of it stays true. */
+private class SavedState
+{
+	private final attribute:Int;
+	private final framebuffer:GLFramebuffer;
+	private final program:GLProgram;
+	private final arrayBuffer:GLBuffer;
+	private final activeTexture:Int;
+	private final texture0:GLTexture;
+	private final texture1:GLTexture;
+	private final viewport:Int32Array;
+	private final colorMask:Array<Bool>;
+	private final capabilities:Array<Bool>;
+	private final unpackAlignment:Int;
+
+	public function new(gl:WebGLRenderContext, attribute:Int):Void
+	{
+		this.attribute = attribute;
+		framebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING);
+		program = gl.getParameter(gl.CURRENT_PROGRAM);
+		arrayBuffer = gl.getParameter(gl.ARRAY_BUFFER_BINDING);
+		activeTexture = gl.getParameter(gl.ACTIVE_TEXTURE);
+		gl.activeTexture(gl.TEXTURE1);
+		texture1 = gl.getParameter(gl.TEXTURE_BINDING_2D);
+		gl.activeTexture(gl.TEXTURE0);
+		texture0 = gl.getParameter(gl.TEXTURE_BINDING_2D);
+		viewport = gl.getParameter(gl.VIEWPORT);
+		colorMask = gl.getParameter(gl.COLOR_WRITEMASK);
+		capabilities = [for (capability in capabilityList(gl)) gl.isEnabled(capability)];
+		unpackAlignment = gl.getParameter(gl.UNPACK_ALIGNMENT);
+	}
+
+	public function restore(gl:WebGLRenderContext):Void
+	{
+		gl.disableVertexAttribArray(attribute);
+		gl.bindBuffer(gl.ARRAY_BUFFER, arrayBuffer);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+		gl.useProgram(program);
+		gl.activeTexture(gl.TEXTURE1);
+		gl.bindTexture(gl.TEXTURE_2D, texture1);
+		gl.activeTexture(gl.TEXTURE0);
+		gl.bindTexture(gl.TEXTURE_2D, texture0);
+		gl.activeTexture(activeTexture);
+		gl.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+		gl.colorMask(colorMask[0], colorMask[1], colorMask[2], colorMask[3]);
+		gl.pixelStorei(gl.UNPACK_ALIGNMENT, unpackAlignment);
+
+		final list:Array<Int> = capabilityList(gl);
+
+		for (i in 0...list.length)
+		{
+			if (capabilities[i])
+				gl.enable(list[i]);
+			else
+				gl.disable(list[i]);
+		}
+	}
+
+	private static inline function capabilityList(gl:WebGLRenderContext):Array<Int>
+	{
+		return [gl.BLEND, gl.SCISSOR_TEST, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.CULL_FACE];
 	}
 }
 #end
