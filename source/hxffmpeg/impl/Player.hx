@@ -2125,20 +2125,14 @@ static void *video_worker_main(void *opaque)
 }
 
 /* Main thread, with the lock held */
-static int start_software_video(HxFFmpegPlayer *player)
+static int open_video(HxFFmpegPlayer *player, const AVCodec *codec)
 {
-	const AVCodecParameters *parameters = player->format->streams[player->video_stream]->codecpar;
-	const AVCodec *codec = avcodec_find_decoder(parameters->codec_id);
-
-	if (!codec)
-		return AVERROR_DECODER_NOT_FOUND;
-
 	player->video_codec = avcodec_alloc_context3(codec);
 
 	if (!player->video_codec)
 		return AVERROR(ENOMEM);
 
-	int result = avcodec_parameters_to_context(player->video_codec, parameters);
+	int result = avcodec_parameters_to_context(player->video_codec, player->format->streams[player->video_stream]->codecpar);
 
 	if (result < 0)
 		return result;
@@ -2148,13 +2142,55 @@ static int start_software_video(HxFFmpegPlayer *player)
 	player->video_codec->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
 	player->video_codec->pkt_timebase = AV_TIME_BASE_Q;
 	player->hardware_format = AV_PIX_FMT_NONE;
-	player->hardware_frames = 0;
 
-	if (hxffmpeg_hardware)
+	if (hxffmpeg_hardware && !(codec->capabilities & AV_CODEC_CAP_HARDWARE))
 		open_hardware(player, codec);
 
-	if ((result = avcodec_open2(player->video_codec, codec, NULL)) < 0)
-		return result;
+	return avcodec_open2(player->video_codec, codec, NULL);
+}
+
+/* A decoder of the system's own, such as MediaCodec, ahead of FFmpeg's */
+static const AVCodec *system_decoder(enum AVCodecID id)
+{
+	void *iterator = NULL;
+	const AVCodec *codec;
+
+	while ((codec = av_codec_iterate(&iterator)))
+	{
+		if (codec->id == id && codec->wrapper_name && (codec->capabilities & AV_CODEC_CAP_HARDWARE) && av_codec_is_decoder(codec))
+			return codec;
+	}
+
+	return NULL;
+}
+
+/* Main thread, with the lock held */
+static int start_software_video(HxFFmpegPlayer *player)
+{
+	const enum AVCodecID id = player->format->streams[player->video_stream]->codecpar->codec_id;
+	const AVCodec *system = hxffmpeg_hardware ? system_decoder(id) : NULL;
+	int result = AVERROR_DECODER_NOT_FOUND;
+
+	player->hardware_frames = 0;
+
+	if (system)
+	{
+		if ((result = open_video(player, system)) >= 0)
+			player->hardware_frames = 1;
+		else
+			avcodec_free_context(&player->video_codec);
+	}
+
+	if (result < 0)
+	{
+		const AVCodec *codec = avcodec_find_decoder(id);
+
+		if (!codec)
+			return AVERROR_DECODER_NOT_FOUND;
+
+		if ((result = open_video(player, codec)) < 0)
+			return result;
+	}
 
 	const int size = av_image_get_buffer_size(AV_PIX_FMT_RGBA, player->width, player->height, 1);
 

@@ -504,4 +504,13 @@ static const FFCodec * const codec_list[] = {
     &ff_vnull_decoder,
     &ff_anull_decoder,
     &ff_libdav1d_decoder,
+#if defined(__ANDROID__)
+    &ff_h264_mediacodec_decoder,
+    &ff_hevc_mediacodec_decoder,
+    &ff_av1_mediacodec_decoder,
+    &ff_vp8_mediacodec_decoder,
+    &ff_vp9_mediacodec_decoder,
+    &ff_mpeg2_mediacodec_decoder,
+    &ff_mpeg4_mediacodec_decoder,
+#endif
     NULL };

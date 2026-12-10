@@ -63,6 +63,17 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_videotoolbox.c" />
 		</section>
 
+		<section if="android">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ffjni.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mediacodec_surface.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mediacodec_sw_buffer.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mediacodec_wrapper.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mediacodecdec.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mediacodecdec_common.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_mediacodec.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/compat/android/binder.c" />
+		</section>
+
 		<section if="linux" unless="android">
 			<compilerflag value="-I${HXFFMPEG_LIB}/vulkan-headers/include" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/nv-codec-headers/include" />
