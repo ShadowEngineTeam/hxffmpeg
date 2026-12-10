@@ -424,6 +424,7 @@ struct HxFFmpegPlayer
 	int shown_slot;
 	enum AVPixelFormat hardware_format;
 	int hardware_frames;
+	int video_stage;
 	int video_serial;
 
 	/* Format, set by the worker */
@@ -1948,6 +1949,75 @@ static const enum AVHWDeviceType hardware_types[] = {
 	AV_HWDEVICE_TYPE_NONE
 };
 
+/* Decoders are tried in stages: the system's own (0), each hardware device, then FFmpeg's in software */
+#define STAGE_SOFTWARE ((int)(sizeof(hardware_types) / sizeof(*hardware_types)))
+
+/* Packets since the last keyframe, sent again to the next decoder when one fails */
+#define GOP_LIMIT (64 * 1024 * 1024)
+
+typedef struct Gop
+{
+	AVPacket **packets;
+	int count;
+	int capacity;
+	size_t bytes;
+	int overflow;
+} Gop;
+
+static void gop_clear(Gop *gop)
+{
+	for (int i = 0; i < gop->count; i++)
+		av_packet_free(&gop->packets[i]);
+
+	gop->count = 0;
+	gop->bytes = 0;
+	gop->overflow = 0;
+}
+
+static void gop_add(Gop *gop, const AVPacket *packet)
+{
+	if (packet->flags & AV_PKT_FLAG_KEY)
+		gop_clear(gop);
+
+	if (gop->overflow)
+		return;
+
+	if (gop->bytes + (size_t)packet->size > GOP_LIMIT)
+	{
+		gop_clear(gop);
+		gop->overflow = 1;
+		return;
+	}
+
+	if (gop->count == gop->capacity)
+	{
+		const int capacity = gop->capacity ? gop->capacity * 2 : 64;
+		AVPacket **packets = (AVPacket **)av_realloc_array(gop->packets, (size_t)capacity, sizeof(AVPacket *));
+
+		if (!packets)
+		{
+			gop_clear(gop);
+			gop->overflow = 1;
+			return;
+		}
+
+		gop->packets = packets;
+		gop->capacity = capacity;
+	}
+
+	AVPacket *copy = av_packet_clone(packet);
+
+	if (!copy)
+	{
+		gop_clear(gop);
+		gop->overflow = 1;
+		return;
+	}
+
+	gop->packets[gop->count++] = copy;
+	gop->bytes += (size_t)packet->size;
+}
+
 static enum AVPixelFormat pick_format(AVCodecContext *context, const enum AVPixelFormat *formats)
 {
 	const HxFFmpegPlayer *player = (const HxFFmpegPlayer *)context->opaque;
@@ -1958,7 +2028,7 @@ static enum AVPixelFormat pick_format(AVCodecContext *context, const enum AVPixe
 			return *format;
 	}
 
-	/* The hardware turned the stream down: FFmpeg decodes it in software */
+	/* The device turned the stream down: these frames come out in software, and the player moves on */
 	for (const enum AVPixelFormat *format = formats; *format != AV_PIX_FMT_NONE; format++)
 	{
 		if (!(av_pix_fmt_desc_get(*format)->flags & AV_PIX_FMT_FLAG_HWACCEL))
@@ -1968,29 +2038,125 @@ static enum AVPixelFormat pick_format(AVCodecContext *context, const enum AVPixe
 	return AV_PIX_FMT_NONE;
 }
 
-static void open_hardware(HxFFmpegPlayer *player, const AVCodec *codec)
+/* A decoder of the system's own, such as MediaCodec */
+static const AVCodec *system_decoder(enum AVCodecID id)
 {
-	for (const enum AVHWDeviceType *type = hardware_types; *type != AV_HWDEVICE_TYPE_NONE; type++)
-	{
-		const AVCodecHWConfig *config = NULL;
+	void *iterator = NULL;
+	const AVCodec *codec;
 
+	while ((codec = av_codec_iterate(&iterator)))
+	{
+		if (codec->id == id && codec->wrapper_name && (codec->capabilities & AV_CODEC_CAP_HARDWARE) && av_codec_is_decoder(codec))
+			return codec;
+	}
+
+	return NULL;
+}
+
+static int open_video(HxFFmpegPlayer *player, const AVCodec *codec, enum AVHWDeviceType type)
+{
+	const AVCodecHWConfig *config = NULL;
+
+	if (type != AV_HWDEVICE_TYPE_NONE)
+	{
 		for (int i = 0; (config = avcodec_get_hw_config(codec, i)); i++)
 		{
-			if ((config->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX) && config->device_type == *type)
+			if ((config->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX) && config->device_type == type)
 				break;
 		}
 
-		AVBufferRef *device = NULL;
-
-		if (!config || av_hwdevice_ctx_create(&device, *type, NULL, NULL, 0) < 0)
-			continue;
-
-		player->hardware_format = config->pix_fmt;
-		player->video_codec->hw_device_ctx = device;
-		player->video_codec->opaque = player;
-		player->video_codec->get_format = pick_format;
-		return;
+		if (!config)
+			return AVERROR(ENOSYS);
 	}
+
+	AVCodecContext *context = avcodec_alloc_context3(codec);
+
+	if (!context)
+		return AVERROR(ENOMEM);
+
+	int result = avcodec_parameters_to_context(context, player->format->streams[player->video_stream]->codecpar);
+	const int cpus = av_cpu_count();
+	context->thread_count = cpus > 4 ? 4 : (cpus > 1 ? cpus : 1);
+	context->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
+	context->pkt_timebase = AV_TIME_BASE_Q;
+	player->hardware_format = config ? config->pix_fmt : AV_PIX_FMT_NONE;
+
+	if (result >= 0 && config)
+	{
+		result = av_hwdevice_ctx_create(&context->hw_device_ctx, type, NULL, NULL, 0);
+		context->opaque = player;
+		context->get_format = pick_format;
+	}
+
+	if (result >= 0)
+		result = avcodec_open2(context, codec, NULL);
+
+	if (result < 0)
+	{
+		avcodec_free_context(&context);
+		return result;
+	}
+
+	player->video_codec = context;
+	return 0;
+}
+
+/* Opens the first decoder that opens, from `stage` on */
+static int open_video_from(HxFFmpegPlayer *player, int stage)
+{
+	const enum AVCodecID id = player->format->streams[player->video_stream]->codecpar->codec_id;
+	const AVCodec *codec = avcodec_find_decoder(id);
+	int result = AVERROR_DECODER_NOT_FOUND;
+
+	if (!hxffmpeg_hardware || getenv(\"HXFFMPEG_NO_HARDWARE\"))
+		stage = STAGE_SOFTWARE;
+
+	for (; stage <= STAGE_SOFTWARE; stage++)
+	{
+		if (stage == 0)
+		{
+			const AVCodec *system = system_decoder(id);
+
+			if (!system)
+				continue;
+
+			result = open_video(player, system, AV_HWDEVICE_TYPE_NONE);
+		}
+		else if (!codec)
+			continue;
+		else
+			result = open_video(player, codec, stage < STAGE_SOFTWARE ? hardware_types[stage - 1] : AV_HWDEVICE_TYPE_NONE);
+
+		if (result >= 0)
+		{
+			player->video_stage = stage;
+			return 0;
+		}
+	}
+
+	return result;
+}
+
+/* Video thread, without the lock: the decoder failed, so the next one takes over */
+static int fall_back(HxFFmpegPlayer *player)
+{
+	if (player->video_stage >= STAGE_SOFTWARE)
+		return 0;
+
+	avcodec_free_context(&player->video_codec);
+
+	if (open_video_from(player, player->video_stage + 1) < 0)
+	{
+		pthread_mutex_lock(&player->lock);
+		fail(player, \"Can not decode the video\", AVERROR_DECODER_NOT_FOUND);
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+
+	pthread_mutex_lock(&player->lock);
+	player->hardware_frames = 0;
+	pthread_mutex_unlock(&player->lock);
+	return 1;
 }
 
 static void *video_worker_main(void *opaque)
@@ -1998,16 +2164,32 @@ static void *video_worker_main(void *opaque)
 	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
 	AVFrame *frame = av_frame_alloc();
 	AVFrame *transfer = av_frame_alloc();
+	Gop gop = {NULL, 0, 0, 0, 0};
 	int serial = -1;
+	int replay = -1;
+	int wait_key = 0;
+	int since_frame = 0;
+	int64_t last_pts = AV_NOPTS_VALUE;
+	int64_t skip_through = AV_NOPTS_VALUE;
 
 	pthread_mutex_lock(&player->lock);
 
-	while (!player->quit)
+	while (!player->quit && player->video_codec)
 	{
 		Packet packet;
+		int replayed = 0;
 
-		if (!queue_pop(&player->video_queue, &packet))
+		if (replay >= 0 && replay < gop.count && serial == player->serial)
 		{
+			packet.packet = av_packet_clone(gop.packets[replay++]);
+			packet.serial = serial;
+			packet.pts = packet.packet ? packet.packet->pts : 0;
+			replayed = 1;
+		}
+		else if (!queue_pop(&player->video_queue, &packet))
+		{
+			replay = -1;
+
 			if (player->eof && serial == player->serial)
 			{
 				/* Drains the decoder once at the end */
@@ -2024,32 +2206,91 @@ static void *video_worker_main(void *opaque)
 				continue;
 			}
 		}
+		else
+			replay = -1;
 
 		if (packet.serial != serial)
 		{
 			serial = packet.serial;
 			pthread_mutex_unlock(&player->lock);
 			avcodec_flush_buffers(player->video_codec);
+			gop_clear(&gop);
+			wait_key = 0;
+			since_frame = 0;
+			last_pts = AV_NOPTS_VALUE;
+			skip_through = AV_NOPTS_VALUE;
 			pthread_mutex_lock(&player->lock);
 		}
 
 		pthread_mutex_unlock(&player->lock);
 
+		int failed = 0;
+
 		if (packet.packet)
 		{
-			/* The packet's own times, so the decoder's best_effort_timestamp lines up with them */
-			packet.packet->pts = packet.pts;
-			packet.packet->dts = AV_NOPTS_VALUE;
-			packet.packet->time_base = AV_TIME_BASE_Q;
-			avcodec_send_packet(player->video_codec, packet.packet);
+			if (!replayed)
+			{
+				/* The packet's own times, so the decoder's best_effort_timestamp lines up with them */
+				packet.packet->pts = packet.pts;
+				packet.packet->dts = AV_NOPTS_VALUE;
+				packet.packet->time_base = AV_TIME_BASE_Q;
+				gop_add(&gop, packet.packet);
+			}
+
+			if (wait_key && (packet.packet->flags & AV_PKT_FLAG_KEY))
+				wait_key = 0;
+
+			if (!wait_key)
+			{
+				const int sent = avcodec_send_packet(player->video_codec, packet.packet);
+				failed = sent < 0 && sent != AVERROR(EAGAIN) && sent != AVERROR_EOF;
+				since_frame++;
+			}
+
 			av_packet_free(&packet.packet);
 		}
 
-		while (avcodec_receive_frame(player->video_codec, frame) >= 0)
+		int received = AVERROR(EAGAIN);
+
+		while (!failed && (received = avcodec_receive_frame(player->video_codec, frame)) >= 0)
 		{
 			const int64_t pts = frame->best_effort_timestamp != AV_NOPTS_VALUE ? frame->best_effort_timestamp : 0;
+			since_frame = 0;
+
+			/* A device that turned the stream down: the next decoder may take it */
+			if (player->video_stage > 0 && player->video_stage < STAGE_SOFTWARE && !frame->hw_frames_ctx)
+			{
+				av_frame_unref(frame);
+				failed = 1;
+				break;
+			}
+
+			/* Shown already, by the decoder that failed */
+			if (skip_through != AV_NOPTS_VALUE && pts <= skip_through)
+			{
+				av_frame_unref(frame);
+				continue;
+			}
+
+			last_pts = pts;
+			const AVFrame *source = frame;
+
+			if (frame->hw_frames_ctx)
+			{
+				if (av_hwframe_transfer_data(transfer, frame, 0) < 0)
+				{
+					av_frame_unref(frame);
+					failed = 1;
+					break;
+				}
+
+				source = transfer;
+			}
 
 			pthread_mutex_lock(&player->lock);
+
+			if (player->video_stage < STAGE_SOFTWARE)
+				player->hardware_frames = 1;
 
 			int slot = -1;
 
@@ -2070,21 +2311,7 @@ static void *video_worker_main(void *opaque)
 			const int drop = slot < 0 || pts < player->not_before;
 			pthread_mutex_unlock(&player->lock);
 
-			const AVFrame *source = frame;
-
-			if (!drop && frame->hw_frames_ctx)
-			{
-				source = av_hwframe_transfer_data(transfer, frame, 0) >= 0 ? transfer : NULL;
-
-				if (source && !player->hardware_frames)
-				{
-					pthread_mutex_lock(&player->lock);
-					player->hardware_frames = 1;
-					pthread_mutex_unlock(&player->lock);
-				}
-			}
-
-			if (!drop && source)
+			if (!drop)
 			{
 				FrameSlot *target = &player->slots[slot];
 				player->scaler = sws_getCachedContext(player->scaler, source->width, source->height, (enum AVPixelFormat)source->format,
@@ -2108,9 +2335,27 @@ static void *video_worker_main(void *opaque)
 			av_frame_unref(frame);
 		}
 
+		if (!failed && received != AVERROR(EAGAIN) && received != AVERROR_EOF)
+			failed = 1;
+
+		/* A hardware decoder that takes packets and gives nothing back */
+		if (player->video_stage < STAGE_SOFTWARE && since_frame > 64)
+			failed = 1;
+
+		if (failed && player->video_stage < STAGE_SOFTWARE)
+		{
+			if (fall_back(player))
+			{
+				skip_through = last_pts;
+				since_frame = 0;
+				replay = gop.overflow ? -1 : 0;
+				wait_key = gop.overflow;
+			}
+		}
+
 		pthread_mutex_lock(&player->lock);
 
-		if (!packet.packet && player->eof)
+		if (!packet.packet && replay < 0 && player->eof && player->video_codec)
 		{
 			/* Drained; waits for a seek or the end */
 			while (!player->quit && player->eof && player->video_queue.count == 0 && serial == player->serial)
@@ -2119,78 +2364,22 @@ static void *video_worker_main(void *opaque)
 	}
 
 	pthread_mutex_unlock(&player->lock);
+	gop_clear(&gop);
+	av_freep(&gop.packets);
 	av_frame_free(&transfer);
 	av_frame_free(&frame);
 	return NULL;
 }
 
 /* Main thread, with the lock held */
-static int open_video(HxFFmpegPlayer *player, const AVCodec *codec)
+static int start_software_video(HxFFmpegPlayer *player)
 {
-	player->video_codec = avcodec_alloc_context3(codec);
+	player->hardware_frames = 0;
 
-	if (!player->video_codec)
-		return AVERROR(ENOMEM);
-
-	int result = avcodec_parameters_to_context(player->video_codec, player->format->streams[player->video_stream]->codecpar);
+	const int result = open_video_from(player, 0);
 
 	if (result < 0)
 		return result;
-
-	const int cpus = av_cpu_count();
-	player->video_codec->thread_count = cpus > 4 ? 4 : (cpus > 1 ? cpus : 1);
-	player->video_codec->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
-	player->video_codec->pkt_timebase = AV_TIME_BASE_Q;
-	player->hardware_format = AV_PIX_FMT_NONE;
-
-	if (hxffmpeg_hardware && !(codec->capabilities & AV_CODEC_CAP_HARDWARE))
-		open_hardware(player, codec);
-
-	return avcodec_open2(player->video_codec, codec, NULL);
-}
-
-/* A decoder of the system's own, such as MediaCodec, ahead of FFmpeg's */
-static const AVCodec *system_decoder(enum AVCodecID id)
-{
-	void *iterator = NULL;
-	const AVCodec *codec;
-
-	while ((codec = av_codec_iterate(&iterator)))
-	{
-		if (codec->id == id && codec->wrapper_name && (codec->capabilities & AV_CODEC_CAP_HARDWARE) && av_codec_is_decoder(codec))
-			return codec;
-	}
-
-	return NULL;
-}
-
-/* Main thread, with the lock held */
-static int start_software_video(HxFFmpegPlayer *player)
-{
-	const enum AVCodecID id = player->format->streams[player->video_stream]->codecpar->codec_id;
-	const AVCodec *system = hxffmpeg_hardware ? system_decoder(id) : NULL;
-	int result = AVERROR_DECODER_NOT_FOUND;
-
-	player->hardware_frames = 0;
-
-	if (system)
-	{
-		if ((result = open_video(player, system)) >= 0)
-			player->hardware_frames = 1;
-		else
-			avcodec_free_context(&player->video_codec);
-	}
-
-	if (result < 0)
-	{
-		const AVCodec *codec = avcodec_find_decoder(id);
-
-		if (!codec)
-			return AVERROR_DECODER_NOT_FOUND;
-
-		if ((result = open_video(player, codec)) < 0)
-			return result;
-	}
 
 	const int size = av_image_get_buffer_size(AV_PIX_FMT_RGBA, player->width, player->height, 1);
 
