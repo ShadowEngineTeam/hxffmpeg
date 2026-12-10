@@ -40,4 +40,4 @@
 %else
     %define HAVE_X86_SSE2AVX 0
 %endif
-%define CONFIG_VC1DSP 0
+%define CONFIG_VC1DSP 1
