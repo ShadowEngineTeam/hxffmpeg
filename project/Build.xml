@@ -24,6 +24,10 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
+		<section if="linux" unless="android">
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
+		</section>
 	</files>
 
 	<target id="haxe">

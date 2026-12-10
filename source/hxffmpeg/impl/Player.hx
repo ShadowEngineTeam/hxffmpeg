@@ -176,6 +176,12 @@ extern \"C\"
 #ifdef _WIN32
 #include <d3d11_1.h>
 #include <libavutil/hwcontext_d3d11va.h>
+#elif defined(__linux__) && !defined(__ANDROID__)
+#include <dlfcn.h>
+#include <unistd.h>
+#include <va/va.h>
+#include <va/va_drmcommon.h>
+#include <libavutil/hwcontext_vaapi.h>
 #endif
 
 #include <hxffmpeg_rename.h>
@@ -334,6 +340,8 @@ typedef struct FrameSlot
 #define FRAME_BT2020 8
 #define FRAME_FULL_RANGE 16
 #define FRAME_HARDWARE 32
+/* The chroma plane's U and V are its red and green, not luminance and alpha */
+#define FRAME_CHROMA_RG 64
 
 typedef struct Cue
 {
@@ -397,8 +405,9 @@ struct HxFFmpegPlayer
 	int subtitle_track;
 	int planar;
 	int zero_copy;
-	/* Main thread: what draws hardware frames into the renderer's textures */
+	/* Main thread: what draws hardware frames into the renderer's textures, and the colours of the last one */
 	void *interop;
+	int hardware_layout;
 
 	AVCodecContext *audio_codec;
 	SwrContext *resampler;
@@ -2254,6 +2263,22 @@ static void *worker_main(void *opaque)
 static int keeps_frame(const AVFrame *frame);
 static void free_interop(HxFFmpegPlayer *player);
 
+/* The matrix and range flags of a YUV frame */
+static int colour_flags(const AVFrame *frame, int height, int squeezed)
+{
+	int flags = 0;
+
+	if (frame->colorspace == AVCOL_SPC_BT709 || (frame->colorspace == AVCOL_SPC_UNSPECIFIED && height > 576))
+		flags |= FRAME_BT709;
+	else if (frame->colorspace == AVCOL_SPC_BT2020_NCL || frame->colorspace == AVCOL_SPC_BT2020_CL)
+		flags |= FRAME_BT2020;
+
+	if (frame->color_range == AVCOL_RANGE_JPEG && !squeezed)
+		flags |= FRAME_FULL_RANGE;
+
+	return flags;
+}
+
 int hxffmpeg_hardware = 1;
 
 static const enum AVHWDeviceType hardware_types[] = {
@@ -2684,18 +2709,10 @@ static void *video_worker_main(void *opaque)
 
 					if (planar)
 					{
+						/* sws carries the range through, but squeezes the JPEG formats to limited */
 						const enum AVPixelFormat format = (enum AVPixelFormat)source->format;
 						const int squeezed = format == AV_PIX_FMT_YUVJ420P || format == AV_PIX_FMT_YUVJ422P || format == AV_PIX_FMT_YUVJ444P;
-						layout = FRAME_NV12;
-
-						if (source->colorspace == AVCOL_SPC_BT709 || (source->colorspace == AVCOL_SPC_UNSPECIFIED && height > 576))
-							layout |= FRAME_BT709;
-						else if (source->colorspace == AVCOL_SPC_BT2020_NCL || source->colorspace == AVCOL_SPC_BT2020_CL)
-							layout |= FRAME_BT2020;
-
-						/* sws carries the range through, but squeezes the JPEG formats to limited */
-						if (source->color_range == AVCOL_RANGE_JPEG && !squeezed)
-							layout |= FRAME_FULL_RANGE;
+						layout = FRAME_NV12 | colour_flags(source, height, squeezed);
 					}
 
 					pthread_mutex_lock(&player->lock);
@@ -3150,10 +3167,243 @@ static int d3d_present(HxFFmpegPlayer *player, const AVFrame *frame, unsigned in
 }
 #endif
 
+
+#if defined(__linux__) && !defined(__ANDROID__)
+/* VAAPI surfaces are exported as dma-bufs, one per plane, and imported as EGL images under two GL textures the renderer draws
+   from. Needs the renderer's context to be EGL's (Wayland, or SDL made to use EGL); libEGL is the renderer's, looked up */
+#define INTEROP_EGL_EXTENSIONS 0x3055
+#define INTEROP_EGL_HEIGHT 0x3056
+#define INTEROP_EGL_WIDTH 0x3057
+#define INTEROP_EGL_NONE 0x3038
+#define INTEROP_EGL_LINUX_DMA_BUF 0x3270
+#define INTEROP_EGL_LINUX_DRM_FOURCC 0x3271
+#define INTEROP_EGL_DMA_BUF_PLANE0_FD 0x3272
+#define INTEROP_EGL_DMA_BUF_PLANE0_OFFSET 0x3273
+#define INTEROP_EGL_DMA_BUF_PLANE0_PITCH 0x3274
+#define INTEROP_EGL_DMA_BUF_PLANE0_MODIFIER_LO 0x3443
+#define INTEROP_EGL_DMA_BUF_PLANE0_MODIFIER_HI 0x3444
+#define INTEROP_DRM_FORMAT_MOD_INVALID 0x00ffffffffffffffULL
+#define INTEROP_TEXTURE_2D 0x0DE1
+#define INTEROP_TEXTURE_BINDING_2D 0x8069
+#define INTEROP_TEXTURE_MAG_FILTER 0x2800
+#define INTEROP_TEXTURE_MIN_FILTER 0x2801
+#define INTEROP_TEXTURE_WRAP_S 0x2802
+#define INTEROP_TEXTURE_WRAP_T 0x2803
+#define INTEROP_LINEAR 0x2601
+#define INTEROP_CLAMP_TO_EDGE 0x812F
+
+typedef struct VaInterop
+{
+	void *library;
+	void *display;
+	int modifiers;
+	unsigned int textures[2];
+	void *images[2];
+
+	void *(*GetProcAddress)(const char *);
+	void *(*GetCurrentDisplay)(void);
+	void *(*GetCurrentContext)(void);
+	const char *(*QueryString)(void *, int);
+	void *(*CreateImage)(void *, void *, unsigned int, void *, const int32_t *);
+	unsigned int (*DestroyImage)(void *, void *);
+	void (*ImageTargetTexture2D)(unsigned int, void *);
+	void (*GetIntegerv)(unsigned int, int *);
+	void (*GenTextures)(int, unsigned int *);
+	void (*DeleteTextures)(int, const unsigned int *);
+	void (*BindTexture)(unsigned int, unsigned int);
+	void (*TexParameteri)(unsigned int, unsigned int, int);
+} VaInterop;
+
+static void va_release_images(VaInterop *interop)
+{
+	for (int i = 0; i < 2; i++)
+	{
+		if (interop->images[i])
+			interop->DestroyImage(interop->display, interop->images[i]);
+
+		interop->images[i] = NULL;
+	}
+}
+
+/* Main thread, with the renderer's GL context current */
+static void va_free(VaInterop *interop)
+{
+	if (!interop)
+		return;
+
+	if (interop->DestroyImage)
+		va_release_images(interop);
+
+	if (interop->textures[0])
+		interop->DeleteTextures(2, interop->textures);
+
+	if (interop->library)
+		dlclose(interop->library);
+
+	av_free(interop);
+}
+
+static void *va_function(VaInterop *interop, const char *name)
+{
+	void *function = dlsym(interop->library, name);
+	return function ? function : interop->GetProcAddress(name);
+}
+
+#define INTEROP_LOAD(field, name) \\
+	if (!(*(void **)&interop->field = va_function(interop, name))) \\
+		goto fail;
+
+static VaInterop *va_create(void)
+{
+	/* Only an EGL the renderer loaded already */
+	void *library = dlopen(\"libEGL.so.1\", RTLD_NOW | RTLD_NOLOAD);
+
+	if (!library)
+		return NULL;
+
+	VaInterop *interop = (VaInterop *)av_mallocz(sizeof(VaInterop));
+
+	if (!interop)
+	{
+		dlclose(library);
+		return NULL;
+	}
+
+	interop->library = library;
+
+	if (!(*(void **)&interop->GetProcAddress = dlsym(library, \"eglGetProcAddress\")))
+		goto fail;
+
+	INTEROP_LOAD(GetCurrentDisplay, \"eglGetCurrentDisplay\");
+	INTEROP_LOAD(GetCurrentContext, \"eglGetCurrentContext\");
+	INTEROP_LOAD(QueryString, \"eglQueryString\");
+
+	if (!interop->GetCurrentContext() || !(interop->display = interop->GetCurrentDisplay()))
+		goto fail;
+
+	{
+		const char *extensions = interop->QueryString(interop->display, INTEROP_EGL_EXTENSIONS);
+
+		if (!extensions || !strstr(extensions, \"EGL_EXT_image_dma_buf_import\"))
+			goto fail;
+
+		interop->modifiers = strstr(extensions, \"EGL_EXT_image_dma_buf_import_modifiers\") != NULL;
+	}
+
+	INTEROP_LOAD(CreateImage, \"eglCreateImageKHR\");
+	INTEROP_LOAD(DestroyImage, \"eglDestroyImageKHR\");
+	INTEROP_LOAD(ImageTargetTexture2D, \"glEGLImageTargetTexture2DOES\");
+	INTEROP_LOAD(GetIntegerv, \"glGetIntegerv\");
+	INTEROP_LOAD(GenTextures, \"glGenTextures\");
+	INTEROP_LOAD(DeleteTextures, \"glDeleteTextures\");
+	INTEROP_LOAD(BindTexture, \"glBindTexture\");
+	INTEROP_LOAD(TexParameteri, \"glTexParameteri\");
+
+	{
+		int bound = 0;
+		interop->GetIntegerv(INTEROP_TEXTURE_BINDING_2D, &bound);
+		interop->GenTextures(2, interop->textures);
+
+		for (int i = 0; i < 2; i++)
+		{
+			interop->BindTexture(INTEROP_TEXTURE_2D, interop->textures[i]);
+			interop->TexParameteri(INTEROP_TEXTURE_2D, INTEROP_TEXTURE_MIN_FILTER, INTEROP_LINEAR);
+			interop->TexParameteri(INTEROP_TEXTURE_2D, INTEROP_TEXTURE_MAG_FILTER, INTEROP_LINEAR);
+			interop->TexParameteri(INTEROP_TEXTURE_2D, INTEROP_TEXTURE_WRAP_S, INTEROP_CLAMP_TO_EDGE);
+			interop->TexParameteri(INTEROP_TEXTURE_2D, INTEROP_TEXTURE_WRAP_T, INTEROP_CLAMP_TO_EDGE);
+		}
+
+		interop->BindTexture(INTEROP_TEXTURE_2D, (unsigned int)bound);
+	}
+
+	return interop;
+
+fail:
+	va_free(interop);
+	return NULL;
+}
+
+static int va_present(HxFFmpegPlayer *player, const AVFrame *frame)
+{
+	AVHWFramesContext *frames = (AVHWFramesContext *)frame->hw_frames_ctx->data;
+	AVVAAPIDeviceContext *device = (AVVAAPIDeviceContext *)frames->device_ctx->hwctx;
+	const VASurfaceID surface = (VASurfaceID)(uintptr_t)frame->data[3];
+	VaInterop *interop = (VaInterop *)player->interop;
+
+	if (!interop && !(player->interop = interop = va_create()))
+		return 0;
+
+	VADRMPRIMESurfaceDescriptor descriptor;
+	memset(&descriptor, 0, sizeof(descriptor));
+
+	if (vaExportSurfaceHandle(device->display, surface, VA_SURFACE_ATTRIB_MEM_TYPE_DRM_PRIME_2,
+			VA_EXPORT_SURFACE_READ_ONLY | VA_EXPORT_SURFACE_SEPARATE_LAYERS, &descriptor) != VA_STATUS_SUCCESS)
+		return 0;
+
+	int imported = descriptor.num_layers == 2 && vaSyncSurface(device->display, surface) == VA_STATUS_SUCCESS;
+	va_release_images(interop);
+
+	int bound = 0;
+	interop->GetIntegerv(INTEROP_TEXTURE_BINDING_2D, &bound);
+
+	for (uint32_t i = 0; imported && i < 2; i++)
+	{
+		const auto *layer = &descriptor.layers[i];
+		const uint32_t object = layer->object_index[0];
+		const uint64_t modifier = descriptor.objects[object].drm_format_modifier;
+		int32_t attributes[20];
+		int count = 0;
+
+		attributes[count++] = INTEROP_EGL_WIDTH;
+		attributes[count++] = i ? (frame->width + 1) / 2 : frame->width;
+		attributes[count++] = INTEROP_EGL_HEIGHT;
+		attributes[count++] = i ? (frame->height + 1) / 2 : frame->height;
+		attributes[count++] = INTEROP_EGL_LINUX_DRM_FOURCC;
+		attributes[count++] = (int32_t)layer->drm_format;
+		attributes[count++] = INTEROP_EGL_DMA_BUF_PLANE0_FD;
+		attributes[count++] = descriptor.objects[object].fd;
+		attributes[count++] = INTEROP_EGL_DMA_BUF_PLANE0_OFFSET;
+		attributes[count++] = (int32_t)layer->offset[0];
+		attributes[count++] = INTEROP_EGL_DMA_BUF_PLANE0_PITCH;
+		attributes[count++] = (int32_t)layer->pitch[0];
+
+		if (interop->modifiers && modifier != INTEROP_DRM_FORMAT_MOD_INVALID)
+		{
+			attributes[count++] = INTEROP_EGL_DMA_BUF_PLANE0_MODIFIER_LO;
+			attributes[count++] = (int32_t)(modifier & 0xffffffff);
+			attributes[count++] = INTEROP_EGL_DMA_BUF_PLANE0_MODIFIER_HI;
+			attributes[count++] = (int32_t)(modifier >> 32);
+		}
+
+		attributes[count] = INTEROP_EGL_NONE;
+		interop->images[i] = interop->CreateImage(interop->display, NULL, INTEROP_EGL_LINUX_DMA_BUF, NULL, attributes);
+
+		if (!interop->images[i])
+		{
+			imported = 0;
+			break;
+		}
+
+		interop->BindTexture(INTEROP_TEXTURE_2D, interop->textures[i]);
+		interop->ImageTargetTexture2D(INTEROP_TEXTURE_2D, interop->images[i]);
+	}
+
+	interop->BindTexture(INTEROP_TEXTURE_2D, (unsigned int)bound);
+
+	/* The images hold the buffers now */
+	for (uint32_t i = 0; i < descriptor.num_objects; i++)
+		close(descriptor.objects[i].fd);
+
+	return imported ? 3 : 0;
+}
+#endif
+
 static int keeps_frame(const AVFrame *frame)
 {
 #ifdef _WIN32
 	return frame->format == AV_PIX_FMT_D3D11;
+#elif defined(__linux__) && !defined(__ANDROID__)
+	return frame->format == AV_PIX_FMT_VAAPI;
 #else
 	(void)frame;
 	return 0;
@@ -3164,6 +3414,8 @@ static void free_interop(HxFFmpegPlayer *player)
 {
 #ifdef _WIN32
 	d3d_free((D3DInterop *)player->interop);
+#elif defined(__linux__) && !defined(__ANDROID__)
+	va_free((VaInterop *)player->interop);
 #endif
 	player->interop = NULL;
 }
@@ -3179,7 +3431,8 @@ void hxffmpeg_player_set_zero_copy(HxFFmpegPlayer *player, int on)
 		free_interop(player);
 }
 
-/* Main thread: 1 drawn into `target` (a GL texture name), 2 nothing new, 0 failed, and hardware frames come as pixels from now on */
+/* Main thread: 1 drawn into `target` (a GL texture name), 2 nothing new, 3 the planes are in hxffmpeg_player_hardware_plane's
+   textures, as hxffmpeg_player_hardware_layout says, 0 failed, and hardware frames come as pixels from now on */
 int hxffmpeg_player_present_hardware(HxFFmpegPlayer *player, int target)
 {
 	pthread_mutex_lock(&player->lock);
@@ -3195,15 +3448,42 @@ int hxffmpeg_player_present_hardware(HxFFmpegPlayer *player, int target)
 	if (!changed)
 		return 2;
 
+	int result = 0;
 #ifdef _WIN32
-	if (d3d_present(player, frame, (unsigned int)target))
-		return 1;
+	result = d3d_present(player, frame, (unsigned int)target);
+#elif defined(__linux__) && !defined(__ANDROID__)
+	result = va_present(player, frame);
+	(void)target;
 #else
 	(void)target;
 #endif
 
+	if (result)
+	{
+		player->hardware_layout = FRAME_NV12 | colour_flags(frame, player->height, 0) | (result == 3 ? FRAME_CHROMA_RG : 0);
+		return result;
+	}
+
 	hxffmpeg_player_set_zero_copy(player, 0);
 	return 0;
+}
+
+/* Main thread: the GL texture of plane 0 (Y) or 1 (UV) of the frame present_hardware gave 3 for */
+int hxffmpeg_player_hardware_plane(HxFFmpegPlayer *player, int plane)
+{
+#if defined(__linux__) && !defined(__ANDROID__)
+	const VaInterop *interop = (const VaInterop *)player->interop;
+	return interop && plane >= 0 && plane < 2 ? (int)interop->textures[plane] : 0;
+#else
+	(void)player;
+	(void)plane;
+	return 0;
+#endif
+}
+
+int hxffmpeg_player_hardware_layout(HxFFmpegPlayer *player)
+{
+	return player->hardware_layout;
 }
 
 /* Lifetime */
@@ -5080,11 +5360,24 @@ class Player
 	/**
 	 * Draws a `FrameLayout.HARDWARE` frame into a GL texture of the video's size, with the renderer's context current.
 	 *
-	 * @return `1` drawn, `2` nothing new, `0` failed: the frame is lost and frames come as pixels from then on.
+	 * @return `1` drawn, `2` nothing new, `3` the frame's planes are in `hardwarePlane`'s textures for the caller to draw,
+	 *         `0` failed: the frame is lost and frames come as pixels from then on.
 	 */
 	public function presentHardware(glTexture:Int):Int
 	{
 		return handle != null ? Native.presentHardware(handle, glTexture) : 0;
+	}
+
+	/** The GL texture of plane `0` (Y) or `1` (UV) of the frame `presentHardware` gave `3` for. */
+	public function hardwarePlane(plane:Int):Int
+	{
+		return handle != null ? Native.hardwarePlane(handle, plane) : 0;
+	}
+
+	/** `FrameLayout` flags of the planes `presentHardware` gave `3` for. */
+	public function hardwareLayout():Int
+	{
+		return handle != null ? Native.hardwareLayout(handle) : 0;
 	}
 
 	/** `FrameLayout` flags of the frame `copyFrame` gives next. */
@@ -5473,6 +5766,12 @@ private extern class Native
 
 	@:native('hxffmpeg_player_present_hardware')
 	static function presentHardware(player:cpp.Star<NativePlayer>, glTexture:Int):Int;
+
+	@:native('hxffmpeg_player_hardware_plane')
+	static function hardwarePlane(player:cpp.Star<NativePlayer>, plane:Int):Int;
+
+	@:native('hxffmpeg_player_hardware_layout')
+	static function hardwareLayout(player:cpp.Star<NativePlayer>):Int;
 
 	@:native('hxffmpeg_player_set_planar')
 	static function setPlanar(player:cpp.Star<NativePlayer>, on:Int):Void;

@@ -91,6 +91,7 @@ class Texture extends TextureBase
 #else
 import lime.graphics.WebGLRenderContext;
 import lime.graphics.opengl.GLBuffer;
+import lime.graphics.opengl.GL.GLObject;
 import lime.graphics.opengl.GLFramebuffer;
 import lime.graphics.opengl.GLProgram;
 import lime.graphics.opengl.GLShader;
@@ -168,6 +169,22 @@ class Texture extends TextureBase
 		return __planes?.convert(data, layout, __textureID) ?? false;
 	}
 
+	/**
+	 * Converts NV12 planes already in GL textures into the texture.
+	 *
+	 * @param luma The GL name of the Y plane's texture.
+	 * @param chroma The GL name of the UV plane's texture.
+	 * @param layout The frame's `FrameLayout` flags.
+	 * @return `false` when the GL can not draw into the texture.
+	 */
+	public function drawPlanes(luma:Int, chroma:Int, layout:Int):Bool
+	{
+		if (__planes == null)
+			__planes = Planes.create(__context.gl, __width, __height);
+
+		return __planes?.drawTextures(GLObject.fromInt(TEXTURE, luma), GLObject.fromInt(TEXTURE, chroma), layout, __textureID) ?? false;
+	}
+
 	public override function dispose():Void
 	{
 		if (__planes != null)
@@ -204,10 +221,12 @@ uniform sampler2D uY;
 uniform sampler2D uUV;
 uniform vec3 uRange;
 uniform vec4 uMatrix;
+uniform float uChromaRG;
 void main()
 {
 	float y = (texture2D(uY, vTexCoord).r - uRange.x) * uRange.y;
-	vec2 c = (texture2D(uUV, vTexCoord).ra - 128.0 / 255.0) * uRange.z;
+	vec4 uv = texture2D(uUV, vTexCoord);
+	vec2 c = (mix(uv.ra, uv.rg, uChromaRG) - 128.0 / 255.0) * uRange.z;
 	gl_FragColor = vec4(y + uMatrix.x * c.y, y - uMatrix.y * c.x - uMatrix.z * c.y, y + uMatrix.w * c.x, 1.0);
 }";
 
@@ -219,6 +238,7 @@ void main()
 	private final program:GLProgram;
 	private final rangeLocation:GLUniformLocation;
 	private final matrixLocation:GLUniformLocation;
+	private final chromaLocation:GLUniformLocation;
 	private final buffer:GLBuffer;
 	private final framebuffer:GLFramebuffer;
 	private final lumaTexture:GLTexture;
@@ -286,6 +306,7 @@ void main()
 		gl.uniform1i(gl.getUniformLocation(program, "uUV"), 1);
 		rangeLocation = gl.getUniformLocation(program, "uRange");
 		matrixLocation = gl.getUniformLocation(program, "uMatrix");
+		chromaLocation = gl.getUniformLocation(program, "uChromaRG");
 
 		buffer = gl.createBuffer();
 		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -324,6 +345,34 @@ void main()
 
 		final saved:SavedState = new SavedState(gl, attribute);
 
+		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+		gl.activeTexture(gl.TEXTURE0);
+		gl.bindTexture(gl.TEXTURE_2D, chromaTexture);
+		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, chromaWidth, chromaHeight, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE,
+			data.subarray(lumaSize, lumaSize + chromaSize));
+		gl.bindTexture(gl.TEXTURE_2D, lumaTexture);
+		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.LUMINANCE, gl.UNSIGNED_BYTE, data.subarray(0, lumaSize));
+
+		final drawn:Bool = draw(lumaTexture, chromaTexture, layout, texture);
+		saved.restore(gl);
+		return drawn;
+	}
+
+	/** Draws planes already in GL textures. `false` when the GL can not draw into `texture`. */
+	public function drawTextures(luma:GLTexture, chroma:GLTexture, layout:Int, texture:GLTexture):Bool
+	{
+		if (gl.getVertexAttrib(attribute, gl.VERTEX_ATTRIB_ARRAY_ENABLED) != 0)
+			return false;
+
+		final saved:SavedState = new SavedState(gl, attribute);
+		final drawn:Bool = draw(luma, chroma, layout, texture);
+		saved.restore(gl);
+		return drawn;
+	}
+
+	/** With the state saved by the caller. */
+	private function draw(luma:GLTexture, chroma:GLTexture, layout:Int, texture:GLTexture):Bool
+	{
 		gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
 
 		if (target != texture)
@@ -332,22 +381,16 @@ void main()
 			target = texture;
 
 			if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) != gl.FRAMEBUFFER_COMPLETE)
-			{
-				saved.restore(gl);
 				return false;
-			}
 		}
 
-		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 		gl.activeTexture(gl.TEXTURE1);
-		gl.bindTexture(gl.TEXTURE_2D, chromaTexture);
-		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, chromaWidth, chromaHeight, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE,
-			data.subarray(lumaSize, lumaSize + chromaSize));
+		gl.bindTexture(gl.TEXTURE_2D, chroma);
 		gl.activeTexture(gl.TEXTURE0);
-		gl.bindTexture(gl.TEXTURE_2D, lumaTexture);
-		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.LUMINANCE, gl.UNSIGNED_BYTE, data.subarray(0, lumaSize));
+		gl.bindTexture(gl.TEXTURE_2D, luma);
 
 		gl.useProgram(program);
+		gl.uniform1f(chromaLocation, (layout & FrameLayout.CHROMA_RG) != 0 ? 1 : 0);
 
 		if ((layout & FrameLayout.FULL_RANGE) != 0)
 			gl.uniform3f(rangeLocation, 0, 1, 1);
@@ -374,8 +417,6 @@ void main()
 		gl.colorMask(true, true, true, true);
 
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-		saved.restore(gl);
 		return true;
 	}
 

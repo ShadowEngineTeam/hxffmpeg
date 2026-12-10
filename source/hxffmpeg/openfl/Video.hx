@@ -526,9 +526,21 @@ class Video extends Bitmap
 		{
 			final texture:Null<Texture> = Std.downcast(bitmapData.__texture, Texture);
 
+			if (texture == null)
+				return;
+
 			// On failure the frame is lost; the next ones come as pixels
-			if (texture != null && player.presentHardware(texture.__textureID.id) == 1)
-				__setRenderDirty();
+			switch (player.presentHardware(texture.__textureID.id))
+			{
+				case 1:
+					__setRenderDirty();
+				case 3:
+					if (texture.drawPlanes(player.hardwarePlane(0), player.hardwarePlane(1), player.hardwareLayout()))
+						__setRenderDirty();
+					else
+						player.setZeroCopy(false);
+				default:
+			}
 
 			return;
 		}

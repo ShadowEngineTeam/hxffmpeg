@@ -18,4 +18,7 @@ enum abstract FrameLayout(Int) from Int to Int
 
 	/** Kept on the GPU: drawn with `Player.presentHardware`, `copyFrame` can not give it. */
 	var HARDWARE = 32;
+
+	/** The NV12 chroma plane's U and V are red and green, not luminance and alpha. */
+	var CHROMA_RG = 64;
 }
