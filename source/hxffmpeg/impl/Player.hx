@@ -14,7 +14,12 @@ import haxe.io.Bytes;
  * `update`, `upload`, `copyFrame` and `readAudio` must be called once a frame from the thread that renders: on the
  * web, WebCodecs and the GPU device live there.
  */
+#if (dce == "no")
 @:buildXml('<include name="${haxelib:hxffmpeg}/project/Build.xml" />')
+#else
+// Haxe's dead code elimination reaches the native code too: the linker drops what nothing reaches
+@:buildXml('<set name="HXFFMPEG_DCE" value="1" /><include name="${haxelib:hxffmpeg}/project/Build.xml" />')
+#end
 @:headerCode('struct HxFFmpegPlayer;')
 @:cppFileCode("
 #include <stdint.h>
@@ -208,7 +213,7 @@ extern \"C\"
 #include <ass.h>
 }
 
-#ifndef HXFFMPEG_SUBTITLES
+#ifndef HXFFMPEG_LIBASS
 /* Built without subtitles: libass is not linked, and no stream is taken as subtitles */
 #undef ass_library_init
 #undef ass_library_done
@@ -2052,7 +2057,7 @@ static int open_input(HxFFmpegPlayer *player)
 
 		if (stream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO && player->audio_stream_count < MAX_TRACKS)
 			player->audio_streams[player->audio_stream_count++] = (int)i;
-#ifdef HXFFMPEG_SUBTITLES
+#ifdef HXFFMPEG_LIBASS
 		else if (stream->codecpar->codec_type == AVMEDIA_TYPE_SUBTITLE && player->subtitle_stream_count < MAX_TRACKS)
 			player->subtitle_streams[player->subtitle_stream_count++] = (int)i;
 #endif

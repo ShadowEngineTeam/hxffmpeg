@@ -1,16 +1,23 @@
+#include "hxffmpeg_components.h"
+
 static const FFCodec * const codec_list[] = {
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_aasc_decoder,
     &ff_aic_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_alias_pix_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_agm_decoder,
     &ff_amv_decoder,
     &ff_anm_decoder,
     &ff_ansi_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_apng_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_apv_decoder,
     &ff_arbc_decoder,
     &ff_argo_decoder,
@@ -26,13 +33,17 @@ static const FFCodec * const codec_list[] = {
     &ff_bfi_decoder,
     &ff_bink_decoder,
     &ff_bitpacked_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_IMAGES)
     &ff_bmp_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_bmv_video_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_brender_pix_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_c93_decoder,
     &ff_cavs_decoder,
     &ff_cdgraphics_decoder,
@@ -45,20 +56,26 @@ static const FFCodec * const codec_list[] = {
     &ff_cllc_decoder,
     &ff_comfortnoise_decoder,
     &ff_cpia_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_cri_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_cscd_decoder,
     &ff_cyuv_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_dds_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_dfa_decoder,
     &ff_dirac_decoder,
     &ff_dnxhd_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_dpx_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_dsicinvideo_decoder,
     &ff_dvaudio_decoder,
     &ff_dvvideo_decoder,
@@ -75,15 +92,19 @@ static const FFCodec * const codec_list[] = {
     &ff_eightsvx_fib_decoder,
     &ff_escape124_decoder,
     &ff_escape130_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_exr_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_ffv1_decoder,
     &ff_ffvhuff_decoder,
     &ff_fic_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_fits_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_flashsv_decoder,
     &ff_flashsv2_decoder,
     &ff_flic_decoder,
@@ -94,17 +115,29 @@ static const FFCodec * const codec_list[] = {
     &ff_frwu_decoder,
     &ff_g2m_decoder,
     &ff_gdv_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_gem_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_IMAGES)
     &ff_gif_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_h261_decoder,
     &ff_h263_decoder,
     &ff_h263i_decoder,
     &ff_h263p_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_h264_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_hap_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_hevc_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_hnm4_video_decoder,
     &ff_hq_hqa_decoder,
     &ff_hqx_decoder,
@@ -122,9 +155,11 @@ static const FFCodec * const codec_list[] = {
     &ff_interplay_video_decoder,
     &ff_ipu_decoder,
     &ff_jpeg2000_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_jpegls_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_jv_decoder,
     &ff_kgv1_decoder,
     &ff_kmvc_decoder,
@@ -151,9 +186,11 @@ static const FFCodec * const codec_list[] = {
     &ff_msmpeg4v1_decoder,
     &ff_msmpeg4v2_decoder,
     &ff_msmpeg4v3_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_msp2_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_msrle_decoder,
     &ff_mss1_decoder,
     &ff_mss2_decoder,
@@ -170,35 +207,47 @@ static const FFCodec * const codec_list[] = {
     &ff_notchlc_decoder,
     &ff_nuv_decoder,
     &ff_paf_video_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_IMAGES)
     &ff_pam_decoder,
     &ff_pbm_decoder,
     &ff_pcx_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_pdv_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_pfm_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_IMAGES)
     &ff_pgm_decoder,
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_pgmyuv_decoder,
     &ff_pgx_decoder,
     &ff_phm_decoder,
     &ff_photocd_decoder,
     &ff_pictor_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_pixlet_decoder,
     &ff_png_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_IMAGES)
     &ff_ppm_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_prores_decoder,
     &ff_prores_raw_decoder,
     &ff_prosumer_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_psd_decoder,
     &ff_ptx_decoder,
     &ff_qdraw_decoder,
     &ff_qoi_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_qpeg_decoder,
     &ff_qtrle_decoder,
     &ff_r10k_decoder,
@@ -216,17 +265,21 @@ static const FFCodec * const codec_list[] = {
     &ff_rv30_decoder,
     &ff_rv40_decoder,
     &ff_rv60_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_rw2_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_s302m_decoder,
     &ff_sanm_decoder,
     &ff_scpr_decoder,
     &ff_screenpresso_decoder,
     &ff_sga_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_sgi_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_sgirle_decoder,
     &ff_sheervideo_decoder,
     &ff_simbiosis_imx_decoder,
@@ -238,39 +291,55 @@ static const FFCodec * const codec_list[] = {
     &ff_speedhq_decoder,
     &ff_speex_decoder,
     &ff_srgc_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_sunrast_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_svq1_decoder,
     &ff_svq3_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_IMAGES)
     &ff_targa_decoder,
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_targa_y216_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_tdsc_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_theora_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_thp_decoder,
     &ff_tiertexseqvideo_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_IMAGES)
     &ff_tiff_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_tmv_decoder,
     &ff_truemotion1_decoder,
     &ff_truemotion2_decoder,
     &ff_truemotion2rt_decoder,
     &ff_tscc_decoder,
     &ff_tscc2_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_txd_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_ulti_decoder,
     &ff_utvideo_decoder,
     &ff_v210_decoder,
     &ff_v210x_decoder,
     &ff_vb_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_vbn_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_vble_decoder,
     &ff_vc1_decoder,
     &ff_vc1image_decoder,
@@ -285,16 +354,24 @@ static const FFCodec * const codec_list[] = {
     &ff_vp6a_decoder,
     &ff_vp6f_decoder,
     &ff_vp7_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_vp8_decoder,
     &ff_vp9_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_vqa_decoder,
     &ff_vqc_decoder,
     &ff_vvc_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_wbmp_decoder,
     &ff_webp_anim_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_IMAGES)
     &ff_webp_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_wcmv_decoder,
     &ff_wrapped_avframe_decoder,
     &ff_wmv1_decoder,
@@ -304,15 +381,19 @@ static const FFCodec * const codec_list[] = {
     &ff_wnv1_decoder,
     &ff_xan_wc3_decoder,
     &ff_xan_wc4_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_xbm_decoder,
     &ff_xface_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_xl_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_xpm_decoder,
     &ff_xwd_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_y41p_decoder,
     &ff_ylc_decoder,
     &ff_yop_decoder,
@@ -321,7 +402,11 @@ static const FFCodec * const codec_list[] = {
     &ff_zerocodec_decoder,
     &ff_zlib_decoder,
     &ff_zmbv_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_aac_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_aac_fixed_decoder,
     &ff_aac_latm_decoder,
     &ff_ac3_decoder,
@@ -360,7 +445,11 @@ static const FFCodec * const codec_list[] = {
     &ff_evrc_decoder,
     &ff_fastaudio_decoder,
     &ff_ffwavesynth_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_flac_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_ftr_decoder,
     &ff_g723_1_decoder,
     &ff_g728_decoder,
@@ -369,9 +458,11 @@ static const FFCodec * const codec_list[] = {
     &ff_gsm_ms_decoder,
     &ff_hca_decoder,
     &ff_hcom_decoder,
-#if HXFFMPEG_IMAGES
+#endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_hdr_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_iac_decoder,
     &ff_ilbc_decoder,
     &ff_imc_decoder,
@@ -385,8 +476,12 @@ static const FFCodec * const codec_list[] = {
     &ff_mp1float_decoder,
     &ff_mp2_decoder,
     &ff_mp2float_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_mp3float_decoder,
     &ff_mp3_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_mp3adufloat_decoder,
     &ff_mp3adu_decoder,
     &ff_mp3on4float_decoder,
@@ -396,7 +491,11 @@ static const FFCodec * const codec_list[] = {
     &ff_msnsiren_decoder,
     &ff_nellymoser_decoder,
     &ff_on2avc_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_opus_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_osq_decoder,
     &ff_paf_audio_decoder,
     &ff_qcelp_decoder,
@@ -417,7 +516,11 @@ static const FFCodec * const codec_list[] = {
     &ff_tta_decoder,
     &ff_twinvq_decoder,
     &ff_vmdaudio_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_vorbis_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_wavarc_decoder,
     &ff_wavpack_decoder,
     &ff_wmalossless_decoder,
@@ -435,20 +538,36 @@ static const FFCodec * const codec_list[] = {
     &ff_pcm_f16le_decoder,
     &ff_pcm_f24le_decoder,
     &ff_pcm_f32be_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_pcm_f32le_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_pcm_f64be_decoder,
     &ff_pcm_f64le_decoder,
     &ff_pcm_lxf_decoder,
     &ff_pcm_mulaw_decoder,
     &ff_pcm_s8_decoder,
     &ff_pcm_s8_planar_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_pcm_s16be_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_pcm_s16be_planar_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_pcm_s16le_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_pcm_s16le_planar_decoder,
     &ff_pcm_s24be_decoder,
     &ff_pcm_s24daud_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_pcm_s24le_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_pcm_s24le_planar_decoder,
     &ff_pcm_s32be_decoder,
     &ff_pcm_s32le_decoder,
@@ -529,7 +648,8 @@ static const FFCodec * const codec_list[] = {
     &ff_adpcm_xmd_decoder,
     &ff_adpcm_yamaha_decoder,
     &ff_adpcm_zork_decoder,
-#if HXFFMPEG_SUBTITLES
+#endif
+#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_SUBTITLES)
     &ff_ssa_decoder,
     &ff_ass_decoder,
     &ff_ccaption_decoder,
@@ -553,20 +673,32 @@ static const FFCodec * const codec_list[] = {
     &ff_webvtt_decoder,
     &ff_xsub_decoder,
 #endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_bintext_decoder,
     &ff_xbin_decoder,
     &ff_idf_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_av1_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_vnull_decoder,
     &ff_anull_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_libdav1d_decoder,
+#endif
 #if defined(__ANDROID__)
+#if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_h264_mediacodec_decoder,
     &ff_hevc_mediacodec_decoder,
     &ff_av1_mediacodec_decoder,
     &ff_vp8_mediacodec_decoder,
     &ff_vp9_mediacodec_decoder,
+#endif
+#if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_mpeg2_mediacodec_decoder,
     &ff_mpeg4_mediacodec_decoder,
+#endif
 #endif
     NULL };

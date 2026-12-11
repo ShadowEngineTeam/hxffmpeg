@@ -4,11 +4,13 @@
 
 	<set name="HXFFMPEG_LIB" value="${haxelib:hxffmpeg}/project/lib" />
 
-	<!-- Video by default; these add more, HXFFMPEG_FULL all of them -->
+	<!-- Video by default, HXFFMPEG_MINIMAL the common formats, HXFFMPEG_HXVLC what hxvlc's VLC opens; these add more, HXFFMPEG_FULL all of them -->
 	<set name="HXFFMPEG_AUDIO" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_SUBTITLES" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_IMAGES" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_DASH" value="1" if="HXFFMPEG_FULL" />
+	<set name="HXFFMPEG_LIBASS" value="1" if="HXFFMPEG_SUBTITLES || HXFFMPEG_HXVLC" />
+	<set name="HXFFMPEG_LIBXML2" value="1" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
 
 	<include name="${HXCPP}/src/hx/libs/zlib/Build.xml" unless="HXCPP_LINK_NO_ZLIB" />
 
@@ -30,7 +32,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
-		<compilerflag value="-DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
+		<compilerflag value="-DHXFFMPEG_LIBASS" if="HXFFMPEG_LIBASS" />
 		<section if="linux" unless="android">
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
@@ -44,8 +46,8 @@
 		<files id="hxffmpeg-dav1d-8bpc" />
 		<files id="hxffmpeg-dav1d-16bpc" />
 		<files id="hxffmpeg-dav1d-nasm" if="HXFFMPEG_NASM" />
-		<files id="hxffmpeg-libxml2" if="HXFFMPEG_DASH" />
-		<section if="HXFFMPEG_SUBTITLES">
+		<files id="hxffmpeg-libxml2" if="HXFFMPEG_LIBXML2" />
+		<section if="HXFFMPEG_LIBASS">
 			<!-- Linked in this order: libass needs the rest -->
 			<files id="hxffmpeg-libass" />
 			<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM" />
@@ -54,9 +56,9 @@
 			<files id="hxffmpeg-fribidi" />
 		</section>
 
-		<!-- What no list or call reaches is left out of the link -->
-		<flag value="-Wl,--gc-sections" if="linux" unless="HXFFMPEG_NO_DCE || emscripten" />
-		<flag value="-Wl,-dead_strip" if="macos || iphoneos || iphonesim" unless="HXFFMPEG_NO_DCE" />
+		<!-- Set by Player unless Haxe's dce is off: what no list or call reaches is left out of the link -->
+		<flag value="-Wl,--gc-sections" if="HXFFMPEG_DCE linux" unless="emscripten" />
+		<flag value="-Wl,-dead_strip" if="HXFFMPEG_DCE macos || HXFFMPEG_DCE iphoneos || HXFFMPEG_DCE iphonesim" />
 
 		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
 

@@ -18,6 +18,7 @@
 		<compilerflag value="-Gw" if="isMsvc" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config_components.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/hxffmpeg_components.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/libxml2/include/libxml/xmlversion.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/libva/va/va_version.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
@@ -54,6 +55,8 @@
 		<compilerflag value="-DHXFFMPEG_IMAGES" if="HXFFMPEG_IMAGES" />
 		<compilerflag value="-DHXFFMPEG_DASH" if="HXFFMPEG_DASH" />
 		<compilerflag value="-DHXFFMPEG_FULL" if="HXFFMPEG_FULL" />
+		<compilerflag value="-DHXFFMPEG_MINIMAL" if="HXFFMPEG_MINIMAL" />
+		<compilerflag value="-DHXFFMPEG_HXVLC" if="HXFFMPEG_HXVLC" />
 		<compilerflag value="-DHXFFMPEG_NO_X86_INLINE" if="HXFFMPEG_X86_32 debug" unless="isMsvc" />
 		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-marm" if="HXCPP_ARMV7" unless="isMsvc" />
@@ -1083,7 +1086,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/codecstring.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/concatdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dash.c" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dashdec.c" if="HXFFMPEG_DASH" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dashdec.c" if="HXFFMPEG_LIBXML2" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dauddec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/dcstr.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/demux.c" />
