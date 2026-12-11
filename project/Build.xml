@@ -35,6 +35,14 @@
 	<include name="${HXFFMPEG_LIB}/libvpx-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/svtav1-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/libvpl-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/webp-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/vorbis-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/soxr-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/snappy-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/openjpeg-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/vvenc-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/srt-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/librist-files.xml" if="HXFFMPEG_ENCODE" />
 
 	<files id="haxe">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
@@ -99,6 +107,29 @@
 			<files id="hxffmpeg-svtav1-i8mm" if="HXCPP_ARM64" unless="isMsvc" />
 			<files id="hxffmpeg-svtav1-nasm" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
 			<files id="hxffmpeg-libvpl" if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android" />
+			<files id="hxffmpeg-webp" />
+			<files id="hxffmpeg-webp-sse41" if="HXFFMPEG_X86" />
+			<files id="hxffmpeg-webp-avx2" if="HXFFMPEG_X86" />
+			<files id="hxffmpeg-webp-neon" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+			<files id="hxffmpeg-vorbis" />
+			<files id="hxffmpeg-soxr" />
+			<files id="hxffmpeg-soxr-sse" if="HXFFMPEG_X86" />
+			<files id="hxffmpeg-soxr-avx" if="HXFFMPEG_X86" />
+			<files id="hxffmpeg-snappy" />
+			<files id="hxffmpeg-openjpeg" />
+			<files id="hxffmpeg-vvenc" if="HXFFMPEG_VVENC" />
+			<files id="hxffmpeg-vvenc-xsave" if="HXFFMPEG_VVENC" />
+			<files id="hxffmpeg-vvenc-core41" if="HXFFMPEG_VVENC" />
+			<files id="hxffmpeg-vvenc-sse41" if="HXFFMPEG_VVENC" />
+			<files id="hxffmpeg-vvenc-sse42" if="HXFFMPEG_VVENC" />
+			<files id="hxffmpeg-vvenc-avx2" if="HXFFMPEG_VVENC" />
+			<files id="hxffmpeg-vvenc-arm" if="HXFFMPEG_VVENC HXCPP_ARM64" />
+			<files id="hxffmpeg-vvenc-neon" if="HXFFMPEG_VVENC HXCPP_ARM64" />
+			<files id="hxffmpeg-srt" />
+			<files id="hxffmpeg-srt-c" />
+			<files id="hxffmpeg-librist" />
+			<lib name="iphlpapi.lib" if="windows" unless="mingw" />
+			<lib name="-liphlpapi" if="mingw" />
 			<lib name="d3d12.lib" if="windows" unless="mingw" />
 			<lib name="dxgi.lib" if="windows" unless="mingw" />
 			<flag name="-framework" value="AudioToolbox" if="macos" />

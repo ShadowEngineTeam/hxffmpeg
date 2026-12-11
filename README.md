@@ -20,7 +20,7 @@ x86 builds need [NASM](https://www.nasm.us) on the `PATH`, or `-D HXFFMPEG_NO_NA
 
 Only video formats are built by default. `-D HXFFMPEG_AUDIO`, `HXFFMPEG_SUBTITLES`, `HXFFMPEG_IMAGES` and `HXFFMPEG_DASH` add audio-only formats, subtitles, images and DASH; `-D HXFFMPEG_FULL` adds them all. `-D HXFFMPEG_MINIMAL` builds only the common formats (MP4, MKV/WebM, Ogg), `-D HXFFMPEG_HXVLC` only what hxvlc plays.
 
-`-D HXFFMPEG_ENCODE` adds `hxffmpeg.Recorder`, which writes MP4, MOV, MKV, WebM, GIF, APNG, WAV, MP3, Ogg or Opus. Only free encoders are built: OpenH264 (`h264`, `libx264`, `x264`), Kvazaar (`hevc`, `libx265`, `x265`), SVT-AV1 (`av1`), libvpx (`vp8`, `vp9`), Opus, LAME, FFmpeg's own and the system's hardware encoders (NVENC, Quick Sync, AMF, VA-API, Vulkan, Media Foundation, D3D12, VideoToolbox, AudioToolbox, MediaCodec), which those names try first.
+`-D HXFFMPEG_ENCODE` adds `hxffmpeg.Recorder`, which writes MP4, MOV, MKV, WebM, AVI, FLV, MPEG-TS, IVF, GIF, APNG, WebP, image sequences, WAV, MP3, Ogg, Opus, FLAC or AAC, or streams over SRT or RIST. Only free encoders are built: OpenH264 (`h264`, `libx264`, `x264`), Kvazaar (`hevc`, `libx265`, `x265`), SVT-AV1 (`av1`), VVenC (`vvc`), libvpx (`vp8`, `vp9`), libwebp, OpenJPEG, Opus, Vorbis, LAME, FFmpeg's own and the system's hardware encoders (NVENC, Quick Sync, AMF, VA-API, Vulkan, Media Foundation, D3D12, VideoToolbox, AudioToolbox, MediaCodec), which those names try first.
 
 ### Usage Example
 
@@ -67,3 +67,21 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **libvpl** is made available under the **MIT License**. Check [libvpl's license](https://github.com/intel/libvpl/blob/d77f9195cf495b937631607333288fd917ae8939/LICENSE) for more information.
 
 **AMF** headers are made available under the **MIT License**. Check [AMF's license](project/lib/amf/LICENSE.txt) for more information.
+
+**libwebp** is made available under the **BSD 3-Clause License**. Check [libwebp's license](https://github.com/webmproject/libwebp/blob/4fa21912338357f89e4fd51cf2368325b59e9bd9/COPYING) for more information.
+
+**Ogg** is made available under the **BSD 3-Clause License**. Check [Ogg's license](https://github.com/xiph/ogg/blob/be05b13e98b048f0b5a0f5fa8ce514d56db5f822/COPYING) for more information.
+
+**Vorbis** is made available under the **BSD 3-Clause License**. Check [Vorbis's license](https://github.com/xiph/vorbis/blob/0657aee69dec8508a0011f47f3b69d7538e9d262/COPYING) for more information.
+
+**SoX Resampler** is made available under the **LGPL version 2.1 or later**. Check [SoX Resampler's license](project/lib/soxr/LICENCE) for more information.
+
+**Snappy** is made available under the **BSD 3-Clause License**. Check [Snappy's license](https://github.com/google/snappy/blob/9c28114a38866f6deeaa826db918293bc28ae410/COPYING) for more information.
+
+**OpenJPEG** is made available under the **BSD 2-Clause License**. Check [OpenJPEG's license](https://github.com/uclouvain/openjpeg/blob/6c4a29b00211eb0430fa0e5e890f1ce5c80f409f/LICENSE) for more information.
+
+**VVenC** is made available under the **BSD 3-Clause Clear License**. Check [VVenC's license](https://github.com/fraunhoferhhi/vvenc/blob/9428ea8636ae7f443ecde89999d16b2dfc421524/LICENSE.txt) for more information.
+
+**SRT** is made available under the **Mozilla Public License 2.0**. Check [SRT's license](https://github.com/Haivision/srt/blob/899348d8318eb9a3c5a5b6ec43c4a1114288773a/LICENSE) for more information.
+
+**librist** is made available under the **BSD 2-Clause License**. Check [librist's license](https://code.videolan.org/rist/librist/-/blob/6318ea2dfea22b0fa12bd6dc6d20baec6a7ad8be/COPYING) for more information.

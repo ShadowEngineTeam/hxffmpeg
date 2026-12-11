@@ -1,0 +1,24 @@
+#pragma once
+
+#define ALLOW_INSECURE_IV_FALLBACK 0
+#define HAVE_EAP_V3 1
+#define HAVE_LIBMICROHTTPD 0
+#define HAVE_MBEDTLS 0
+#define HAVE_NETTLE 0
+#define HAVE_WINTUN 0
+
+#ifdef _WIN32
+#ifdef __MINGW32__
+#define HAVE_CLOCK_GETTIME 1
+#else
+#define HAVE_CLOCK_GETTIME 0
+#endif
+#define HAVE_PTHREADS 0
+#define HAVE_SOCK_UN_H 0
+#define HAVE_PROMETHEUS_SUPPORT 0
+#else
+#define HAVE_CLOCK_GETTIME 1
+#define HAVE_PTHREADS 1
+#define HAVE_SOCK_UN_H 1
+#define HAVE_PROMETHEUS_SUPPORT 1
+#endif

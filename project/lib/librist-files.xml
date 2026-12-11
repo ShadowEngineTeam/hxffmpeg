@@ -1,0 +1,72 @@
+<xml>
+
+	<!-- librist, for FFmpeg's librist protocol. Built without mbedTLS: pre-shared key encryption uses its own AES, no SRP -->
+
+	<files id="hxffmpeg-librist">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/librist" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/librist/librist" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/librist" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/librist/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/librist/include/librist" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/librist/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/librist/contrib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/librist/contrib/contrib_cJSON" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/librist/contrib/lz4" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/librist/compat/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/librist/compat/android" if="android" />
+		<compilerflag value="-DCJSON_HIDE_SYMBOLS" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android" />
+		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios || tvos" />
+		<compilerflag value="-D_WIN32_WINNT=0x0600" if="windows" />
+		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
+		<compilerflag value="-D__USE_MINGW_ANSI_STDIO=1" if="mingw" />
+		<compilerflag value="-D_CRT_NONSTDC_NO_DEPRECATE" if="windows" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="/std:c11" if="isMsvc" />
+		<compilerflag value="/experimental:c11atomics" if="isMsvc" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/librist/src/crypto/crypto.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/crypto/psk.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/proto/gre.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/proto/rtp.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/proto/rist_time.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/flow.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/rist_pacer.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/logging.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/network.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/pmtu.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/adv.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/adv_ctrl.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/rist.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/rist-common.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/rist_ref.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/sync.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/rist-thread.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/mpegts.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/program-selection.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/peer.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/udp.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/transport.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/stats.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/udpsocket.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/libevsocket.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/tun_cidr.c" />
+		<file name="${HXFFMPEG_LIB}/librist/contrib/stdio-shim.c" />
+		<file name="${HXFFMPEG_LIB}/librist/contrib/time-shim.c" />
+		<file name="${HXFFMPEG_LIB}/librist/contrib/pthread-shim.c" />
+		<file name="${HXFFMPEG_LIB}/librist/contrib/aes.c" />
+		<file name="${HXFFMPEG_LIB}/librist/contrib/sha256.c" />
+		<file name="${HXFFMPEG_LIB}/librist/contrib/fastpbkdf2.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/crypto/random.c" />
+		<file name="${HXFFMPEG_LIB}/librist/contrib/contrib_cJSON/cjson/cJSON.c" />
+		<file name="${HXFFMPEG_LIB}/librist/contrib/lz4/lz4.c" />
+		<file name="${HXFFMPEG_LIB}/librist/src/tun_win.c" if="windows" />
+		<file name="${HXFFMPEG_LIB}/librist/src/tun_linux.c" if="linux || android" />
+		<file name="${HXFFMPEG_LIB}/librist/src/tun_darwin.c" if="macos || ios || tvos" />
+		<file name="${HXFFMPEG_LIB}/librist/compat/android/ifaddrs.c" if="android" />
+	</files>
+
+</xml>

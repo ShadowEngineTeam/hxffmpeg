@@ -1,0 +1,50 @@
+<xml>
+
+	<!-- libogg and libvorbis, for FFmpeg's libvorbis encoder -->
+
+	<files id="hxffmpeg-vorbis" c_standard="11">
+
+		<cache value="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ogg" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libogg/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libvorbis/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libvorbis/lib" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-DHAVE_ALLOCA_H" unless="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-w" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/libogg/src/bitwise.c" />
+		<file name="${HXFFMPEG_LIB}/libogg/src/framing.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/mdct.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/smallft.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/block.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/envelope.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/window.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/lsp.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/lpc.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/analysis.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/synthesis.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/psy.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/info.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/floor1.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/floor0.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/res0.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/mapping0.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/registry.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/codebook.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/sharedbook.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/lookup.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/bitrate.c" />
+		<file name="${HXFFMPEG_LIB}/libvorbis/lib/vorbisenc.c" />
+
+	</files>
+
+</xml>

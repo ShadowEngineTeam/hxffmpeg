@@ -1,0 +1,332 @@
+<xml>
+
+	<!-- VVenC, for FFmpeg's libvvenc H.266 encoder. 64-bit only; x86 SIMD goes through SIMDe on ARM64 as upstream.
+	     File lists are from its CMake build. HXFFMPEG_VVENC is set in ffmpeg-files.xml -->
+
+	<files id="hxffmpeg-vvenc" if="HXFFMPEG_VVENC" cxx_standard="14">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/DecoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty/nlohmann_json/single_include" />
+		<compilerflag value="-DVVENC_SOURCE" />
+		<compilerflag value="-DVVENC_ENABLE_THIRDPARTY_JSON" />
+		<compilerflag value="-DTARGET_SIMD_X86=1" />
+		<compilerflag value="-DTARGET_SIMD_ARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DMISSING_INTRIN_mm256_zeroupper" if="HXCPP_ARM64" />
+		<compilerflag value="-DHAVE_PTHREADS" unless="windows" />
+		<compilerflag value="-DNDEBUG" unless="debug" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="/bigobj" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/AdaptiveLoopFilter.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/AffineGradientSearch.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/BitStream.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/Buffer.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/CodingStructure.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/ContextModelling.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/Contexts.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/DepQuant.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/InterPrediction.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/InterpolationFilter.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/IntraPrediction.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/MCTF.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/MatrixIntraPrediction.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/Mv.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/PicYuvMD5.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/Picture.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/ProfileLevelTier.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/Quant.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/QuantRDOQ.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/RdCost.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/Reshape.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/Rom.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/RomTr.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/SEI.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/SampleAdaptiveOffset.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/SearchSpaceCounter.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/Slice.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/StatCounter.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/TimeProfiler.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/TrQuant.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/TrQuant_EMT.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/Unit.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/UnitPartitioner.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/UnitTools.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/dtrace.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/DecoderLib/DecCu.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/BinEncoder.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/BitAllocation.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/CABACWriter.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncCfg.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncCu.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncGOP.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncHRD.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncLib.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncModeCtrl.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncPicture.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncReshape.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncSampleAdaptiveOffset.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncSlice.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/GOPCfg.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/InterSearch.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/IntraSearch.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/NALwrite.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/PreProcess.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/RateCtrl.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/SEIEncoder.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/SEIFilmGrainAnalyzer.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/SEIwrite.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/VLCWriter.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/Utilities/NoMallocThreadPool.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc/vvenc.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc/vvencCfg.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc/vvencimpl.cpp" />
+	</files>
+
+	<files id="hxffmpeg-vvenc-xsave" if="HXFFMPEG_VVENC" cxx_standard="14">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/DecoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty/nlohmann_json/single_include" />
+		<compilerflag value="-DVVENC_SOURCE" />
+		<compilerflag value="-DVVENC_ENABLE_THIRDPARTY_JSON" />
+		<compilerflag value="-DTARGET_SIMD_X86=1" />
+		<compilerflag value="-DTARGET_SIMD_ARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DMISSING_INTRIN_mm256_zeroupper" if="HXCPP_ARM64" />
+		<compilerflag value="-DHAVE_PTHREADS" unless="windows" />
+		<compilerflag value="-DNDEBUG" unless="debug" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="/bigobj" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-mxsave" if="HXFFMPEG_X86" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/CommonDefX86.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/InitX86.cpp" />
+	</files>
+
+	<files id="hxffmpeg-vvenc-core41" if="HXFFMPEG_VVENC" cxx_standard="14">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/DecoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty/nlohmann_json/single_include" />
+		<compilerflag value="-DVVENC_SOURCE" />
+		<compilerflag value="-DVVENC_ENABLE_THIRDPARTY_JSON" />
+		<compilerflag value="-DTARGET_SIMD_X86=1" />
+		<compilerflag value="-DTARGET_SIMD_ARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DMISSING_INTRIN_mm256_zeroupper" if="HXCPP_ARM64" />
+		<compilerflag value="-DHAVE_PTHREADS" unless="windows" />
+		<compilerflag value="-DNDEBUG" unless="debug" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="/bigobj" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-msse4.1" if="HXFFMPEG_X86" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/LoopFilter.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/QuantRDOQ2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib/EncAdaptiveLoopFilter.cpp" />
+	</files>
+
+	<files id="hxffmpeg-vvenc-sse41" if="HXFFMPEG_VVENC" cxx_standard="14">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/DecoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty/nlohmann_json/single_include" />
+		<compilerflag value="-DVVENC_SOURCE" />
+		<compilerflag value="-DVVENC_ENABLE_THIRDPARTY_JSON" />
+		<compilerflag value="-DTARGET_SIMD_X86=1" />
+		<compilerflag value="-DTARGET_SIMD_ARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DMISSING_INTRIN_mm256_zeroupper" if="HXCPP_ARM64" />
+		<compilerflag value="-DHAVE_PTHREADS" unless="windows" />
+		<compilerflag value="-DNDEBUG" unless="debug" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="/bigobj" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DUSE_SSE41" />
+		<compilerflag value="-msse4.1" if="HXFFMPEG_X86" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/AdaptiveLoopFilter_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/AffineGradientSearch_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/Buffer_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/DepQuant_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/FGA_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/InterPred_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/InterpolationFilter_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/IntraPred_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/LoopFilter_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/MCTF_avx41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/Quant_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/RdCost_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/SampleAdaptiveOffset_sse41.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse41/Trafo_sse41.cpp" />
+	</files>
+
+	<files id="hxffmpeg-vvenc-sse42" if="HXFFMPEG_VVENC" cxx_standard="14">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/DecoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty/nlohmann_json/single_include" />
+		<compilerflag value="-DVVENC_SOURCE" />
+		<compilerflag value="-DVVENC_ENABLE_THIRDPARTY_JSON" />
+		<compilerflag value="-DTARGET_SIMD_X86=1" />
+		<compilerflag value="-DTARGET_SIMD_ARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DMISSING_INTRIN_mm256_zeroupper" if="HXCPP_ARM64" />
+		<compilerflag value="-DHAVE_PTHREADS" unless="windows" />
+		<compilerflag value="-DNDEBUG" unless="debug" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="/bigobj" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DUSE_SSE42" />
+		<compilerflag value="-msse4.2" if="HXFFMPEG_X86" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/sse42/DepQuant_sse42.cpp" />
+	</files>
+
+	<files id="hxffmpeg-vvenc-avx2" if="HXFFMPEG_VVENC" cxx_standard="14">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/DecoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty/nlohmann_json/single_include" />
+		<compilerflag value="-DVVENC_SOURCE" />
+		<compilerflag value="-DVVENC_ENABLE_THIRDPARTY_JSON" />
+		<compilerflag value="-DTARGET_SIMD_X86=1" />
+		<compilerflag value="-DTARGET_SIMD_ARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DMISSING_INTRIN_mm256_zeroupper" if="HXCPP_ARM64" />
+		<compilerflag value="-DHAVE_PTHREADS" unless="windows" />
+		<compilerflag value="-DNDEBUG" unless="debug" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="/bigobj" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DUSE_AVX2" />
+		<compilerflag value="-mavx2" if="HXFFMPEG_X86" unless="isMsvc" />
+		<compilerflag value="/arch:AVX2" if="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/AdaptiveLoopFilter_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/AffineGradientSearch_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/Buffer_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/DepQuant_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/FGA_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/InterPred_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/InterpolationFilter_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/IntraPred_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/LoopFilter_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/MCTF_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/Quant_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/RdCost_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/SampleAdaptiveOffset_avx2.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86/avx2/Trafo_avx2.cpp" />
+	</files>
+
+	<files id="hxffmpeg-vvenc-arm" if="HXFFMPEG_VVENC HXCPP_ARM64" cxx_standard="14">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/DecoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty/nlohmann_json/single_include" />
+		<compilerflag value="-DVVENC_SOURCE" />
+		<compilerflag value="-DVVENC_ENABLE_THIRDPARTY_JSON" />
+		<compilerflag value="-DTARGET_SIMD_X86=1" />
+		<compilerflag value="-DTARGET_SIMD_ARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DMISSING_INTRIN_mm256_zeroupper" if="HXCPP_ARM64" />
+		<compilerflag value="-DHAVE_PTHREADS" unless="windows" />
+		<compilerflag value="-DNDEBUG" unless="debug" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="/bigobj" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/CommonDefARM.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/InitARM.cpp" />
+	</files>
+
+	<files id="hxffmpeg-vvenc-neon" if="HXFFMPEG_VVENC HXCPP_ARM64" cxx_standard="14">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/vvenc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/DecoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/EncoderLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/x86" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/thirdparty/nlohmann_json/single_include" />
+		<compilerflag value="-DVVENC_SOURCE" />
+		<compilerflag value="-DVVENC_ENABLE_THIRDPARTY_JSON" />
+		<compilerflag value="-DTARGET_SIMD_X86=1" />
+		<compilerflag value="-DTARGET_SIMD_ARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DMISSING_INTRIN_mm256_zeroupper" if="HXCPP_ARM64" />
+		<compilerflag value="-DHAVE_PTHREADS" unless="windows" />
+		<compilerflag value="-DNDEBUG" unless="debug" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="/bigobj" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DUSE_NEON" />
+
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/neon/AdaptiveLoopFilter_neon.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/neon/AffineGradientSearch_neon.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/neon/Buffer_neon.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/neon/InterPredARM.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/neon/InterpolationFilter_neon.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/neon/IntraPred_neon.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/neon/MCTF_neon.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/neon/RdCost_neon.cpp" />
+		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/neon/Trafo_neon.cpp" />
+	</files>
+
+</xml>

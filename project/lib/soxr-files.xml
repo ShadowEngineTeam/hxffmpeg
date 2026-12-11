@@ -1,0 +1,83 @@
+<xml>
+
+	<!-- soxr, the SoX resampler, for swresample's soxr engine. Its SSE and AVX kernels are picked at run time -->
+
+	<files id="hxffmpeg-soxr" c_standard="11">
+
+		<cache value="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/soxr/soxr-config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/soxr" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/soxr/src" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-DSOXR_LIB" />
+
+		<file name="${HXFFMPEG_LIB}/soxr/src/soxr.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/data-io.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/dbesi0.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/filter.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/fft4g64.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/cr.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/cr32.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/fft4g32.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/cr64.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/vr32.c" />
+
+	</files>
+
+	<files id="hxffmpeg-soxr-sse" c_standard="11" if="HXFFMPEG_X86">
+
+		<cache value="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/soxr" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/soxr/src" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
+		<compilerflag value="-DSOXR_LIB" />
+		<compilerflag value="-msse" if="HXFFMPEG_X86_32" unless="isMsvc" />
+		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />
+		<compilerflag value="-mincoming-stack-boundary=2" if="windows HXFFMPEG_X86_32" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/soxr/src/cr32s.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/pffft32s.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/util32s.c" />
+
+	</files>
+
+	<files id="hxffmpeg-soxr-avx" c_standard="11" if="HXFFMPEG_X86">
+
+		<cache value="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/soxr" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/soxr/src" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
+		<compilerflag value="-DSOXR_LIB" />
+		<compilerflag value="-mavx" unless="isMsvc" />
+		<compilerflag value="/arch:AVX" if="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/soxr/src/cr64s.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/pffft64s.c" />
+		<file name="${HXFFMPEG_LIB}/soxr/src/util64s.c" />
+
+	</files>
+
+</xml>

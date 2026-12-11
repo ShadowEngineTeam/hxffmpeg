@@ -1,0 +1,48 @@
+<xml>
+
+	<!-- OpenJPEG, for FFmpeg's libopenjpeg JPEG 2000 encoder -->
+
+	<files id="hxffmpeg-openjpeg" c_standard="11">
+
+		<cache value="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/openjpeg/opj_config_private.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/openjpeg" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-DOPJ_STATIC" />
+		<compilerflag value="-DMUTEX_win32" if="windows" />
+		<compilerflag value="-DMUTEX_pthread" unless="windows" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/bio.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/cio.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/dwt.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/event.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/function_list.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/ht_dec.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/image.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/invert.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/j2k.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/jp2.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/mct.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/mqc.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/openjpeg.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/opj_clock.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/opj_malloc.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/pi.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/sparse_array.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/t1.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/t2.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/tcd.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/tgt.c" />
+		<file name="${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2/thread.c" />
+
+	</files>
+
+</xml>

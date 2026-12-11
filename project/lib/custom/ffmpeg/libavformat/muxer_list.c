@@ -32,4 +32,31 @@ static const FFOutputFormat * const muxer_list[] = {
 #if CONFIG_OPUS_MUXER
     &ff_opus_muxer,
 #endif
+#if CONFIG_FLAC_MUXER
+    &ff_flac_muxer,
+#endif
+#if CONFIG_ADTS_MUXER
+    &ff_adts_muxer,
+#endif
+#if CONFIG_LATM_MUXER
+    &ff_latm_muxer,
+#endif
+#if CONFIG_IMAGE2_MUXER
+    &ff_image2_muxer,
+#endif
+#if CONFIG_WEBP_MUXER
+    &ff_webp_muxer,
+#endif
+#if CONFIG_AVI_MUXER
+    &ff_avi_muxer,
+#endif
+#if CONFIG_FLV_MUXER
+    &ff_flv_muxer,
+#endif
+#if CONFIG_MPEGTS_MUXER
+    &ff_mpegts_muxer,
+#endif
+#if CONFIG_IVF_MUXER
+    &ff_ivf_muxer,
+#endif
     NULL };

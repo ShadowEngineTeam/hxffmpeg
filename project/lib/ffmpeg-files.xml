@@ -6,6 +6,8 @@
 	<set name="HXFFMPEG_X86_ASM" value="1" if="HXFFMPEG_X86" />
 	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_ASM" unless="HXFFMPEG_NO_NASM" />
 	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_ASM" unless="isMsvc || HXFFMPEG_X86_32 debug" />
+	<set name="HXFFMPEG_VVENC" value="1" if="HXFFMPEG_ENCODE HXFFMPEG_X86_64" />
+	<set name="HXFFMPEG_VVENC" value="1" if="HXFFMPEG_ENCODE HXCPP_ARM64" unless="isMsvc" />
 
 	<files id="hxffmpeg-ffmpeg" c_standard="17">
 
@@ -1878,6 +1880,21 @@
 			<compilerflag value="-I${HXFFMPEG_LIB}/opus/include" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/libvpx" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/svtav1/Source/API" if="HXFFMPEG_X86_64 || HXCPP_ARM64" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libwebp/src" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libogg/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/ogg" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libvorbis/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/openjpeg" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/srt" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/librist/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/librist" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/librist/librist" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/soxr/src" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/snappy" />
+			<compilerflag value="-DOPJ_STATIC" />
 
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libmp3lame.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopus.c" />
@@ -1888,6 +1905,46 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/mpegaudiotabs.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/oggenc.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rawenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ac3enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ac3enc_float.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/alacenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/cfhdenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/cfhdencdsp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dnxhdenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/eac3enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hapenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/huffyuvenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/huffyuvencdsp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ituh263enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopenjpegenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvorbisenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libwebpenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libwebpenc_animencoder.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libwebpenc_common.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/magicyuvenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mpeg12enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mpeg4videoenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mpegaudioenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qoienc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/rawenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/texturedspenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/utvideoenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/adtsenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/avienc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/flacenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/flvenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/img2enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ivfenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/latmenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/librist.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libsrt.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/mpegtsenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/webpenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/soxr_resample.c" />
+
+			<section if="HXFFMPEG_VVENC">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvvenc.c" />
+			</section>
 
 			<section if="HXFFMPEG_X86_64 || HXCPP_ARM64">
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libsvtav1.c" />
@@ -2025,6 +2082,9 @@
 
 			<section if="HXFFMPEG_NASM">
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/aacencdsp_init.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/cfhdencdsp_init.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/dnxhdenc_init.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/huffyuvencdsp_init.c" />
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/flacencdsp_init.c" />
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videoencdsp_init.c" />
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lpc_init.c" />
@@ -2195,6 +2255,9 @@
 		<!-- Not x86/flac_dsp_gpl.asm: GPL, and only used by FFmpeg's GPL builds -->
 		<section if="HXFFMPEG_ENCODE">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/aacencdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/cfhdencdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/dnxhdenc.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/huffyuvencdsp.asm" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videoencdsp.asm" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lpc.asm" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/pixblockdsp.asm" />

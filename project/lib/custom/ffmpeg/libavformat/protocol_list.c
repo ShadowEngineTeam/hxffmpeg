@@ -7,4 +7,8 @@ static const URLProtocol * const url_protocols[] = {
     &ff_tcp_protocol,
     &ff_tls_protocol,
 #endif
+#if defined(HXFFMPEG_ENCODE) && !defined(__EMSCRIPTEN__)
+    &ff_libsrt_protocol,
+    &ff_librist_protocol,
+#endif
     NULL };

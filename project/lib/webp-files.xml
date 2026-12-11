@@ -1,0 +1,268 @@
+<xml>
+
+	<!-- libwebp, for FFmpeg's libwebp and libwebp_anim encoders; SIMD is chosen at run time -->
+
+	<files id="hxffmpeg-webp" c_standard="11">
+
+		<cache value="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/webp/src/webp/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/webp" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libwebp" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libwebp/src" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+
+		<file name="${HXFFMPEG_LIB}/libwebp/sharpyuv/sharpyuv.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/sharpyuv/sharpyuv_cpu.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/sharpyuv/sharpyuv_csp.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/sharpyuv/sharpyuv_dsp.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/sharpyuv/sharpyuv_gamma.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/sharpyuv/sharpyuv_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dec/alpha_dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dec/buffer_dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dec/frame_dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dec/idec_dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dec/io_dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dec/quant_dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dec/tree_dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dec/vp8_dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dec/vp8l_dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dec/webp_dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/demux/anim_decode.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/demux/demux.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/cost.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/cost_mips32.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/cost_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/cost_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/cpu.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/cpu.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_clip_tables.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_clip_tables.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_mips32.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_mips32.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/enc_mips32.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/enc_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/enc_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/enc_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_enc_mips32.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_enc_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_enc_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_enc_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_mips32.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_mips32.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/ssim.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/ssim_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_msa.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_mips32.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_mips32.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_mips_dsp_r2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/alpha_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/analysis_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/backward_references_cost_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/backward_references_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/config_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/cost_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/filter_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/frame_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/histogram_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/iterator_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/near_lossless_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/picture_csp_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/picture_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/picture_psnr_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/picture_rescale_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/picture_tools_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/predictor_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/quant_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/syntax_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/token_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/tree_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/vp8l_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/enc/webp_enc.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/mux/anim_encode.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/mux/muxedit.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/mux/muxinternal.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/mux/muxread.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/bit_reader_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/bit_reader_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/bit_writer_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/color_cache_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/color_cache_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/filters_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/filters_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/huffman_encode_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/huffman_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/huffman_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/palette.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/palette.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/quant_levels_dec_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/quant_levels_dec_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/quant_levels_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/random_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/random_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/rescaler_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/rescaler_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/thread_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/thread_utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/utils.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/utils/utils.c" />
+
+	</files>
+
+	<files id="hxffmpeg-webp-sse41" c_standard="11" if="HXFFMPEG_X86">
+
+		<cache value="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/webp/src/webp/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/webp" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libwebp" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libwebp/src" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-msse4.1" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/enc_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_enc_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_sse41.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_sse41.c" />
+
+	</files>
+
+	<files id="hxffmpeg-webp-avx2" c_standard="11" if="HXFFMPEG_X86">
+
+		<cache value="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/webp/src/webp/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/webp" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libwebp" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libwebp/src" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-mavx2" unless="isMsvc" />
+		<compilerflag value="/arch:AVX2" if="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_enc_avx2.c" />
+
+	</files>
+
+	<files id="hxffmpeg-webp-neon" c_standard="11" if="HXCPP_ARM64 || HXCPP_ARMV7">
+
+		<cache value="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/webp/src/webp/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/webp" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libwebp" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libwebp/src" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/libwebp/sharpyuv/sharpyuv_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/cost_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/enc_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_enc_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_neon.c" />
+		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_neon.c" />
+
+	</files>
+
+</xml>

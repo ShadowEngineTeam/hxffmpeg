@@ -1,0 +1,28 @@
+<xml>
+
+	<!-- Snappy, for FFmpeg's HAP encoder -->
+
+	<files id="hxffmpeg-snappy" cxx_standard="17">
+
+		<cache value="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/snappy/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/snappy" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/snappy" />
+		<compilerflag value="/std:c++17" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c++17" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+
+		<file name="${HXFFMPEG_LIB}/snappy/snappy.cc" />
+		<file name="${HXFFMPEG_LIB}/snappy/snappy-c.cc" />
+		<file name="${HXFFMPEG_LIB}/snappy/snappy-sinksource.cc" />
+		<file name="${HXFFMPEG_LIB}/snappy/snappy-stubs-internal.cc" />
+
+	</files>
+
+</xml>

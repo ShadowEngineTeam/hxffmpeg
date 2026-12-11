@@ -60,3 +60,27 @@
 [submodule "project/lib/libvpl"]
 	path = project/lib/libvpl
 	url = https://github.com/intel/libvpl.git
+[submodule "project/lib/libwebp"]
+	path = project/lib/libwebp
+	url = https://github.com/webmproject/libwebp.git
+[submodule "project/lib/libogg"]
+	path = project/lib/libogg
+	url = https://github.com/xiph/ogg.git
+[submodule "project/lib/libvorbis"]
+	path = project/lib/libvorbis
+	url = https://github.com/xiph/vorbis.git
+[submodule "project/lib/snappy"]
+	path = project/lib/snappy
+	url = https://github.com/google/snappy.git
+[submodule "project/lib/openjpeg"]
+	path = project/lib/openjpeg
+	url = https://github.com/uclouvain/openjpeg.git
+[submodule "project/lib/vvenc"]
+	path = project/lib/vvenc
+	url = https://github.com/fraunhoferhhi/vvenc.git
+[submodule "project/lib/srt"]
+	path = project/lib/srt
+	url = https://github.com/Haivision/srt.git
+[submodule "project/lib/librist"]
+	path = project/lib/librist
+	url = https://code.videolan.org/rist/librist.git

@@ -1,0 +1,76 @@
+<xml>
+
+	<!-- SRT, for FFmpeg's libsrt protocol. Built without encryption, with C++11 threads on every platform -->
+
+	<files id="hxffmpeg-srt" cxx_standard="11">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/srt" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/srt/common" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/srt/srtcore" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/srt/haicrypt" />
+		<compilerflag value="-DSRT_VERSION=&quot;1.5.7&quot;" />
+		<compilerflag value="-DHAI_PATCH=1" />
+		<compilerflag value="-DHAI_ENABLE_SRT=1" />
+		<compilerflag value="-DSRT_ENABLE_APP_READER" />
+		<compilerflag value="-DSRT_ENABLE_CLOSE_SYNCH" />
+		<compilerflag value="-DSRT_LOG_SLOWDOWN_FREQ_MS=1000" />
+		<compilerflag value="-DENABLE_STDCXX_SYNC=1" />
+		<compilerflag value="-DHAVE_CXX_STD_PUT_TIME=1" />
+		<compilerflag value="-DHAVE_INET_PTON=1" />
+		<compilerflag value="-DENABLE_LOGGING=1" />
+		<compilerflag value="-DNDEBUG" unless="debug" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-DWIN32=1" if="windows" />
+		<compilerflag value="-D_WIN32_WINNT=0x0600" if="windows" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="-DLINUX=1" if="linux || android" />
+		<compilerflag value="-DENABLE_SOCK_CLOEXEC=1" if="linux || android" />
+		<compilerflag value="-DSRT_ENABLE_BINDTODEVICE" if="linux" unless="android" />
+		<compilerflag value="-DHAVE_PTHREAD_GETNAME_NP=1" if="linux" unless="android" />
+		<compilerflag value="-DHAVE_PTHREAD_SETNAME_NP=1" if="linux || android" />
+		<compilerflag value="-DHAVE_PTHREAD_ATFORK=1" unless="windows" />
+		<compilerflag value="-w" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/api.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/buffer_snd.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/buffer_rcv.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/buffer_tools.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/cache.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/channel.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/common.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/core.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/crypto.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/epoll.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/fec.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/handshake.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/list.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/logger_default.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/logger_defs.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/logging.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/md5.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/packet.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/packetfilter.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/queue.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/congctl.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/socketconfig.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/srt_c_api.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/strerror_defs.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/sync.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/sync_cxx11.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/tsbpd_time.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/window.cpp" />
+		<file name="${HXFFMPEG_LIB}/srt/common/win_time.cpp" if="windows" />
+	</files>
+
+	<files id="hxffmpeg-srt-c">
+		<cache value="true" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/srt/common" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/srt/srtcore" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-DWIN32=1" if="windows" />
+		<compilerflag value="-DLINUX=1" if="linux || android" />
+
+		<file name="${HXFFMPEG_LIB}/srt/srtcore/srt_compat.c" />
+	</files>
+
+</xml>

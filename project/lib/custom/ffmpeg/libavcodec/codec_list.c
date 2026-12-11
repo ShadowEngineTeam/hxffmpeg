@@ -847,4 +847,67 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_ALAC_AT_ENCODER
     &ff_alac_at_encoder,
 #endif
+#if CONFIG_UTVIDEO_ENCODER
+    &ff_utvideo_encoder,
+#endif
+#if CONFIG_MAGICYUV_ENCODER
+    &ff_magicyuv_encoder,
+#endif
+#if CONFIG_HUFFYUV_ENCODER
+    &ff_huffyuv_encoder,
+#endif
+#if CONFIG_FFVHUFF_ENCODER
+    &ff_ffvhuff_encoder,
+#endif
+#if CONFIG_DNXHD_ENCODER
+    &ff_dnxhd_encoder,
+#endif
+#if CONFIG_CFHD_ENCODER
+    &ff_cfhd_encoder,
+#endif
+#if CONFIG_QOI_ENCODER
+    &ff_qoi_encoder,
+#endif
+#if CONFIG_RAWVIDEO_ENCODER
+    &ff_rawvideo_encoder,
+#endif
+#if CONFIG_HAP_ENCODER
+    &ff_hap_encoder,
+#endif
+#if CONFIG_H263_ENCODER
+    &ff_h263_encoder,
+#endif
+#if CONFIG_MPEG4_ENCODER
+    &ff_mpeg4_encoder,
+#endif
+#if CONFIG_MPEG2VIDEO_ENCODER
+    &ff_mpeg2video_encoder,
+#endif
+#if CONFIG_LIBOPENJPEG_ENCODER
+    &ff_libopenjpeg_encoder,
+#endif
+#if CONFIG_LIBVVENC_ENCODER
+    &ff_libvvenc_encoder,
+#endif
+#if CONFIG_LIBWEBP_ANIM_ENCODER
+    &ff_libwebp_anim_encoder,
+#endif
+#if CONFIG_LIBWEBP_ENCODER
+    &ff_libwebp_encoder,
+#endif
+#if CONFIG_ALAC_ENCODER
+    &ff_alac_encoder,
+#endif
+#if CONFIG_MP2_ENCODER
+    &ff_mp2_encoder,
+#endif
+#if CONFIG_AC3_ENCODER
+    &ff_ac3_encoder,
+#endif
+#if CONFIG_EAC3_ENCODER
+    &ff_eac3_encoder,
+#endif
+#if CONFIG_LIBVORBIS_ENCODER
+    &ff_libvorbis_encoder,
+#endif
     NULL };
