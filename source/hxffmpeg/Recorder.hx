@@ -15,8 +15,8 @@ typedef RecorderOptions =
 {
 	/**
 	 * The video encoder: `h264` (also `libx264`, `x264`, `avc`), `hevc` (also `libx265`, `x265`, `h265`), `av1`,
-	 * `prores`, `ffv1`, `mjpeg`, `png`, `gif`, or any FFmpeg encoder's name. The aliases try the device's hardware
-	 * encoders first, then OpenH264 for H.264 and Kvazaar for HEVC. Defaults by the file's extension.
+	 * `vp8`, `vp9`, `prores`, `ffv1`, `mjpeg`, `png`, `gif`, or any FFmpeg encoder's name. The aliases try the
+	 * device's hardware encoders first, then OpenH264, Kvazaar, SVT-AV1 or libvpx. Defaults by the file's extension.
 	 */
 	?videoCodec:String,
 
@@ -26,7 +26,7 @@ typedef RecorderOptions =
 	/** Whether the aliases may use hardware encoders; `true` by default. */
 	?hardware:Bool,
 
-	/** The audio encoder: `aac`, `flac`, `pcm_s16le` or `none`. Defaults by the file's extension. */
+	/** The audio encoder: `aac`, `opus`, `mp3`, `flac`, `pcm_s16le` or `none`. Defaults by the file's extension. */
 	?audioCodec:String,
 
 	/** Audio bits per second; `0` for the encoder's default. */
@@ -52,11 +52,12 @@ typedef RecorderOptions =
 }
 
 /**
- * Encodes frames and audio to a video file, on a thread of its own: MP4, MOV, MKV, WebM, GIF, APNG or WAV,
- * by the file's extension.
+ * Encodes frames and audio to a file, on a thread of its own: MP4, MOV, MKV, WebM, GIF, APNG, or audio alone to
+ * WAV, MP3, Ogg or Opus, by the file's extension.
  *
- * Only free encoders are built: OpenH264, Kvazaar, FFmpeg's own and the system's hardware encoders (NVENC,
- * VA-API, Vulkan, Media Foundation, VideoToolbox, MediaCodec).
+ * Only free encoders are built: OpenH264, Kvazaar, SVT-AV1, libvpx, Opus, LAME, FFmpeg's own and the system's
+ * hardware encoders (NVENC, Quick Sync, AMF, VA-API, Vulkan, Media Foundation, D3D12, VideoToolbox, AudioToolbox,
+ * MediaCodec).
  */
 #if (dce == "no")
 @:buildXml('<include name="${haxelib:hxffmpeg}/project/Build.xml" />')
@@ -149,12 +150,15 @@ static void hxffmpeg_recorder_fail(HxFFmpegRecorder *rec, const char *what, int 
 }
 
 /* The aliases: hardware encoders first, the free software one last */
-static const char *const hxffmpeg_h264_encoders[] = {\"h264_nvenc\", \"h264_videotoolbox\", \"h264_mediacodec\", \"h264_mf\", \"h264_vaapi\", \"h264_vulkan\", \"libopenh264\", NULL};
-static const char *const hxffmpeg_hevc_encoders[] = {\"hevc_nvenc\", \"hevc_videotoolbox\", \"hevc_mediacodec\", \"hevc_mf\", \"hevc_vaapi\", \"hevc_vulkan\", \"libkvazaar\", NULL};
-static const char *const hxffmpeg_av1_encoders[] = {\"av1_nvenc\", \"av1_mediacodec\", \"av1_mf\", \"av1_vaapi\", \"av1_vulkan\", NULL};
+static const char *const hxffmpeg_h264_encoders[] = {\"h264_nvenc\", \"h264_qsv\", \"h264_amf\", \"h264_videotoolbox\", \"h264_mediacodec\", \"h264_mf\", \"h264_d3d12va\", \"h264_vaapi\", \"h264_vulkan\", \"libopenh264\", NULL};
+static const char *const hxffmpeg_hevc_encoders[] = {\"hevc_nvenc\", \"hevc_qsv\", \"hevc_amf\", \"hevc_videotoolbox\", \"hevc_mediacodec\", \"hevc_mf\", \"hevc_d3d12va\", \"hevc_vaapi\", \"hevc_vulkan\", \"libkvazaar\", NULL};
+static const char *const hxffmpeg_av1_encoders[] = {\"av1_nvenc\", \"av1_qsv\", \"av1_amf\", \"av1_mediacodec\", \"av1_mf\", \"av1_d3d12va\", \"av1_vaapi\", \"av1_vulkan\", \"libsvtav1\", NULL};
 static const char *const hxffmpeg_prores_encoders[] = {\"prores_videotoolbox\", \"prores_ks\", NULL};
-static const char *const hxffmpeg_vp8_encoders[] = {\"vp8_mediacodec\", NULL};
-static const char *const hxffmpeg_vp9_encoders[] = {\"vp9_mediacodec\", NULL};
+static const char *const hxffmpeg_vp8_encoders[] = {\"vp8_mediacodec\", \"libvpx\", NULL};
+static const char *const hxffmpeg_vp9_encoders[] = {\"vp9_qsv\", \"vp9_mediacodec\", \"libvpx-vp9\", NULL};
+static const char *const hxffmpeg_aac_encoders[] = {\"aac_at\", \"aac\", NULL};
+static const char *const hxffmpeg_opus_encoders[] = {\"libopus\", NULL};
+static const char *const hxffmpeg_mp3_encoders[] = {\"libmp3lame\", NULL};
 
 static const char *const *hxffmpeg_recorder_aliases(const char *name)
 {
@@ -174,12 +178,18 @@ static const char *const *hxffmpeg_recorder_aliases(const char *name)
 		return hxffmpeg_vp8_encoders;
 	if (!av_strcasecmp(name, \"vp9\"))
 		return hxffmpeg_vp9_encoders;
+	if (!av_strcasecmp(name, \"aac\"))
+		return hxffmpeg_aac_encoders;
+	if (!av_strcasecmp(name, \"opus\"))
+		return hxffmpeg_opus_encoders;
+	if (!av_strcasecmp(name, \"mp3\") || !av_strcasecmp(name, \"lame\"))
+		return hxffmpeg_mp3_encoders;
 	return NULL;
 }
 
 static int hxffmpeg_recorder_is_hardware(const char *name)
 {
-	return strchr(name, '_') && strcmp(name, \"prores_ks\") && strncmp(name, \"pcm_\", 4);
+	return strchr(name, '_') && strcmp(name, \"prores_ks\") && strncmp(name, \"pcm_\", 4) && strncmp(name, \"lib\", 3);
 }
 
 static AVHWDeviceType hxffmpeg_recorder_device_type(AVPixelFormat format)
@@ -190,6 +200,8 @@ static AVHWDeviceType hxffmpeg_recorder_device_type(AVPixelFormat format)
 		return AV_HWDEVICE_TYPE_VAAPI;
 	case AV_PIX_FMT_VULKAN:
 		return AV_HWDEVICE_TYPE_VULKAN;
+	case AV_PIX_FMT_D3D12:
+		return AV_HWDEVICE_TYPE_D3D12VA;
 	default:
 		return AV_HWDEVICE_TYPE_NONE;
 	}
@@ -253,7 +265,7 @@ static int hxffmpeg_recorder_open_video(HxFFmpegRecorder *rec, const AVCodec *co
 		ctx->pix_fmt = chosen;
 	else if (hardware != AV_PIX_FMT_NONE)
 	{
-		/* VA-API and Vulkan take frames on the device: the worker uploads to them */
+		/* VA-API, Vulkan and D3D12 take frames on the device: the worker uploads to them */
 		ret = av_hwdevice_ctx_create(&rec->hw_device, hxffmpeg_recorder_device_type(hardware), NULL, NULL, 0);
 		if (ret >= 0)
 		{
@@ -347,6 +359,11 @@ static int hxffmpeg_recorder_open_audio(HxFFmpegRecorder *rec, const AVCodec *co
 	if (ret < 0)
 	{
 		avcodec_free_context(&ctx);
+		swr_free(&rec->swr);
+		if (rec->fifo)
+			av_audio_fifo_free(rec->fifo);
+		rec->fifo = NULL;
+		av_frame_free(&rec->audio_frame);
 		return ret;
 	}
 
@@ -559,6 +576,8 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 	}
 	const char *muxer = rec->format->oformat->name;
 	const int wav = !strcmp(muxer, \"wav\");
+	const int mp3 = !strcmp(muxer, \"mp3\");
+	const int ogg = !strcmp(muxer, \"ogg\") || !strcmp(muxer, \"opus\");
 	const int image = !strcmp(muxer, \"gif\") || !strcmp(muxer, \"apng\");
 
 	rec->width = width;
@@ -571,7 +590,7 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 	rec->packet = av_packet_alloc();
 
 	/* Video */
-	if (!wav)
+	if (!wav && !mp3 && !ogg)
 	{
 		const char *name = video_codec && video_codec[0] ? video_codec : !strcmp(muxer, \"gif\") ? \"gif\" : !strcmp(muxer, \"apng\") ? \"apng\" : !strcmp(muxer, \"webm\") ? \"av1\" : \"h264\";
 		const char *const single[] = {name, NULL};
@@ -629,11 +648,20 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 	}
 
 	/* Audio */
-	const char *audio_name = audio_codec && audio_codec[0] ? audio_codec : wav ? \"pcm_s16le\" : image || !strcmp(muxer, \"webm\") ? \"none\" : \"aac\";
+	const char *audio_name = audio_codec && audio_codec[0] ? audio_codec : wav ? \"pcm_s16le\" : mp3 ? \"mp3\" : image ? \"none\" : ogg || !strcmp(muxer, \"webm\") ? \"opus\" : \"aac\";
 	if (strcmp(audio_name, \"none\"))
 	{
-		const AVCodec *codec = avcodec_find_encoder_by_name(audio_name);
-		ret = codec ? hxffmpeg_recorder_open_audio(rec, codec, (int64_t)audio_bitrate) : AVERROR_ENCODER_NOT_FOUND;
+		const char *const single[] = {audio_name, NULL};
+		const char *const *list = hxffmpeg_recorder_aliases(audio_name);
+		if (!list)
+			list = single;
+		ret = AVERROR_ENCODER_NOT_FOUND;
+		for (int i = 0; list[i] && !rec->audio; i++)
+		{
+			const AVCodec *codec = avcodec_find_encoder_by_name(list[i]);
+			if (codec && (ret = hxffmpeg_recorder_open_audio(rec, codec, (int64_t)audio_bitrate)) >= 0)
+				audio_name = list[i];
+		}
 		if (ret >= 0)
 		{
 			rec->audio_stream = avformat_new_stream(rec->format, NULL);

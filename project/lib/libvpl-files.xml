@@ -1,0 +1,51 @@
+<xml>
+
+	<!-- libvpl, the Intel Quick Sync dispatcher for FFmpeg's *_qsv encoders. It loads the Intel runtime the driver
+	     installs at run time -->
+
+	<files id="hxffmpeg-libvpl" cxx_standard="17" if="HXFFMPEG_X86">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/libvpl" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api" />
+		<compilerflag value="/std:c++17" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c++17" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-DMFX_DEPRECATED_OFF" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-DMFX_MODULES_DIR=&quot;/usr/lib/x86_64-linux-gnu&quot;" if="HXFFMPEG_X86_64" unless="windows" />
+		<compilerflag value="-DMFX_MODULES_DIR=&quot;/usr/lib/i386-linux-gnu&quot;" if="HXFFMPEG_X86_32" unless="windows" />
+
+		<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/mfx_dispatcher_vpl.cpp" />
+		<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/mfx_dispatcher_vpl_loader.cpp" />
+		<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/mfx_dispatcher_vpl_config.cpp" />
+		<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/mfx_dispatcher_vpl_lowlatency.cpp" />
+		<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/mfx_dispatcher_vpl_log.cpp" />
+		<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/mfx_dispatcher_vpl_msdk.cpp" />
+		<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/mfx_config_interface/mfx_config_interface.cpp" />
+		<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/mfx_config_interface/mfx_config_interface_string_api.cpp" />
+
+		<section unless="windows">
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/linux/mfxloader.cpp" />
+		</section>
+
+		<section if="windows">
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/windows/main.cpp" />
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/windows/mfx_critical_section.cpp" />
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/windows/mfx_dispatcher.cpp" />
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/windows/mfx_dispatcher_log.cpp" />
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/windows/mfx_driver_store_loader.cpp" />
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/windows/mfx_dxva2_device.cpp" />
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/windows/mfx_function_table.cpp" />
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/windows/mfx_library_iterator.cpp" />
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/windows/mfx_load_dll.cpp" />
+			<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/windows/mfx_win_reg_key.cpp" />
+		</section>
+
+	</files>
+
+</xml>

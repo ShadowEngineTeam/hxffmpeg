@@ -1874,6 +1874,59 @@
 			<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/api" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src" />
 			<compilerflag value="-DKVZ_STATIC_LIB" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/lame/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/opus/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libvpx" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/svtav1/Source/API" if="HXFFMPEG_X86_64 || HXCPP_ARM64" />
+
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libmp3lame.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopus.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopusenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvpxenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/id3v2enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/mp3enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/mpegaudiotabs.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/oggenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rawenc.c" />
+
+			<section if="HXFFMPEG_X86_64 || HXCPP_ARM64">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libsvtav1.c" />
+			</section>
+
+			<!-- Quick Sync and AMF -->
+			<section if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android">
+				<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api" />
+				<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api/vpl" />
+				<compilerflag value="-I${HXFFMPEG_LIB}/amf" />
+				<compilerflag value="-DMFX_DEPRECATED_OFF" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfdec.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfenc.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfenc_av1.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfenc_h264.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfenc_hevc.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_amf.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsv.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvenc.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvenc_av1.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvenc_h264.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvenc_hevc.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvenc_vp9.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hevc/ps_enc.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_qsv.c" />
+			</section>
+
+			<section if="windows isMsvc">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_decode.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_encode.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_encode_av1.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_encode_h264.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_encode_hevc.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_d3d12va.c" />
+			</section>
+
+			<section if="macos || iphoneos || iphonesim">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/audiotoolboxenc.c" />
+			</section>
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aaccoder.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aacenc.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aacenc_is.c" />
@@ -1934,11 +1987,14 @@
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc_hevc.c" />
 			</section>
 
-			<section if="linux" unless="android">
+			<section if="linux || windows isMsvc" unless="android">
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/av1_levels.c" />
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hw_base_encode.c" />
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hw_base_encode_h264.c" />
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hw_base_encode_h265.c" />
+			</section>
+
+			<section if="linux" unless="android">
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode.c" />
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode_av1.c" />
 				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode_h264.c" />

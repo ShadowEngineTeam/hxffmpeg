@@ -48,3 +48,15 @@
 [submodule "project/lib/kvazaar"]
 	path = project/lib/kvazaar
 	url = https://github.com/ultravideo/kvazaar
+[submodule "project/lib/opus"]
+	path = project/lib/opus
+	url = https://github.com/xiph/opus.git
+[submodule "project/lib/libvpx"]
+	path = project/lib/libvpx
+	url = https://github.com/webmproject/libvpx.git
+[submodule "project/lib/svtav1"]
+	path = project/lib/svtav1
+	url = https://gitlab.com/AOMediaCodec/SVT-AV1.git
+[submodule "project/lib/libvpl"]
+	path = project/lib/libvpl
+	url = https://github.com/intel/libvpl.git

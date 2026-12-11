@@ -1,0 +1,70 @@
+<xml>
+
+	<!-- LAME, for FFmpeg's libmp3lame encoder -->
+
+	<files id="hxffmpeg-lame" c_standard="11">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/lame/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/lame" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/lame/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/lame/libmp3lame" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-w" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/VbrTag.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/bitstream.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/encoder.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/fft.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/gain_analysis.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/id3tag.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/lame.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/mpglib_interface.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/newmdct.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/presets.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/psymodel.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/quantize.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/quantize_pvt.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/reservoir.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/set_get.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/tables.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/takehiro.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/util.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/vbrquantize.c" />
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/version.c" />
+
+	</files>
+
+	<!-- SSE quantisation, used where the CPU has it -->
+	<files id="hxffmpeg-lame-sse" c_standard="11">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/lame/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/lame" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/lame/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/lame/libmp3lame" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-msse" if="HXFFMPEG_X86_32" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/vector/xmm_quantize_sub.c" />
+
+	</files>
+
+</xml>

@@ -30,6 +30,11 @@
 	<include name="${HXFFMPEG_LIB}/libxml2-files.xml" />
 	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/kvazaar-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/opus-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/lame-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/libvpx-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/svtav1-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/libvpl-files.xml" if="HXFFMPEG_ENCODE" />
 
 	<files id="haxe">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
@@ -66,6 +71,37 @@
 			<files id="hxffmpeg-kvazaar" />
 			<files id="hxffmpeg-kvazaar-sse41" />
 			<files id="hxffmpeg-kvazaar-avx2" />
+			<files id="hxffmpeg-opus" />
+			<files id="hxffmpeg-opus-sse" if="HXFFMPEG_X86" />
+			<files id="hxffmpeg-opus-sse2" if="HXFFMPEG_X86" />
+			<files id="hxffmpeg-opus-sse41" if="HXFFMPEG_X86" />
+			<files id="hxffmpeg-opus-avx2" if="HXFFMPEG_X86" />
+			<files id="hxffmpeg-lame" />
+			<files id="hxffmpeg-lame-sse" />
+			<files id="hxffmpeg-libvpx" />
+			<files id="hxffmpeg-libvpx-mmx" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-libvpx-sse2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-libvpx-ssse3" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-libvpx-sse41" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-libvpx-avx" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-libvpx-avx2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-libvpx-dotprod" if="HXCPP_ARM64" />
+			<files id="hxffmpeg-libvpx-i8mm" if="HXCPP_ARM64" />
+			<files id="hxffmpeg-libvpx-nasm" if="HXFFMPEG_NASM" />
+			<files id="hxffmpeg-svtav1" if="HXFFMPEG_X86_64 || HXCPP_ARM64" />
+			<files id="hxffmpeg-svtav1-sse2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-svtav1-ssse3" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-svtav1-sse41" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-svtav1-sse42" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-svtav1-avx2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-svtav1-crc32" if="HXCPP_ARM64" unless="isMsvc" />
+			<files id="hxffmpeg-svtav1-dotprod" if="HXCPP_ARM64" unless="isMsvc" />
+			<files id="hxffmpeg-svtav1-i8mm" if="HXCPP_ARM64" unless="isMsvc" />
+			<files id="hxffmpeg-svtav1-nasm" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+			<files id="hxffmpeg-libvpl" if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android" />
+			<lib name="d3d12.lib" if="windows" unless="mingw" />
+			<lib name="dxgi.lib" if="windows" unless="mingw" />
+			<flag name="-framework" value="AudioToolbox" if="macos" />
 			<lib name="mfuuid.lib" if="windows" unless="mingw" />
 			<lib name="strmiids.lib" if="windows" unless="mingw" />
 			<lib name="-lmfuuid" if="mingw" />

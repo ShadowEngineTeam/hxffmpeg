@@ -23,4 +23,13 @@ static const FFOutputFormat * const muxer_list[] = {
 #if CONFIG_WAV_MUXER
     &ff_wav_muxer,
 #endif
+#if CONFIG_MP3_MUXER
+    &ff_mp3_muxer,
+#endif
+#if CONFIG_OGG_MUXER
+    &ff_ogg_muxer,
+#endif
+#if CONFIG_OPUS_MUXER
+    &ff_opus_muxer,
+#endif
     NULL };

@@ -1,0 +1,301 @@
+<xml>
+
+	<!-- Opus, for FFmpeg's libopus encoder; x86 SIMD is chosen at run time -->
+
+	<files id="hxffmpeg-opus" c_standard="11">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/opus/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/opus" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/celt" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk/float" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/opus/celt/bands.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/celt.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/celt_encoder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/celt_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/cwrs.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/entcode.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/entdec.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/entenc.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/kiss_fft.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/laplace.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/mathops.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/mdct.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/modes.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/pitch.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/celt_lpc.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/quant_bands.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/rate.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/vq.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/CNG.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/code_signs.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/init_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/decode_core.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/decode_frame.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/decode_parameters.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/decode_indices.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/decode_pulses.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/decoder_set_fs.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/dec_API.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/enc_API.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/encode_indices.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/encode_pulses.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/gain_quant.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/interpolate.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/LP_variable_cutoff.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/NLSF_decode.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/NSQ.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/NSQ_del_dec.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/PLC.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/shell_coder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/tables_gain.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/tables_LTP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/tables_NLSF_CB_NB_MB.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/tables_NLSF_CB_WB.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/tables_other.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/tables_pitch_lag.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/tables_pulses_per_block.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/VAD.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/control_audio_bandwidth.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/quant_LTP_gains.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/VQ_WMat_EC.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/HP_variable_cutoff.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/NLSF_encode.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/NLSF_VQ.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/NLSF_unpack.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/NLSF_del_dec_quant.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/process_NLSFs.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/stereo_LR_to_MS.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/stereo_MS_to_LR.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/check_control_input.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/control_SNR.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/init_encoder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/control_codec.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/A2NLSF.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/ana_filt_bank_1.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/biquad_alt.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/bwexpander_32.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/bwexpander.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/debug.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/decode_pitch.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/inner_prod_aligned.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/lin2log.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/log2lin.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/LPC_analysis_filter.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/LPC_inv_pred_gain.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/table_LSF_cos.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/NLSF2A.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/NLSF_stabilize.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/NLSF_VQ_weights_laroia.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/pitch_est_tables.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/resampler.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/resampler_down2_3.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/resampler_down2.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/resampler_private_AR2.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/resampler_private_down_FIR.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/resampler_private_IIR_FIR.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/resampler_private_up2_HQ.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/resampler_rom.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/sigm_Q15.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/sort.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/sum_sqr_shift.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/stereo_decode_pred.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/stereo_encode_pred.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/stereo_find_predictor.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/stereo_quant_pred.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/LPC_fit.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/apply_sine_window_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/corrMatrix_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/encode_frame_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/find_LPC_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/find_LTP_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/find_pitch_lags_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/find_pred_coefs_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/LPC_analysis_filter_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/LTP_analysis_filter_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/LTP_scale_ctrl_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/noise_shape_analysis_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/process_gains_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/regularize_correlations_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/residual_energy_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/warped_autocorrelation_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/wrappers_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/autocorrelation_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/burg_modified_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/bwexpander_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/energy_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/inner_product_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/k2a_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/LPC_inv_pred_gain_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/pitch_analysis_core_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/scale_copy_vector_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/scale_vector_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/schur_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/sort_FLP.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/opus.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/opus_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/opus_encoder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/extensions.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/opus_multistream.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/opus_multistream_encoder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/opus_multistream_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/repacketizer.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/opus_projection_encoder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/opus_projection_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/mapping_matrix.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/analysis.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/mlp.c" />
+		<file name="${HXFFMPEG_LIB}/opus/src/mlp_data.c" />
+
+		<section if="HXFFMPEG_X86">
+			<file name="${HXFFMPEG_LIB}/opus/celt/x86/x86cpu.c" />
+			<file name="${HXFFMPEG_LIB}/opus/celt/x86/x86_celt_map.c" />
+			<file name="${HXFFMPEG_LIB}/opus/silk/x86/x86_silk_map.c" />
+		</section>
+
+		<section if="HXCPP_ARM64 || HXCPP_ARMV7">
+			<file name="${HXFFMPEG_LIB}/opus/celt/arm/celt_neon_intr.c" />
+			<file name="${HXFFMPEG_LIB}/opus/celt/arm/pitch_neon_intr.c" />
+			<file name="${HXFFMPEG_LIB}/opus/silk/arm/biquad_alt_neon_intr.c" />
+			<file name="${HXFFMPEG_LIB}/opus/silk/arm/LPC_inv_pred_gain_neon_intr.c" />
+			<file name="${HXFFMPEG_LIB}/opus/silk/arm/NSQ_del_dec_neon_intr.c" />
+			<file name="${HXFFMPEG_LIB}/opus/silk/arm/NSQ_neon.c" />
+		</section>
+
+	</files>
+
+	<files id="hxffmpeg-opus-sse" c_standard="11" if="HXFFMPEG_X86">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/opus/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/opus" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/celt" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk/float" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
+		<compilerflag value="-msse" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/opus/celt/x86/pitch_sse.c" />
+
+	</files>
+
+	<files id="hxffmpeg-opus-sse2" c_standard="11" if="HXFFMPEG_X86">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/opus/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/opus" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/celt" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk/float" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
+		<compilerflag value="-msse2" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/opus/celt/x86/pitch_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/x86/vq_sse2.c" />
+
+	</files>
+
+	<files id="hxffmpeg-opus-sse41" c_standard="11" if="HXFFMPEG_X86">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/opus/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/opus" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/celt" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk/float" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
+		<compilerflag value="-msse4.1" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/opus/celt/x86/celt_lpc_sse4_1.c" />
+		<file name="${HXFFMPEG_LIB}/opus/celt/x86/pitch_sse4_1.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/x86/NSQ_sse4_1.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/x86/NSQ_del_dec_sse4_1.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/x86/VAD_sse4_1.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/x86/VQ_WMat_EC_sse4_1.c" />
+
+	</files>
+
+	<files id="hxffmpeg-opus-avx2" c_standard="11" if="HXFFMPEG_X86">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/opus/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/opus" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/celt" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk/float" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opus" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
+		<compilerflag value="-mavx" unless="isMsvc" />
+		<compilerflag value="-mfma" unless="isMsvc" />
+		<compilerflag value="-mavx2" unless="isMsvc" />
+		<compilerflag value="/arch:AVX2" if="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/opus/celt/x86/pitch_avx.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/x86/NSQ_del_dec_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/opus/silk/float/x86/inner_product_FLP_avx2.c" />
+
+	</files>
+
+</xml>

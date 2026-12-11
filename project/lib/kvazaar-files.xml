@@ -21,6 +21,7 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-Dasm=__asm__" unless="isMsvc" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />
@@ -106,6 +107,7 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-Dasm=__asm__" unless="isMsvc" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />
@@ -133,6 +135,7 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-Dasm=__asm__" unless="isMsvc" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />

@@ -796,4 +796,55 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_PRORES_VIDEOTOOLBOX_ENCODER
     &ff_prores_videotoolbox_encoder,
 #endif
+#if CONFIG_H264_AMF_ENCODER
+    &ff_h264_amf_encoder,
+#endif
+#if CONFIG_HEVC_AMF_ENCODER
+    &ff_hevc_amf_encoder,
+#endif
+#if CONFIG_AV1_AMF_ENCODER
+    &ff_av1_amf_encoder,
+#endif
+#if CONFIG_H264_QSV_ENCODER
+    &ff_h264_qsv_encoder,
+#endif
+#if CONFIG_HEVC_QSV_ENCODER
+    &ff_hevc_qsv_encoder,
+#endif
+#if CONFIG_AV1_QSV_ENCODER
+    &ff_av1_qsv_encoder,
+#endif
+#if CONFIG_VP9_QSV_ENCODER
+    &ff_vp9_qsv_encoder,
+#endif
+#if CONFIG_H264_D3D12VA_ENCODER
+    &ff_h264_d3d12va_encoder,
+#endif
+#if CONFIG_HEVC_D3D12VA_ENCODER
+    &ff_hevc_d3d12va_encoder,
+#endif
+#if CONFIG_AV1_D3D12VA_ENCODER
+    &ff_av1_d3d12va_encoder,
+#endif
+#if CONFIG_LIBVPX_VP8_ENCODER
+    &ff_libvpx_vp8_encoder,
+#endif
+#if CONFIG_LIBVPX_VP9_ENCODER
+    &ff_libvpx_vp9_encoder,
+#endif
+#if CONFIG_LIBSVTAV1_ENCODER
+    &ff_libsvtav1_encoder,
+#endif
+#if CONFIG_LIBOPUS_ENCODER
+    &ff_libopus_encoder,
+#endif
+#if CONFIG_LIBMP3LAME_ENCODER
+    &ff_libmp3lame_encoder,
+#endif
+#if CONFIG_AAC_AT_ENCODER
+    &ff_aac_at_encoder,
+#endif
+#if CONFIG_ALAC_AT_ENCODER
+    &ff_alac_at_encoder,
+#endif
     NULL };

@@ -1,0 +1,2 @@
+AMF's public headers (amf/public/include), from https://github.com/GPUOpen-LibrariesAndSDKs/AMF at v1.5.3 (57ee0cfb0e1a08d9041f77435653794c1b012be0).
+Only the headers are kept: FFmpeg loads AMF's runtime from the driver.

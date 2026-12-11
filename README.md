@@ -20,7 +20,7 @@ x86 builds need [NASM](https://www.nasm.us) on the `PATH`, or `-D HXFFMPEG_NO_NA
 
 Only video formats are built by default. `-D HXFFMPEG_AUDIO`, `HXFFMPEG_SUBTITLES`, `HXFFMPEG_IMAGES` and `HXFFMPEG_DASH` add audio-only formats, subtitles, images and DASH; `-D HXFFMPEG_FULL` adds them all. `-D HXFFMPEG_MINIMAL` builds only the common formats (MP4, MKV/WebM, Ogg), `-D HXFFMPEG_HXVLC` only what hxvlc plays.
 
-`-D HXFFMPEG_ENCODE` adds `hxffmpeg.Recorder`, which writes MP4, MOV, MKV, WebM, GIF, APNG or WAV. Only free encoders are built: OpenH264 (`h264`, `libx264`, `x264`), Kvazaar (`hevc`, `libx265`, `x265`), FFmpeg's own and the system's hardware encoders, which those names try first.
+`-D HXFFMPEG_ENCODE` adds `hxffmpeg.Recorder`, which writes MP4, MOV, MKV, WebM, GIF, APNG, WAV, MP3, Ogg or Opus. Only free encoders are built: OpenH264 (`h264`, `libx264`, `x264`), Kvazaar (`hevc`, `libx265`, `x265`), SVT-AV1 (`av1`), libvpx (`vp8`, `vp9`), Opus, LAME, FFmpeg's own and the system's hardware encoders (NVENC, Quick Sync, AMF, VA-API, Vulkan, Media Foundation, D3D12, VideoToolbox, AudioToolbox, MediaCodec), which those names try first.
 
 ### Usage Example
 
@@ -55,3 +55,15 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **OpenH264** is made available under the **BSD 2-Clause License**. Check [OpenH264's license](https://github.com/cisco/openh264/blob/1bca62311e447fd9c39fc93de2c4b96cd5ce971c/LICENSE) for more information.
 
 **Kvazaar** is made available under the **BSD 3-Clause License**. Check [Kvazaar's license](https://github.com/ultravideo/kvazaar/blob/6040962bed5cc68c5ad01234c38c08b8b2822068/LICENSE) for more information.
+
+**SVT-AV1** is made available under the **BSD 3-Clause Clear License**. Check [SVT-AV1's license](https://gitlab.com/AOMediaCodec/SVT-AV1/-/blob/e3d63405f9ba8219913a7276c2c47d10e5d022fe/LICENSE.md) for more information.
+
+**libvpx** is made available under the **BSD 3-Clause License**. Check [libvpx's license](https://github.com/webmproject/libvpx/blob/6df3ec34557879fff673706f4a1d9fbd0f3a6f0e/LICENSE) for more information.
+
+**Opus** is made available under the **BSD 3-Clause License**. Check [Opus's license](https://github.com/xiph/opus/blob/22244de5a79bd1d6d623c32e72bf1954b56235be/COPYING) for more information.
+
+**LAME** is made available under the **LGPL version 2 or later**. Check [LAME's license](project/lib/lame/COPYING) for more information.
+
+**libvpl** is made available under the **MIT License**. Check [libvpl's license](https://github.com/intel/libvpl/blob/d77f9195cf495b937631607333288fd917ae8939/LICENSE) for more information.
+
+**AMF** headers are made available under the **MIT License**. Check [AMF's license](project/lib/amf/LICENSE.txt) for more information.
