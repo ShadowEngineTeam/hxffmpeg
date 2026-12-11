@@ -4,7 +4,7 @@
 
 	<files id="hxffmpeg-lame" c_standard="11">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -46,7 +46,7 @@
 	<!-- SSE quantisation, used where the CPU has it -->
 	<files id="hxffmpeg-lame-sse" c_standard="11">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />

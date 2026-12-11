@@ -5,7 +5,7 @@
 
 	<files id="hxffmpeg-libvpx" c_standard="11">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -271,7 +271,7 @@
 
 	<files id="hxffmpeg-libvpx-mmx" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -300,7 +300,7 @@
 
 	<files id="hxffmpeg-libvpx-sse2" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -342,7 +342,7 @@
 
 	<files id="hxffmpeg-libvpx-ssse3" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -373,7 +373,7 @@
 
 	<files id="hxffmpeg-libvpx-sse41" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -400,7 +400,7 @@
 
 	<files id="hxffmpeg-libvpx-avx" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -426,7 +426,7 @@
 
 	<files id="hxffmpeg-libvpx-avx2" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -466,7 +466,7 @@
 
 	<files id="hxffmpeg-libvpx-dotprod" c_standard="11" if="HXCPP_ARM64">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -497,7 +497,7 @@
 
 	<files id="hxffmpeg-libvpx-i8mm" c_standard="11" if="HXCPP_ARM64">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -523,7 +523,7 @@
 
 	<files id="hxffmpeg-libvpx-nasm" if="HXFFMPEG_NASM">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<assembler name="nasm" />
 
 		<compilerflag value="-f" />

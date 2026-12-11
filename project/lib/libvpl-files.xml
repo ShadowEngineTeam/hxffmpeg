@@ -5,7 +5,7 @@
 
 	<files id="hxffmpeg-libvpl" cxx_standard="17" if="HXFFMPEG_X86">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />

@@ -4,7 +4,7 @@
 
 	<files id="hxffmpeg-opus" c_standard="11">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -181,7 +181,7 @@
 
 	<files id="hxffmpeg-opus-sse" c_standard="11" if="HXFFMPEG_X86">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -208,7 +208,7 @@
 
 	<files id="hxffmpeg-opus-sse2" c_standard="11" if="HXFFMPEG_X86">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -236,7 +236,7 @@
 
 	<files id="hxffmpeg-opus-sse41" c_standard="11" if="HXFFMPEG_X86">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -268,7 +268,7 @@
 
 	<files id="hxffmpeg-opus-avx2" c_standard="11" if="HXFFMPEG_X86">
 
-		<cache value="true" asLibrary="true" />
+		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
