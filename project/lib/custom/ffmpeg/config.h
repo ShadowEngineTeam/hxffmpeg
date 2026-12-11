@@ -202,18 +202,14 @@
 #elif HXFFMPEG_ANDROID
 #define HXFFMPEG_OS_NAME android
 #define HXFFMPEG_SLIBSUF ".so"
-#define HXFFMPEG_CONFIGURATION_OS " --target-os=android --enable-pic --enable-pthreads --enable-mbedtls --enable-version3 --enable-network"
+#define HXFFMPEG_CONFIGURATION_OS " --target-os=android --enable-pic --enable-pthreads --enable-mbedtls --enable-network"
 #else
 #define HXFFMPEG_OS_NAME linux
 #define HXFFMPEG_SLIBSUF ".so"
-#define HXFFMPEG_CONFIGURATION_OS " --target-os=linux --enable-pic --enable-pthreads --enable-mbedtls --enable-version3 --enable-network"
+#define HXFFMPEG_CONFIGURATION_OS " --target-os=linux --enable-pic --enable-pthreads --enable-mbedtls --enable-network"
 #endif
 
-#if HXFFMPEG_LINUX_KERNEL
 #define HXFFMPEG_LICENSE "LGPL version 3 or later"
-#else
-#define HXFFMPEG_LICENSE "LGPL version 2.1 or later"
-#endif
 
 /* Mach-O and 32-bit Windows put an underscore before C symbols */
 #if HXFFMPEG_APPLE || (HXFFMPEG_WINDOWS && HXFFMPEG_X86_32)
@@ -245,7 +241,7 @@
 #define HXFFMPEG_NEW_ASSEMBLER 0
 #endif
 #define FFMPEG_CONFIG_H
-#define FFMPEG_CONFIGURATION "--disable-programs --disable-doc --disable-autodetect --disable-debug --disable-stripping --disable-unstable --disable-avdevice --disable-avfilter --disable-iconv --enable-zlib --enable-swscale --enable-swresample --enable-cross-compile --enable-libdav1d --disable-encoders --disable-muxers --disable-hwaccels --disable-indevs --disable-outdevs --disable-protocols --enable-protocol='http,httpproxy,https,tcp,tls'" HXFFMPEG_CONFIGURATION_OS
+#define FFMPEG_CONFIGURATION "--disable-programs --disable-doc --disable-autodetect --disable-debug --disable-stripping --disable-unstable --disable-avdevice --disable-avfilter --disable-iconv --enable-version3 --enable-zlib --enable-swscale --enable-swresample --enable-cross-compile --enable-libdav1d --disable-encoders --disable-muxers --disable-hwaccels --disable-indevs --disable-outdevs --disable-protocols --enable-protocol='http,httpproxy,https,tcp,tls'" HXFFMPEG_CONFIGURATION_OS
 #define FFMPEG_LICENSE HXFFMPEG_LICENSE
 #define CONFIG_THIS_YEAR 2026
 #define FFMPEG_DATADIR "/usr/local/share/ffmpeg"
@@ -918,7 +914,7 @@
 #define CONFIG_UNSTABLE 0
 #define CONFIG_GPL 0
 #define CONFIG_NONFREE 0
-#define CONFIG_VERSION3 HXFFMPEG_LINUX_KERNEL
+#define CONFIG_VERSION3 1
 #define CONFIG_AVDEVICE 0
 #define CONFIG_AVFILTER 0
 #define CONFIG_SWSCALE 1
@@ -1028,7 +1024,7 @@
 #define CONFIG_ITUT_T35 1
 #define CONFIG_IVIDSP 1
 #define CONFIG_JPEGTABLES 1
-#define CONFIG_LGPLV3 HXFFMPEG_LINUX_KERNEL
+#define CONFIG_LGPLV3 1
 #define CONFIG_LIBX262 0
 #define CONFIG_LIBX264_HDR10 0
 #define CONFIG_LLAUDDSP 1

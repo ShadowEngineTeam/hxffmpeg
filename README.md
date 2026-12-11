@@ -30,7 +30,7 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 
 **hxffmpeg** is made available under the **MIT License**. Check [LICENSE](./LICENSE) for more information.
 
-**FFmpeg** is made available under the **LGPL version 2.1 or later**. Check [FFmpeg's license](https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/LICENSE.md) for more information.
+**FFmpeg** is made available under the **LGPL version 3 or later**. Check [FFmpeg's license](https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/LICENSE.md) for more information.
 
 **zlib** is made available under the **zlib License**. Check [zlib's license](https://github.com/madler/zlib/blob/99623ef7097352da7993ba614161fd6a311e046e/LICENSE) for more information.
 
