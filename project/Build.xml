@@ -11,6 +11,8 @@
 	<set name="HXFFMPEG_DASH" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_LIBASS" value="1" if="HXFFMPEG_SUBTITLES || HXFFMPEG_HXVLC" />
 	<set name="HXFFMPEG_LIBXML2" value="1" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
+	<!-- HXFFMPEG_ENCODE adds the Recorder: OpenH264, Kvazaar, FFmpeg's own encoders and the hardware ones -->
+	<unset name="HXFFMPEG_ENCODE" if="emscripten" />
 
 	<include name="${HXCPP}/src/hx/libs/zlib/Build.xml" unless="HXCPP_LINK_NO_ZLIB" />
 
@@ -26,6 +28,8 @@
 	<include name="${HXFFMPEG_LIB}/dav1d-files.xml" />
 	<include name="${HXFFMPEG_LIB}/libass-files.xml" />
 	<include name="${HXFFMPEG_LIB}/libxml2-files.xml" />
+	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/kvazaar-files.xml" if="HXFFMPEG_ENCODE" />
 
 	<files id="haxe">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
@@ -33,6 +37,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
 		<compilerflag value="-DHXFFMPEG_LIBASS" if="HXFFMPEG_LIBASS" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" if="HXFFMPEG_ENCODE" />
 		<section if="linux" unless="android">
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
@@ -54,6 +59,17 @@
 			<files id="hxffmpeg-harfbuzz" />
 			<files id="hxffmpeg-freetype" />
 			<files id="hxffmpeg-fribidi" />
+		</section>
+		<section if="HXFFMPEG_ENCODE">
+			<files id="hxffmpeg-openh264" />
+			<files id="hxffmpeg-openh264-nasm" if="HXFFMPEG_NASM" />
+			<files id="hxffmpeg-kvazaar" />
+			<files id="hxffmpeg-kvazaar-sse41" />
+			<files id="hxffmpeg-kvazaar-avx2" />
+			<lib name="mfuuid.lib" if="windows" unless="mingw" />
+			<lib name="strmiids.lib" if="windows" unless="mingw" />
+			<lib name="-lmfuuid" if="mingw" />
+			<lib name="-lstrmiids" if="mingw" />
 		</section>
 
 		<!-- Set by Player unless Haxe's dce is off: what no list or call reaches is left out of the link -->

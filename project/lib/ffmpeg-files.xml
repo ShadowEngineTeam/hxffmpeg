@@ -22,6 +22,7 @@
 		<depend name="${HXFFMPEG_LIB}/custom/libxml2/include/libxml/xmlversion.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/libva/va/va_version.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/zlib-ng/zlib.h" />
 		<addTwice value="1" />
 
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
@@ -1866,6 +1867,128 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/neon/mpegvideo.c" />
 		</section>
 
+		<!-- Encoders and muxers for the Recorder: OpenH264 and Kvazaar, FFmpeg's own LGPL encoders and each system's
+		     hardware encoders -->
+		<section if="HXFFMPEG_ENCODE" unless="emscripten">
+			<compilerflag value="-DHXFFMPEG_ENCODE" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/api" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src" />
+			<compilerflag value="-DKVZ_STATIC_LIB" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aaccoder.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aacenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aacenc_is.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aacenc_tns.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aacencdsp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aacenctab.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aacpsy.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/audio_frame_queue.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ffv1enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/flacenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/flacencdsp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/frame_thread_encoder.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/gif.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libkvazaar.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopenh264.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopenh264enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/lossless_videoencdsp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/lpc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/lzwenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mjpegenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mjpegenc_common.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mjpegenc_huffman.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/motion_est.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mpegvideo_enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/pixblockdsp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/pngenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/proresenc_kostya.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/proresenc_kostya_common.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/psymodel.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ratecontrol.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/apngenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/apv.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/avc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/cbs.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/cbs_apv.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/cbs_av1.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/evc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/flacenc_header.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/gif.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/hevc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/iamf_writer.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/matroskaenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/movenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/movenc_ttml.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/movenccenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/movenchint.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rawutils.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/riffenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtpenc_chain.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/vvc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/wavenc.c" />
+
+			<section if="linux || windows" unless="android">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc_av1.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc_h264.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc_hevc.c" />
+			</section>
+
+			<section if="linux" unless="android">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/av1_levels.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hw_base_encode.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hw_base_encode_h264.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hw_base_encode_h265.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode_av1.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode_h264.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode_h265.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_av1.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_h264.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_h265.c" />
+			</section>
+
+			<section if="windows">
+				<compilerflag value="-I${HXFFMPEG_LIB}/nv-codec-headers/include" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mf_utils.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mfenc.c" />
+			</section>
+
+			<section if="macos || iphoneos || iphonesim">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/videotoolboxenc.c" />
+			</section>
+
+			<section if="android">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mediacodecenc.c" />
+			</section>
+
+			<section if="HXFFMPEG_NASM || HXFFMPEG_X86_INLINE">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/mpegvideoenc.c" />
+			</section>
+
+			<section if="HXFFMPEG_NASM">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/aacencdsp_init.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/flacencdsp_init.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videoencdsp_init.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lpc_init.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/pixblockdsp_init.c" />
+			</section>
+
+			<section if="HXCPP_ARM64" unless="windows">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/aacencdsp_init.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/aacencdsp_neon.S" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/pixblockdsp_init_aarch64.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aarch64/pixblockdsp_neon.S" />
+			</section>
+
+			<section if="HXCPP_ARMV7" unless="windows">
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/pixblockdsp_armv6.S" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/pixblockdsp_init_arm.c" />
+				<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/arm/pixblockdsp_neon.S" />
+			</section>
+		</section>
+
 	</files>
 
 	<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM">
@@ -2012,6 +2135,14 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/scale_avx2.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv2yuvX.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv_2_rgb.asm" />
+
+		<!-- Not x86/flac_dsp_gpl.asm: GPL, and only used by FFmpeg's GPL builds -->
+		<section if="HXFFMPEG_ENCODE">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/aacencdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videoencdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lpc.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/pixblockdsp.asm" />
+		</section>
 
 	</files>
 

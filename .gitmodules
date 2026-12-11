@@ -42,3 +42,9 @@
 	path = project/lib/libva
 	url = https://github.com/intel/libva
 	shallow = true
+[submodule "project/lib/openh264"]
+	path = project/lib/openh264
+	url = https://github.com/cisco/openh264
+[submodule "project/lib/kvazaar"]
+	path = project/lib/kvazaar
+	url = https://github.com/ultravideo/kvazaar

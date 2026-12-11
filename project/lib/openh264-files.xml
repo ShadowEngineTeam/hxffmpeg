@@ -1,0 +1,184 @@
+<xml>
+
+	<!-- OpenH264's encoder, for FFmpeg's libopenh264 encoder -->
+
+	<files id="hxffmpeg-openh264">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/api/wels" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/common/inc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/encoder/core/inc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/encoder/plus/inc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/processing/interface" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/processing/src/common" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/processing/src/adaptivequantization" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/processing/src/downsample" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/processing/src/scrolldetection" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/processing/src/vaacalc" />
+		<compilerflag value="-DHAVE_AVX2" if="HXFFMPEG_NASM" />
+		<compilerflag value="-DX86_ASM" if="HXFFMPEG_NASM" />
+		<compilerflag value="-DX86_32_ASM" if="HXFFMPEG_NASM HXFFMPEG_X86_32" />
+		<compilerflag value="-DX86_32_PICASM" if="HXFFMPEG_NASM HXFFMPEG_X86_32" unless="windows" />
+		<compilerflag value="-DHAVE_NEON" if="HXCPP_ARMV7" unless="windows" />
+		<compilerflag value="-DHAVE_NEON_AARCH64" if="HXCPP_ARM64" unless="windows" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/common/arm" if="HXCPP_ARMV7" unless="windows" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/common/arm64" if="HXCPP_ARM64" unless="windows" />
+		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
+		<compilerflag value="-Wno-non-virtual-dtor" unless="isMsvc" />
+		<compilerflag value="-Wno-strict-aliasing" unless="isMsvc" />
+		<compilerflag value="-wd4996" if="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/common_tables.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/copy_mb.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/cpu.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/crt_util_safe_x.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/deblocking_common.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/expand_pic.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/intra_pred_common.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/mc.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/memory_align.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/sad_common.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/utils.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/welsCodecTrace.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/WelsTaskThread.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/WelsThread.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/WelsThreadLib.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/src/WelsThreadPool.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/au_set.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/deblocking.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/decode_mb_aux.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/encode_mb_aux.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/encoder.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/encoder_data_tables.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/encoder_ext.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/get_intra_predictor.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/md.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/mv_pred.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/nal_encap.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/paraset_strategy.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/picture_handle.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/ratectl.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/ref_list_mgr_svc.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/sample.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/set_mb_syn_cabac.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/set_mb_syn_cavlc.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/slice_multi_threading.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/svc_base_layer_md.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/svc_enc_slice_segment.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/svc_encode_mb.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/svc_encode_slice.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/svc_mode_decision.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/svc_motion_estimate.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/svc_set_mb_syn_cabac.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/svc_set_mb_syn_cavlc.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/wels_preprocess.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/wels_task_base.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/wels_task_encoder.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/src/wels_task_management.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/plus/src/welsEncoderExt.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/adaptivequantization/AdaptiveQuantization.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/backgrounddetection/BackgroundDetection.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/common/memory.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/common/WelsFrameWork.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/common/WelsFrameWorkEx.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/complexityanalysis/ComplexityAnalysis.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/denoise/denoise.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/denoise/denoise_filter.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/downsample/downsample.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/downsample/downsamplefuncs.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/imagerotate/imagerotate.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/imagerotate/imagerotatefuncs.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/scenechangedetection/SceneChangeDetection.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/scrolldetection/ScrollDetection.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/scrolldetection/ScrollDetectionFuncs.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/vaacalc/vaacalcfuncs.cpp" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/vaacalc/vaacalculation.cpp" />
+
+		<section if="HXCPP_ARMV7" unless="windows">
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/copy_mb_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/deblocking_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/expand_picture_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/intra_pred_common_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/mc_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/intra_pred_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/intra_pred_sad_3_opt_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/memory_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/pixel_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/reconstruct_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/svc_motion_estimation.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/adaptive_quantization.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/down_sample_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/pixel_sad_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/vaa_calc_neon.S" />
+		</section>
+
+		<section if="HXCPP_ARM64" unless="windows">
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm64/copy_mb_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm64/deblocking_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm64/expand_picture_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm64/intra_pred_common_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm64/mc_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm64/intra_pred_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm64/intra_pred_sad_3_opt_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm64/memory_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm64/pixel_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm64/reconstruct_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm64/svc_motion_estimation_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm64/adaptive_quantization_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm64/down_sample_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm64/pixel_sad_aarch64_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm64/vaa_calc_aarch64_neon.S" />
+		</section>
+
+	</files>
+
+	<files id="hxffmpeg-openh264-nasm" if="HXFFMPEG_NASM">
+
+		<cache value="true" asLibrary="true" />
+		<assembler name="nasm" />
+
+		<compilerflag value="-f" />
+		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
+		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="macho64" if="macos || iphonesim" />
+		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
+		<compilerflag value="elf32" if="HXFFMPEG_X86_32" unless="windows" />
+		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
+		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DWIN64" if="windows HXFFMPEG_X86_64" />
+		<compilerflag value="-DUNIX64" if="HXFFMPEG_X86_64" unless="windows" />
+		<compilerflag value="-DX86_32" if="HXFFMPEG_X86_32" />
+		<compilerflag value="-DX86_32_PICASM" if="HXFFMPEG_X86_32" unless="windows" />
+		<compilerflag value="-DHAVE_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/common/x86/" />
+
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/x86/cpuid.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/x86/dct.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/x86/deblock.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/x86/expand_picture.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/x86/intra_pred_com.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/x86/mb_copy.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/x86/mc_chroma.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/x86/mc_luma.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/x86/satd_sad.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/common/x86/vaa.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/x86/coeff.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/x86/dct.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/x86/intra_pred.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/x86/matrix_transpose.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/x86/memzero.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/x86/quant.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/x86/sample_sc.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/x86/score.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/x86/denoisefilter.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/x86/downsample_bilinear.asm" />
+		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/x86/vaa.asm" />
+
+	</files>
+
+</xml>

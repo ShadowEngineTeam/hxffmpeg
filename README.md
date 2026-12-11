@@ -2,7 +2,7 @@
 
 ![](https://img.shields.io/github/repo-size/ShadowEngineTeam/hxffmpeg) ![](https://badgen.net/github/open-issues/ShadowEngineTeam/hxffmpeg) ![](https://badgen.net/badge/license/MIT/green)
 
-A Haxe/[OpenFL](https://www.openfl.org) library for video playback using [FFmpeg](https://ffmpeg.org).
+A Haxe/[OpenFL](https://www.openfl.org) library for video playback and recording using [FFmpeg](https://ffmpeg.org).
 
 ### Installation
 
@@ -19,6 +19,8 @@ Then add it to your **project.xml** file
 x86 builds need [NASM](https://www.nasm.us) on the `PATH`, or `-D HXFFMPEG_NO_NASM` to build without it.
 
 Only video formats are built by default. `-D HXFFMPEG_AUDIO`, `HXFFMPEG_SUBTITLES`, `HXFFMPEG_IMAGES` and `HXFFMPEG_DASH` add audio-only formats, subtitles, images and DASH; `-D HXFFMPEG_FULL` adds them all. `-D HXFFMPEG_MINIMAL` builds only the common formats (MP4, MKV/WebM, Ogg), `-D HXFFMPEG_HXVLC` only what hxvlc plays.
+
+`-D HXFFMPEG_ENCODE` adds `hxffmpeg.Recorder`, which writes MP4, MOV, MKV, WebM, GIF, APNG or WAV. Only free encoders are built: OpenH264 (`h264`, `libx264`, `x264`), Kvazaar (`hevc`, `libx265`, `x265`), FFmpeg's own and the system's hardware encoders, which those names try first.
 
 ### Usage Example
 
@@ -49,3 +51,7 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **nv-codec-headers** are made available under the **MIT License**. Check [nv-codec-headers' license](https://github.com/FFmpeg/nv-codec-headers/blob/0a6fba9a2820628b8103464f4c8753ee05838baa/include/ffnvcodec/dynlink_loader.h) for more information.
 
 **libva** is made available under the **MIT License**. Check [libva's license](https://github.com/intel/libva/blob/710eb465c6277ee2cac3e6948767b01eebe7e77a/COPYING) for more information.
+
+**OpenH264** is made available under the **BSD 2-Clause License**. Check [OpenH264's license](https://github.com/cisco/openh264/blob/1bca62311e447fd9c39fc93de2c4b96cd5ce971c/LICENSE) for more information.
+
+**Kvazaar** is made available under the **BSD 3-Clause License**. Check [Kvazaar's license](https://github.com/ultravideo/kvazaar/blob/6040962bed5cc68c5ad01234c38c08b8b2822068/LICENSE) for more information.

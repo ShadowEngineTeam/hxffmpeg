@@ -1,0 +1,156 @@
+<xml>
+
+	<!-- Kvazaar, for FFmpeg's libkvazaar encoder; its SIMD is chosen at run time -->
+
+	<files id="hxffmpeg-kvazaar" c_standard="11">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/kvazaar/version.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/kvazaar" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src/extras" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src/strategies" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src/threadwrapper/include" if="isMsvc" />
+		<compilerflag value="-DCMAKE_BUILD" />
+		<compilerflag value="-DKVZ_STATIC_LIB" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-Dasm=__asm__" unless="isMsvc" />
+		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/bitstream.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/cabac.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/cfg.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/checkpoint.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/constraint.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/context.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/cu.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/encode_coding_tree.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/encoder.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/encoder_state-bitstream.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/encoder_state-ctors_dtors.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/encoder_state-geometry.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/encoderstate.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/fast_coeff_cost.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/filter.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/image.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/imagelist.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/input_frame_buffer.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/inter.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/intra.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/kvazaar.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/ml_classifier_intra_depth_pred.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/ml_intra_cu_depth_pred.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/nal.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/rate_control.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/rdo.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/sao.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/scalinglist.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/search.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/search_inter.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/search_intra.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategyselector.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/tables.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/threadqueue.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/transform.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/videoframe.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/altivec/picture-altivec.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/generic/dct-generic.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/generic/encode_coding_tree-generic.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/generic/intra-generic.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/generic/ipol-generic.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/generic/nal-generic.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/generic/picture-generic.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/generic/quant-generic.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/generic/sao-generic.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/sse2/picture-sse2.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/strategies-dct.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/strategies-encode.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/strategies-intra.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/strategies-ipol.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/strategies-nal.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/strategies-picture.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/strategies-quant.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/strategies-sao.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/extras/libmd5.c" />
+
+		<section if="isMsvc">
+			<file name="${HXFFMPEG_LIB}/kvazaar/src/threadwrapper/src/pthread.cpp" />
+			<file name="${HXFFMPEG_LIB}/kvazaar/src/threadwrapper/src/semaphore.cpp" />
+		</section>
+
+	</files>
+
+	<files id="hxffmpeg-kvazaar-sse41" c_standard="11">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/kvazaar" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src/extras" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src/strategies" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src/threadwrapper/include" if="isMsvc" />
+		<compilerflag value="-DCMAKE_BUILD" />
+		<compilerflag value="-DKVZ_STATIC_LIB" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-Dasm=__asm__" unless="isMsvc" />
+		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />
+		<compilerflag value="-msse4.1" if="HXFFMPEG_X86" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/sse41/picture-sse41.c" />
+
+	</files>
+
+	<files id="hxffmpeg-kvazaar-avx2" c_standard="11">
+
+		<cache value="true" asLibrary="true" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/kvazaar" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src/extras" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src/strategies" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/kvazaar/src/threadwrapper/include" if="isMsvc" />
+		<compilerflag value="-DCMAKE_BUILD" />
+		<compilerflag value="-DKVZ_STATIC_LIB" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-Dasm=__asm__" unless="isMsvc" />
+		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
+		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />
+		<compilerflag value="-mavx2" if="HXFFMPEG_X86_64" unless="isMsvc" />
+		<compilerflag value="-mbmi" if="HXFFMPEG_X86_64" unless="isMsvc" />
+		<compilerflag value="-mbmi2" if="HXFFMPEG_X86_64" unless="isMsvc" />
+		<compilerflag value="-mpopcnt" if="HXFFMPEG_X86_64" unless="isMsvc" />
+		<compilerflag value="-mlzcnt" if="HXFFMPEG_X86_64" unless="isMsvc" />
+		<compilerflag value="/arch:AVX2" if="isMsvc HXFFMPEG_X86_64" />
+
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/avx2/dct-avx2.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/avx2/encode_coding_tree-avx2.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/avx2/intra-avx2.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/avx2/ipol-avx2.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/avx2/picture-avx2.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/avx2/quant-avx2.c" />
+		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/avx2/sao-avx2.c" />
+
+	</files>
+
+</xml>

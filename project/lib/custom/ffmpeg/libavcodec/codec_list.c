@@ -1,3 +1,4 @@
+#include "config_components.h"
 #include "hxffmpeg_components.h"
 
 static const FFCodec * const codec_list[] = {
@@ -700,5 +701,99 @@ static const FFCodec * const codec_list[] = {
     &ff_mpeg2_mediacodec_decoder,
     &ff_mpeg4_mediacodec_decoder,
 #endif
+#endif
+/* Encoders, for hxffmpeg's Recorder (HXFFMPEG_ENCODE) */
+#if CONFIG_LIBOPENH264_ENCODER
+    &ff_libopenh264_encoder,
+#endif
+#if CONFIG_LIBKVAZAAR_ENCODER
+    &ff_libkvazaar_encoder,
+#endif
+#if CONFIG_AAC_ENCODER
+    &ff_aac_encoder,
+#endif
+#if CONFIG_FLAC_ENCODER
+    &ff_flac_encoder,
+#endif
+#if CONFIG_PCM_S16LE_ENCODER
+    &ff_pcm_s16le_encoder,
+#endif
+#if CONFIG_MJPEG_ENCODER
+    &ff_mjpeg_encoder,
+#endif
+#if CONFIG_PNG_ENCODER
+    &ff_png_encoder,
+#endif
+#if CONFIG_APNG_ENCODER
+    &ff_apng_encoder,
+#endif
+#if CONFIG_GIF_ENCODER
+    &ff_gif_encoder,
+#endif
+#if CONFIG_FFV1_ENCODER
+    &ff_ffv1_encoder,
+#endif
+#if CONFIG_PRORES_KS_ENCODER
+    &ff_prores_ks_encoder,
+#endif
+#if CONFIG_H264_NVENC_ENCODER
+    &ff_h264_nvenc_encoder,
+#endif
+#if CONFIG_H264_VAAPI_ENCODER
+    &ff_h264_vaapi_encoder,
+#endif
+#if CONFIG_H264_VULKAN_ENCODER
+    &ff_h264_vulkan_encoder,
+#endif
+#if CONFIG_H264_MF_ENCODER
+    &ff_h264_mf_encoder,
+#endif
+#if CONFIG_H264_MEDIACODEC_ENCODER
+    &ff_h264_mediacodec_encoder,
+#endif
+#if CONFIG_HEVC_NVENC_ENCODER
+    &ff_hevc_nvenc_encoder,
+#endif
+#if CONFIG_HEVC_VAAPI_ENCODER
+    &ff_hevc_vaapi_encoder,
+#endif
+#if CONFIG_HEVC_VULKAN_ENCODER
+    &ff_hevc_vulkan_encoder,
+#endif
+#if CONFIG_HEVC_MF_ENCODER
+    &ff_hevc_mf_encoder,
+#endif
+#if CONFIG_HEVC_MEDIACODEC_ENCODER
+    &ff_hevc_mediacodec_encoder,
+#endif
+#if CONFIG_AV1_NVENC_ENCODER
+    &ff_av1_nvenc_encoder,
+#endif
+#if CONFIG_AV1_VAAPI_ENCODER
+    &ff_av1_vaapi_encoder,
+#endif
+#if CONFIG_AV1_VULKAN_ENCODER
+    &ff_av1_vulkan_encoder,
+#endif
+#if CONFIG_AV1_MF_ENCODER
+    &ff_av1_mf_encoder,
+#endif
+#if CONFIG_AV1_MEDIACODEC_ENCODER
+    &ff_av1_mediacodec_encoder,
+#endif
+#if CONFIG_VP8_MEDIACODEC_ENCODER
+    &ff_vp8_mediacodec_encoder,
+#endif
+#if CONFIG_VP9_MEDIACODEC_ENCODER
+    &ff_vp9_mediacodec_encoder,
+#endif
+#if CONFIG_H264_VIDEOTOOLBOX_ENCODER
+    &ff_h264_videotoolbox_encoder,
+#endif
+#if CONFIG_HEVC_VIDEOTOOLBOX_ENCODER
+    &ff_hevc_videotoolbox_encoder,
+#endif
+#if CONFIG_PRORES_VIDEOTOOLBOX_ENCODER
+    &ff_prores_videotoolbox_encoder,
 #endif
     NULL };

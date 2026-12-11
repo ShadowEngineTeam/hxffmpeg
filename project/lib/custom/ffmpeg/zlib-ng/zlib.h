@@ -34,6 +34,11 @@ typedef zng_stream *z_streamp;
 #define inflateEnd(strm) zng_inflateEnd(strm)
 #define inflateReset(strm) zng_inflateReset(strm)
 #define inflateSync(strm) zng_inflateSync(strm)
+#define deflateInit(strm, level) zng_deflateInit(strm, level)
+#define deflate(strm, flush) zng_deflate(strm, flush)
+#define deflateEnd(strm) zng_deflateEnd(strm)
+#define deflateReset(strm) zng_deflateReset(strm)
+#define deflateBound(strm, sourceLen) ((uLong)zng_deflateBound(strm, (unsigned long)(sourceLen)))
 #define zlibVersion() zlibng_version()
 #define zlibCompileFlags() zng_zlibCompileFlags()
 
