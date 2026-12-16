@@ -811,6 +811,30 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_MP3_MEDIACODEC_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_mp3_mediacodec_decoder,
 #endif
+#if CONFIG_H264_RKMPP_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_h264_rkmpp_decoder,
+#endif
+#if CONFIG_HEVC_RKMPP_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_hevc_rkmpp_decoder,
+#endif
+#if CONFIG_VP8_RKMPP_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_vp8_rkmpp_decoder,
+#endif
+#if CONFIG_VP9_RKMPP_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_vp9_rkmpp_decoder,
+#endif
+#if CONFIG_H264_MMAL_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_h264_mmal_decoder,
+#endif
+#if CONFIG_MPEG2_MMAL_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mpeg2_mmal_decoder,
+#endif
+#if CONFIG_MPEG4_MMAL_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mpeg4_mmal_decoder,
+#endif
+#if CONFIG_VC1_MMAL_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_vc1_mmal_decoder,
+#endif
 /* Encoders, for hxffmpeg's Recorder (HXFFMPEG_ENCODE) */
 #if CONFIG_LIBOPENH264_ENCODER
     &ff_libopenh264_encoder,
@@ -853,6 +877,27 @@ static const FFCodec * const codec_list[] = {
 #endif
 #if CONFIG_H264_VULKAN_ENCODER
     &ff_h264_vulkan_encoder,
+#endif
+#if CONFIG_H264_RKMPP_ENCODER
+    &ff_h264_rkmpp_encoder,
+#endif
+#if CONFIG_HEVC_RKMPP_ENCODER
+    &ff_hevc_rkmpp_encoder,
+#endif
+#if CONFIG_H263_V4L2M2M_ENCODER
+    &ff_h263_v4l2m2m_encoder,
+#endif
+#if CONFIG_H264_V4L2M2M_ENCODER
+    &ff_h264_v4l2m2m_encoder,
+#endif
+#if CONFIG_HEVC_V4L2M2M_ENCODER
+    &ff_hevc_v4l2m2m_encoder,
+#endif
+#if CONFIG_MPEG4_V4L2M2M_ENCODER
+    &ff_mpeg4_v4l2m2m_encoder,
+#endif
+#if CONFIG_VP8_V4L2M2M_ENCODER
+    &ff_vp8_v4l2m2m_encoder,
 #endif
 #if CONFIG_H264_MF_ENCODER
     &ff_h264_mf_encoder,

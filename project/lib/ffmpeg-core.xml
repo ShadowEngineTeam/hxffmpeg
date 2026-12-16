@@ -20,8 +20,23 @@
 
 	<section if="linux" unless="android">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/hwload" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libdrm/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libdrm/include/libdrm" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vdpau/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/xlib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/rkmpp/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/mmal" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/mmal/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/mmal/interface/vcos/pthreads" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/mmal/interface/vmcs_host/linux" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
 		<file name="${HXFFMPEG_LIB}/custom/libva/loader.c" />
+		<file name="${HXFFMPEG_LIB}/custom/hwload/drm_loader.c" />
+		<file name="${HXFFMPEG_LIB}/custom/hwload/x11_loader.c" />
+		<file name="${HXFFMPEG_LIB}/custom/hwload/vdpau_loader.c" />
+		<file name="${HXFFMPEG_LIB}/custom/hwload/rkmpp_loader.c" />
+		<file name="${HXFFMPEG_LIB}/custom/hwload/mmal_loader.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_decode.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_av1.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_h264.c" />
@@ -39,6 +54,18 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/v4l2_fmt.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/v4l2_m2m.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/v4l2_m2m_dec.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_drm.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_vdpau.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vdpau.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vdpau_av1.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vdpau_h264.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vdpau_hevc.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vdpau_mpeg12.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vdpau_mpeg4.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vdpau_vc1.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vdpau_vp9.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/rkmppdec.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/mmaldec.c" />
 	</section>
 
 	<!-- NVIDIA (NVDEC, CUVID) and Vulkan -->
@@ -2243,6 +2270,7 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode_vp8.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode_vp9.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/v4l2_m2m_enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/rkmppenc.c" />
 		</section>
 
 		<section if="windows">

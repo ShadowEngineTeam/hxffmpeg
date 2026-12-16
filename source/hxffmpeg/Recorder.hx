@@ -155,12 +155,12 @@ static void hxffmpeg_recorder_fail(HxFFmpegRecorder *rec, const char *what, int 
 }
 
 /* The aliases: hardware encoders first, the free software one last */
-static const char *const hxffmpeg_h264_encoders[] = {\"h264_nvenc\", \"h264_qsv\", \"h264_amf\", \"h264_videotoolbox\", \"h264_mediacodec\", \"h264_mf\", \"h264_d3d12va\", \"h264_vaapi\", \"h264_vulkan\", \"libopenh264\", NULL};
-static const char *const hxffmpeg_hevc_encoders[] = {\"hevc_nvenc\", \"hevc_qsv\", \"hevc_amf\", \"hevc_videotoolbox\", \"hevc_mediacodec\", \"hevc_mf\", \"hevc_d3d12va\", \"hevc_vaapi\", \"hevc_vulkan\", \"libkvazaar\", NULL};
+static const char *const hxffmpeg_h264_encoders[] = {\"h264_nvenc\", \"h264_qsv\", \"h264_amf\", \"h264_videotoolbox\", \"h264_mediacodec\", \"h264_mf\", \"h264_d3d12va\", \"h264_vaapi\", \"h264_vulkan\", \"h264_rkmpp\", \"h264_v4l2m2m\", \"libopenh264\", NULL};
+static const char *const hxffmpeg_hevc_encoders[] = {\"hevc_nvenc\", \"hevc_qsv\", \"hevc_amf\", \"hevc_videotoolbox\", \"hevc_mediacodec\", \"hevc_mf\", \"hevc_d3d12va\", \"hevc_vaapi\", \"hevc_vulkan\", \"hevc_rkmpp\", \"hevc_v4l2m2m\", \"libkvazaar\", NULL};
 static const char *const hxffmpeg_av1_encoders[] = {\"av1_nvenc\", \"av1_qsv\", \"av1_amf\", \"av1_mediacodec\", \"av1_mf\", \"av1_d3d12va\", \"av1_vaapi\", \"av1_vulkan\", \"libsvtav1\", NULL};
 static const char *const hxffmpeg_prores_encoders[] = {\"prores_videotoolbox\", \"prores_ks\", NULL};
-static const char *const hxffmpeg_vp8_encoders[] = {\"vp8_mediacodec\", \"libvpx\", NULL};
-static const char *const hxffmpeg_vp9_encoders[] = {\"vp9_qsv\", \"vp9_mediacodec\", \"libvpx-vp9\", NULL};
+static const char *const hxffmpeg_vp8_encoders[] = {\"vp8_mediacodec\", \"vp8_vaapi\", \"vp8_v4l2m2m\", \"libvpx\", NULL};
+static const char *const hxffmpeg_vp9_encoders[] = {\"vp9_qsv\", \"vp9_mediacodec\", \"vp9_vaapi\", \"libvpx-vp9\", NULL};
 static const char *const hxffmpeg_aac_encoders[] = {\"aac_at\", \"aac\", NULL};
 static const char *const hxffmpeg_opus_encoders[] = {\"libopus\", NULL};
 static const char *const hxffmpeg_mp3_encoders[] = {\"libmp3lame\", NULL};

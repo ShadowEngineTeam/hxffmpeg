@@ -2370,12 +2370,13 @@ static const enum AVHWDeviceType hardware_types[] = {
 	AV_HWDEVICE_TYPE_VAAPI,
 	AV_HWDEVICE_TYPE_CUDA,
 	AV_HWDEVICE_TYPE_VULKAN,
+	AV_HWDEVICE_TYPE_VDPAU,
 #endif
 	AV_HWDEVICE_TYPE_NONE
 };
 
 /* Decoders are tried in stages: the ones asked for and the system's own (0), each hardware device, the wrappers
-   that give frames in memory (V4L2), then FFmpeg's in software */
+   of boards' decoders (V4L2, Rockchip, Raspberry Pi), then FFmpeg's in software */
 #define MAX_DEVICES 8
 #define STAGE_WRAPPER (MAX_DEVICES + 1)
 #define STAGE_SOFTWARE (MAX_DEVICES + 2)
@@ -2751,12 +2752,15 @@ static int open_video_from(HxFFmpegPlayer *player, int stage)
 		}
 		else if (stage == STAGE_WRAPPER)
 		{
-			const AVCodec *wrapper = wrapper_decoder(id, \"v4l2m2m\");
+			static const char *const wrappers[] = {\"v4l2m2m\", \"rkmpp\", \"mmal\"};
 
-			if (!wrapper)
-				continue;
+			for (int i = 0; result < 0 && i < (int)(sizeof(wrappers) / sizeof(*wrappers)); i++)
+			{
+				const AVCodec *wrapper = wrapper_decoder(id, wrappers[i]);
 
-			result = open_video(player, wrapper, AV_HWDEVICE_TYPE_NONE);
+				if (wrapper)
+					result = open_video(player, wrapper, AV_HWDEVICE_TYPE_NONE);
+			}
 		}
 		else
 		{
