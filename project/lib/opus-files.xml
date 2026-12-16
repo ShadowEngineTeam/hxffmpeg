@@ -4,6 +4,11 @@
 
 	<files id="hxffmpeg-opus" c_standard="11">
 
+		<depend name="${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -180,6 +185,11 @@
 
 	<files id="hxffmpeg-opus-sse" c_standard="11" if="HXFFMPEG_X86">
 
+		<depend name="${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -205,6 +215,11 @@
 	</files>
 
 	<files id="hxffmpeg-opus-sse2" c_standard="11" if="HXFFMPEG_X86">
+
+		<depend name="${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" if="isMsvc" />
 
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
@@ -232,6 +247,11 @@
 	</files>
 
 	<files id="hxffmpeg-opus-sse41" c_standard="11" if="HXFFMPEG_X86">
+
+		<depend name="${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" if="isMsvc" />
 
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
@@ -263,6 +283,11 @@
 	</files>
 
 	<files id="hxffmpeg-opus-avx2" c_standard="11" if="HXFFMPEG_X86">
+
+		<depend name="${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/opus/hxffmpeg_opus_rename.h" if="isMsvc" />
 
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />

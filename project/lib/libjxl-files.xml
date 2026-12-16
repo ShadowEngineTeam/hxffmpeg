@@ -2,6 +2,11 @@
 
 	<!-- Generated from libjxl's lib/jxl_lists.cmake: the decoder with box support and the thread pool, Highway and Brotli -->
 	<files id="hxffmpeg-libjxl" cxx_standard="17" if="HXFFMPEG_LIBJXL">
+
+		<depend name="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libjxl" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libjxl" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libjxl/lib/include" />
@@ -116,6 +121,11 @@
 	</files>
 
 	<files id="hxffmpeg-libjxl-brotli" if="HXFFMPEG_LIBJXL">
+
+		<depend name="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/brotli/c/include" />
 
 		<file name="${HXFFMPEG_LIB}/brotli/c/common/constants.c" />
@@ -134,6 +144,11 @@
 
 	<!-- The encoder, with skcms for colour management -->
 	<files id="hxffmpeg-libjxl-enc" cxx_standard="17" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE">
+
+		<depend name="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libjxl" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libjxl" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libjxl/lib/include" />
@@ -220,6 +235,11 @@
 	</files>
 
 	<files id="hxffmpeg-libjxl-brotli-enc" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE">
+
+		<depend name="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/brotli/c/include" />
 
 		<file name="${HXFFMPEG_LIB}/brotli/c/enc/backward_references.c" />
@@ -248,6 +268,11 @@
 	</files>
 
 	<files id="hxffmpeg-libjxl-hsw" cxx_standard="17" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE HXFFMPEG_X86_64" unless="isMsvc">
+
+		<depend name="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libjxl" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libjxl" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libjxl/lib/include" />
@@ -278,6 +303,11 @@
 	</files>
 
 	<files id="hxffmpeg-libjxl-skx" cxx_standard="17" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE HXFFMPEG_X86_64" unless="isMsvc">
+
+		<depend name="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libjxl" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libjxl" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libjxl/lib/include" />

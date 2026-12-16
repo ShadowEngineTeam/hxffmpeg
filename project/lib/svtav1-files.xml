@@ -5,6 +5,11 @@
 
 	<files id="hxffmpeg-svtav1" if="HXFFMPEG_X86_64 || HXCPP_ARM64">
 
+		<depend name="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -267,6 +272,11 @@
 
 	<files id="hxffmpeg-svtav1-sse2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM">
 
+		<depend name="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -336,6 +346,11 @@
 
 	<files id="hxffmpeg-svtav1-ssse3" if="HXFFMPEG_X86_64 HXFFMPEG_NASM">
 
+		<depend name="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -397,6 +412,11 @@
 	</files>
 
 	<files id="hxffmpeg-svtav1-sse41" if="HXFFMPEG_X86_64 HXFFMPEG_NASM">
+
+		<depend name="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" if="isMsvc" />
 
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
@@ -482,6 +502,11 @@
 
 	<files id="hxffmpeg-svtav1-sse42" if="HXFFMPEG_X86_64 HXFFMPEG_NASM">
 
+		<depend name="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -534,6 +559,11 @@
 	</files>
 
 	<files id="hxffmpeg-svtav1-avx2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM">
+
+		<depend name="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" if="isMsvc" />
 
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
@@ -636,6 +666,11 @@
 
 	<files id="hxffmpeg-svtav1-crc32" if="HXCPP_ARM64" unless="isMsvc">
 
+		<depend name="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -688,6 +723,11 @@
 	</files>
 
 	<files id="hxffmpeg-svtav1-dotprod" if="HXCPP_ARM64" unless="isMsvc">
+
+		<depend name="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" if="isMsvc" />
 
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
@@ -753,6 +793,11 @@
 	</files>
 
 	<files id="hxffmpeg-svtav1-i8mm" if="HXCPP_ARM64" unless="isMsvc">
+
+		<depend name="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtav1/hxffmpeg_svtav1_rename.h" if="isMsvc" />
 
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />

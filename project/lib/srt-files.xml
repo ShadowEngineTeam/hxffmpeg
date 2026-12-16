@@ -3,6 +3,11 @@
 	<!-- SRT, for FFmpeg's libsrt protocol. Built without encryption, with C++11 threads on every platform -->
 
 	<files id="hxffmpeg-srt" cxx_standard="11">
+
+		<depend name="${HXFFMPEG_LIB}/custom/srt/hxffmpeg_srt_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/srt/hxffmpeg_srt_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/srt/hxffmpeg_srt_rename.h" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/srt" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/srt/common" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/srt/srtcore" />
@@ -62,6 +67,11 @@
 	</files>
 
 	<files id="hxffmpeg-srt-c">
+
+		<depend name="${HXFFMPEG_LIB}/custom/srt/hxffmpeg_srt_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/srt/hxffmpeg_srt_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/srt/hxffmpeg_srt_rename.h" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/srt/common" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/srt/srtcore" />
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />

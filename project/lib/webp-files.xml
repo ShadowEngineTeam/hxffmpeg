@@ -4,6 +4,11 @@
 
 	<files id="hxffmpeg-webp" c_standard="11">
 
+		<depend name="${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -169,6 +174,11 @@
 
 	<files id="hxffmpeg-webp-sse41" c_standard="11" if="HXFFMPEG_X86">
 
+		<depend name="${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -201,6 +211,11 @@
 
 	<files id="hxffmpeg-webp-avx2" c_standard="11" if="HXFFMPEG_X86">
 
+		<depend name="${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -225,6 +240,11 @@
 
 	<files id="hxffmpeg-webp-neon" c_standard="11" if="HXCPP_ARM64 || HXCPP_ARMV7">
 
+		<depend name="${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/webp/hxffmpeg_webp_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -242,21 +262,14 @@
 
 		<file name="${HXFFMPEG_LIB}/libwebp/sharpyuv/sharpyuv_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_neon.c" />
-		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/cost_neon.c" />
-		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/dec_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/enc_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters_neon.c" />
-		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/filters_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_enc_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_neon.c" />
-		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/lossless_neon.c" />
-		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/rescaler_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_neon.c" />
-		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/upsampling_neon.c" />
-		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/yuv_neon.c" />
 
 	</files>

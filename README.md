@@ -23,6 +23,8 @@ haxelib run lime rebuild hxffmpeg windows
 
 x86 builds need [NASM](https://www.nasm.us) on the `PATH`, or `-DHXFFMPEG_NO_NASM` to build without it.
 
+The bundled libraries are built under names of their own (`hxffmpeg_`), so they link next to other copies of them, such as lime's Ogg, Vorbis, Opus, FreeType and WebP.
+
 Only video formats are built by default. `-D HXFFMPEG_AUDIO`, `HXFFMPEG_SUBTITLES`, `HXFFMPEG_IMAGES` and `HXFFMPEG_DASH` add audio-only formats, subtitles, images and DASH; `-D HXFFMPEG_FULL` adds them all. `-D HXFFMPEG_MINIMAL` builds only the common formats (MP4, MKV/WebM, Ogg), `-D HXFFMPEG_HXVLC` only what hxvlc plays.
 
 `-D HXFFMPEG_ENCODE` adds `hxffmpeg.Recorder`, which writes MP4, MOV, MKV, WebM, AVI, FLV, MPEG-TS, IVF, GIF, APNG, WebP, image sequences, WAV, MP3, Ogg, Opus, FLAC or AAC, or streams over SRT or RIST. Only free encoders are built: OpenH264 (`h264`, `libx264`, `x264`), Kvazaar (`hevc`, `libx265`, `x265`), SVT-AV1 (`av1`), SVT-JPEG-XS (`jpegxs`), libjxl (`jpegxl`), VVenC (`vvc`), libvpx (`vp8`, `vp9`), libwebp, OpenJPEG, Opus, Vorbis, LAME, FFmpeg's own and the system's hardware encoders (NVENC, Quick Sync, AMF, VA-API, Vulkan, Media Foundation, D3D12, VideoToolbox, AudioToolbox, MediaCodec), which those names try first.

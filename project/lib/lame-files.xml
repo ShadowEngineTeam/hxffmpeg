@@ -4,6 +4,11 @@
 
 	<files id="hxffmpeg-lame" c_standard="11">
 
+		<depend name="${HXFFMPEG_LIB}/custom/lame/hxffmpeg_lame_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/lame/hxffmpeg_lame_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/lame/hxffmpeg_lame_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -44,6 +49,11 @@
 
 	<!-- SSE quantisation, used where the CPU has it -->
 	<files id="hxffmpeg-lame-sse" c_standard="11">
+
+		<depend name="${HXFFMPEG_LIB}/custom/lame/hxffmpeg_lame_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/lame/hxffmpeg_lame_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/lame/hxffmpeg_lame_rename.h" if="isMsvc" />
 
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />

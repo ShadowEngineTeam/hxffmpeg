@@ -4,6 +4,11 @@
 
 	<files id="hxffmpeg-vorbis" c_standard="11">
 
+		<depend name="${HXFFMPEG_LIB}/custom/ogg/hxffmpeg_vorbis_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/ogg/hxffmpeg_vorbis_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/ogg/hxffmpeg_vorbis_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />

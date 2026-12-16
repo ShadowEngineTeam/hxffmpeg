@@ -6,6 +6,8 @@
 
 #define AAT hxffmpeg_AAT
 #define CFF hxffmpeg_CFF
+#define FT_Gzip_Uncompress hxffmpeg_FT_Gzip_Uncompress
+#define FT_Stream_OpenGzip hxffmpeg_FT_Stream_OpenGzip
 #define FT_Activate_Size hxffmpeg_FT_Activate_Size
 #define FT_Add_Default_Modules hxffmpeg_FT_Add_Default_Modules
 #define FT_Add_Module hxffmpeg_FT_Add_Module

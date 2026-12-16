@@ -4,6 +4,11 @@
 
 	<files id="hxffmpeg-soxr" c_standard="11">
 
+		<depend name="${HXFFMPEG_LIB}/custom/soxr/hxffmpeg_soxr_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/soxr/hxffmpeg_soxr_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/soxr/hxffmpeg_soxr_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -34,6 +39,11 @@
 
 	<files id="hxffmpeg-soxr-sse" c_standard="11" if="HXFFMPEG_X86">
 
+		<depend name="${HXFFMPEG_LIB}/custom/soxr/hxffmpeg_soxr_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/soxr/hxffmpeg_soxr_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/soxr/hxffmpeg_soxr_rename.h" if="isMsvc" />
+
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -56,6 +66,11 @@
 	</files>
 
 	<files id="hxffmpeg-soxr-avx" c_standard="11" if="HXFFMPEG_X86">
+
+		<depend name="${HXFFMPEG_LIB}/custom/soxr/hxffmpeg_soxr_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/soxr/hxffmpeg_soxr_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/soxr/hxffmpeg_soxr_rename.h" if="isMsvc" />
 
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
