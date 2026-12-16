@@ -15,10 +15,10 @@ import haxe.io.Bytes;
  * web, WebCodecs and the GPU device live there.
  */
 #if (dce == "no")
-@:buildXml('<include name="${haxelib:hxffmpeg}/project/Build.xml" />')
+@:buildXml('<include name="${haxelib:hxffmpeg}/project/Link.xml" />')
 #else
 // Haxe's dead code elimination reaches the native code too: the linker drops what nothing reaches
-@:buildXml('<set name="HXFFMPEG_DCE" value="1" /><include name="${haxelib:hxffmpeg}/project/Build.xml" />')
+@:buildXml('<set name="HXFFMPEG_DCE" value="1" /><include name="${haxelib:hxffmpeg}/project/Link.xml" />')
 #end
 @:headerCode('struct HxFFmpegPlayer;')
 @:cppFileCode("

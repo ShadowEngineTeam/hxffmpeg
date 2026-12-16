@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<pragma once="true" />
+
+	<!-- Read by Build.xml, which `haxelib run lime rebuild hxffmpeg <target>` builds, and by Link.xml, which links
+	     what it built into the app: both name the archives the same way -->
+
+	<set name="HXFFMPEG_LIB" value="${this_dir}/lib" />
+	<set name="HXFFMPEG_OUT" value="${this_dir}/../lib/${BINDIR}" />
+	<set name="HXFFMPEG_PREFIX" value="lib" unless="isMsvc" />
+	<set name="HXFFMPEG_PREFIX" value="" if="isMsvc" />
+
+	<!-- Video by default, HXFFMPEG_MINIMAL the common formats, HXFFMPEG_HXVLC what hxvlc's VLC opens; these add more, HXFFMPEG_FULL all of them -->
+	<set name="HXFFMPEG_AUDIO" value="1" if="HXFFMPEG_FULL" />
+	<set name="HXFFMPEG_SUBTITLES" value="1" if="HXFFMPEG_FULL" />
+	<set name="HXFFMPEG_IMAGES" value="1" if="HXFFMPEG_FULL" />
+	<set name="HXFFMPEG_DASH" value="1" if="HXFFMPEG_FULL" />
+	<set name="HXFFMPEG_LIBASS" value="1" if="HXFFMPEG_SUBTITLES || HXFFMPEG_HXVLC" />
+	<set name="HXFFMPEG_LIBXML2" value="1" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
+	<!-- HXFFMPEG_ENCODE adds the Recorder: OpenH264, Kvazaar, FFmpeg's own encoders and the hardware ones -->
+	<unset name="HXFFMPEG_ENCODE" if="emscripten" />
+
+	<!-- The set's archive: ffmpeg_video, ffmpeg_minimal_audio_dash, ffmpeg_full_encode... -->
+	<set name="HXFFMPEG_SET" value="video" />
+	<set name="HXFFMPEG_SET" value="minimal" if="HXFFMPEG_MINIMAL" />
+	<set name="HXFFMPEG_SET" value="hxvlc" if="HXFFMPEG_HXVLC" />
+	<section unless="HXFFMPEG_FULL">
+		<set name="HXFFMPEG_SET" value="${HXFFMPEG_SET}_audio" if="HXFFMPEG_AUDIO" />
+		<set name="HXFFMPEG_SET" value="${HXFFMPEG_SET}_subtitles" if="HXFFMPEG_SUBTITLES" />
+		<set name="HXFFMPEG_SET" value="${HXFFMPEG_SET}_images" if="HXFFMPEG_IMAGES" />
+		<set name="HXFFMPEG_SET" value="${HXFFMPEG_SET}_dash" if="HXFFMPEG_DASH" />
+		<set name="HXFFMPEG_SET_ADDS" value="1" if="HXFFMPEG_AUDIO || HXFFMPEG_SUBTITLES || HXFFMPEG_IMAGES || HXFFMPEG_DASH" />
+	</section>
+	<set name="HXFFMPEG_SET" value="full" if="HXFFMPEG_FULL" />
+
+	<!-- After the name and the architecture: wasm built without threads links only with the same -->
+	<set name="HXFFMPEG_TAG" value="" />
+	<set name="HXFFMPEG_TAG" value="-nopthreads" if="emscripten HXCPP_NO_WASM_PTHREADS" />
+	<set name="HXFFMPEG_DEBUG_TAG" value="${HXFFMPEG_TAG}-debug" />
+
+	<set name="HXFFMPEG_X86" value="1" if="HXCPP_M64 || HXCPP_M32 || HXCPP_X86 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || HXCPP_ARMV7S || HXCPP_ARMV6 || emscripten" />
+	<set name="HXFFMPEG_X86_64" value="1" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
+	<set name="HXFFMPEG_X86_32" value="1" if="HXFFMPEG_X86" unless="HXFFMPEG_X86_64" />
+	<set name="HXFFMPEG_X86_ASM" value="1" if="HXFFMPEG_X86" />
+	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_ASM" unless="HXFFMPEG_NO_NASM" />
+	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_ASM" unless="isMsvc || HXFFMPEG_X86_32 debug" />
+	<set name="HXFFMPEG_VVENC" value="1" if="HXFFMPEG_ENCODE HXFFMPEG_X86_64" />
+	<set name="HXFFMPEG_VVENC" value="1" if="HXFFMPEG_ENCODE HXCPP_ARM64" unless="isMsvc" />
+	<set name="HXFFMPEG_SVTAV1" value="1" if="HXFFMPEG_ENCODE HXFFMPEG_X86_64 || HXFFMPEG_ENCODE HXCPP_ARM64" />
+	<set name="HXFFMPEG_LIBVPL" value="1" if="HXFFMPEG_ENCODE windows HXFFMPEG_X86 || HXFFMPEG_ENCODE linux HXFFMPEG_X86" unless="android" />
+	<set name="HXFFMPEG_MBEDTLS" value="1" if="linux || android" unless="emscripten" />
+</xml>

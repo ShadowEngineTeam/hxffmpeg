@@ -4,7 +4,6 @@
 
 	<files id="hxffmpeg-openh264">
 
-		<cache value="true" asLibrary="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -139,7 +138,6 @@
 
 	<files id="hxffmpeg-openh264-nasm" if="HXFFMPEG_NASM">
 
-		<cache value="true" asLibrary="true" />
 		<assembler name="nasm" />
 
 		<compilerflag value="-f" />

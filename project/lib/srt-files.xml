@@ -3,7 +3,6 @@
 	<!-- SRT, for FFmpeg's libsrt protocol. Built without encryption, with C++11 threads on every platform -->
 
 	<files id="hxffmpeg-srt" cxx_standard="11">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/srt" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/srt/common" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/srt/srtcore" />
@@ -63,7 +62,6 @@
 	</files>
 
 	<files id="hxffmpeg-srt-c">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/srt/common" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/srt/srtcore" />
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />

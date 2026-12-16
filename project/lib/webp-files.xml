@@ -4,7 +4,6 @@
 
 	<files id="hxffmpeg-webp" c_standard="11">
 
-		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -170,7 +169,6 @@
 
 	<files id="hxffmpeg-webp-sse41" c_standard="11" if="HXFFMPEG_X86">
 
-		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -203,7 +201,6 @@
 
 	<files id="hxffmpeg-webp-avx2" c_standard="11" if="HXFFMPEG_X86">
 
-		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -228,7 +225,6 @@
 
 	<files id="hxffmpeg-webp-neon" c_standard="11" if="HXCPP_ARM64 || HXCPP_ARMV7">
 
-		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />

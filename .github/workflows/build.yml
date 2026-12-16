@@ -113,20 +113,22 @@ jobs:
         env:
           HXCPP_COMPILE_CACHE: ${{ runner.temp }}/hxcpp-cache
         run: |
-          for example in openfl flixel; do
-            cd $example
+          lime() {
             case "${{ matrix.name }}" in
               "Linux ARMV7")
-                CXX=arm-linux-gnueabihf-g++ HXCPP_AR=arm-linux-gnueabihf-ar HXCPP_RANLIB=arm-linux-gnueabihf-ranlib HXCPP_STRIP=arm-linux-gnueabihf-strip haxelib run lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }}
+                CXX=arm-linux-gnueabihf-g++ HXCPP_AR=arm-linux-gnueabihf-ar HXCPP_RANLIB=arm-linux-gnueabihf-ranlib HXCPP_STRIP=arm-linux-gnueabihf-strip haxelib run lime "$@"
                 ;;
               "Linux i686")
-                CXX=i686-linux-gnu-g++ HXCPP_STRIP=i686-linux-gnu-strip linux32 haxelib run lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }}
+                CXX=i686-linux-gnu-g++ HXCPP_STRIP=i686-linux-gnu-strip linux32 haxelib run lime "$@"
                 ;;
               *)
-                haxelib run lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }}
+                haxelib run lime "$@"
                 ;;
             esac
-            cd ..
+          }
+          (cd openfl && lime rebuild hxffmpeg ${{ matrix.args }} ${{ inputs.debug && '-debug' || '' }})
+          for example in openfl flixel; do
+            (cd $example && lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }})
           done
 
       - name: Upload (OpenFL)

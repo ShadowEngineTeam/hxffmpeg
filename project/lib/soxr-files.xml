@@ -4,7 +4,6 @@
 
 	<files id="hxffmpeg-soxr" c_standard="11">
 
-		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -35,7 +34,6 @@
 
 	<files id="hxffmpeg-soxr-sse" c_standard="11" if="HXFFMPEG_X86">
 
-		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -59,7 +57,6 @@
 
 	<files id="hxffmpeg-soxr-avx" c_standard="11" if="HXFFMPEG_X86">
 
-		<cache value="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />

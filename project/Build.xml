@@ -1,28 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xml>
-	<pragma once="true" />
 
-	<set name="HXFFMPEG_LIB" value="${haxelib:hxffmpeg}/project/lib" />
+	<!-- `haxelib run lime rebuild hxffmpeg <target>` builds these static libraries into lib/<platform>/, which
+	     Link.xml links into the app. The same HXFFMPEG_* defines pick what is built: the component set they name
+	     besides the four plain ones, and with HXFFMPEG_ENCODE the Recorder's core, sets and encoders too -->
 
-	<!-- Video by default, HXFFMPEG_MINIMAL the common formats, HXFFMPEG_HXVLC what hxvlc's VLC opens; these add more, HXFFMPEG_FULL all of them -->
-	<set name="HXFFMPEG_AUDIO" value="1" if="HXFFMPEG_FULL" />
-	<set name="HXFFMPEG_SUBTITLES" value="1" if="HXFFMPEG_FULL" />
-	<set name="HXFFMPEG_IMAGES" value="1" if="HXFFMPEG_FULL" />
-	<set name="HXFFMPEG_DASH" value="1" if="HXFFMPEG_FULL" />
-	<set name="HXFFMPEG_LIBASS" value="1" if="HXFFMPEG_SUBTITLES || HXFFMPEG_HXVLC" />
-	<set name="HXFFMPEG_LIBXML2" value="1" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
-	<!-- HXFFMPEG_ENCODE adds the Recorder: OpenH264, Kvazaar, FFmpeg's own encoders and the hardware ones -->
-	<unset name="HXFFMPEG_ENCODE" if="emscripten" />
+	<!-- Code for any CPU of the architecture: an app built for another level links the same libraries; FFmpeg picks
+	     its SIMD at run time -->
+	<set name="HXCPP_NO_ARCH_LEVEL" value="1" />
 
-	<include name="${HXCPP}/src/hx/libs/zlib/Build.xml" unless="HXCPP_LINK_NO_ZLIB" />
+	<include name="${HXCPP}/build-tool/BuildCommon.xml" />
+	<include name="${this_dir}/defines.xml" />
+	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_DEBUG_TAG}" if="debug" />
 
-	<set name="HXFFMPEG_MBEDTLS" value="1" if="linux || android" unless="emscripten" />
 	<include name="${HXCPP}/project/thirdparty/mbedtls-files.xml" if="HXFFMPEG_MBEDTLS" />
-
-	<target id="hxffmpeg-mbedtls" output="${LIBPREFIX}hxffmpeg-mbedtls${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_MBEDTLS">
-		<files id="mbedtls" />
-	</target>
-
 	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
 	<include name="${HXFFMPEG_LIB}/dav1d-files.xml" />
@@ -44,162 +35,345 @@
 	<include name="${HXFFMPEG_LIB}/srt-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/librist-files.xml" if="HXFFMPEG_ENCODE" />
 
-	<files id="haxe">
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
-		<compilerflag value="-DHXFFMPEG_LIBASS" if="HXFFMPEG_LIBASS" />
-		<compilerflag value="-DHXFFMPEG_ENCODE" if="HXFFMPEG_ENCODE" />
-		<section if="linux" unless="android">
-			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
-			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
-		</section>
+	<!-- Component sets: the lists of codecs, formats, parsers, filters and protocols that are reached -->
+	<files id="hxffmpeg-set-video" c_standard="17">
+		<objprefix value="video_" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
 	</files>
 
-	<target id="haxe">
+	<files id="hxffmpeg-set-minimal" c_standard="17">
+		<objprefix value="minimal_" />
+		<compilerflag value="-DHXFFMPEG_MINIMAL" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-hxvlc" c_standard="17">
+		<objprefix value="hxvlc_" />
+		<compilerflag value="-DHXFFMPEG_HXVLC" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-full" c_standard="17">
+		<objprefix value="full_" />
+		<compilerflag value="-DHXFFMPEG_FULL" />
+		<compilerflag value="-DHXFFMPEG_AUDIO" />
+		<compilerflag value="-DHXFFMPEG_SUBTITLES" />
+		<compilerflag value="-DHXFFMPEG_IMAGES" />
+		<compilerflag value="-DHXFFMPEG_DASH" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-asked" c_standard="17" if="HXFFMPEG_SET_ADDS">
+		<objprefix value="asked_" />
+		<compilerflag value="-DHXFFMPEG_MINIMAL" if="HXFFMPEG_MINIMAL" />
+		<compilerflag value="-DHXFFMPEG_HXVLC" if="HXFFMPEG_HXVLC" />
+		<compilerflag value="-DHXFFMPEG_AUDIO" if="HXFFMPEG_AUDIO" />
+		<compilerflag value="-DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
+		<compilerflag value="-DHXFFMPEG_IMAGES" if="HXFFMPEG_IMAGES" />
+		<compilerflag value="-DHXFFMPEG_DASH" if="HXFFMPEG_DASH" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-video-encode" c_standard="17" if="HXFFMPEG_ENCODE">
+		<objprefix value="video_encode_" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-minimal-encode" c_standard="17" if="HXFFMPEG_ENCODE">
+		<objprefix value="minimal_encode_" />
+		<compilerflag value="-DHXFFMPEG_MINIMAL" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-hxvlc-encode" c_standard="17" if="HXFFMPEG_ENCODE">
+		<objprefix value="hxvlc_encode_" />
+		<compilerflag value="-DHXFFMPEG_HXVLC" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-full-encode" c_standard="17" if="HXFFMPEG_ENCODE">
+		<objprefix value="full_encode_" />
+		<compilerflag value="-DHXFFMPEG_FULL" />
+		<compilerflag value="-DHXFFMPEG_AUDIO" />
+		<compilerflag value="-DHXFFMPEG_SUBTITLES" />
+		<compilerflag value="-DHXFFMPEG_IMAGES" />
+		<compilerflag value="-DHXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-asked-encode" c_standard="17" if="HXFFMPEG_SET_ADDS HXFFMPEG_ENCODE">
+		<objprefix value="asked_encode_" />
+		<compilerflag value="-DHXFFMPEG_MINIMAL" if="HXFFMPEG_MINIMAL" />
+		<compilerflag value="-DHXFFMPEG_HXVLC" if="HXFFMPEG_HXVLC" />
+		<compilerflag value="-DHXFFMPEG_AUDIO" if="HXFFMPEG_AUDIO" />
+		<compilerflag value="-DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
+		<compilerflag value="-DHXFFMPEG_IMAGES" if="HXFFMPEG_IMAGES" />
+		<compilerflag value="-DHXFFMPEG_DASH" if="HXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
+	</files>
+
+	<!-- FFmpeg: every codec, format and protocol, reached through a set -->
+	<target id="ffmpeg_core" output="${HXFFMPEG_PREFIX}ffmpeg_core${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
+	</target>
+
+	<target id="ffmpeg_core_encode" output="${HXFFMPEG_PREFIX}ffmpeg_core_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-ffmpeg-encode" />
+		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
+	</target>
+
+	<target id="ffmpeg_video" output="${HXFFMPEG_PREFIX}ffmpeg_video${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-video" />
+	</target>
+
+	<target id="ffmpeg_minimal" output="${HXFFMPEG_PREFIX}ffmpeg_minimal${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-minimal" />
+	</target>
+
+	<target id="ffmpeg_hxvlc" output="${HXFFMPEG_PREFIX}ffmpeg_hxvlc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-hxvlc" />
+	</target>
+
+	<target id="ffmpeg_full" output="${HXFFMPEG_PREFIX}ffmpeg_full${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-full" />
+	</target>
+
+	<target id="ffmpeg_video_encode" output="${HXFFMPEG_PREFIX}ffmpeg_video_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-video-encode" />
+	</target>
+
+	<target id="ffmpeg_minimal_encode" output="${HXFFMPEG_PREFIX}ffmpeg_minimal_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-minimal-encode" />
+	</target>
+
+	<target id="ffmpeg_hxvlc_encode" output="${HXFFMPEG_PREFIX}ffmpeg_hxvlc_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-hxvlc-encode" />
+	</target>
+
+	<target id="ffmpeg_full_encode" output="${HXFFMPEG_PREFIX}ffmpeg_full_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-full-encode" />
+	</target>
+
+	<target id="ffmpeg_asked" output="${HXFFMPEG_PREFIX}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_SET_ADDS">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-asked" />
+	</target>
+
+	<target id="ffmpeg_asked_encode" output="${HXFFMPEG_PREFIX}ffmpeg_${HXFFMPEG_SET}_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_SET_ADDS HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-asked-encode" />
+	</target>
+
+	<!-- What FFmpeg uses: dav1d for AV1, libass with its own FreeType, HarfBuzz and FriBidi, libxml2 for DASH,
+	     zlib with its names prefixed, and mbedTLS where the system has no TLS -->
+	<target id="dav1d" output="${HXFFMPEG_PREFIX}dav1d${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-dav1d" />
 		<files id="hxffmpeg-dav1d-8bpc" />
 		<files id="hxffmpeg-dav1d-16bpc" />
 		<files id="hxffmpeg-dav1d-nasm" if="HXFFMPEG_NASM" />
-		<files id="hxffmpeg-libxml2" if="HXFFMPEG_LIBXML2" />
-		<section if="HXFFMPEG_LIBASS">
-			<!-- Linked in this order: libass needs the rest -->
-			<files id="hxffmpeg-libass" />
-			<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM" />
-			<files id="hxffmpeg-harfbuzz" />
-			<files id="hxffmpeg-freetype" />
-			<files id="hxffmpeg-fribidi" />
-		</section>
+	</target>
+
+	<target id="ass" output="${HXFFMPEG_PREFIX}ass${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-libass" />
+		<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM" />
+		<files id="hxffmpeg-harfbuzz" />
+		<files id="hxffmpeg-freetype" />
+		<files id="hxffmpeg-fribidi" />
+	</target>
+
+	<target id="xml2" output="${HXFFMPEG_PREFIX}xml2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-libxml2" />
+	</target>
+
+	<target id="zlib" output="${HXFFMPEG_PREFIX}z${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-zlib" />
+	</target>
+
+	<target id="mbedtls" output="${HXFFMPEG_PREFIX}mbedtls${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_MBEDTLS">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="mbedtls" />
+	</target>
+
+	<!-- The Recorder's encoders and what they use -->
+	<target id="openh264" output="${HXFFMPEG_PREFIX}openh264${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-openh264" />
+		<files id="hxffmpeg-openh264-nasm" if="HXFFMPEG_NASM" />
+	</target>
+
+	<target id="kvazaar" output="${HXFFMPEG_PREFIX}kvazaar${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-kvazaar" />
+		<files id="hxffmpeg-kvazaar-sse41" />
+		<files id="hxffmpeg-kvazaar-avx2" />
+	</target>
+
+	<target id="opus" output="${HXFFMPEG_PREFIX}opus${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-opus" />
+		<files id="hxffmpeg-opus-sse" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-opus-sse2" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-opus-sse41" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-opus-avx2" if="HXFFMPEG_X86" />
+	</target>
+
+	<target id="mp3lame" output="${HXFFMPEG_PREFIX}mp3lame${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-lame" />
+		<files id="hxffmpeg-lame-sse" />
+	</target>
+
+	<target id="vpx" output="${HXFFMPEG_PREFIX}vpx${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-libvpx" />
+		<files id="hxffmpeg-libvpx-mmx" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-sse2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-ssse3" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-sse41" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-avx" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-avx2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-dotprod" if="HXCPP_ARM64" />
+		<files id="hxffmpeg-libvpx-i8mm" if="HXCPP_ARM64" />
+		<files id="hxffmpeg-libvpx-nasm" if="HXFFMPEG_NASM" />
+	</target>
+
+	<target id="svtav1" output="${HXFFMPEG_PREFIX}svtav1${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_SVTAV1">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-svtav1" />
+		<files id="hxffmpeg-svtav1-sse2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-svtav1-ssse3" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-svtav1-sse41" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-svtav1-sse42" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-svtav1-avx2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-svtav1-crc32" if="HXCPP_ARM64" unless="isMsvc" />
+		<files id="hxffmpeg-svtav1-dotprod" if="HXCPP_ARM64" unless="isMsvc" />
+		<files id="hxffmpeg-svtav1-i8mm" if="HXCPP_ARM64" unless="isMsvc" />
+		<files id="hxffmpeg-svtav1-nasm" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+	</target>
+
+	<target id="vpl" output="${HXFFMPEG_PREFIX}vpl${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_LIBVPL">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-libvpl" />
+	</target>
+
+	<target id="webp" output="${HXFFMPEG_PREFIX}webp${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-webp" />
+		<files id="hxffmpeg-webp-sse41" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-webp-avx2" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-webp-neon" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+	</target>
+
+	<target id="vorbis" output="${HXFFMPEG_PREFIX}vorbis${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-vorbis" />
+	</target>
+
+	<target id="soxr" output="${HXFFMPEG_PREFIX}soxr${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-soxr" />
+		<files id="hxffmpeg-soxr-sse" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-soxr-avx" if="HXFFMPEG_X86" />
+	</target>
+
+	<target id="snappy" output="${HXFFMPEG_PREFIX}snappy${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-snappy" />
+	</target>
+
+	<target id="openjpeg" output="${HXFFMPEG_PREFIX}openjpeg${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-openjpeg" />
+	</target>
+
+	<target id="vvenc" output="${HXFFMPEG_PREFIX}vvenc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_VVENC">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-vvenc" />
+		<files id="hxffmpeg-vvenc-xsave" />
+		<files id="hxffmpeg-vvenc-core41" />
+		<files id="hxffmpeg-vvenc-sse41" />
+		<files id="hxffmpeg-vvenc-sse42" />
+		<files id="hxffmpeg-vvenc-avx2" />
+		<files id="hxffmpeg-vvenc-arm" if="HXCPP_ARM64" />
+		<files id="hxffmpeg-vvenc-neon" if="HXCPP_ARM64" />
+	</target>
+
+	<target id="srt" output="${HXFFMPEG_PREFIX}srt${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-srt" />
+		<files id="hxffmpeg-srt-c" />
+	</target>
+
+	<target id="rist" output="${HXFFMPEG_PREFIX}rist${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-librist" />
+	</target>
+
+	<target id="default">
+		<target id="ffmpeg_core" />
+		<target id="ffmpeg_video" />
+		<target id="ffmpeg_minimal" />
+		<target id="ffmpeg_hxvlc" />
+		<target id="ffmpeg_full" />
+		<target id="ffmpeg_asked" if="HXFFMPEG_SET_ADDS" />
+		<target id="dav1d" />
+		<target id="ass" />
+		<target id="xml2" />
+		<target id="zlib" />
+		<target id="mbedtls" if="HXFFMPEG_MBEDTLS" />
 		<section if="HXFFMPEG_ENCODE">
-			<files id="hxffmpeg-openh264" />
-			<files id="hxffmpeg-openh264-nasm" if="HXFFMPEG_NASM" />
-			<files id="hxffmpeg-kvazaar" />
-			<files id="hxffmpeg-kvazaar-sse41" />
-			<files id="hxffmpeg-kvazaar-avx2" />
-			<files id="hxffmpeg-opus" />
-			<files id="hxffmpeg-opus-sse" if="HXFFMPEG_X86" />
-			<files id="hxffmpeg-opus-sse2" if="HXFFMPEG_X86" />
-			<files id="hxffmpeg-opus-sse41" if="HXFFMPEG_X86" />
-			<files id="hxffmpeg-opus-avx2" if="HXFFMPEG_X86" />
-			<files id="hxffmpeg-lame" />
-			<files id="hxffmpeg-lame-sse" />
-			<files id="hxffmpeg-libvpx" />
-			<files id="hxffmpeg-libvpx-mmx" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-libvpx-sse2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-libvpx-ssse3" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-libvpx-sse41" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-libvpx-avx" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-libvpx-avx2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-libvpx-dotprod" if="HXCPP_ARM64" />
-			<files id="hxffmpeg-libvpx-i8mm" if="HXCPP_ARM64" />
-			<files id="hxffmpeg-libvpx-nasm" if="HXFFMPEG_NASM" />
-			<files id="hxffmpeg-svtav1" if="HXFFMPEG_X86_64 || HXCPP_ARM64" />
-			<files id="hxffmpeg-svtav1-sse2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-svtav1-ssse3" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-svtav1-sse41" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-svtav1-sse42" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-svtav1-avx2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-svtav1-crc32" if="HXCPP_ARM64" unless="isMsvc" />
-			<files id="hxffmpeg-svtav1-dotprod" if="HXCPP_ARM64" unless="isMsvc" />
-			<files id="hxffmpeg-svtav1-i8mm" if="HXCPP_ARM64" unless="isMsvc" />
-			<files id="hxffmpeg-svtav1-nasm" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
-			<files id="hxffmpeg-libvpl" if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android" />
-			<files id="hxffmpeg-webp" />
-			<files id="hxffmpeg-webp-sse41" if="HXFFMPEG_X86" />
-			<files id="hxffmpeg-webp-avx2" if="HXFFMPEG_X86" />
-			<files id="hxffmpeg-webp-neon" if="HXCPP_ARM64 || HXCPP_ARMV7" />
-			<files id="hxffmpeg-vorbis" />
-			<files id="hxffmpeg-soxr" />
-			<files id="hxffmpeg-soxr-sse" if="HXFFMPEG_X86" />
-			<files id="hxffmpeg-soxr-avx" if="HXFFMPEG_X86" />
-			<files id="hxffmpeg-snappy" />
-			<files id="hxffmpeg-openjpeg" />
-			<files id="hxffmpeg-vvenc" if="HXFFMPEG_VVENC" />
-			<files id="hxffmpeg-vvenc-xsave" if="HXFFMPEG_VVENC" />
-			<files id="hxffmpeg-vvenc-core41" if="HXFFMPEG_VVENC" />
-			<files id="hxffmpeg-vvenc-sse41" if="HXFFMPEG_VVENC" />
-			<files id="hxffmpeg-vvenc-sse42" if="HXFFMPEG_VVENC" />
-			<files id="hxffmpeg-vvenc-avx2" if="HXFFMPEG_VVENC" />
-			<files id="hxffmpeg-vvenc-arm" if="HXFFMPEG_VVENC HXCPP_ARM64" />
-			<files id="hxffmpeg-vvenc-neon" if="HXFFMPEG_VVENC HXCPP_ARM64" />
-			<files id="hxffmpeg-srt" />
-			<files id="hxffmpeg-srt-c" />
-			<files id="hxffmpeg-librist" />
-			<lib name="iphlpapi.lib" if="windows" unless="mingw" />
-			<lib name="-liphlpapi" if="mingw" />
-			<lib name="d3d12.lib" if="windows" unless="mingw" />
-			<lib name="dxgi.lib" if="windows" unless="mingw" />
-			<flag name="-framework" value="AudioToolbox" if="macos" />
-			<lib name="mfuuid.lib" if="windows" unless="mingw" />
-			<lib name="strmiids.lib" if="windows" unless="mingw" />
-			<lib name="-lmfuuid" if="mingw" />
-			<lib name="-lstrmiids" if="mingw" />
-		</section>
-
-		<!-- Set by Player unless Haxe's dce is off: what no list or call reaches is left out of the link -->
-		<flag value="-Wl,--gc-sections" if="HXFFMPEG_DCE linux" unless="emscripten" />
-		<flag value="-Wl,-dead_strip" if="HXFFMPEG_DCE macos || HXFFMPEG_DCE iphoneos || HXFFMPEG_DCE iphonesim" />
-
-		<files id="hxffmpeg-zlib" if="HXCPP_LINK_NO_ZLIB" />
-
-		<section if="HXFFMPEG_MBEDTLS">
-			<target id="hxffmpeg-mbedtls" />
-			<lib name="${LIBPREFIX}hxffmpeg-mbedtls${LIBEXTRA}${LIBEXT}" />
-		</section>
-
-		<section if="linux || android">
-			<lib name="-lm" />
-			<lib name="-latomic" />
-		</section>
-
-		<section if="linux" unless="android">
-			<lib name="-ldl" />
-		</section>
-
-		<section if="android">
-			<lib name="-landroid" />
-			<lib name="-lmediandk" />
-		</section>
-
-		<section if="windows" unless="mingw">
-			<lib name="secur32.lib" />
-			<lib name="ncrypt.lib" />
-			<lib name="crypt32.lib" />
-			<lib name="ws2_32.lib" />
-			<lib name="ole32.lib" />
-			<lib name="user32.lib" />
-			<lib name="bcrypt.lib" />
-			<lib name="shell32.lib" />
-			<lib name="psapi.lib" />
-			<lib name="advapi32.lib" />
-			<lib name="gdi32.lib" />
-		</section>
-
-		<section if="mingw">
-			<lib name="-lsecur32" />
-			<lib name="-lncrypt" />
-			<lib name="-lcrypt32" />
-			<lib name="-lws2_32" />
-			<lib name="-lole32" />
-			<lib name="-luser32" />
-			<lib name="-lbcrypt" />
-			<lib name="-lshell32" />
-			<lib name="-lpsapi" />
-			<lib name="-ladvapi32" />
-			<lib name="-lgdi32" />
-		</section>
-
-		<section if="macos">
-			<lib name="-lm" />
-			<flag name="-framework" value="CoreFoundation" />
-			<flag name="-framework" value="Security" />
-			<flag name="-framework" value="CoreVideo" />
-			<flag name="-framework" value="CoreMedia" />
-			<flag name="-framework" value="CoreText" />
-			<flag name="-framework" value="VideoToolbox" />
+			<target id="ffmpeg_core_encode" />
+			<target id="ffmpeg_video_encode" />
+			<target id="ffmpeg_minimal_encode" />
+			<target id="ffmpeg_hxvlc_encode" />
+			<target id="ffmpeg_full_encode" />
+			<target id="ffmpeg_asked_encode" if="HXFFMPEG_SET_ADDS" />
+			<target id="openh264" />
+			<target id="kvazaar" />
+			<target id="opus" />
+			<target id="mp3lame" />
+			<target id="vpx" />
+			<target id="svtav1" if="HXFFMPEG_SVTAV1" />
+			<target id="vpl" if="HXFFMPEG_LIBVPL" />
+			<target id="webp" />
+			<target id="vorbis" />
+			<target id="soxr" />
+			<target id="snappy" />
+			<target id="openjpeg" />
+			<target id="vvenc" if="HXFFMPEG_VVENC" />
+			<target id="srt" />
+			<target id="rist" />
 		</section>
 	</target>
+
 </xml>

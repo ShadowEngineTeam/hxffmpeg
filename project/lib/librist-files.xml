@@ -3,7 +3,6 @@
 	<!-- librist, for FFmpeg's librist protocol. Built without mbedTLS: pre-shared key encryption uses its own AES, no SRP -->
 
 	<files id="hxffmpeg-librist">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/librist" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/librist/librist" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/librist" />

@@ -4,7 +4,6 @@
 
 	<files id="hxffmpeg-libxml2" c_standard="11">
 
-		<cache value="true" asLibrary="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />

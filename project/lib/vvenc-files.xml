@@ -4,7 +4,6 @@
 	     File lists are from its CMake build. HXFFMPEG_VVENC is set in ffmpeg-files.xml -->
 
 	<files id="hxffmpeg-vvenc" if="HXFFMPEG_VVENC" cxx_standard="14">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
@@ -93,7 +92,6 @@
 	</files>
 
 	<files id="hxffmpeg-vvenc-xsave" if="HXFFMPEG_VVENC" cxx_standard="14">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
@@ -122,7 +120,6 @@
 	</files>
 
 	<files id="hxffmpeg-vvenc-core41" if="HXFFMPEG_VVENC" cxx_standard="14">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
@@ -152,7 +149,6 @@
 	</files>
 
 	<files id="hxffmpeg-vvenc-sse41" if="HXFFMPEG_VVENC" cxx_standard="14">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
@@ -194,7 +190,6 @@
 	</files>
 
 	<files id="hxffmpeg-vvenc-sse42" if="HXFFMPEG_VVENC" cxx_standard="14">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
@@ -223,7 +218,6 @@
 	</files>
 
 	<files id="hxffmpeg-vvenc-avx2" if="HXFFMPEG_VVENC" cxx_standard="14">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
@@ -266,7 +260,6 @@
 	</files>
 
 	<files id="hxffmpeg-vvenc-arm" if="HXFFMPEG_VVENC HXCPP_ARM64" cxx_standard="14">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />
@@ -294,7 +287,6 @@
 	</files>
 
 	<files id="hxffmpeg-vvenc-neon" if="HXFFMPEG_VVENC HXCPP_ARM64" cxx_standard="14">
-		<cache value="true" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vvenc/source/Lib" />

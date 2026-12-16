@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<pragma once="true" />
+
+	<!-- Links the static libraries `haxelib run lime rebuild hxffmpeg <target>` built into lib/<platform>/ -->
+
+	<include name="${this_dir}/defines.xml" />
+
+	<set name="HXFFMPEG_A" value="${HXFFMPEG_OUT}/${HXFFMPEG_PREFIX}" />
+	<set name="HXFFMPEG_ENC" value="" />
+	<set name="HXFFMPEG_ENC" value="_encode" if="HXFFMPEG_ENCODE" />
+	<!-- A debug build links debug libraries where they were built (rebuild with -debug), else the release ones -->
+	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_DEBUG_TAG}" if="debug" ifExists="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_DEBUG_TAG}${LIBEXTRA}${LIBEXT}" />
+	<set name="HXFFMPEG_Z" value="${HXFFMPEG_TAG}${LIBEXTRA}${LIBEXT}" />
+
+	<!-- What to pass the rebuild for this app's libraries -->
+	<set name="HXFFMPEG_REBUILD" value="haxelib run lime rebuild hxffmpeg ${BINDIR}" />
+	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -debug" if="debug" ifExists="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_DEBUG_TAG}${LIBEXTRA}${LIBEXT}" />
+	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_MINIMAL" if="HXFFMPEG_MINIMAL" unless="HXFFMPEG_HXVLC || HXFFMPEG_FULL" />
+	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_HXVLC" if="HXFFMPEG_HXVLC" unless="HXFFMPEG_FULL" />
+	<section unless="HXFFMPEG_FULL">
+		<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_AUDIO" if="HXFFMPEG_AUDIO" />
+		<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
+		<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_IMAGES" if="HXFFMPEG_IMAGES" />
+		<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_DASH" if="HXFFMPEG_DASH" />
+	</section>
+	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_ENCODE" if="HXFFMPEG_ENCODE" />
+	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXCPP_NO_WASM_PTHREADS" if="emscripten HXCPP_NO_WASM_PTHREADS" />
+
+	<set name="HXFFMPEG_HAVE_SET" value="1" ifExists="${HXFFMPEG_A}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
+	<set name="HXFFMPEG_HAVE_CORE" value="1" ifExists="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
+	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENC}${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" unless="HXFFMPEG_HAVE_SET" />
+	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" unless="HXFFMPEG_HAVE_CORE" />
+
+	<files id="haxe">
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
+		<compilerflag value="-DHXFFMPEG_LIBASS" if="HXFFMPEG_LIBASS" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" if="HXFFMPEG_ENCODE" />
+		<section if="linux" unless="android">
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
+		</section>
+	</files>
+
+	<target id="haxe">
+		<!-- The set and the core reach each other: GNU ld reads them as one group -->
+		<lib name="-Wl,--start-group" if="linux || mingw" unless="android" />
+		<lib name="${HXFFMPEG_A}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
+		<lib name="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
+		<lib name="${HXFFMPEG_A}dav1d${HXFFMPEG_Z}" />
+		<lib name="${HXFFMPEG_A}xml2${HXFFMPEG_Z}" if="HXFFMPEG_LIBXML2" />
+		<lib name="${HXFFMPEG_A}ass${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS" />
+		<section if="HXFFMPEG_ENCODE">
+			<lib name="${HXFFMPEG_A}openh264${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}kvazaar${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}opus${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}mp3lame${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}vpx${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}svtav1${HXFFMPEG_Z}" if="HXFFMPEG_SVTAV1" />
+			<lib name="${HXFFMPEG_A}vpl${HXFFMPEG_Z}" if="HXFFMPEG_LIBVPL" />
+			<lib name="${HXFFMPEG_A}webp${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}vorbis${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}soxr${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}snappy${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}openjpeg${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}vvenc${HXFFMPEG_Z}" if="HXFFMPEG_VVENC" />
+			<lib name="${HXFFMPEG_A}srt${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}rist${HXFFMPEG_Z}" />
+		</section>
+		<lib name="${HXFFMPEG_A}z${HXFFMPEG_Z}" />
+		<lib name="${HXFFMPEG_A}mbedtls${HXFFMPEG_Z}" if="HXFFMPEG_MBEDTLS" />
+		<lib name="-Wl,--end-group" if="linux || mingw" unless="android" />
+
+		<section if="HXFFMPEG_ENCODE">
+			<lib name="iphlpapi.lib" if="windows" unless="mingw" />
+			<lib name="-liphlpapi" if="mingw" />
+			<lib name="d3d12.lib" if="windows" unless="mingw" />
+			<lib name="dxgi.lib" if="windows" unless="mingw" />
+			<flag name="-framework" value="AudioToolbox" if="macos" />
+			<lib name="mfuuid.lib" if="windows" unless="mingw" />
+			<lib name="strmiids.lib" if="windows" unless="mingw" />
+			<lib name="-lmfuuid" if="mingw" />
+			<lib name="-lstrmiids" if="mingw" />
+		</section>
+
+		<!-- Set by Player unless Haxe's dce is off: what no list or call reaches is left out of the link -->
+		<flag value="-Wl,--gc-sections" if="HXFFMPEG_DCE linux" unless="emscripten" />
+		<flag value="-Wl,-dead_strip" if="HXFFMPEG_DCE macos || HXFFMPEG_DCE iphoneos || HXFFMPEG_DCE iphonesim" />
+
+		<section if="linux || android">
+			<lib name="-lm" />
+			<lib name="-latomic" />
+		</section>
+
+		<section if="linux" unless="android">
+			<lib name="-ldl" />
+		</section>
+
+		<section if="android">
+			<lib name="-landroid" />
+			<lib name="-lmediandk" />
+		</section>
+
+		<section if="windows" unless="mingw">
+			<lib name="secur32.lib" />
+			<lib name="ncrypt.lib" />
+			<lib name="crypt32.lib" />
+			<lib name="ws2_32.lib" />
+			<lib name="ole32.lib" />
+			<lib name="user32.lib" />
+			<lib name="bcrypt.lib" />
+			<lib name="shell32.lib" />
+			<lib name="psapi.lib" />
+			<lib name="advapi32.lib" />
+			<lib name="gdi32.lib" />
+		</section>
+
+		<section if="mingw">
+			<lib name="-lsecur32" />
+			<lib name="-lncrypt" />
+			<lib name="-lcrypt32" />
+			<lib name="-lws2_32" />
+			<lib name="-lole32" />
+			<lib name="-luser32" />
+			<lib name="-lbcrypt" />
+			<lib name="-lshell32" />
+			<lib name="-lpsapi" />
+			<lib name="-ladvapi32" />
+			<lib name="-lgdi32" />
+		</section>
+
+		<section if="macos">
+			<lib name="-lm" />
+			<flag name="-framework" value="CoreFoundation" />
+			<flag name="-framework" value="Security" />
+			<flag name="-framework" value="CoreVideo" />
+			<flag name="-framework" value="CoreMedia" />
+			<flag name="-framework" value="CoreText" />
+			<flag name="-framework" value="VideoToolbox" />
+		</section>
+	</target>
+</xml>

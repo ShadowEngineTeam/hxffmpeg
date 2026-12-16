@@ -1,0 +1,10 @@
+<xml>
+
+	<!-- What includes the codec, format, parser, filter and protocol lists: built once a set -->
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/allcodecs.c" />
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/bitstream_filters.c" />
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/parsers.c" />
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/allformats.c" />
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/protocols.c" />
+
+</xml>

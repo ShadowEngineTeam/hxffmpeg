@@ -4,7 +4,6 @@
 
 	<files id="hxffmpeg-fribidi" c_standard="11">
 
-		<cache value="true" asLibrary="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -45,7 +44,6 @@
 
 	<files id="hxffmpeg-freetype" c_standard="11">
 
-		<cache value="true" asLibrary="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -60,11 +58,9 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/freetype" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/freetype/include" />
 		<compilerflag value="-DFT2_BUILD_LIBRARY" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg/zlib-ng" unless="HXCPP_LINK_NO_ZLIB" />
-		<compilerflag value="-I${ZLIB_DIR}" unless="HXCPP_LINK_NO_ZLIB" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" if="HXCPP_LINK_NO_ZLIB" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" if="HXCPP_LINK_NO_ZLIB" />
-		<compilerflag value="-DZ_PREFIX" if="HXCPP_LINK_NO_ZLIB" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
+		<compilerflag value="-DZ_PREFIX" />
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
 
@@ -94,7 +90,6 @@
 
 	<files id="hxffmpeg-harfbuzz">
 
-		<cache value="true" asLibrary="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -113,7 +108,6 @@
 
 	<files id="hxffmpeg-libass" c_standard="11">
 
-		<cache value="true" asLibrary="true" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -186,7 +180,6 @@
 
 	<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM">
 
-		<cache value="true" asLibrary="true" />
 		<assembler name="nasm" />
 
 		<compilerflag value="-f" />
