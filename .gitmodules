@@ -88,3 +88,23 @@
 	path = project/lib/directx-headers
 	url = https://github.com/microsoft/DirectX-Headers
 	shallow = true
+[submodule "project/lib/svtjpegxs"]
+	path = project/lib/svtjpegxs
+	url = https://github.com/OpenVisualCloud/SVT-JPEG-XS
+	shallow = true
+[submodule "project/lib/libjxl"]
+	path = project/lib/libjxl
+	url = https://github.com/libjxl/libjxl
+	shallow = true
+[submodule "project/lib/highway"]
+	path = project/lib/highway
+	url = https://github.com/google/highway
+	shallow = true
+[submodule "project/lib/brotli"]
+	path = project/lib/brotli
+	url = https://github.com/google/brotli
+	shallow = true
+[submodule "project/lib/skcms"]
+	path = project/lib/skcms
+	url = https://github.com/google/skcms
+	shallow = true

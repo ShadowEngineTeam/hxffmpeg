@@ -25,7 +25,7 @@ x86 builds need [NASM](https://www.nasm.us) on the `PATH`, or `-DHXFFMPEG_NO_NAS
 
 Only video formats are built by default. `-D HXFFMPEG_AUDIO`, `HXFFMPEG_SUBTITLES`, `HXFFMPEG_IMAGES` and `HXFFMPEG_DASH` add audio-only formats, subtitles, images and DASH; `-D HXFFMPEG_FULL` adds them all. `-D HXFFMPEG_MINIMAL` builds only the common formats (MP4, MKV/WebM, Ogg), `-D HXFFMPEG_HXVLC` only what hxvlc plays.
 
-`-D HXFFMPEG_ENCODE` adds `hxffmpeg.Recorder`, which writes MP4, MOV, MKV, WebM, AVI, FLV, MPEG-TS, IVF, GIF, APNG, WebP, image sequences, WAV, MP3, Ogg, Opus, FLAC or AAC, or streams over SRT or RIST. Only free encoders are built: OpenH264 (`h264`, `libx264`, `x264`), Kvazaar (`hevc`, `libx265`, `x265`), SVT-AV1 (`av1`), VVenC (`vvc`), libvpx (`vp8`, `vp9`), libwebp, OpenJPEG, Opus, Vorbis, LAME, FFmpeg's own and the system's hardware encoders (NVENC, Quick Sync, AMF, VA-API, Vulkan, Media Foundation, D3D12, VideoToolbox, AudioToolbox, MediaCodec), which those names try first.
+`-D HXFFMPEG_ENCODE` adds `hxffmpeg.Recorder`, which writes MP4, MOV, MKV, WebM, AVI, FLV, MPEG-TS, IVF, GIF, APNG, WebP, image sequences, WAV, MP3, Ogg, Opus, FLAC or AAC, or streams over SRT or RIST. Only free encoders are built: OpenH264 (`h264`, `libx264`, `x264`), Kvazaar (`hevc`, `libx265`, `x265`), SVT-AV1 (`av1`), SVT-JPEG-XS (`jpegxs`), libjxl (`jpegxl`), VVenC (`vvc`), libvpx (`vp8`, `vp9`), libwebp, OpenJPEG, Opus, Vorbis, LAME, FFmpeg's own and the system's hardware encoders (NVENC, Quick Sync, AMF, VA-API, Vulkan, Media Foundation, D3D12, VideoToolbox, AudioToolbox, MediaCodec), which those names try first.
 
 `-D HXFFMPEG_FILTERS` adds FFmpeg's filters, hardware ones too (VA-API, Vulkan, OpenCL, CUDA, Quick Sync, AMF, D3D11, D3D12, VideoToolbox): `player.setVideoFilter("hflip,scale=640:-2")` and `setAudioFilter("atempo=1.5")` take `-vf` and `-af` graphs, as do the `vf=` and `af=` options of `Video.load` and the `videoFilter` and `audioFilter` options of `Recorder`. `setFilterDevice("vulkan")` gives hardware filters a device when the video is decoded without one, as `-filter_hw_device`. On macOS, `tools/metal.sh` adds `yadif_videotoolbox`.
 
@@ -42,6 +42,16 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **zlib** is made available under the **zlib License**. Check [zlib's license](https://github.com/madler/zlib/blob/99623ef7097352da7993ba614161fd6a311e046e/LICENSE) for more information.
 
 **dav1d** is made available under the **BSD 2-Clause License**. Check [dav1d's license](https://code.videolan.org/videolan/dav1d/-/blob/6c7bee685677fd997a431302be4fea8ea4017606/COPYING) for more information.
+
+**SVT-JPEG-XS** is made available under the **BSD 2-Clause Plus Patent License**. Check [SVT-JPEG-XS's license](https://github.com/OpenVisualCloud/SVT-JPEG-XS/blob/01bc7cc7123d2e4a3e330632fabec873f3cee62b/LICENSE.md) for more information.
+
+**libjxl** is made available under the **BSD 3-Clause License**. Check [libjxl's license](https://github.com/libjxl/libjxl/blob/5a7da83447212fe4900fc29ce97430b881caa67e/LICENSE) for more information.
+
+**Highway** is made available under the **Apache License 2.0** or the **BSD 3-Clause License**. Check [Highway's license](https://github.com/google/highway/blob/457c891775a7397bdb0376bb1031e6e027af1c48/LICENSE) for more information.
+
+**Brotli** is made available under the **MIT License**. Check [Brotli's license](https://github.com/google/brotli/blob/db24a98aed38a16de78cc05ca15cdd8dc2a0d92d/LICENSE) for more information.
+
+**skcms** is made available under the **BSD 3-Clause License**. Check [skcms's license](https://github.com/google/skcms/blob/96d9171c94b937a1b5f0293de7309ac16311b722/LICENSE) for more information.
 
 **libass** is made available under the **ISC License**. Check [libass's license](https://github.com/libass/libass/blob/4a05d8127f525943ebf45fdc6497c9e665947f0d/COPYING) for more information.
 

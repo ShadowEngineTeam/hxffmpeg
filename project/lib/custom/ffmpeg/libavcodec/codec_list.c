@@ -689,6 +689,13 @@ static const FFCodec * const codec_list[] = {
 #if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_libdav1d_decoder,
 #endif
+#if CONFIG_LIBSVTJPEGXS_DECODER
+    &ff_libsvtjpegxs_decoder,
+#endif
+#if CONFIG_LIBJXL_DECODER && HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
+    &ff_libjxl_decoder,
+    &ff_libjxl_anim_decoder,
+#endif
 #if defined(__ANDROID__)
 #if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_h264_mediacodec_decoder,
@@ -997,6 +1004,13 @@ static const FFCodec * const codec_list[] = {
 #endif
 #if CONFIG_LIBSVTAV1_ENCODER
     &ff_libsvtav1_encoder,
+#endif
+#if CONFIG_LIBSVTJPEGXS_ENCODER
+    &ff_libsvtjpegxs_encoder,
+#endif
+#if CONFIG_LIBJXL_ENCODER
+    &ff_libjxl_encoder,
+    &ff_libjxl_anim_encoder,
 #endif
 #if CONFIG_LIBOPUS_ENCODER
     &ff_libopus_encoder,

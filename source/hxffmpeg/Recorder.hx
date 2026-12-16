@@ -208,6 +208,8 @@ static const char *const hxffmpeg_vorbis_encoders[] = {\"libvorbis\", NULL};
 static const char *const hxffmpeg_webp_encoders[] = {\"libwebp_anim\", \"libwebp\", NULL};
 static const char *const hxffmpeg_vvc_encoders[] = {\"libvvenc\", NULL};
 static const char *const hxffmpeg_jpeg2000_encoders[] = {\"libopenjpeg\", NULL};
+static const char *const hxffmpeg_jpegxs_encoders[] = {\"libsvtjpegxs\", NULL};
+static const char *const hxffmpeg_jpegxl_encoders[] = {\"libjxl\", NULL};
 
 static const char *const *hxffmpeg_recorder_aliases(const char *name)
 {
@@ -241,6 +243,10 @@ static const char *const *hxffmpeg_recorder_aliases(const char *name)
 		return hxffmpeg_vvc_encoders;
 	if (!av_strcasecmp(name, \"jpeg2000\") || !av_strcasecmp(name, \"j2k\"))
 		return hxffmpeg_jpeg2000_encoders;
+	if (!av_strcasecmp(name, \"jpegxs\"))
+		return hxffmpeg_jpegxs_encoders;
+	if (!av_strcasecmp(name, \"jpegxl\") || !av_strcasecmp(name, \"jxl\"))
+		return hxffmpeg_jpegxl_encoders;
 	return NULL;
 }
 
@@ -970,7 +976,8 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 			const AVCodec *codec = avcodec_find_encoder_by_name(list[i]);
 			if (!codec)
 				continue;
-			ret = hxffmpeg_recorder_open_video(rec, codec, bitrate, video_options);
+			/* JPEG XS works at several bits a pixel; with no bitrate given, its encoder picks one */
+			ret = hxffmpeg_recorder_open_video(rec, codec, codec->id == AV_CODEC_ID_JPEGXS && video_bitrate <= 0 ? 0 : bitrate, video_options);
 			if (ret < 0)
 				hxffmpeg_recorder_fail(rec, list[i], ret);
 			else

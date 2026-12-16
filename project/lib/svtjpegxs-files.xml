@@ -1,0 +1,298 @@
+<xml>
+
+	<!-- SVT-JPEG-XS, for FFmpeg's libsvtjpegxs JPEG XS decoder and encoder. 64-bit only, as upstream; x86-64 without NASM
+	     and MSVC ARM64 build the C code alone. File lists are from its CMake build; its own names are renamed -->
+
+	<files id="hxffmpeg-svtjpegxs" if="HXFFMPEG_SVTJPEGXS">
+
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtjpegxs/hxffmpeg_svtjpegxs_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtjpegxs/hxffmpeg_svtjpegxs_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/API" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_SSE2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE4_1" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX512" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_SSE4_1" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX512" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_NEON" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_NEON" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/include" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<compilerflag value="-std=gnu99" unless="isMsvc" />
+		<compilerflag value="-DNDEBUG" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_WIN32_WINNT=0x0601" if="windows" />
+		<compilerflag value="-DARCH_X86_64=1" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<compilerflag value="-DARCH_AARCH64=1" if="HXCPP_ARM64" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec/EncDec.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec/ImageBuffer.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec/Pi.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec/ProfileLevelNames.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec/SvtLog.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec/SvtUtility.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec/common_dsp_rtcd.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec/Threads/SvtMalloc.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec/Threads/SvtThreads.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec/Threads/SystemResourceManager.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/BinarySearch.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/BitstreamWriter.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/Dwt.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/DwtInput.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/DwtStageProcess.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/EncHandle.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/FinalStageProcess.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/GcStageProcess.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/InitStageProcess.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/MctEnc.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/NltEnc.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/PackHeaders.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/PackIn.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/PackOut.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/PackPrecinct.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/PackStageProcess.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/PiEnc.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/PictureControlSet.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/PreRcStageProcess.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/PrecinctEnc.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/ProfileLevel.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/Quant.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/QuantStageProcess.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/RateControl.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/WeightTable.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec/encoder_dsp_rtcd.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/BitstreamReader.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/DecHandle.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/DecThreadFinal.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/DecThreadInit.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/DecThreadSlice.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/DecThreads.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/Decoder.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/Dequant.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/DwtDecoder.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/Idwt.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/Mct.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/NltDec.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/Packing.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/ParseHeader.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/Precinct.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/UnpackShared.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec/decoder_dsp_rtcd.c" />
+		<section if="HXFFMPEG_X86_64 HXFFMPEG_NASM">
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_SSE2/empty.c" />
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE2/empty.c" />
+		</section>
+		<section if="HXCPP_ARM64" unless="isMsvc">
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_NEON/Dwt_neon.c" />
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_NEON/GcStage_neon.c" />
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_NEON/NltEnc_neon.c" />
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_NEON/Pack_neon.c" />
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_NEON/Quant_neon.c" />
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_NEON/RateControl_neon.c" />
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_NEON/Dequant_neon.c" />
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_NEON/Idwt_neon.c" />
+			<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_NEON/UnPack_neon.c" />
+		</section>
+
+	</files>
+
+	<files id="hxffmpeg-svtjpegxs-sse41" if="HXFFMPEG_SVTJPEGXS HXFFMPEG_X86_64 HXFFMPEG_NASM">
+
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtjpegxs/hxffmpeg_svtjpegxs_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtjpegxs/hxffmpeg_svtjpegxs_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/API" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_SSE2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE4_1" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX512" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_SSE4_1" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX512" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_NEON" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_NEON" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/include" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<compilerflag value="-std=gnu99" unless="isMsvc" />
+		<compilerflag value="-DNDEBUG" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_WIN32_WINNT=0x0601" if="windows" />
+		<compilerflag value="-DARCH_X86_64=1" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<compilerflag value="-DARCH_AARCH64=1" if="HXCPP_ARM64" unless="isMsvc" />
+		<compilerflag value="-msse4.1" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE4_1/Quant_sse4_1.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE4_1/group_coding_sse4_1.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_SSE4_1/Dequant_SSE4.c" />
+
+	</files>
+
+	<files id="hxffmpeg-svtjpegxs-avx2" if="HXFFMPEG_SVTJPEGXS HXFFMPEG_X86_64 HXFFMPEG_NASM">
+
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtjpegxs/hxffmpeg_svtjpegxs_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtjpegxs/hxffmpeg_svtjpegxs_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/API" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_SSE2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE4_1" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX512" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_SSE4_1" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX512" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_NEON" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_NEON" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/include" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<compilerflag value="-std=gnu99" unless="isMsvc" />
+		<compilerflag value="-DNDEBUG" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_WIN32_WINNT=0x0601" if="windows" />
+		<compilerflag value="-DARCH_X86_64=1" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<compilerflag value="-DARCH_AARCH64=1" if="HXCPP_ARM64" unless="isMsvc" />
+		<compilerflag value="-mavx2" unless="isMsvc" />
+		<compilerflag value="-mpopcnt" unless="isMsvc" />
+		<compilerflag value="-arch:AVX2" if="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_AVX2/empty.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX2/Dwt_AVX2.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX2/NltEnc_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX2/Pack_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX2/Quant_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX2/RateControl_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX2/Dwt53Decoder_AVX2.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX2/Mct_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX2/NltDec_AVX2.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX2/UnPack_avx2.c" />
+
+	</files>
+
+	<files id="hxffmpeg-svtjpegxs-avx512" if="HXFFMPEG_SVTJPEGXS HXFFMPEG_X86_64 HXFFMPEG_NASM">
+
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtjpegxs/hxffmpeg_svtjpegxs_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtjpegxs/hxffmpeg_svtjpegxs_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/API" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/Codec" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_SSE2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE4_1" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX512" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_SSE4_1" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX512" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_NEON" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_NEON" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/include" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<compilerflag value="-std=gnu99" unless="isMsvc" />
+		<compilerflag value="-DNDEBUG" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_WIN32_WINNT=0x0601" if="windows" />
+		<compilerflag value="-DARCH_X86_64=1" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<compilerflag value="-DARCH_AARCH64=1" if="HXCPP_ARM64" unless="isMsvc" />
+		<compilerflag value="-mavx512f" unless="isMsvc" />
+		<compilerflag value="-mavx512bw" unless="isMsvc" />
+		<compilerflag value="-mavx512cd" unless="isMsvc" />
+		<compilerflag value="-mavx512dq" unless="isMsvc" />
+		<compilerflag value="-mavx512vl" unless="isMsvc" />
+		<compilerflag value="-mpopcnt" unless="isMsvc" />
+		<compilerflag value="-mbmi2" unless="isMsvc" />
+		<compilerflag value="-arch:AVX512" if="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX512/Enc_avx512.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX512/Pack_avx512.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_AVX512/Quant_avx512.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX512/Dequant_avx512.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX512/Mct_avx512.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX512/NltDec_avx512.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX512/UnPack_avx512.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Decoder/ASM_AVX512/idwt-avx512.c" />
+
+	</files>
+
+	<!-- cpuinfo, for the x86 code's CPU detection -->
+	<files id="hxffmpeg-svtjpegxs-cpuinfo" if="HXFFMPEG_SVTJPEGXS HXFFMPEG_X86_64 HXFFMPEG_NASM">
+
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/svtjpegxs/hxffmpeg_svtjpegxs_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/svtjpegxs/hxffmpeg_svtjpegxs_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/deps/clog/include" />
+		<compilerflag value="-DCPUINFO_LOG_LEVEL=0" />
+		<compilerflag value="-D_GNU_SOURCE=1" if="linux || android" />
+		<compilerflag value="-D_WIN32_WINNT=0x0601" if="windows" />
+
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/src/init.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/src/api.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/src/x86/x86_init.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/src/x86/vendor.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/src/x86/isa.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/deps/clog/src/clog.c" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/src/x86/linux/init.c" if="linux || android" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/src/x86/mach/x86_mach_init.c" if="macos || iphonesim" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/third_party/cpuinfo/src/x86/windows/init.c" if="windows" />
+
+	</files>
+
+	<files id="hxffmpeg-svtjpegxs-nasm" if="HXFFMPEG_SVTJPEGXS HXFFMPEG_X86_64 HXFFMPEG_NASM">
+
+		<assembler name="nasm" />
+
+		<compilerflag value="-f" />
+		<compilerflag value="win64" if="windows" />
+		<compilerflag value="macho64" if="macos || iphonesim" />
+		<compilerflag value="elf64" unless="windows || macos || iphonesim" />
+		<compilerflag value="-DWIN64" if="windows" />
+		<compilerflag value="-DUNIX64" unless="windows" />
+		<compilerflag value="-DARCH_X86_64=1" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_SSE2/" />
+
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Common/ASM_SSE2/PictureOperators_SSE2.asm" />
+		<file name="${HXFFMPEG_LIB}/svtjpegxs/Source/Lib/Encoder/ASM_SSE2/ASM_SSE2.asm" />
+
+	</files>
+
+</xml>

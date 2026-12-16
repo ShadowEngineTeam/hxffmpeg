@@ -47,6 +47,8 @@
 	<set name="HXFFMPEG_VVENC" value="1" if="HXFFMPEG_ENCODE HXFFMPEG_X86_64" />
 	<set name="HXFFMPEG_VVENC" value="1" if="HXFFMPEG_ENCODE HXCPP_ARM64" unless="isMsvc" />
 	<set name="HXFFMPEG_SVTAV1" value="1" if="HXFFMPEG_ENCODE HXFFMPEG_X86_64 || HXFFMPEG_ENCODE HXCPP_ARM64" />
+	<set name="HXFFMPEG_SVTJPEGXS" value="1" if="HXFFMPEG_X86_64 || HXCPP_ARM64" unless="emscripten" />
+	<set name="HXFFMPEG_LIBJXL" value="1" unless="emscripten" />
 	<set name="HXFFMPEG_LIBVPL" value="1" if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android" />
 	<set name="HXFFMPEG_MBEDTLS" value="1" if="linux || android" unless="emscripten" />
 </xml>

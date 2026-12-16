@@ -645,6 +645,9 @@
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/lcldec.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/leaddec.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libdav1d.c" />
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libsvtjpegxsdec.c" if="HXFFMPEG_SVTJPEGXS" />
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libjxl.c" if="HXFFMPEG_LIBJXL" />
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libjxldec.c" if="HXFFMPEG_LIBJXL" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/loco.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/lossless_audiodsp.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/lossless_videodsp.c" />
@@ -2211,6 +2214,11 @@
 
 		<section if="HXFFMPEG_X86_64 || HXCPP_ARM64">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libsvtav1.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libsvtjpegxsenc.c" />
+		</section>
+
+		<section if="HXFFMPEG_LIBJXL">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libjxlenc.c" />
 		</section>
 
 		<!-- Quick Sync and AMF -->
@@ -2377,6 +2385,8 @@
 
 		<section if="HXFFMPEG_NASM || HXFFMPEG_X86_INLINE">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/mpegvideoenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videoencdsp_init.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lpc_init.c" />
 		</section>
 
 		<section if="HXFFMPEG_NASM">
@@ -2385,8 +2395,6 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/dnxhdenc_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/huffyuvencdsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/flacencdsp_init.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videoencdsp_init.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lpc_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/pixblockdsp_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/celt_pvq_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/sbcdsp_init.c" />

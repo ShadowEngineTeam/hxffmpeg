@@ -18,6 +18,8 @@
 	<include name="${HXFFMPEG_LIB}/ffmpeg-filters.xml" />
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
 	<include name="${HXFFMPEG_LIB}/dav1d-files.xml" />
+	<include name="${HXFFMPEG_LIB}/svtjpegxs-files.xml" if="HXFFMPEG_SVTJPEGXS" />
+	<include name="${HXFFMPEG_LIB}/libjxl-files.xml" if="HXFFMPEG_LIBJXL" />
 	<include name="${HXFFMPEG_LIB}/libass-files.xml" />
 	<include name="${HXFFMPEG_LIB}/libxml2-files.xml" />
 	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
@@ -288,6 +290,30 @@
 		<files id="hxffmpeg-svtav1-nasm" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
 	</target>
 
+	<target id="svtjpegxs" output="${HXFFMPEG_PREFIX}svtjpegxs${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_SVTJPEGXS">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-svtjpegxs" />
+		<files id="hxffmpeg-svtjpegxs-sse41" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-svtjpegxs-avx2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-svtjpegxs-avx512" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-svtjpegxs-cpuinfo" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-svtjpegxs-nasm" if="HXFFMPEG_X86_64 HXFFMPEG_NASM" />
+	</target>
+
+	<target id="jxl" output="${HXFFMPEG_PREFIX}jxl${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_LIBJXL">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-libjxl" />
+		<files id="hxffmpeg-libjxl-brotli" />
+	</target>
+
+	<target id="jxl_enc" output="${HXFFMPEG_PREFIX}jxl_enc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-libjxl-enc" />
+		<files id="hxffmpeg-libjxl-brotli-enc" />
+		<files id="hxffmpeg-libjxl-hsw" if="HXFFMPEG_X86_64" unless="isMsvc" />
+		<files id="hxffmpeg-libjxl-skx" if="HXFFMPEG_X86_64" unless="isMsvc" />
+	</target>
+
 	<target id="vpl" output="${HXFFMPEG_PREFIX}vpl${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_LIBVPL">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-libvpl" />
@@ -355,6 +381,8 @@
 		<target id="ffmpeg_asked" if="HXFFMPEG_SET_ADDS" />
 		<target id="ffmpeg_filters" />
 		<target id="dav1d" />
+		<target id="svtjpegxs" if="HXFFMPEG_SVTJPEGXS" />
+		<target id="jxl" if="HXFFMPEG_LIBJXL" />
 		<target id="ass" />
 		<target id="xml2" />
 		<target id="zlib" />
@@ -373,6 +401,7 @@
 			<target id="mp3lame" />
 			<target id="vpx" />
 			<target id="svtav1" if="HXFFMPEG_SVTAV1" />
+			<target id="jxl_enc" if="HXFFMPEG_LIBJXL" />
 			<target id="webp" />
 			<target id="vorbis" />
 			<target id="soxr" />

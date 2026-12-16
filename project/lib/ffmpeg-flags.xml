@@ -23,6 +23,10 @@
 	<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/stdbit" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/API" if="HXFFMPEG_SVTJPEGXS" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/custom/libjxl" if="HXFFMPEG_LIBJXL" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/libjxl/lib/include" if="HXFFMPEG_LIBJXL" />
+	<compilerflag value="-DJXL_STATIC_DEFINE" if="HXFFMPEG_LIBJXL" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/custom/libxml2/include" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/libxml2/include" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />

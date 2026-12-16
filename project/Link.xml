@@ -55,6 +55,9 @@
 		<lib name="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}ffmpeg_filters${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}dav1d${HXFFMPEG_Z}" />
+		<lib name="${HXFFMPEG_A}svtjpegxs${HXFFMPEG_Z}" if="HXFFMPEG_SVTJPEGXS" />
+		<lib name="${HXFFMPEG_A}jxl_enc${HXFFMPEG_Z}" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE" />
+		<lib name="${HXFFMPEG_A}jxl${HXFFMPEG_Z}" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE || HXFFMPEG_LIBJXL HXFFMPEG_IMAGES" />
 		<lib name="${HXFFMPEG_A}xml2${HXFFMPEG_Z}" if="HXFFMPEG_LIBXML2" />
 		<lib name="${HXFFMPEG_A}ass${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS" />
 		<section if="HXFFMPEG_ENCODE">
