@@ -111,3 +111,6 @@
 [submodule "project/lib/zimg"]
 	path = project/lib/zimg
 	url = https://github.com/sekrit-twc/zimg
+[submodule "project/lib/lcms2"]
+	path = project/lib/lcms2
+	url = https://github.com/mm2/Little-CMS

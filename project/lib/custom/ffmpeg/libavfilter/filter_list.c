@@ -258,6 +258,8 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_hwmap,
     &ff_vf_hwupload,
     &ff_vf_hysteresis,
+    &ff_vf_iccdetect,
+    &ff_vf_iccgen,
     &ff_vf_identity,
     &ff_vf_idet,
     &ff_vf_il,

@@ -617,9 +617,13 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/fribidi/lib" />
 		<compilerflag value="-DFRIBIDI_LIB_STATIC" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg/api" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/lcms2/include" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/avf_showcqt.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/fflcms2.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/textutils.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_drawtext.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_iccdetect.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_iccgen.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_subtitles.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_zscale.c" />
 	</files>
