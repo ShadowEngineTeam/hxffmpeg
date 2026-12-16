@@ -29,6 +29,8 @@ Only video formats are built by default. `-D HXFFMPEG_AUDIO`, `HXFFMPEG_SUBTITLE
 
 `-D HXFFMPEG_FILTERS` adds FFmpeg's filters, hardware ones too (VA-API, Vulkan, OpenCL, CUDA, Quick Sync, AMF, D3D11, D3D12, VideoToolbox): `player.setVideoFilter("hflip,scale=640:-2")` and `setAudioFilter("atempo=1.5")` take `-vf` and `-af` graphs, as do the `vf=` and `af=` options of `Video.load` and the `videoFilter` and `audioFilter` options of `Recorder`. `setFilterDevice("vulkan")` gives hardware filters a device when the video is decoded without one, as `-filter_hw_device`. On macOS, `tools/metal.sh` adds `yadif_videotoolbox`.
 
+`-D HXFFMPEG_DEVICES` adds FFmpeg's capture and output devices: `Video.load("v4l2:///dev/video0")` or `player.openUrl("x11grab://:0.0")` opens one (`kmsgrab`, `pulse`, `alsa`, `jack`, `oss`, `fbdev`, `dshow`, `gdigrab`, `vfwcap`, `avfoundation`, `android_camera`), with `setDeviceOptions("video_size=1280x720:framerate=30")` or the `device-options=` option; the `format` option of `Recorder` writes to `pulse`, `alsa`, `v4l2`, `fbdev`, `oss` or `audiotoolbox`. On Linux the system's ALSA, PulseAudio, JACK and xcb are opened at run time.
+
 ### Usage Example
 
 Check out the [Examples Folder](examples/) for examples on how to use this library with OpenFL.
@@ -88,6 +90,16 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **libvpl** is made available under the **MIT License**. Check [libvpl's license](https://github.com/intel/libvpl/blob/d77f9195cf495b937631607333288fd917ae8939/LICENSE) for more information.
 
 **AMF** headers are made available under the **MIT License**. Check [AMF's license](project/lib/amf/LICENSE.txt) for more information.
+
+**ALSA** headers are made available under the **LGPL version 2.1 or later**. Check [ALSA's license](project/lib/alsa/COPYING) for more information.
+
+**PulseAudio** headers are made available under the **LGPL version 2.1 or later**. Check [PulseAudio's license](project/lib/pulseaudio/COPYING) for more information.
+
+**JACK** headers are made available under the **LGPL version 2.1 or later**. Check [JACK's license](project/lib/jack/COPYING) for more information.
+
+**xcb** headers are made available under the **MIT License**. Check [xcb's license](project/lib/xcb/COPYING) for more information.
+
+**libdrm** headers are made available under the **MIT License**. Check [libdrm's license](project/lib/libdrm/COPYING) for more information.
 
 **libwebp** is made available under the **BSD 3-Clause License**. Check [libwebp's license](https://github.com/webmproject/libwebp/blob/4fa21912338357f89e4fd51cf2368325b59e9bd9/COPYING) for more information.
 

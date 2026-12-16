@@ -199,6 +199,9 @@ extern \"C\"
 #include <libavutil/time.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
+#ifdef HXFFMPEG_DEVICES
+#include <libavdevice/avdevice.h>
+#endif
 #ifdef HXFFMPEG_FILTERS
 #include <libavfilter/avfilter.h>
 #include <libavfilter/buffersink.h>
@@ -362,7 +365,9 @@ enum
 	SOURCE_NONE,
 	SOURCE_FILE,
 	SOURCE_MEMORY,
-	SOURCE_URL
+	SOURCE_URL,
+	/* A capture device, through libavdevice */
+	SOURCE_DEVICE
 };
 
 typedef struct Packet
@@ -438,9 +443,12 @@ struct HxFFmpegPlayer
 	char audio_filter[1024];
 	/* The device filters get when the decoder has none, as in FFmpeg's -filter_hw_device: a type, then :device */
 	char filter_device[256];
+	/* The capture device's options, key=value pairs split by : */
+	char device_options[1024];
 
 	/* Source, owned by the worker once it runs */
 	int source;
+	const AVInputFormat *device;
 	char *path;
 	uint8_t *data;
 	size_t size;
@@ -2252,6 +2260,8 @@ static int interrupted(void *opaque)
 	return *(volatile int *)&((HxFFmpegPlayer *)opaque)->quit;
 }
 
+static int open_io(HxFFmpegPlayer *player);
+
 static int open_input(HxFFmpegPlayer *player)
 {
 	player->format = avformat_alloc_context();
@@ -2266,77 +2276,28 @@ static int open_input(HxFFmpegPlayer *player)
 	player->format->io_open = open_nested;
 #endif
 
-	uint8_t *buffer = (uint8_t *)av_malloc(AVIO_BUFFER_SIZE);
-
-	if (!buffer)
-		return AVERROR(ENOMEM);
-
-	if (player->source == SOURCE_FILE)
+	int result;
+#ifdef HXFFMPEG_DEVICES
+	if (player->source == SOURCE_DEVICE)
 	{
-		player->file = fopen(player->path, \"rb\");
-
-		if (!player->file)
-		{
-			av_free(buffer);
-			return AVERROR(ENOENT);
-		}
-
-		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, file_read, NULL, file_seek);
-	}
-	else if (player->source == SOURCE_URL)
-	{
-#ifdef __EMSCRIPTEN__
-		/* The first block says whether the server takes ranges, and the size */
-		const int result = url_fetch(player, 0);
-
-		if (result < 0)
-		{
-			av_free(buffer);
-			return result == AVERROR_EOF ? AVERROR_INVALIDDATA : result;
-		}
-
-		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, url_read, NULL, url_seek);
-#else
-		/* FFmpeg's http protocol, which seeks with Range requests and reconnects when a connection drops */
-		av_free(buffer);
-
 		AVDictionary *options = NULL;
-		av_dict_set(&options, \"reconnect\", \"1\", 0);
-		av_dict_set(&options, \"reconnect_on_network_error\", \"1\", 0);
-		av_dict_set(&options, \"reconnect_delay_max\", \"5\", 0);
-		av_dict_set(&options, \"rw_timeout\", \"15000000\", 0);
-		set_tls_options(&options);
-		set_proxy_options(player->path, &options);
-
-		const int result = avio_open2(&player->avio, player->path, AVIO_FLAG_READ, &player->format->interrupt_callback, &options);
+		av_dict_parse_string(&options, player->device_options, \"=\", \":\", 0);
+		result = avformat_open_input(&player->format, player->path, player->device, &options);
 		av_dict_free(&options);
-
-		if (result < 0)
-			return result;
-
-		player->avio_opened = 1;
-#endif
 	}
 	else
-		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, memory_read, NULL, memory_seek);
-
-	if (!player->avio)
-	{
-		av_free(buffer);
-		return AVERROR(ENOMEM);
-	}
-
-	player->format->pb = player->avio;
-	player->format->flags |= AVFMT_FLAG_CUSTOM_IO;
-
-	/* The name only helps FFmpeg guess the format */
-	int result = avformat_open_input(&player->format, player->path ? player->path : \"\", NULL, NULL);
+#endif
+		result = open_io(player);
 
 	if (result < 0)
 		return result;
 
 	if ((result = avformat_find_stream_info(player->format, NULL)) < 0)
 		return result;
+
+	/* A device stamps frames with the wall clock: its time starts at 0 */
+	if (player->source == SOURCE_DEVICE && player->format->start_time != AV_NOPTS_VALUE)
+		player->loop_offset = -player->format->start_time;
 
 	player->video_stream = av_find_best_stream(player->format, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
 
@@ -2357,7 +2318,7 @@ static int open_input(HxFFmpegPlayer *player)
 	player->audio_track = pick_track(player->format, player->audio_streams, player->audio_stream_count, player->audio_language, 0);
 	player->subtitle_track = pick_track(player->format, player->subtitle_streams, player->subtitle_stream_count, player->subtitle_language, -1);
 	player->length = player->format->duration != AV_NOPTS_VALUE ? player->format->duration / 1000 : -1;
-	player->seekable = (player->avio->seekable & AVIO_SEEKABLE_NORMAL) != 0;
+	player->seekable = player->avio && (player->avio->seekable & AVIO_SEEKABLE_NORMAL) != 0;
 	pthread_mutex_unlock(&player->lock);
 
 	if (player->audio_track >= 0)
@@ -2430,6 +2391,76 @@ static int open_input(HxFFmpegPlayer *player)
 	pthread_cond_broadcast(&player->cond);
 	pthread_mutex_unlock(&player->lock);
 	return 0;
+}
+
+/* A file, memory or a URL, through the player's own I/O */
+static int open_io(HxFFmpegPlayer *player)
+{
+	uint8_t *buffer = (uint8_t *)av_malloc(AVIO_BUFFER_SIZE);
+
+	if (!buffer)
+		return AVERROR(ENOMEM);
+
+	if (player->source == SOURCE_FILE)
+	{
+		player->file = fopen(player->path, \"rb\");
+
+		if (!player->file)
+		{
+			av_free(buffer);
+			return AVERROR(ENOENT);
+		}
+
+		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, file_read, NULL, file_seek);
+	}
+	else if (player->source == SOURCE_URL)
+	{
+#ifdef __EMSCRIPTEN__
+		/* The first block says whether the server takes ranges, and the size */
+		const int result = url_fetch(player, 0);
+
+		if (result < 0)
+		{
+			av_free(buffer);
+			return result == AVERROR_EOF ? AVERROR_INVALIDDATA : result;
+		}
+
+		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, url_read, NULL, url_seek);
+#else
+		/* FFmpeg's http protocol, which seeks with Range requests and reconnects when a connection drops */
+		av_free(buffer);
+
+		AVDictionary *options = NULL;
+		av_dict_set(&options, \"reconnect\", \"1\", 0);
+		av_dict_set(&options, \"reconnect_on_network_error\", \"1\", 0);
+		av_dict_set(&options, \"reconnect_delay_max\", \"5\", 0);
+		av_dict_set(&options, \"rw_timeout\", \"15000000\", 0);
+		set_tls_options(&options);
+		set_proxy_options(player->path, &options);
+
+		const int result = avio_open2(&player->avio, player->path, AVIO_FLAG_READ, &player->format->interrupt_callback, &options);
+		av_dict_free(&options);
+
+		if (result < 0)
+			return result;
+
+		player->avio_opened = 1;
+#endif
+	}
+	else
+		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, memory_read, NULL, memory_seek);
+
+	if (!player->avio)
+	{
+		av_free(buffer);
+		return AVERROR(ENOMEM);
+	}
+
+	player->format->pb = player->avio;
+	player->format->flags |= AVFMT_FLAG_CUSTOM_IO;
+
+	/* The name only helps FFmpeg guess the format */
+	return avformat_open_input(&player->format, player->path ? player->path : \"\", NULL, NULL);
 }
 
 /* Worker: the main loop, with the lock held between steps */
@@ -4689,6 +4720,9 @@ static void init_log(void)
 #ifndef __EMSCRIPTEN__
 	avformat_network_init();
 #endif
+#ifdef HXFFMPEG_DEVICES
+	avdevice_register_all();
+#endif
 }
 
 HxFFmpegPlayer *hxffmpeg_player_create(void)
@@ -4921,6 +4955,11 @@ void hxffmpeg_player_set_video_filter(HxFFmpegPlayer *player, const char *filter
 	av_strlcpy(player->video_filter, filter ? filter : \"\", sizeof(player->video_filter));
 }
 
+void hxffmpeg_player_set_device_options(HxFFmpegPlayer *player, const char *options)
+{
+	av_strlcpy(player->device_options, options ? options : \"\", sizeof(player->device_options));
+}
+
 void hxffmpeg_player_set_filter_device(HxFFmpegPlayer *player, const char *device)
 {
 	av_strlcpy(player->filter_device, device ? device : \"\", sizeof(player->filter_device));
@@ -5006,6 +5045,31 @@ int hxffmpeg_player_open_url(HxFFmpegPlayer *player, const char *url)
 	player->source = SOURCE_URL;
 	return start_worker(player);
 #else
+#ifdef HXFFMPEG_DEVICES
+	/* <device>://<what it opens>: v4l2:///dev/video0, x11grab://:0.0, dshow://video=Camera, avfoundation://0:0... */
+	const char *rest = strstr(url, \"://\");
+	char name[32];
+
+	if (rest && rest - url < (int)sizeof(name))
+	{
+		av_strlcpy(name, url, rest - url + 1);
+
+		const AVInputFormat *device = NULL;
+
+		while ((device = av_input_video_device_next(device)) && !av_match_name(name, device->name)) {}
+
+		if (!device)
+			while ((device = av_input_audio_device_next(device)) && !av_match_name(name, device->name)) {}
+
+		if (device)
+		{
+			player->path = av_strdup(rest + 3);
+			player->device = device;
+			player->source = SOURCE_DEVICE;
+			return start_worker(player);
+		}
+	}
+#endif
 	player->path = av_strdup(url);
 	player->source = SOURCE_URL;
 	return start_worker(player);
@@ -6372,6 +6436,16 @@ class Player
 	}
 
 	/**
+	 * Options for the capture device `openUrl` opens, `key=value` pairs split by `:`, e.g. `video_size=1280x720:framerate=30`.
+	 * Needs `-D HXFFMPEG_DEVICES`. Set it before opening.
+	 */
+	public function setDeviceOptions(options:String):Void
+	{
+		if (handle != null)
+			Native.setDeviceOptions(handle, options);
+	}
+
+	/**
 	 * A filtergraph the audio goes through, in FFmpeg's `-af` syntax, e.g. `atempo=1.5`.
 	 * Needs `-D HXFFMPEG_FILTERS`. Set it before opening a media.
 	 */
@@ -6389,6 +6463,8 @@ class Player
 
 	/**
 	 * Opens a URL, streamed with HTTP Range requests. On the web a relative one is resolved against the page.
+	 * With `-D HXFFMPEG_DEVICES`, `<device>://` opens a capture device: `v4l2:///dev/video0`, `x11grab://:0.0`, `kmsgrab://`,
+	 * `pulse://default`, `alsa://hw:0`, `dshow://video=Camera`, `gdigrab://desktop`, `avfoundation://0:0`, `android_camera://0`...
 	 */
 	public function openUrl(url:String):Bool
 	{
@@ -6936,6 +7012,9 @@ private extern class Native
 
 	@:native('hxffmpeg_player_set_video_filter')
 	static function setVideoFilter(player:cpp.Star<NativePlayer>, filter:cpp.ConstCharStar):Void;
+
+	@:native('hxffmpeg_player_set_device_options')
+	static function setDeviceOptions(player:cpp.Star<NativePlayer>, options:cpp.ConstCharStar):Void;
 
 	@:native('hxffmpeg_player_set_filter_device')
 	static function setFilterDevice(player:cpp.Star<NativePlayer>, device:cpp.ConstCharStar):Void;

@@ -35,7 +35,8 @@ static const FFCodec * const codec_list[] = {
     &ff_bink_decoder,
     &ff_bitpacked_decoder,
 #endif
-#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_IMAGES)
+/* also gdigrab's frames */
+#if HXFFMPEG_WITH(1, 0, 1, HXFFMPEG_IMAGES)
     &ff_bmp_decoder,
 #endif
 #if HXFFMPEG_WITH(1, 0, 1, 0)

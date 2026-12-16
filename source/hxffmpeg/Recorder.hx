@@ -66,6 +66,12 @@ typedef RecorderOptions =
 
 	/** A device for hardware filters, `type` or `type:device`, as `-filter_hw_device`: `vaapi`, `vulkan`, `cuda`... */
 	?filterDevice:String,
+
+	/**
+	 * The container, as FFmpeg's `-f`, when the extension does not say it. With `-D HXFFMPEG_DEVICES` also an output
+	 * device, the path then naming what it opens: `pulse`, `alsa`, `v4l2`, `fbdev`, `oss`, `audiotoolbox`.
+	 */
+	?format:String,
 }
 
 /**
@@ -103,6 +109,9 @@ extern \"C\"
 #include <libavutil/pixdesc.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
+#ifdef HXFFMPEG_DEVICES
+#include <libavdevice/avdevice.h>
+#endif
 #ifdef HXFFMPEG_FILTERS
 #include <libavfilter/avfilter.h>
 #include <libavfilter/buffersink.h>
@@ -859,7 +868,7 @@ static void hxffmpeg_recorder_free(HxFFmpegRecorder *rec)
 	}
 }
 
-int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, int height, int fps, const char *video_codec, double video_bitrate, int hardware, const char *video_options, const char *audio_codec, double audio_bitrate, int sample_rate, int channels, int flip, int realtime, const char *video_filter, const char *audio_filter, const char *filter_device)
+int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, int height, int fps, const char *video_codec, double video_bitrate, int hardware, const char *video_options, const char *audio_codec, double audio_bitrate, int sample_rate, int channels, int flip, int realtime, const char *video_filter, const char *audio_filter, const char *filter_device, const char *format)
 {
 	if (rec->started || width <= 0 || height <= 0 || fps <= 0)
 	{
@@ -867,8 +876,13 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 		return 0;
 	}
 
-	int ret = avformat_alloc_output_context2(&rec->format, NULL, NULL, path);
-	if (ret < 0 && strstr(path, \"://\"))
+#ifdef HXFFMPEG_DEVICES
+	static std::once_flag devices;
+	std::call_once(devices, avdevice_register_all);
+#endif
+	const int forced = format && format[0];
+	int ret = avformat_alloc_output_context2(&rec->format, NULL, forced ? format : NULL, path);
+	if (ret < 0 && !forced && strstr(path, \"://\"))
 		ret = avformat_alloc_output_context2(&rec->format, NULL, \"mpegts\", path);
 	if (ret < 0 || !rec->format)
 	{
@@ -1227,9 +1241,11 @@ class Recorder
 		final videoFilter:String = o.videoFilter != null ? o.videoFilter : '';
 		final audioFilter:String = o.audioFilter != null ? o.audioFilter : '';
 		final filterDevice:String = o.filterDevice != null ? o.filterDevice : '';
+		final format:String = o.format != null ? o.format : '';
 
 		return NativeRecorderApi.start(handle, path, width, height, fps, videoCodec, videoBitrate, o.hardware != false ? 1 : 0, videoOptions, audioCodec,
-			audioBitrate, sampleRate, channels, o.flipY == true ? 1 : 0, o.realtime == true ? 1 : 0, videoFilter, audioFilter, filterDevice) != 0;
+			audioBitrate, sampleRate, channels, o.flipY == true ? 1 : 0, o.realtime == true ? 1 : 0, videoFilter, audioFilter, filterDevice,
+			format) != 0;
 	}
 
 	/**
@@ -1334,7 +1350,8 @@ private extern class NativeRecorderApi
 	@:native('hxffmpeg_recorder_start')
 	static function start(rec:cpp.Star<NativeRecorder>, path:cpp.ConstCharStar, width:Int, height:Int, fps:Int, videoCodec:cpp.ConstCharStar,
 		videoBitrate:Float, hardware:Int, videoOptions:cpp.ConstCharStar, audioCodec:cpp.ConstCharStar, audioBitrate:Float, sampleRate:Int, channels:Int,
-		flip:Int, realtime:Int, videoFilter:cpp.ConstCharStar, audioFilter:cpp.ConstCharStar, filterDevice:cpp.ConstCharStar):Int;
+		flip:Int, realtime:Int, videoFilter:cpp.ConstCharStar, audioFilter:cpp.ConstCharStar, filterDevice:cpp.ConstCharStar,
+		format:cpp.ConstCharStar):Int;
 
 	@:native('hxffmpeg_recorder_add_video')
 	static function addVideo(rec:cpp.Star<NativeRecorder>, pixels:cpp.RawPointer<cpp.UInt8>, size:Int, time:Float):Int;

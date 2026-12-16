@@ -16,6 +16,7 @@
 	<include name="${HXCPP}/project/thirdparty/mbedtls-files.xml" if="HXFFMPEG_MBEDTLS" />
 	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/ffmpeg-filters.xml" />
+	<include name="${HXFFMPEG_LIB}/ffmpeg-devices.xml" />
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
 	<include name="${HXFFMPEG_LIB}/dav1d-files.xml" />
 	<include name="${HXFFMPEG_LIB}/svtjpegxs-files.xml" if="HXFFMPEG_SVTJPEGXS" />
@@ -201,6 +202,11 @@
 		<files id="hxffmpeg-ffmpeg-filters-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
+	<target id="ffmpeg_devices" output="${HXFFMPEG_PREFIX}ffmpeg_devices${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="emscripten">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-ffmpeg-devices" />
+	</target>
+
 	<target id="dav1d" output="${HXFFMPEG_PREFIX}dav1d${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-dav1d" />
@@ -380,6 +386,7 @@
 		<target id="ffmpeg_full" />
 		<target id="ffmpeg_asked" if="HXFFMPEG_SET_ADDS" />
 		<target id="ffmpeg_filters" />
+		<target id="ffmpeg_devices" unless="emscripten" />
 		<target id="dav1d" />
 		<target id="svtjpegxs" if="HXFFMPEG_SVTJPEGXS" />
 		<target id="jxl" if="HXFFMPEG_LIBJXL" />

@@ -213,7 +213,8 @@ class Video extends Bitmap
 	 * @param location A path, an asset, a URL (`http://`, `https://`), or the media's bytes.
 	 * @param options VLC style options: `input-repeat=N` (65535 loops forever), `:sub-language=`, `:audio-language=`,
 	 *                `:freetype-font=` (the font file subtitles fall back on), `:vf=` and `:af=` (FFmpeg filtergraphs,
-	 *                with `-D HXFFMPEG_FILTERS`), `:filter-device=` (see `Player.setFilterDevice`).
+	 *                with `-D HXFFMPEG_FILTERS`), `:filter-device=` (see `Player.setFilterDevice`), `:device-options=` (see
+	 *                `Player.setDeviceOptions`, for a `<device>://` location with `-D HXFFMPEG_DEVICES`).
 	 * @return `true` if the media was loaded successfully, `false` otherwise.
 	 */
 	public function load(location:Location, ?options:Array<String>):Bool
@@ -230,6 +231,7 @@ class Video extends Bitmap
 		var videoFilter:String = '';
 		var audioFilter:String = '';
 		var filterDevice:String = '';
+		var deviceOptions:String = '';
 
 		if (options != null)
 		{
@@ -258,6 +260,8 @@ class Video extends Bitmap
 					audioFilter = option.substr(3);
 				else if (option.startsWith('filter-device='))
 					filterDevice = option.substr(14);
+				else if (option.startsWith('device-options='))
+					deviceOptions = option.substr(15);
 			}
 		}
 
@@ -268,6 +272,7 @@ class Video extends Bitmap
 		player.setVideoFilter(videoFilter);
 		player.setAudioFilter(audioFilter);
 		player.setFilterDevice(filterDevice);
+		player.setDeviceOptions(deviceOptions);
 
 		if ((location is Bytes))
 		{

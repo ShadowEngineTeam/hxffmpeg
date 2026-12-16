@@ -33,6 +33,8 @@
 	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" unless="HXFFMPEG_HAVE_CORE" />
 	<set name="HXFFMPEG_HAVE_FILTERS" value="1" ifExists="${HXFFMPEG_A}ffmpeg_filters${HXFFMPEG_Z}" />
 	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_filters${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" if="HXFFMPEG_FILTERS" unless="HXFFMPEG_HAVE_FILTERS" />
+	<set name="HXFFMPEG_HAVE_DEVICES" value="1" ifExists="${HXFFMPEG_A}ffmpeg_devices${HXFFMPEG_Z}" />
+	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_devices${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" if="HXFFMPEG_DEVICES" unless="HXFFMPEG_HAVE_DEVICES" />
 
 	<files id="haxe">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
@@ -42,6 +44,7 @@
 		<compilerflag value="-DHXFFMPEG_LIBASS" if="HXFFMPEG_LIBASS" />
 		<compilerflag value="-DHXFFMPEG_ENCODE" if="HXFFMPEG_ENCODE" />
 		<compilerflag value="-DHXFFMPEG_FILTERS" if="HXFFMPEG_FILTERS" />
+		<compilerflag value="-DHXFFMPEG_DEVICES" if="HXFFMPEG_DEVICES" />
 		<section if="linux" unless="android">
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
@@ -53,6 +56,7 @@
 		<lib name="-Wl,--start-group" if="linux || mingw" unless="android" />
 		<lib name="${HXFFMPEG_A}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
+		<lib name="${HXFFMPEG_A}ffmpeg_devices${HXFFMPEG_Z}" if="HXFFMPEG_DEVICES" />
 		<lib name="${HXFFMPEG_A}ffmpeg_filters${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}dav1d${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}svtjpegxs${HXFFMPEG_Z}" if="HXFFMPEG_SVTJPEGXS" />
@@ -89,6 +93,24 @@
 			<lib name="strmiids.lib" if="windows" unless="mingw" />
 			<lib name="-lmfuuid" if="mingw" />
 			<lib name="-lstrmiids" if="mingw" />
+		</section>
+
+		<section if="HXFFMPEG_DEVICES">
+			<lib name="strmiids.lib" if="windows" unless="mingw || HXFFMPEG_ENCODE" />
+			<lib name="uuid.lib" if="windows" unless="mingw" />
+			<lib name="oleaut32.lib" if="windows" unless="mingw" />
+			<lib name="shlwapi.lib" if="windows" unless="mingw" />
+			<lib name="vfw32.lib" if="windows" unless="mingw" />
+			<lib name="-lstrmiids" if="mingw" unless="HXFFMPEG_ENCODE" />
+			<lib name="-luuid" if="mingw" />
+			<lib name="-loleaut32" if="mingw" />
+			<lib name="-lshlwapi" if="mingw" />
+			<lib name="-lvfw32" if="mingw" />
+			<lib name="-lcamera2ndk" if="android" />
+			<flag name="-framework" value="AVFoundation" if="macos" />
+			<flag name="-framework" value="CoreGraphics" if="macos" />
+			<flag name="-framework" value="CoreAudio" if="macos" />
+			<flag name="-framework" value="AudioToolbox" if="macos" unless="HXFFMPEG_ENCODE" />
 		</section>
 
 		<!-- Set by Player unless Haxe's dce is off: what no list or call reaches is left out of the link -->
