@@ -84,3 +84,7 @@
 [submodule "project/lib/librist"]
 	path = project/lib/librist
 	url = https://code.videolan.org/rist/librist.git
+[submodule "project/lib/directx-headers"]
+	path = project/lib/directx-headers
+	url = https://github.com/microsoft/DirectX-Headers
+	shallow = true

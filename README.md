@@ -27,7 +27,7 @@ Only video formats are built by default. `-D HXFFMPEG_AUDIO`, `HXFFMPEG_SUBTITLE
 
 `-D HXFFMPEG_ENCODE` adds `hxffmpeg.Recorder`, which writes MP4, MOV, MKV, WebM, AVI, FLV, MPEG-TS, IVF, GIF, APNG, WebP, image sequences, WAV, MP3, Ogg, Opus, FLAC or AAC, or streams over SRT or RIST. Only free encoders are built: OpenH264 (`h264`, `libx264`, `x264`), Kvazaar (`hevc`, `libx265`, `x265`), SVT-AV1 (`av1`), VVenC (`vvc`), libvpx (`vp8`, `vp9`), libwebp, OpenJPEG, Opus, Vorbis, LAME, FFmpeg's own and the system's hardware encoders (NVENC, Quick Sync, AMF, VA-API, Vulkan, Media Foundation, D3D12, VideoToolbox, AudioToolbox, MediaCodec), which those names try first.
 
-`-D HXFFMPEG_FILTERS` adds FFmpeg's filters, hardware ones too (VA-API, Vulkan, OpenCL, Quick Sync, AMF, D3D11, D3D12, VideoToolbox): `player.setVideoFilter("hflip,scale=640:-2")` and `setAudioFilter("atempo=1.5")` take `-vf` and `-af` graphs, as do the `vf=` and `af=` options of `Video.load`. `setFilterDevice("vulkan")` gives hardware filters a device when the video is decoded without one, as `-filter_hw_device`.
+`-D HXFFMPEG_FILTERS` adds FFmpeg's filters, hardware ones too (VA-API, Vulkan, OpenCL, CUDA, Quick Sync, AMF, D3D11, D3D12, VideoToolbox): `player.setVideoFilter("hflip,scale=640:-2")` and `setAudioFilter("atempo=1.5")` take `-vf` and `-af` graphs, as do the `vf=` and `af=` options of `Video.load`. `setFilterDevice("vulkan")` gives hardware filters a device when the video is decoded without one, as `-filter_hw_device`. On macOS, `tools/metal.sh` adds `yadif_videotoolbox`.
 
 ### Usage Example
 
@@ -55,9 +55,13 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 
 **Vulkan-Headers** are made available under the **Apache License 2.0** or the **MIT License**. Check [Vulkan-Headers' license](https://github.com/KhronosGroup/Vulkan-Headers/blob/d277a0a3cda9c682708c93279f0c72cd6b0ae3f3/LICENSE.md) for more information.
 
+**DirectX-Headers** are made available under the **MIT License**. Check [DirectX-Headers' license](https://github.com/microsoft/DirectX-Headers/blob/4f308ef5a88aa602c512e5a1bf47801db851d79c/LICENSE) for more information.
+
 **nv-codec-headers** are made available under the **MIT License**. Check [nv-codec-headers' license](https://github.com/FFmpeg/nv-codec-headers/blob/0a6fba9a2820628b8103464f4c8753ee05838baa/include/ffnvcodec/dynlink_loader.h) for more information.
 
 **libva** is made available under the **MIT License**. Check [libva's license](https://github.com/intel/libva/blob/710eb465c6277ee2cac3e6948767b01eebe7e77a/COPYING) for more information.
+
+**OpenCL-Headers** are made available under the **Apache License 2.0**. Check [OpenCL-Headers' license](project/lib/opencl/LICENSE) for more information.
 
 **OpenH264** is made available under the **BSD 2-Clause License**. Check [OpenH264's license](https://github.com/cisco/openh264/blob/1bca62311e447fd9c39fc93de2c4b96cd5ce971c/LICENSE) for more information.
 

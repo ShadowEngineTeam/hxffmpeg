@@ -145,6 +145,8 @@
 			<flag name="-framework" value="CoreText" />
 			<flag name="-framework" value="VideoToolbox" />
 			<flag name="-framework" value="OpenCL" />
+			<flag name="-framework" value="Metal" />
+			<flag name="-framework" value="Foundation" />
 		</section>
 	</target>
 </xml>

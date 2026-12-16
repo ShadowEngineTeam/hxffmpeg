@@ -1,17 +1,33 @@
+#ifdef _WIN32
+#include <windows.h>
+#include <va/va_win32.h>
+#else
 #include <dlfcn.h>
 #include <va/va_drm.h>
+#endif
 #include <va/va_str.h>
 #include <va/va_vpp.h>
 
-static void *symbol(int drm, const char *name)
+/* Index 1 is the display library: libva-drm on Linux, va_win32 on Windows */
+static void *symbol(int display, const char *name)
 {
+#ifdef _WIN32
+	static HMODULE libraries[2];
+	static const char *const names[2] = {"va.dll", "va_win32.dll"};
+
+	if (!libraries[display])
+		libraries[display] = LoadLibraryA(names[display]);
+
+	return libraries[display] ? (void *)GetProcAddress(libraries[display], name) : NULL;
+#else
 	static void *libraries[2];
 	static const char *const names[2] = {"libva.so.2", "libva-drm.so.2"};
 
-	if (!libraries[drm])
-		libraries[drm] = dlopen(names[drm], RTLD_NOW | RTLD_LOCAL);
+	if (!libraries[display])
+		libraries[display] = dlopen(names[display], RTLD_NOW | RTLD_LOCAL);
 
-	return libraries[drm] ? dlsym(libraries[drm], name) : NULL;
+	return libraries[display] ? dlsym(libraries[display], name) : NULL;
+#endif
 }
 
 VAStatus hxffmpeg_vaAcquireBufferHandle(VADisplay dpy, VABufferID buf_id, VABufferInfo *buf_info)
@@ -204,6 +220,17 @@ VAStatus hxffmpeg_vaGetDisplayAttributes(VADisplay dpy, VADisplayAttribute *attr
 	return function(dpy, attr_list, num_attributes);
 }
 
+#ifdef _WIN32
+VADisplay hxffmpeg_vaGetDisplayWin32(const LUID *adapter_luid)
+{
+	static VADisplay (*function)(const LUID *adapter_luid);
+
+	if (!function && !(function = (VADisplay (*)(const LUID *adapter_luid))symbol(1, "vaGetDisplayWin32")))
+		return NULL;
+
+	return function(adapter_luid);
+}
+#else
 VADisplay hxffmpeg_vaGetDisplayDRM(int fd)
 {
 	static VADisplay (*function)(int fd);
@@ -213,6 +240,7 @@ VADisplay hxffmpeg_vaGetDisplayDRM(int fd)
 
 	return function(fd);
 }
+#endif
 
 VAStatus hxffmpeg_vaGetImage(VADisplay dpy, VASurfaceID surface, int x, int y, unsigned int width, unsigned int height, VAImageID image)
 {

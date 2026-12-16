@@ -539,6 +539,9 @@ static const FFFilter * const filter_list[] = {
 #if CONFIG_TRANSPOSE_VT_FILTER
     &ff_vf_transpose_vt,
 #endif
+#if CONFIG_YADIF_VIDEOTOOLBOX_FILTER
+    &ff_vf_yadif_videotoolbox,
+#endif
 #if CONFIG_AVGBLUR_VULKAN_FILTER
     &ff_vf_avgblur_vulkan,
 #endif
@@ -598,6 +601,36 @@ static const FFFilter * const filter_list[] = {
 #endif
 #if CONFIG_HWUPLOAD_CUDA_FILTER
     &ff_vf_hwupload_cuda,
+#endif
+#if CONFIG_BILATERAL_CUDA_FILTER
+    &ff_vf_bilateral_cuda,
+#endif
+#if CONFIG_BWDIF_CUDA_FILTER
+    &ff_vf_bwdif_cuda,
+#endif
+#if CONFIG_CHROMAKEY_CUDA_FILTER
+    &ff_vf_chromakey_cuda,
+#endif
+#if CONFIG_COLORSPACE_CUDA_FILTER
+    &ff_vf_colorspace_cuda,
+#endif
+#if CONFIG_OVERLAY_CUDA_FILTER
+    &ff_vf_overlay_cuda,
+#endif
+#if CONFIG_PAD_CUDA_FILTER
+    &ff_vf_pad_cuda,
+#endif
+#if CONFIG_SCALE_CUDA_FILTER
+    &ff_vf_scale_cuda,
+#endif
+#if CONFIG_THUMBNAIL_CUDA_FILTER
+    &ff_vf_thumbnail_cuda,
+#endif
+#if CONFIG_TRANSPOSE_CUDA_FILTER
+    &ff_vf_transpose_cuda,
+#endif
+#if CONFIG_YADIF_CUDA_FILTER
+    &ff_vf_yadif_cuda,
 #endif
 #if CONFIG_AVGBLUR_OPENCL_FILTER
     &ff_vf_avgblur_opencl,

@@ -2682,15 +2682,18 @@ char hxffmpeg_devices[256];
 static const enum AVHWDeviceType hardware_types[] = {
 #if defined(_WIN32)
 	AV_HWDEVICE_TYPE_D3D11VA,
-#if defined(_MSC_VER)
 	AV_HWDEVICE_TYPE_D3D12VA,
-#endif
 	AV_HWDEVICE_TYPE_DXVA2,
 	AV_HWDEVICE_TYPE_CUDA,
 	AV_HWDEVICE_TYPE_VULKAN,
+	/* Microsoft's VA-on-D3D12, when va.dll is installed */
+	AV_HWDEVICE_TYPE_VAAPI,
 #elif defined(__APPLE__)
 	AV_HWDEVICE_TYPE_VIDEOTOOLBOX,
-#elif !defined(__ANDROID__) && !defined(__EMSCRIPTEN__)
+#elif defined(__ANDROID__)
+	/* After MediaCodec, which stage 0 takes */
+	AV_HWDEVICE_TYPE_VULKAN,
+#elif !defined(__EMSCRIPTEN__)
 	AV_HWDEVICE_TYPE_VAAPI,
 	AV_HWDEVICE_TYPE_CUDA,
 	AV_HWDEVICE_TYPE_VULKAN,

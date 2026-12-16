@@ -58,6 +58,10 @@ jobs:
         if: ${{ matrix.name == 'macOS x86_64' }}
         run: brew install nasm
 
+      - name: Metal library
+        if: ${{ startsWith(matrix.name, 'macOS') }}
+        run: ../tools/metal.sh
+
       - name: Setup NASM (Windows)
         if: ${{ matrix.name == 'Windows i686' || matrix.name == 'Windows x86_64' }}
         run: |
