@@ -87,7 +87,7 @@
 		</section>
 
 		<!-- Set by Player unless Haxe's dce is off: what no list or call reaches is left out of the link -->
-		<flag value="-Wl,--gc-sections" if="HXFFMPEG_DCE linux" unless="emscripten" />
+		<flag value="-Wl,--gc-sections" if="HXFFMPEG_DCE linux" />
 		<flag value="-Wl,-dead_strip" if="HXFFMPEG_DCE macos || HXFFMPEG_DCE iphoneos || HXFFMPEG_DCE iphonesim" />
 
 		<section if="linux || android">
