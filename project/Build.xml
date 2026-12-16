@@ -25,7 +25,7 @@
 	<include name="${HXFFMPEG_LIB}/lame-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/libvpx-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/svtav1-files.xml" if="HXFFMPEG_ENCODE" />
-	<include name="${HXFFMPEG_LIB}/libvpl-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/libvpl-files.xml" if="HXFFMPEG_LIBVPL" />
 	<include name="${HXFFMPEG_LIB}/webp-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/vorbis-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/soxr-files.xml" if="HXFFMPEG_ENCODE" />
@@ -351,6 +351,7 @@
 		<target id="xml2" />
 		<target id="zlib" />
 		<target id="mbedtls" if="HXFFMPEG_MBEDTLS" />
+		<target id="vpl" if="HXFFMPEG_LIBVPL" />
 		<section if="HXFFMPEG_ENCODE">
 			<target id="ffmpeg_core_encode" />
 			<target id="ffmpeg_video_encode" />
@@ -364,7 +365,6 @@
 			<target id="mp3lame" />
 			<target id="vpx" />
 			<target id="svtav1" if="HXFFMPEG_SVTAV1" />
-			<target id="vpl" if="HXFFMPEG_LIBVPL" />
 			<target id="webp" />
 			<target id="vorbis" />
 			<target id="soxr" />

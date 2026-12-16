@@ -60,7 +60,6 @@
 			<lib name="${HXFFMPEG_A}mp3lame${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}vpx${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}svtav1${HXFFMPEG_Z}" if="HXFFMPEG_SVTAV1" />
-			<lib name="${HXFFMPEG_A}vpl${HXFFMPEG_Z}" if="HXFFMPEG_LIBVPL" />
 			<lib name="${HXFFMPEG_A}webp${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}vorbis${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}soxr${HXFFMPEG_Z}" />
@@ -72,13 +71,12 @@
 		</section>
 		<lib name="${HXFFMPEG_A}z${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}mbedtls${HXFFMPEG_Z}" if="HXFFMPEG_MBEDTLS" />
+		<lib name="${HXFFMPEG_A}vpl${HXFFMPEG_Z}" if="HXFFMPEG_LIBVPL" />
 		<lib name="-Wl,--end-group" if="linux || mingw" unless="android" />
 
 		<section if="HXFFMPEG_ENCODE">
 			<lib name="iphlpapi.lib" if="windows" unless="mingw" />
 			<lib name="-liphlpapi" if="mingw" />
-			<lib name="d3d12.lib" if="windows" unless="mingw" />
-			<lib name="dxgi.lib" if="windows" unless="mingw" />
 			<flag name="-framework" value="AudioToolbox" if="macos" />
 			<lib name="mfuuid.lib" if="windows" unless="mingw" />
 			<lib name="strmiids.lib" if="windows" unless="mingw" />
@@ -106,6 +104,8 @@
 
 		<section if="windows" unless="mingw">
 			<lib name="secur32.lib" />
+			<lib name="d3d12.lib" />
+			<lib name="dxgi.lib" />
 			<lib name="ncrypt.lib" />
 			<lib name="crypt32.lib" />
 			<lib name="ws2_32.lib" />

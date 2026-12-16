@@ -19,8 +19,6 @@
 	</section>
 
 	<section if="linux" unless="android">
-		<compilerflag value="-I${HXFFMPEG_LIB}/vulkan-headers/include" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/nv-codec-headers/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
 		<file name="${HXFFMPEG_LIB}/custom/libva/loader.c" />
@@ -36,6 +34,18 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_vp9.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_vvc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_vaapi.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/v4l2_buffers.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/v4l2_context.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/v4l2_fmt.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/v4l2_m2m.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/v4l2_m2m_dec.c" />
+	</section>
+
+	<!-- NVIDIA (NVDEC, CUVID) and Vulkan -->
+	<section if="linux || windows" unless="android">
+		<compilerflag value="-I${HXFFMPEG_LIB}/vulkan-headers/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/nv-codec-headers/include" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/cuviddec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvdec_av1.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvdec_h264.c" />
@@ -55,6 +65,30 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_cuda.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_vulkan.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/vulkan.c" />
+	</section>
+
+	<!-- Quick Sync and AMF -->
+	<section if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android">
+		<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api/vpl" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/amf" />
+		<compilerflag value="-DMFX_DEPRECATED_OFF" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfdec.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsv.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvdec.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_amf.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_qsv.c" />
+	</section>
+
+	<section if="windows isMsvc">
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_av1.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_decode.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_h264.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_hevc.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_mpeg2.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_vc1.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_vp9.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_d3d12va.c" />
 	</section>
 
 	<section if="windows">
@@ -1431,6 +1465,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtmphttp.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtmppkt.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtmpproto.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtp.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtpdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtpdec_ac3.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtpdec_amr.c" />
@@ -2104,13 +2139,10 @@
 			<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api/vpl" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/amf" />
 			<compilerflag value="-DMFX_DEPRECATED_OFF" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfdec.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfenc.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfenc_av1.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfenc_h264.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/amfenc_hevc.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_amf.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsv.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvenc.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvenc_av1.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvenc_h264.c" />
@@ -2119,16 +2151,13 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvenc_mpeg2.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/qsvenc_vp9.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hevc/ps_enc.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_qsv.c" />
 		</section>
 
 		<section if="windows isMsvc">
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_decode.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_encode.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_encode_av1.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_encode_h264.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/d3d12va_encode_hevc.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_d3d12va.c" />
 		</section>
 
 		<section if="macos || iphoneos || iphonesim">
@@ -2182,13 +2211,16 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/movenchint.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rawutils.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/riffenc.c" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtp.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtpenc_chain.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/vvc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/wavenc.c" />
 
 		<section if="linux || windows" unless="android">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_av1.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_h264.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_h265.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc_av1.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc_h264.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc_hevc.c" />
@@ -2210,10 +2242,7 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode_mpeg2.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode_vp8.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vaapi_encode_vp9.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_av1.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_h264.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_h265.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/v4l2_m2m_enc.c" />
 		</section>
 
 		<section if="windows">

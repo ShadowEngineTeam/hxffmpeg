@@ -2351,10 +2351,19 @@ static int colour_flags(const AVFrame *frame, int height, int squeezed)
 
 int hxffmpeg_hardware = 1;
 
+/* Decoders and devices to try before the defaults, as names separated by commas (Player.decoders, Player.hardwareDevices) */
+char hxffmpeg_decoders[256];
+char hxffmpeg_devices[256];
+
 static const enum AVHWDeviceType hardware_types[] = {
 #if defined(_WIN32)
 	AV_HWDEVICE_TYPE_D3D11VA,
+#if defined(_MSC_VER)
+	AV_HWDEVICE_TYPE_D3D12VA,
+#endif
 	AV_HWDEVICE_TYPE_DXVA2,
+	AV_HWDEVICE_TYPE_CUDA,
+	AV_HWDEVICE_TYPE_VULKAN,
 #elif defined(__APPLE__)
 	AV_HWDEVICE_TYPE_VIDEOTOOLBOX,
 #elif !defined(__ANDROID__) && !defined(__EMSCRIPTEN__)
@@ -2365,8 +2374,51 @@ static const enum AVHWDeviceType hardware_types[] = {
 	AV_HWDEVICE_TYPE_NONE
 };
 
-/* Decoders are tried in stages: the system's own (0), each hardware device, then FFmpeg's in software */
-#define STAGE_SOFTWARE ((int)(sizeof(hardware_types) / sizeof(*hardware_types)))
+/* Decoders are tried in stages: the ones asked for and the system's own (0), each hardware device, the wrappers
+   that give frames in memory (V4L2), then FFmpeg's in software */
+#define MAX_DEVICES 8
+#define STAGE_WRAPPER (MAX_DEVICES + 1)
+#define STAGE_SOFTWARE (MAX_DEVICES + 2)
+#define IS_DEVICE_STAGE(stage) ((stage) >= 1 && (stage) <= MAX_DEVICES)
+
+/* The `index`th name in a list separated by commas, into `out` */
+static int list_item(const char *list, int index, char *out, size_t size)
+{
+	while (list && *list)
+	{
+		const char *end = strchr(list, ',');
+		const size_t length = end ? (size_t)(end - list) : strlen(list);
+
+		if (index-- == 0)
+		{
+			if (length >= size)
+				return 0;
+
+			memcpy(out, list, length);
+			out[length] = 0;
+			return length > 0;
+		}
+
+		list = end ? end + 1 : NULL;
+	}
+
+	return 0;
+}
+
+/* The device of a device stage: the ones asked for, else the defaults */
+static enum AVHWDeviceType stage_device(int index)
+{
+	const char *asked = getenv(\"HXFFMPEG_HWDEVICES\");
+	char name[32];
+
+	if (!asked || !*asked)
+		asked = hxffmpeg_devices;
+
+	if (*asked)
+		return list_item(asked, index, name, sizeof(name)) ? av_hwdevice_find_type_by_name(name) : AV_HWDEVICE_TYPE_NONE;
+
+	return index < (int)(sizeof(hardware_types) / sizeof(*hardware_types)) ? hardware_types[index] : AV_HWDEVICE_TYPE_NONE;
+}
 
 /* Packets since the last keyframe, sent again to the next decoder when one fails */
 #define GOP_LIMIT (64 * 1024 * 1024)
@@ -2455,6 +2507,21 @@ static enum AVPixelFormat pick_format(AVCodecContext *context, const enum AVPixe
 }
 
 /* A decoder of the system's own, such as MediaCodec */
+/* A decoder for `id` that wraps `wrapper`, such as v4l2m2m */
+static const AVCodec *wrapper_decoder(enum AVCodecID id, const char *wrapper)
+{
+	void *iterator = NULL;
+	const AVCodec *codec;
+
+	while ((codec = av_codec_iterate(&iterator)))
+	{
+		if (codec->id == id && codec->wrapper_name && !strcmp(codec->wrapper_name, wrapper) && av_codec_is_decoder(codec))
+			return codec;
+	}
+
+	return NULL;
+}
+
 static const AVCodec *system_decoder(enum AVCodecID id)
 {
 	void *iterator = NULL;
@@ -2462,7 +2529,7 @@ static const AVCodec *system_decoder(enum AVCodecID id)
 
 	while ((codec = av_codec_iterate(&iterator)))
 	{
-		if (codec->id == id && codec->wrapper_name && (codec->capabilities & AV_CODEC_CAP_HARDWARE) && av_codec_is_decoder(codec))
+		if (codec->id == id && codec->wrapper_name && !strcmp(codec->wrapper_name, \"mediacodec\") && av_codec_is_decoder(codec))
 			return codec;
 	}
 
@@ -2637,32 +2704,59 @@ static int open_video_from(HxFFmpegPlayer *player, int stage)
 	const AVCodec *codec = avcodec_find_decoder(id);
 	int result = AVERROR_DECODER_NOT_FOUND;
 
-	if (!hxffmpeg_hardware || getenv(\"HXFFMPEG_NO_HARDWARE\"))
-		stage = STAGE_SOFTWARE;
+	const int hardware = hxffmpeg_hardware && !getenv(\"HXFFMPEG_NO_HARDWARE\");
 
 	for (; stage <= STAGE_SOFTWARE; stage++)
 	{
+		if (!hardware && stage > 0 && stage < STAGE_SOFTWARE)
+			continue;
+
 		if (stage == 0)
 		{
-			const AVCodec *system = system_decoder(id);
+			const char *asked = getenv(\"HXFFMPEG_DECODERS\");
+			char name[64];
 
-			if (!system)
-				continue;
+			if (!asked || !*asked)
+				asked = hxffmpeg_decoders;
 
-			result = AVERROR(ENOSYS);
+			for (int i = 0; result < 0 && list_item(asked, i, name, sizeof(name)); i++)
+			{
+				const AVCodec *named = avcodec_find_decoder_by_name(name);
+
+				if (named && named->id == id)
+					result = open_video(player, named, AV_HWDEVICE_TYPE_NONE);
+			}
+
+			const AVCodec *system = result < 0 && hardware ? system_decoder(id) : NULL;
+
+			if (system)
+			{
+				result = AVERROR(ENOSYS);
 #ifdef __ANDROID__
-			if (player->zero_copy)
-				result = open_video_surface(player, system);
+				if (player->zero_copy)
+					result = open_video_surface(player, system);
 #endif
-			if (result < 0)
-				result = open_video(player, system, AV_HWDEVICE_TYPE_NONE);
+				if (result < 0)
+					result = open_video(player, system, AV_HWDEVICE_TYPE_NONE);
+			}
 		}
-		else if (stage < STAGE_SOFTWARE)
+		else if (IS_DEVICE_STAGE(stage))
 		{
-			if (!codec)
+			const enum AVHWDeviceType type = stage_device(stage - 1);
+
+			if (!codec || type == AV_HWDEVICE_TYPE_NONE)
 				continue;
 
-			result = open_video(player, codec, hardware_types[stage - 1]);
+			result = open_video(player, codec, type);
+		}
+		else if (stage == STAGE_WRAPPER)
+		{
+			const AVCodec *wrapper = wrapper_decoder(id, \"v4l2m2m\");
+
+			if (!wrapper)
+				continue;
+
+			result = open_video(player, wrapper, AV_HWDEVICE_TYPE_NONE);
 		}
 		else
 		{
@@ -2811,7 +2905,7 @@ static void *video_worker_main(void *opaque)
 			since_frame = 0;
 
 			/* A device that turned the stream down: the next decoder may take it */
-			if (player->video_stage > 0 && player->video_stage < STAGE_SOFTWARE && !frame->hw_frames_ctx)
+			if (IS_DEVICE_STAGE(player->video_stage) && !frame->hw_frames_ctx)
 			{
 				av_frame_unref(frame);
 				failed = 1;
@@ -5691,6 +5785,18 @@ class Player
 	/** Indicates whether players opened from now on may decode on the device's hardware. */
 	public static var hardware(get, set):Bool;
 
+	/**
+	 * FFmpeg decoders to try first, by name and separated by commas, such as `h264_cuvid,hevc_qsv,av1_amf`.
+	 * Each is used for the streams of its codec. The `HXFFMPEG_DECODERS` environment variable wins over it.
+	 */
+	public static var decoders(get, set):String;
+
+	/**
+	 * The hardware devices to decode on, in order and separated by commas, in place of the platform's own list,
+	 * such as `cuda,vulkan,d3d12va`. The `HXFFMPEG_HWDEVICES` environment variable wins over it.
+	 */
+	public static var hardwareDevices(get, set):String;
+
 	/** Indicates whether the media is playing. */
 	public var isPlaying(get, never):Bool;
 
@@ -6152,6 +6258,32 @@ class Player
 	private static function set_hardware(value:Bool):Bool
 	{
 		untyped __cpp__('hxffmpeg_hardware = {0} ? 1 : 0', value);
+		return value;
+	}
+
+	@:noCompletion
+	private static function get_decoders():String
+	{
+		return untyped __cpp__('::String(hxffmpeg_decoders)');
+	}
+
+	@:noCompletion
+	private static function set_decoders(value:String):String
+	{
+		untyped __cpp__('av_strlcpy(hxffmpeg_decoders, ({0}).utf8_str(), sizeof(hxffmpeg_decoders))', value != null ? value : '');
+		return value;
+	}
+
+	@:noCompletion
+	private static function get_hardwareDevices():String
+	{
+		return untyped __cpp__('::String(hxffmpeg_devices)');
+	}
+
+	@:noCompletion
+	private static function set_hardwareDevices(value:String):String
+	{
+		untyped __cpp__('av_strlcpy(hxffmpeg_devices, ({0}).utf8_str(), sizeof(hxffmpeg_devices))', value != null ? value : '');
 		return value;
 	}
 

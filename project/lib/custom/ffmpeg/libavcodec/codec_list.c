@@ -702,6 +702,115 @@ static const FFCodec * const codec_list[] = {
     &ff_mpeg4_mediacodec_decoder,
 #endif
 #endif
+/* Hardware and system decoders, after the software ones so a lookup by codec finds those first */
+#if CONFIG_AV1_CUVID_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_av1_cuvid_decoder,
+#endif
+#if CONFIG_H264_CUVID_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_h264_cuvid_decoder,
+#endif
+#if CONFIG_HEVC_CUVID_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_hevc_cuvid_decoder,
+#endif
+#if CONFIG_MJPEG_CUVID_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mjpeg_cuvid_decoder,
+#endif
+#if CONFIG_MPEG1_CUVID_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mpeg1_cuvid_decoder,
+#endif
+#if CONFIG_MPEG2_CUVID_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mpeg2_cuvid_decoder,
+#endif
+#if CONFIG_MPEG4_CUVID_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mpeg4_cuvid_decoder,
+#endif
+#if CONFIG_VC1_CUVID_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_vc1_cuvid_decoder,
+#endif
+#if CONFIG_VP8_CUVID_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_vp8_cuvid_decoder,
+#endif
+#if CONFIG_VP9_CUVID_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_vp9_cuvid_decoder,
+#endif
+#if CONFIG_AV1_QSV_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_av1_qsv_decoder,
+#endif
+#if CONFIG_H264_QSV_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_h264_qsv_decoder,
+#endif
+#if CONFIG_HEVC_QSV_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_hevc_qsv_decoder,
+#endif
+#if CONFIG_MJPEG_QSV_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mjpeg_qsv_decoder,
+#endif
+#if CONFIG_MPEG2_QSV_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mpeg2_qsv_decoder,
+#endif
+#if CONFIG_VC1_QSV_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_vc1_qsv_decoder,
+#endif
+#if CONFIG_VP8_QSV_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_vp8_qsv_decoder,
+#endif
+#if CONFIG_VP9_QSV_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_vp9_qsv_decoder,
+#endif
+#if CONFIG_VVC_QSV_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_vvc_qsv_decoder,
+#endif
+#if CONFIG_AV1_AMF_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_av1_amf_decoder,
+#endif
+#if CONFIG_H264_AMF_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_h264_amf_decoder,
+#endif
+#if CONFIG_HEVC_AMF_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_hevc_amf_decoder,
+#endif
+#if CONFIG_VP9_AMF_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_vp9_amf_decoder,
+#endif
+#if CONFIG_H263_V4L2M2M_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_h263_v4l2m2m_decoder,
+#endif
+#if CONFIG_H264_V4L2M2M_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_h264_v4l2m2m_decoder,
+#endif
+#if CONFIG_HEVC_V4L2M2M_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_hevc_v4l2m2m_decoder,
+#endif
+#if CONFIG_MPEG1_V4L2M2M_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mpeg1_v4l2m2m_decoder,
+#endif
+#if CONFIG_MPEG2_V4L2M2M_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mpeg2_v4l2m2m_decoder,
+#endif
+#if CONFIG_MPEG4_V4L2M2M_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_mpeg4_v4l2m2m_decoder,
+#endif
+#if CONFIG_VC1_V4L2M2M_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_vc1_v4l2m2m_decoder,
+#endif
+#if CONFIG_VP8_V4L2M2M_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_vp8_v4l2m2m_decoder,
+#endif
+#if CONFIG_VP9_V4L2M2M_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_vp9_v4l2m2m_decoder,
+#endif
+#if CONFIG_AAC_MEDIACODEC_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_aac_mediacodec_decoder,
+#endif
+#if CONFIG_AMRNB_MEDIACODEC_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_amrnb_mediacodec_decoder,
+#endif
+#if CONFIG_AMRWB_MEDIACODEC_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
+    &ff_amrwb_mediacodec_decoder,
+#endif
+#if CONFIG_MP3_MEDIACODEC_DECODER && HXFFMPEG_WITH(1, 1, 1, 0)
+    &ff_mp3_mediacodec_decoder,
+#endif
 /* Encoders, for hxffmpeg's Recorder (HXFFMPEG_ENCODE) */
 #if CONFIG_LIBOPENH264_ENCODER
     &ff_libopenh264_encoder,

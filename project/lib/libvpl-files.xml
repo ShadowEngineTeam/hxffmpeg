@@ -1,6 +1,6 @@
 <xml>
 
-	<!-- libvpl, the Intel Quick Sync dispatcher for FFmpeg's *_qsv encoders. It loads the Intel runtime the driver
+	<!-- libvpl, the Intel Quick Sync dispatcher for FFmpeg's *_qsv decoders and encoders. It loads the Intel runtime the driver
 	     installs at run time -->
 
 	<files id="hxffmpeg-libvpl" cxx_standard="17" if="HXFFMPEG_X86">
