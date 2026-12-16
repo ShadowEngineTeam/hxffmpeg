@@ -45,10 +45,14 @@
 		<compilerflag value="-DHXFFMPEG_ENCODE" if="HXFFMPEG_ENCODE" />
 		<compilerflag value="-DHXFFMPEG_FILTERS" if="HXFFMPEG_FILTERS" />
 		<compilerflag value="-DHXFFMPEG_DEVICES" if="HXFFMPEG_DEVICES" />
-		<section if="linux" unless="android">
+		<section if="linux || windows" unless="android">
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/nv-codec-headers/include" />
 		</section>
+		<compilerflag value="-I${HXFFMPEG_LIB}/vdpau/include" if="linux" unless="android" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/directx" if="mingw" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/directx-headers/include/directx" if="mingw" />
 	</files>
 
 	<target id="haxe">
