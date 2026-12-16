@@ -173,6 +173,10 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videoencdsp.asm" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lpc.asm" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/pixblockdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/celt_pvq_search.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/sbcdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/svq1enc.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/v210enc.asm" />
 		</section>
 
 	</files>

@@ -601,6 +601,7 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 	const int ogg = !strcmp(muxer, \"ogg\") || !strcmp(muxer, \"opus\");
 	const int flac = !strcmp(muxer, \"flac\");
 	const int adts = !strcmp(muxer, \"adts\") || !strcmp(muxer, \"latm\");
+	const int audio_only = (rec->format->oformat->video_codec == AV_CODEC_ID_NONE && rec->format->oformat->audio_codec != AV_CODEC_ID_NONE) || !strcmp(muxer, \"aiff\");
 	const int image2 = !strcmp(muxer, \"image2\");
 	const int image = !strcmp(muxer, \"gif\") || !strcmp(muxer, \"apng\") || !strcmp(muxer, \"webp\") || image2;
 
@@ -614,7 +615,7 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 	rec->packet = av_packet_alloc();
 
 	/* Video */
-	if (!wav && !mp3 && !ogg && !flac && !adts)
+	if (!wav && !mp3 && !ogg && !flac && !adts && !audio_only)
 	{
 		const AVCodec *guessed = image2 ? avcodec_find_encoder(av_guess_codec(rec->format->oformat, NULL, path, NULL, AVMEDIA_TYPE_VIDEO)) : NULL;
 		const char *name = video_codec && video_codec[0] ? video_codec : guessed ? guessed->name : image2 ? \"png\" : !strcmp(muxer, \"gif\") ? \"gif\" : !strcmp(muxer, \"apng\") ? \"apng\" : !strcmp(muxer, \"webp\") ? \"webp\" : !strcmp(muxer, \"webm\") || !strcmp(muxer, \"ivf\") ? \"av1\" : !strcmp(muxer, \"avi\") ? \"mpeg4\" : \"h264\";
@@ -673,7 +674,7 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 	}
 
 	/* Audio */
-	const char *audio_name = audio_codec && audio_codec[0] ? audio_codec : wav ? \"pcm_s16le\" : mp3 || !strcmp(muxer, \"avi\") ? \"mp3\" : flac ? \"flac\" : image || !strcmp(muxer, \"ivf\") ? \"none\" : ogg || !strcmp(muxer, \"webm\") ? \"opus\" : \"aac\";
+	const char *audio_name = audio_codec && audio_codec[0] ? audio_codec : wav ? \"pcm_s16le\" : mp3 || !strcmp(muxer, \"avi\") ? \"mp3\" : flac ? \"flac\" : image || !strcmp(muxer, \"ivf\") ? \"none\" : ogg || !strcmp(muxer, \"webm\") ? \"opus\" : audio_only ? avcodec_get_name(rec->format->oformat->audio_codec) : \"aac\";
 	if (strcmp(audio_name, \"none\"))
 	{
 		const char *const single[] = {audio_name, NULL};

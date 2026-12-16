@@ -910,4 +910,496 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_LIBVORBIS_ENCODER
     &ff_libvorbis_encoder,
 #endif
+#if CONFIG_A64MULTI_ENCODER
+    &ff_a64multi_encoder,
+#endif
+#if CONFIG_A64MULTI5_ENCODER
+    &ff_a64multi5_encoder,
+#endif
+#if CONFIG_ALIAS_PIX_ENCODER
+    &ff_alias_pix_encoder,
+#endif
+#if CONFIG_AMV_ENCODER
+    &ff_amv_encoder,
+#endif
+#if CONFIG_ASV1_ENCODER
+    &ff_asv1_encoder,
+#endif
+#if CONFIG_ASV2_ENCODER
+    &ff_asv2_encoder,
+#endif
+#if CONFIG_AVRP_ENCODER
+    &ff_avrp_encoder,
+#endif
+#if CONFIG_AVUI_ENCODER
+    &ff_avui_encoder,
+#endif
+#if CONFIG_BITPACKED_ENCODER
+    &ff_bitpacked_encoder,
+#endif
+#if CONFIG_BMP_ENCODER
+    &ff_bmp_encoder,
+#endif
+#if CONFIG_CINEPAK_ENCODER
+    &ff_cinepak_encoder,
+#endif
+#if CONFIG_CLJR_ENCODER
+    &ff_cljr_encoder,
+#endif
+#if CONFIG_COMFORTNOISE_ENCODER
+    &ff_comfortnoise_encoder,
+#endif
+#if CONFIG_DPX_ENCODER
+    &ff_dpx_encoder,
+#endif
+#if CONFIG_DVVIDEO_ENCODER
+    &ff_dvvideo_encoder,
+#endif
+#if CONFIG_DXV_ENCODER
+    &ff_dxv_encoder,
+#endif
+#if CONFIG_EXR_ENCODER
+    &ff_exr_encoder,
+#endif
+#if CONFIG_FITS_ENCODER
+    &ff_fits_encoder,
+#endif
+#if CONFIG_FLASHSV_ENCODER
+    &ff_flashsv_encoder,
+#endif
+#if CONFIG_FLASHSV2_ENCODER
+    &ff_flashsv2_encoder,
+#endif
+#if CONFIG_FLV_ENCODER
+    &ff_flv_encoder,
+#endif
+#if CONFIG_H261_ENCODER
+    &ff_h261_encoder,
+#endif
+#if CONFIG_H263P_ENCODER
+    &ff_h263p_encoder,
+#endif
+#if CONFIG_JPEG2000_ENCODER
+    &ff_jpeg2000_encoder,
+#endif
+#if CONFIG_JPEGLS_ENCODER
+    &ff_jpegls_encoder,
+#endif
+#if CONFIG_LJPEG_ENCODER
+    &ff_ljpeg_encoder,
+#endif
+#if CONFIG_MPEG1VIDEO_ENCODER
+    &ff_mpeg1video_encoder,
+#endif
+#if CONFIG_MSMPEG4V2_ENCODER
+    &ff_msmpeg4v2_encoder,
+#endif
+#if CONFIG_MSMPEG4V3_ENCODER
+    &ff_msmpeg4v3_encoder,
+#endif
+#if CONFIG_MSRLE_ENCODER
+    &ff_msrle_encoder,
+#endif
+#if CONFIG_MSVIDEO1_ENCODER
+    &ff_msvideo1_encoder,
+#endif
+#if CONFIG_PAM_ENCODER
+    &ff_pam_encoder,
+#endif
+#if CONFIG_PBM_ENCODER
+    &ff_pbm_encoder,
+#endif
+#if CONFIG_PCX_ENCODER
+    &ff_pcx_encoder,
+#endif
+#if CONFIG_PDV_ENCODER
+    &ff_pdv_encoder,
+#endif
+#if CONFIG_PFM_ENCODER
+    &ff_pfm_encoder,
+#endif
+#if CONFIG_PGM_ENCODER
+    &ff_pgm_encoder,
+#endif
+#if CONFIG_PGMYUV_ENCODER
+    &ff_pgmyuv_encoder,
+#endif
+#if CONFIG_PHM_ENCODER
+    &ff_phm_encoder,
+#endif
+#if CONFIG_PPM_ENCODER
+    &ff_ppm_encoder,
+#endif
+#if CONFIG_PRORES_ENCODER
+    &ff_prores_encoder,
+#endif
+#if CONFIG_PRORES_AW_ENCODER
+    &ff_prores_aw_encoder,
+#endif
+#if CONFIG_QTRLE_ENCODER
+    &ff_qtrle_encoder,
+#endif
+#if CONFIG_R10K_ENCODER
+    &ff_r10k_encoder,
+#endif
+#if CONFIG_R210_ENCODER
+    &ff_r210_encoder,
+#endif
+#if CONFIG_ROQ_ENCODER
+    &ff_roq_encoder,
+#endif
+#if CONFIG_RPZA_ENCODER
+    &ff_rpza_encoder,
+#endif
+#if CONFIG_RV10_ENCODER
+    &ff_rv10_encoder,
+#endif
+#if CONFIG_RV20_ENCODER
+    &ff_rv20_encoder,
+#endif
+#if CONFIG_S302M_ENCODER
+    &ff_s302m_encoder,
+#endif
+#if CONFIG_SGI_ENCODER
+    &ff_sgi_encoder,
+#endif
+#if CONFIG_SMC_ENCODER
+    &ff_smc_encoder,
+#endif
+#if CONFIG_SNOW_ENCODER
+    &ff_snow_encoder,
+#endif
+#if CONFIG_SPEEDHQ_ENCODER
+    &ff_speedhq_encoder,
+#endif
+#if CONFIG_SUNRAST_ENCODER
+    &ff_sunrast_encoder,
+#endif
+#if CONFIG_SVQ1_ENCODER
+    &ff_svq1_encoder,
+#endif
+#if CONFIG_TARGA_ENCODER
+    &ff_targa_encoder,
+#endif
+#if CONFIG_TIFF_ENCODER
+    &ff_tiff_encoder,
+#endif
+#if CONFIG_V210_ENCODER
+    &ff_v210_encoder,
+#endif
+#if CONFIG_VBN_ENCODER
+    &ff_vbn_encoder,
+#endif
+#if CONFIG_VC2_ENCODER
+    &ff_vc2_encoder,
+#endif
+#if CONFIG_WBMP_ENCODER
+    &ff_wbmp_encoder,
+#endif
+#if CONFIG_WRAPPED_AVFRAME_ENCODER
+    &ff_wrapped_avframe_encoder,
+#endif
+#if CONFIG_WMV1_ENCODER
+    &ff_wmv1_encoder,
+#endif
+#if CONFIG_WMV2_ENCODER
+    &ff_wmv2_encoder,
+#endif
+#if CONFIG_XBM_ENCODER
+    &ff_xbm_encoder,
+#endif
+#if CONFIG_XFACE_ENCODER
+    &ff_xface_encoder,
+#endif
+#if CONFIG_XWD_ENCODER
+    &ff_xwd_encoder,
+#endif
+#if CONFIG_Y41P_ENCODER
+    &ff_y41p_encoder,
+#endif
+#if CONFIG_YUV4_ENCODER
+    &ff_yuv4_encoder,
+#endif
+#if CONFIG_ZLIB_ENCODER
+    &ff_zlib_encoder,
+#endif
+#if CONFIG_ZMBV_ENCODER
+    &ff_zmbv_encoder,
+#endif
+#if CONFIG_AC3_FIXED_ENCODER
+    &ff_ac3_fixed_encoder,
+#endif
+#if CONFIG_APTX_ENCODER
+    &ff_aptx_encoder,
+#endif
+#if CONFIG_APTX_HD_ENCODER
+    &ff_aptx_hd_encoder,
+#endif
+#if CONFIG_DCA_ENCODER
+    &ff_dca_encoder,
+#endif
+#if CONFIG_DFPWM_ENCODER
+    &ff_dfpwm_encoder,
+#endif
+#if CONFIG_DSD_MSBF_ENCODER
+    &ff_dsd_msbf_encoder,
+#endif
+#if CONFIG_G723_1_ENCODER
+    &ff_g723_1_encoder,
+#endif
+#if CONFIG_HDR_ENCODER
+    &ff_hdr_encoder,
+#endif
+#if CONFIG_MLP_ENCODER
+    &ff_mlp_encoder,
+#endif
+#if CONFIG_MP2FIXED_ENCODER
+    &ff_mp2fixed_encoder,
+#endif
+#if CONFIG_NELLYMOSER_ENCODER
+    &ff_nellymoser_encoder,
+#endif
+#if CONFIG_OPUS_ENCODER
+    &ff_opus_encoder,
+#endif
+#if CONFIG_RA_144_ENCODER
+    &ff_ra_144_encoder,
+#endif
+#if CONFIG_SBC_ENCODER
+    &ff_sbc_encoder,
+#endif
+#if CONFIG_TRUEHD_ENCODER
+    &ff_truehd_encoder,
+#endif
+#if CONFIG_TTA_ENCODER
+    &ff_tta_encoder,
+#endif
+#if CONFIG_VORBIS_ENCODER
+    &ff_vorbis_encoder,
+#endif
+#if CONFIG_WAVPACK_ENCODER
+    &ff_wavpack_encoder,
+#endif
+#if CONFIG_WMAV1_ENCODER
+    &ff_wmav1_encoder,
+#endif
+#if CONFIG_WMAV2_ENCODER
+    &ff_wmav2_encoder,
+#endif
+#if CONFIG_PCM_ALAW_ENCODER
+    &ff_pcm_alaw_encoder,
+#endif
+#if CONFIG_PCM_BLURAY_ENCODER
+    &ff_pcm_bluray_encoder,
+#endif
+#if CONFIG_PCM_DVD_ENCODER
+    &ff_pcm_dvd_encoder,
+#endif
+#if CONFIG_PCM_F32BE_ENCODER
+    &ff_pcm_f32be_encoder,
+#endif
+#if CONFIG_PCM_F32LE_ENCODER
+    &ff_pcm_f32le_encoder,
+#endif
+#if CONFIG_PCM_F64BE_ENCODER
+    &ff_pcm_f64be_encoder,
+#endif
+#if CONFIG_PCM_F64LE_ENCODER
+    &ff_pcm_f64le_encoder,
+#endif
+#if CONFIG_PCM_MULAW_ENCODER
+    &ff_pcm_mulaw_encoder,
+#endif
+#if CONFIG_PCM_S8_ENCODER
+    &ff_pcm_s8_encoder,
+#endif
+#if CONFIG_PCM_S8_PLANAR_ENCODER
+    &ff_pcm_s8_planar_encoder,
+#endif
+#if CONFIG_PCM_S16BE_ENCODER
+    &ff_pcm_s16be_encoder,
+#endif
+#if CONFIG_PCM_S16BE_PLANAR_ENCODER
+    &ff_pcm_s16be_planar_encoder,
+#endif
+#if CONFIG_PCM_S16LE_PLANAR_ENCODER
+    &ff_pcm_s16le_planar_encoder,
+#endif
+#if CONFIG_PCM_S24BE_ENCODER
+    &ff_pcm_s24be_encoder,
+#endif
+#if CONFIG_PCM_S24DAUD_ENCODER
+    &ff_pcm_s24daud_encoder,
+#endif
+#if CONFIG_PCM_S24LE_ENCODER
+    &ff_pcm_s24le_encoder,
+#endif
+#if CONFIG_PCM_S24LE_PLANAR_ENCODER
+    &ff_pcm_s24le_planar_encoder,
+#endif
+#if CONFIG_PCM_S32BE_ENCODER
+    &ff_pcm_s32be_encoder,
+#endif
+#if CONFIG_PCM_S32LE_ENCODER
+    &ff_pcm_s32le_encoder,
+#endif
+#if CONFIG_PCM_S32LE_PLANAR_ENCODER
+    &ff_pcm_s32le_planar_encoder,
+#endif
+#if CONFIG_PCM_S64BE_ENCODER
+    &ff_pcm_s64be_encoder,
+#endif
+#if CONFIG_PCM_S64LE_ENCODER
+    &ff_pcm_s64le_encoder,
+#endif
+#if CONFIG_PCM_U8_ENCODER
+    &ff_pcm_u8_encoder,
+#endif
+#if CONFIG_PCM_U16BE_ENCODER
+    &ff_pcm_u16be_encoder,
+#endif
+#if CONFIG_PCM_U16LE_ENCODER
+    &ff_pcm_u16le_encoder,
+#endif
+#if CONFIG_PCM_U24BE_ENCODER
+    &ff_pcm_u24be_encoder,
+#endif
+#if CONFIG_PCM_U24LE_ENCODER
+    &ff_pcm_u24le_encoder,
+#endif
+#if CONFIG_PCM_U32BE_ENCODER
+    &ff_pcm_u32be_encoder,
+#endif
+#if CONFIG_PCM_U32LE_ENCODER
+    &ff_pcm_u32le_encoder,
+#endif
+#if CONFIG_PCM_VIDC_ENCODER
+    &ff_pcm_vidc_encoder,
+#endif
+#if CONFIG_ROQ_DPCM_ENCODER
+    &ff_roq_dpcm_encoder,
+#endif
+#if CONFIG_ADPCM_ADX_ENCODER
+    &ff_adpcm_adx_encoder,
+#endif
+#if CONFIG_ADPCM_ARGO_ENCODER
+    &ff_adpcm_argo_encoder,
+#endif
+#if CONFIG_ADPCM_G722_ENCODER
+    &ff_adpcm_g722_encoder,
+#endif
+#if CONFIG_ADPCM_G726_ENCODER
+    &ff_adpcm_g726_encoder,
+#endif
+#if CONFIG_ADPCM_G726LE_ENCODER
+    &ff_adpcm_g726le_encoder,
+#endif
+#if CONFIG_ADPCM_IMA_AMV_ENCODER
+    &ff_adpcm_ima_amv_encoder,
+#endif
+#if CONFIG_ADPCM_IMA_ALP_ENCODER
+    &ff_adpcm_ima_alp_encoder,
+#endif
+#if CONFIG_ADPCM_IMA_APM_ENCODER
+    &ff_adpcm_ima_apm_encoder,
+#endif
+#if CONFIG_ADPCM_IMA_QT_ENCODER
+    &ff_adpcm_ima_qt_encoder,
+#endif
+#if CONFIG_ADPCM_IMA_SSI_ENCODER
+    &ff_adpcm_ima_ssi_encoder,
+#endif
+#if CONFIG_ADPCM_IMA_WAV_ENCODER
+    &ff_adpcm_ima_wav_encoder,
+#endif
+#if CONFIG_ADPCM_IMA_WS_ENCODER
+    &ff_adpcm_ima_ws_encoder,
+#endif
+#if CONFIG_ADPCM_MS_ENCODER
+    &ff_adpcm_ms_encoder,
+#endif
+#if CONFIG_ADPCM_SWF_ENCODER
+    &ff_adpcm_swf_encoder,
+#endif
+#if CONFIG_ADPCM_YAMAHA_ENCODER
+    &ff_adpcm_yamaha_encoder,
+#endif
+#if CONFIG_SSA_ENCODER
+    &ff_ssa_encoder,
+#endif
+#if CONFIG_ASS_ENCODER
+    &ff_ass_encoder,
+#endif
+#if CONFIG_DVBSUB_ENCODER
+    &ff_dvbsub_encoder,
+#endif
+#if CONFIG_DVDSUB_ENCODER
+    &ff_dvdsub_encoder,
+#endif
+#if CONFIG_MOVTEXT_ENCODER
+    &ff_movtext_encoder,
+#endif
+#if CONFIG_SRT_ENCODER
+    &ff_srt_encoder,
+#endif
+#if CONFIG_SUBRIP_ENCODER
+    &ff_subrip_encoder,
+#endif
+#if CONFIG_TEXT_ENCODER
+    &ff_text_encoder,
+#endif
+#if CONFIG_TTML_ENCODER
+    &ff_ttml_encoder,
+#endif
+#if CONFIG_WEBVTT_ENCODER
+    &ff_webvtt_encoder,
+#endif
+#if CONFIG_XSUB_ENCODER
+    &ff_xsub_encoder,
+#endif
+#if CONFIG_ILBC_AT_ENCODER
+    &ff_ilbc_at_encoder,
+#endif
+#if CONFIG_PCM_ALAW_AT_ENCODER
+    &ff_pcm_alaw_at_encoder,
+#endif
+#if CONFIG_PCM_MULAW_AT_ENCODER
+    &ff_pcm_mulaw_at_encoder,
+#endif
+#if CONFIG_AAC_MF_ENCODER
+    &ff_aac_mf_encoder,
+#endif
+#if CONFIG_AC3_MF_ENCODER
+    &ff_ac3_mf_encoder,
+#endif
+#if CONFIG_MJPEG_QSV_ENCODER
+    &ff_mjpeg_qsv_encoder,
+#endif
+#if CONFIG_MJPEG_VAAPI_ENCODER
+    &ff_mjpeg_vaapi_encoder,
+#endif
+#if CONFIG_MP3_MF_ENCODER
+    &ff_mp3_mf_encoder,
+#endif
+#if CONFIG_MPEG2_QSV_ENCODER
+    &ff_mpeg2_qsv_encoder,
+#endif
+#if CONFIG_MPEG2_VAAPI_ENCODER
+    &ff_mpeg2_vaapi_encoder,
+#endif
+#if CONFIG_MPEG4_MEDIACODEC_ENCODER
+    &ff_mpeg4_mediacodec_encoder,
+#endif
+#if CONFIG_VP8_VAAPI_ENCODER
+    &ff_vp8_vaapi_encoder,
+#endif
+#if CONFIG_VP9_VAAPI_ENCODER
+    &ff_vp9_vaapi_encoder,
+#endif
+#if CONFIG_VNULL_ENCODER
+    &ff_vnull_encoder,
+#endif
+#if CONFIG_ANULL_ENCODER
+    &ff_anull_encoder,
+#endif
     NULL };
