@@ -71,6 +71,7 @@
 		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftbbox.c" />
 		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftbitmap.c" />
 		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftglyph.c" />
+		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftstroke.c" />
 		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftsynth.c" />
 		<file name="${HXFFMPEG_LIB}/freetype/src/base/fttype1.c" />
 		<file name="${HXFFMPEG_LIB}/freetype/src/base/ftmm.c" />
@@ -100,6 +101,9 @@
 		<compilerflag value="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" unless="isMsvc" />
 		<compilerflag value="/FI${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/harfbuzz/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/freetype" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/freetype/include" />
+		<compilerflag value="-DHAVE_FREETYPE" />
 		<compilerflag value="-DHAVE_PTHREAD" unless="windows" />
 
 		<file name="${HXFFMPEG_LIB}/custom/harfbuzz/harfbuzz.cc" />

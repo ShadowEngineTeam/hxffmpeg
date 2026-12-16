@@ -199,6 +199,7 @@
 	<target id="ffmpeg_filters" output="${HXFFMPEG_PREFIX}ffmpeg_filters${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg-filters" />
+		<files id="hxffmpeg-ffmpeg-filters-text" />
 		<files id="hxffmpeg-ffmpeg-filters-nasm" if="HXFFMPEG_NASM" />
 	</target>
 

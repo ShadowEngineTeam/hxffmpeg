@@ -67,7 +67,7 @@
 		<lib name="${HXFFMPEG_A}jxl_enc${HXFFMPEG_Z}" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE" />
 		<lib name="${HXFFMPEG_A}jxl${HXFFMPEG_Z}" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE || HXFFMPEG_LIBJXL HXFFMPEG_IMAGES" />
 		<lib name="${HXFFMPEG_A}xml2${HXFFMPEG_Z}" if="HXFFMPEG_LIBXML2" />
-		<lib name="${HXFFMPEG_A}ass${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS" />
+		<lib name="${HXFFMPEG_A}ass${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
 		<section if="HXFFMPEG_ENCODE">
 			<lib name="${HXFFMPEG_A}openh264${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}kvazaar${HXFFMPEG_Z}" />

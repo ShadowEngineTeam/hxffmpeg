@@ -16,4 +16,9 @@ hb_glyph_flags_t (hb_glyph_info_get_glyph_flags)(const hb_glyph_info_t *info) HX
 #pragma GCC diagnostic pop
 #endif
 
+#if defined(__GNUC__)
+/* FreeType's own declaration of FT_MulFix repeats the one above, which hb-ft.cc's header would make an error */
+#pragma GCC diagnostic ignored "-Wredundant-decls"
+#endif
+
 #include "../../harfbuzz/src/harfbuzz.cc"

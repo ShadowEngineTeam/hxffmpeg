@@ -111,7 +111,6 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/avf_aphasemeter.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/avf_avectorscope.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/avf_concat.c" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/avf_showcqt.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/avf_showcwt.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/avf_showfreqs.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/avf_showspatial.c" />
@@ -599,6 +598,28 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/aarch64/vf_nlmeans_init.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/aarch64/vf_nlmeans_neon.S" />
 		</section>
+	</files>
+
+	<!-- drawtext, showcqt's text, ass and subtitles, with the FreeType, HarfBuzz, FriBidi and libass that libass-files.xml builds -->
+	<files id="hxffmpeg-ffmpeg-filters-text" c_standard="17">
+		<objprefix value="filters_" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" unless="isMsvc" />
+		<compilerflag value="/FI${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg-text" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/freetype" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/freetype/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/harfbuzz/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/fribidi" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/fribidi/lib" />
+		<compilerflag value="-DFRIBIDI_LIB_STATIC" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/avf_showcqt.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/textutils.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_drawtext.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_subtitles.c" />
 	</files>
 
 	<files id="hxffmpeg-ffmpeg-filters-nasm" if="HXFFMPEG_NASM">
