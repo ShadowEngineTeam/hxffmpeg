@@ -2,7 +2,7 @@
 <xml>
 	<pragma once="true" />
 
-	<!-- Links the static libraries `haxelib run lime rebuild hxffmpeg <target>` built into lib/<platform>/ -->
+	<!-- Links the static libraries `haxelib run lime rebuild hxffmpeg <target>` built into ndll/<platform>/ -->
 
 	<include name="${this_dir}/defines.xml" />
 

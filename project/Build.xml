@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xml>
 
-	<!-- `haxelib run lime rebuild hxffmpeg <target>` builds these static libraries into lib/<platform>/, which
+	<!-- `haxelib run lime rebuild hxffmpeg <target>` builds these static libraries into ndll/<platform>/, which
 	     Link.xml links into the app. The same HXFFMPEG_* defines pick what is built: the component set they name
 	     besides the four plain ones, and with HXFFMPEG_ENCODE the Recorder's core, sets and encoders too -->
 

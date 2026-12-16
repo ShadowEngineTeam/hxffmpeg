@@ -6,7 +6,7 @@
 	     what it built into the app: both name the archives the same way -->
 
 	<set name="HXFFMPEG_LIB" value="${this_dir}/lib" />
-	<set name="HXFFMPEG_OUT" value="${this_dir}/../lib/${BINDIR}" />
+	<set name="HXFFMPEG_OUT" value="${this_dir}/../ndll/${BINDIR}" />
 	<set name="HXFFMPEG_PREFIX" value="lib" unless="isMsvc" />
 	<set name="HXFFMPEG_PREFIX" value="" if="isMsvc" />
 
