@@ -31,6 +31,8 @@
 	<set name="HXFFMPEG_HAVE_CORE" value="1" ifExists="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
 	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENC}${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" unless="HXFFMPEG_HAVE_SET" />
 	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" unless="HXFFMPEG_HAVE_CORE" />
+	<set name="HXFFMPEG_HAVE_FILTERS" value="1" ifExists="${HXFFMPEG_A}ffmpeg_filters${HXFFMPEG_Z}" />
+	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_filters${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" if="HXFFMPEG_FILTERS" unless="HXFFMPEG_HAVE_FILTERS" />
 
 	<files id="haxe">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
@@ -39,6 +41,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
 		<compilerflag value="-DHXFFMPEG_LIBASS" if="HXFFMPEG_LIBASS" />
 		<compilerflag value="-DHXFFMPEG_ENCODE" if="HXFFMPEG_ENCODE" />
+		<compilerflag value="-DHXFFMPEG_FILTERS" if="HXFFMPEG_FILTERS" />
 		<section if="linux" unless="android">
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
@@ -50,6 +53,7 @@
 		<lib name="-Wl,--start-group" if="linux || mingw" unless="android" />
 		<lib name="${HXFFMPEG_A}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
+		<lib name="${HXFFMPEG_A}ffmpeg_filters${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}dav1d${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}xml2${HXFFMPEG_Z}" if="HXFFMPEG_LIBXML2" />
 		<lib name="${HXFFMPEG_A}ass${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS" />

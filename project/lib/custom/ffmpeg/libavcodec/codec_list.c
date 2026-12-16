@@ -878,6 +878,15 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_H264_VULKAN_ENCODER
     &ff_h264_vulkan_encoder,
 #endif
+#if CONFIG_APV_VULKAN_ENCODER
+    &ff_apv_vulkan_encoder,
+#endif
+#if CONFIG_FFV1_VULKAN_ENCODER
+    &ff_ffv1_vulkan_encoder,
+#endif
+#if CONFIG_PRORES_KS_VULKAN_ENCODER
+    &ff_prores_ks_vulkan_encoder,
+#endif
 #if CONFIG_H264_RKMPP_ENCODER
     &ff_h264_rkmpp_encoder,
 #endif

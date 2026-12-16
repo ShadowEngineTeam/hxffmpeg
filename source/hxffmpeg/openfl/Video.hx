@@ -212,7 +212,8 @@ class Video extends Bitmap
 	 *
 	 * @param location A path, an asset, a URL (`http://`, `https://`), or the media's bytes.
 	 * @param options VLC style options: `input-repeat=N` (65535 loops forever), `:sub-language=`, `:audio-language=`,
-	 *                `:freetype-font=` (the font file subtitles fall back on).
+	 *                `:freetype-font=` (the font file subtitles fall back on), `:vf=` and `:af=` (FFmpeg filtergraphs,
+	 *                with `-D HXFFMPEG_FILTERS`).
 	 * @return `true` if the media was loaded successfully, `false` otherwise.
 	 */
 	public function load(location:Location, ?options:Array<String>):Bool
@@ -226,6 +227,8 @@ class Video extends Bitmap
 		var audioLanguage:String = '';
 		var subtitleLanguage:String = '';
 		var subtitleFont:String = '';
+		var videoFilter:String = '';
+		var audioFilter:String = '';
 
 		if (options != null)
 		{
@@ -248,6 +251,10 @@ class Video extends Bitmap
 					audioLanguage = 'none';
 				else if (option.startsWith('freetype-font='))
 					subtitleFont = option.substr(14);
+				else if (option.startsWith('vf='))
+					videoFilter = option.substr(3);
+				else if (option.startsWith('af='))
+					audioFilter = option.substr(3);
 			}
 		}
 
@@ -255,6 +262,8 @@ class Video extends Bitmap
 		player.setAudioLanguage(audioLanguage);
 		player.setSubtitleLanguage(subtitleLanguage);
 		player.setSubtitleFont(subtitleFont);
+		player.setVideoFilter(videoFilter);
+		player.setAudioFilter(audioFilter);
 
 		if ((location is Bytes))
 		{

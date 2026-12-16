@@ -142,6 +142,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/xvididct.asm" />
 
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/aes.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/pixelutils.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/cpuid.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/crc.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/emms.asm" /><!-- where the compiler has no _mm_empty -->

@@ -199,6 +199,11 @@ extern \"C\"
 #include <libavutil/time.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
+#ifdef HXFFMPEG_FILTERS
+#include <libavfilter/avfilter.h>
+#include <libavfilter/buffersink.h>
+#include <libavfilter/buffersrc.h>
+#endif
 
 #ifdef _WIN32
 #include <libavutil/hwcontext_d3d11va.h>
@@ -428,6 +433,9 @@ struct HxFFmpegPlayer
 	int repeat;
 	char audio_language[64];
 	char subtitle_language[64];
+	/* Filtergraphs, in FFmpeg's -vf and -af syntax */
+	char video_filter[1024];
+	char audio_filter[1024];
 
 	/* Source, owned by the worker once it runs */
 	int source;
@@ -525,6 +533,24 @@ struct HxFFmpegPlayer
 	int hardware_frames;
 	int video_stage;
 	int video_serial;
+#ifdef HXFFMPEG_FILTERS
+	/* The video graph and the frames it was set up for; cpu_filter when it only takes frames in memory */
+	AVFilterGraph *video_graph;
+	AVFilterContext *video_source;
+	AVFilterContext *video_sink;
+	int video_graph_width;
+	int video_graph_height;
+	int video_graph_format;
+	int cpu_filter;
+	AVFrame *filtered;
+	AVFilterGraph *audio_graph;
+	AVFilterContext *audio_source;
+	AVFilterContext *audio_sink;
+	int audio_graph_rate;
+	int audio_graph_format;
+	AVChannelLayout audio_graph_layout;
+	AVFrame *audio_filtered;
+#endif
 
 	/* Video for bgfx's decoder, which decodes into the texture itself: set by the worker, then used on the main thread */
 	int gpu_codec;
@@ -1456,10 +1482,160 @@ static int pick_track(AVFormatContext *format, const int *streams, int count, co
 	return fallback;
 }
 
+#ifdef HXFFMPEG_FILTERS
+/* source -> description -> sink; filters that want a device get the decoder's */
+static int build_graph(AVFilterGraph **graph, AVFilterContext **source, AVFilterContext **sink, const char *description, int audio,
+	const char *args, AVBufferRef *frames, AVBufferRef *device)
+{
+	avfilter_graph_free(graph);
+	*source = *sink = NULL;
+
+	if (!(*graph = avfilter_graph_alloc()))
+		return AVERROR(ENOMEM);
+
+	int result = AVERROR(ENOMEM);
+	AVFilterInOut *outputs = avfilter_inout_alloc();
+	AVFilterInOut *inputs = avfilter_inout_alloc();
+	*source = avfilter_graph_alloc_filter(*graph, avfilter_get_by_name(audio ? \"abuffer\" : \"buffer\"), \"in\");
+
+	if (*source && outputs && inputs)
+	{
+		result = 0;
+
+		if (frames)
+		{
+			AVBufferSrcParameters *parameters = av_buffersrc_parameters_alloc();
+
+			if (!parameters)
+				result = AVERROR(ENOMEM);
+			else
+			{
+				parameters->format = AV_PIX_FMT_NONE;
+				parameters->hw_frames_ctx = frames;
+				result = av_buffersrc_parameters_set(*source, parameters);
+				av_free(parameters);
+			}
+		}
+
+		if (result >= 0)
+			result = avfilter_init_str(*source, args);
+
+		if (result >= 0)
+			result = avfilter_graph_create_filter(sink, avfilter_get_by_name(audio ? \"abuffersink\" : \"buffersink\"), \"out\", NULL, NULL, *graph);
+
+		if (result >= 0)
+		{
+			outputs->name = av_strdup(\"in\");
+			outputs->filter_ctx = *source;
+			inputs->name = av_strdup(\"out\");
+			inputs->filter_ctx = *sink;
+			result = avfilter_graph_parse_ptr(*graph, description, &inputs, &outputs, NULL);
+		}
+
+		for (unsigned i = 0; result >= 0 && device && i < (*graph)->nb_filters; i++)
+		{
+			AVFilterContext *filter = (*graph)->filters[i];
+
+			if (!filter->hw_device_ctx)
+				filter->hw_device_ctx = av_buffer_ref(device);
+		}
+
+		if (result >= 0)
+			result = avfilter_graph_config(*graph, NULL);
+	}
+
+	avfilter_inout_free(&inputs);
+	avfilter_inout_free(&outputs);
+
+	if (result < 0)
+	{
+		avfilter_graph_free(graph);
+		*source = *sink = NULL;
+	}
+
+	return result;
+}
+
+static int build_video_graph(HxFFmpegPlayer *player, int width, int height, int format, AVRational aspect, AVBufferRef *frames)
+{
+	char args[256];
+	snprintf(args, sizeof(args), \"video_size=%dx%d:pix_fmt=%d:time_base=1/%d:pixel_aspect=%d/%d\", width, height, format, AV_TIME_BASE,
+		aspect.num > 0 && aspect.den > 0 ? aspect.num : 1, aspect.num > 0 && aspect.den > 0 ? aspect.den : 1);
+
+	const int result = build_graph(&player->video_graph, &player->video_source, &player->video_sink, player->video_filter, 0, args, frames,
+		player->video_codec ? player->video_codec->hw_device_ctx : NULL);
+
+	player->video_graph_width = width;
+	player->video_graph_height = height;
+	player->video_graph_format = result >= 0 ? format : AV_PIX_FMT_NONE;
+	return result;
+}
+
+static void free_video_graph(HxFFmpegPlayer *player)
+{
+	avfilter_graph_free(&player->video_graph);
+	player->video_source = player->video_sink = NULL;
+	player->video_graph_format = AV_PIX_FMT_NONE;
+	player->cpu_filter = 0;
+}
+
+static int build_audio_graph(HxFFmpegPlayer *player, const AVFrame *frame)
+{
+	const AVCodecContext *codec = player->audio_codec;
+	const AVRational base = player->format->streams[player->audio_streams[player->audio_track]]->time_base;
+	const int rate = frame ? frame->sample_rate : codec->sample_rate;
+	const int format = frame ? frame->format : codec->sample_fmt;
+	const AVChannelLayout *layout = frame ? &frame->ch_layout : &codec->ch_layout;
+	char layout_name[128] = \"\";
+	char args[384];
+
+	if (layout->order == AV_CHANNEL_ORDER_UNSPEC)
+	{
+		AVChannelLayout fallback;
+		av_channel_layout_default(&fallback, layout->nb_channels);
+		av_channel_layout_describe(&fallback, layout_name, sizeof(layout_name));
+	}
+	else
+		av_channel_layout_describe(layout, layout_name, sizeof(layout_name));
+
+	snprintf(args, sizeof(args), \"time_base=%d/%d:sample_rate=%d:sample_fmt=%s:channel_layout=%s\", base.num, base.den, rate,
+		av_get_sample_fmt_name((enum AVSampleFormat)format), layout_name);
+
+	const int result = build_graph(&player->audio_graph, &player->audio_source, &player->audio_sink, player->audio_filter, 1, args, NULL, NULL);
+	player->audio_graph_rate = rate;
+	player->audio_graph_format = format;
+	av_channel_layout_uninit(&player->audio_graph_layout);
+	av_channel_layout_copy(&player->audio_graph_layout, layout);
+	return result;
+}
+
+/* The resampler takes what the graph gives, at the rate the player already plays */
+static int filter_resampler(HxFFmpegPlayer *player)
+{
+	AVChannelLayout in, out;
+	memset(&in, 0, sizeof(in));
+	av_buffersink_get_ch_layout(player->audio_sink, &in);
+	av_channel_layout_default(&out, player->audio_channels);
+	swr_free(&player->resampler);
+	int result = swr_alloc_set_opts2(&player->resampler, &out, AV_SAMPLE_FMT_S16, player->audio_rate, &in,
+		(enum AVSampleFormat)av_buffersink_get_format(player->audio_sink), av_buffersink_get_sample_rate(player->audio_sink), 0, NULL);
+	av_channel_layout_uninit(&in);
+
+	if (result >= 0)
+		result = swr_init(player->resampler);
+
+	return result;
+}
+#endif
+
 static void close_audio(HxFFmpegPlayer *player)
 {
 	avcodec_free_context(&player->audio_codec);
 	swr_free(&player->resampler);
+#ifdef HXFFMPEG_FILTERS
+	avfilter_graph_free(&player->audio_graph);
+	player->audio_source = player->audio_sink = NULL;
+#endif
 }
 
 static int open_audio(HxFFmpegPlayer *player)
@@ -1486,21 +1662,49 @@ static int open_audio(HxFFmpegPlayer *player)
 		return result;
 
 	/* Mono stays mono; everything else is mixed to stereo */
-	const int channels = player->audio_codec->ch_layout.nb_channels == 1 ? 1 : 2;
-	AVChannelLayout layout;
-	av_channel_layout_default(&layout, channels);
+	int channels = player->audio_codec->ch_layout.nb_channels == 1 ? 1 : 2;
+	int rate = player->audio_codec->sample_rate;
+	int filtered = 0;
+#ifdef HXFFMPEG_FILTERS
+	if (player->audio_filter[0])
+	{
+		if ((result = build_audio_graph(player, NULL)) < 0)
+		{
+			av_log(NULL, AV_LOG_ERROR, \"hxffmpeg: audio filter \\\"%s\\\" failed\\n\", player->audio_filter);
+			return result;
+		}
 
-	result = swr_alloc_set_opts2(&player->resampler, &layout, AV_SAMPLE_FMT_S16, player->audio_codec->sample_rate,
-		&player->audio_codec->ch_layout, player->audio_codec->sample_fmt, player->audio_codec->sample_rate, 0, NULL);
+		channels = av_buffersink_get_channels(player->audio_sink) == 1 ? 1 : 2;
+		rate = av_buffersink_get_sample_rate(player->audio_sink);
+		filtered = 1;
+	}
+#endif
 
-	if (result < 0 || (result = swr_init(player->resampler)) < 0)
+	pthread_mutex_lock(&player->lock);
+	const int changed = player->audio_rate != rate || player->audio_channels != channels;
+	player->audio_rate = rate;
+	player->audio_channels = channels;
+	pthread_mutex_unlock(&player->lock);
+
+#ifdef HXFFMPEG_FILTERS
+	if (filtered)
+		result = filter_resampler(player);
+	else
+#endif
+	{
+		AVChannelLayout layout;
+		av_channel_layout_default(&layout, channels);
+		result = swr_alloc_set_opts2(&player->resampler, &layout, AV_SAMPLE_FMT_S16, rate, &player->audio_codec->ch_layout,
+			player->audio_codec->sample_fmt, rate, 0, NULL);
+
+		if (result >= 0)
+			result = swr_init(player->resampler);
+	}
+
+	if (result < 0)
 		return result;
 
 	pthread_mutex_lock(&player->lock);
-
-	const int changed = player->audio_rate != player->audio_codec->sample_rate || player->audio_channels != channels;
-	player->audio_rate = player->audio_codec->sample_rate;
-	player->audio_channels = channels;
 
 	if (player->audio_fifo)
 		av_audio_fifo_free(player->audio_fifo);
@@ -1511,6 +1715,11 @@ static int open_audio(HxFFmpegPlayer *player)
 	/* WebCodecs is asked first; FFmpeg's decoder stays open for when it can not */
 	queue_clear(&player->audio_queue);
 	web_audio_codec_for(player, stream->codecpar);
+
+	/* WebCodecs decodes past the graph */
+	if (filtered)
+		player->web_audio_codec[0] = '\\0';
+
 	player->audio_mode = player->web_audio_codec[0] ? AUDIO_MODE_PENDING : AUDIO_MODE_SOFTWARE;
 	player->audio_config++;
 
@@ -1780,41 +1989,83 @@ static void add_cue(HxFFmpegPlayer *player, int64_t start, int64_t end, char *te
 
 /* Worker: decoding audio and subtitles */
 
+static void queue_audio(HxFFmpegPlayer *player, AVFrame *frame, AVRational base, int64_t offset)
+{
+	const int capacity = swr_get_out_samples(player->resampler, frame->nb_samples);
+	uint8_t *samples = NULL;
+
+	if (capacity <= 0 || av_samples_alloc(&samples, NULL, player->audio_channels, capacity, AV_SAMPLE_FMT_S16, 0) < 0)
+	{
+		av_frame_unref(frame);
+		return;
+	}
+
+	const int converted = swr_convert(player->resampler, &samples, capacity, (const uint8_t **)frame->extended_data, frame->nb_samples);
+	const int64_t pts = frame->best_effort_timestamp != AV_NOPTS_VALUE ? av_rescale_q(frame->best_effort_timestamp, base, AV_TIME_BASE_Q) + offset : -1;
+
+	pthread_mutex_lock(&player->lock);
+
+	if (converted > 0 && player->audio_fifo && !player->seek_request)
+	{
+		if (av_audio_fifo_size(player->audio_fifo) == 0)
+			player->audio_fifo_pts = pts >= 0 ? pts : 0;
+
+		av_audio_fifo_write(player->audio_fifo, (void **)&samples, converted);
+	}
+
+	pthread_mutex_unlock(&player->lock);
+
+	av_freep(&samples);
+	av_frame_unref(frame);
+}
+
 static void decode_audio(HxFFmpegPlayer *player, AVPacket *packet, int64_t offset)
 {
 	if (avcodec_send_packet(player->audio_codec, packet) < 0)
 		return;
 
+	const AVRational base = player->format->streams[player->audio_streams[player->audio_track]]->time_base;
+
 	while (avcodec_receive_frame(player->audio_codec, player->audio_frame) >= 0)
 	{
 		AVFrame *frame = player->audio_frame;
-		const int capacity = swr_get_out_samples(player->resampler, frame->nb_samples);
-		uint8_t *samples = NULL;
-
-		if (capacity <= 0 || av_samples_alloc(&samples, NULL, player->audio_channels, capacity, AV_SAMPLE_FMT_S16, 0) < 0)
+#ifdef HXFFMPEG_FILTERS
+		if (player->audio_filter[0])
 		{
-			av_frame_unref(frame);
+			if (!player->audio_filtered && !(player->audio_filtered = av_frame_alloc()))
+			{
+				av_frame_unref(frame);
+				continue;
+			}
+
+			/* A graph per input format; rebuilt too after a seek, so it starts afresh */
+			if (!player->audio_graph || frame->sample_rate != player->audio_graph_rate || frame->format != player->audio_graph_format
+				|| av_channel_layout_compare(&frame->ch_layout, &player->audio_graph_layout))
+			{
+				if (build_audio_graph(player, frame) < 0 || filter_resampler(player) < 0)
+				{
+					av_frame_unref(frame);
+					continue;
+				}
+			}
+
+			frame->pts = frame->best_effort_timestamp;
+
+			if (av_buffersrc_add_frame(player->audio_source, frame) < 0)
+				av_frame_unref(frame);
+
+			const AVRational out = av_buffersink_get_time_base(player->audio_sink);
+
+			while (av_buffersink_get_frame(player->audio_sink, player->audio_filtered) >= 0)
+			{
+				player->audio_filtered->best_effort_timestamp = player->audio_filtered->pts;
+				queue_audio(player, player->audio_filtered, out, offset);
+			}
+
 			continue;
 		}
-
-		const int converted = swr_convert(player->resampler, &samples, capacity, (const uint8_t **)frame->extended_data, frame->nb_samples);
-		const AVRational base = player->format->streams[player->audio_streams[player->audio_track]]->time_base;
-		const int64_t pts = frame->best_effort_timestamp != AV_NOPTS_VALUE ? av_rescale_q(frame->best_effort_timestamp, base, AV_TIME_BASE_Q) + offset : -1;
-
-		pthread_mutex_lock(&player->lock);
-
-		if (converted > 0 && player->audio_fifo && !player->seek_request)
-		{
-			if (av_audio_fifo_size(player->audio_fifo) == 0)
-				player->audio_fifo_pts = pts >= 0 ? pts : 0;
-
-			av_audio_fifo_write(player->audio_fifo, (void **)&samples, converted);
-		}
-
-		pthread_mutex_unlock(&player->lock);
-
-		av_freep(&samples);
-		av_frame_unref(frame);
+#endif
+		queue_audio(player, frame, base, offset);
 	}
 }
 
@@ -2100,6 +2351,36 @@ static int open_input(HxFFmpegPlayer *player)
 		player->height = parameters->height;
 		web_codec_for(player, parameters);
 		gpu_codec_for(player, parameters);
+
+		if (player->video_filter[0])
+		{
+#ifdef HXFFMPEG_FILTERS
+			/* Decoders outside FFmpeg skip the graph */
+			player->web_codec[0] = '\\0';
+			player->gpu_codec = -1;
+
+			/* The size the graph gives frames in memory; a graph that wants hardware frames keeps the stream's */
+			const int built = build_video_graph(player, parameters->width, parameters->height, parameters->format,
+				player->format->streams[player->video_stream]->sample_aspect_ratio, NULL);
+
+			if (built >= 0)
+			{
+				player->width = av_buffersink_get_w(player->video_sink);
+				player->height = av_buffersink_get_h(player->video_sink);
+			}
+
+			free_video_graph(player);
+
+			if (built == AVERROR_FILTER_NOT_FOUND)
+			{
+				av_log(NULL, AV_LOG_ERROR, \"hxffmpeg: video filter \\\"%s\\\" has a filter this build lacks\\n\", player->video_filter);
+				pthread_mutex_unlock(&player->lock);
+				return built;
+			}
+#else
+			av_log(NULL, AV_LOG_WARNING, \"hxffmpeg: built without HXFFMPEG_FILTERS, the video filter is left out\\n\");
+#endif
+		}
 		push_event(player, HXFFMPEG_EVENT_VIDEO_FORMAT);
 	}
 
@@ -2136,6 +2417,10 @@ static void handle_seek(HxFFmpegPlayer *player)
 
 	if (player->audio_codec)
 		avcodec_flush_buffers(player->audio_codec);
+
+#ifdef HXFFMPEG_FILTERS
+	avfilter_graph_free(&player->audio_graph);
+#endif
 
 	if (player->subtitle_codec)
 		avcodec_flush_buffers(player->subtitle_codec);
@@ -2734,7 +3019,7 @@ static int open_video_from(HxFFmpegPlayer *player, int stage)
 			{
 				result = AVERROR(ENOSYS);
 #ifdef __ANDROID__
-				if (player->zero_copy)
+				if (player->zero_copy && !player->video_filter[0])
 					result = open_video_surface(player, system);
 #endif
 				if (result < 0)
@@ -2810,6 +3095,174 @@ static int fall_back(HxFFmpegPlayer *player)
 	return 1;
 }
 
+/* Video thread, without the lock: a frame into a free slot, kept on the GPU or converted. -1 when the decoder should give way */
+static int deliver_video(HxFFmpegPlayer *player, AVFrame *frame, AVFrame *transfer, int serial, int64_t pts, int filtered)
+{
+		const AVFrame *source = frame;
+
+		pthread_mutex_lock(&player->lock);
+		/* Subtitles are drawn over RGBA, and a graph's frames go through memory */
+		const int keep = !filtered && player->zero_copy && player->subtitle_track < 0 && keeps_frame(frame);
+		pthread_mutex_unlock(&player->lock);
+
+		/* Only a window takes these: it no longer does */
+		if (frame->format == AV_PIX_FMT_MEDIACODEC && !keep)
+		{
+			av_frame_unref(frame);
+			return -1;
+		}
+
+		if (frame->hw_frames_ctx && !keep)
+		{
+			if (av_hwframe_transfer_data(transfer, frame, 0) < 0)
+			{
+				av_frame_unref(frame);
+				return -1;
+			}
+
+			source = transfer;
+		}
+
+		pthread_mutex_lock(&player->lock);
+
+		if (player->video_stage < STAGE_SOFTWARE)
+			player->hardware_frames = 1;
+
+		int slot = -1;
+
+		while (!player->quit && serial == player->serial)
+		{
+			for (int i = 0; i < FRAME_SLOTS && slot < 0; i++)
+			{
+				if (!player->slots[i].ready && i != player->shown_slot)
+					slot = i;
+			}
+
+			if (slot >= 0)
+				break;
+
+			timed_wait(player, 5000);
+		}
+
+		const int drop = slot < 0 || pts < player->not_before;
+		const int planar = player->planar && player->subtitle_track < 0;
+		pthread_mutex_unlock(&player->lock);
+
+		if (!drop && keep)
+		{
+			FrameSlot *target = &player->slots[slot];
+			av_frame_unref(target->hw);
+			av_frame_move_ref(target->hw, frame);
+
+			pthread_mutex_lock(&player->lock);
+			target->pts = pts;
+			target->serial = serial;
+			target->layout = FRAME_HARDWARE;
+			target->ready = 1;
+			pthread_mutex_unlock(&player->lock);
+		}
+		else if (!drop)
+		{
+			FrameSlot *target = &player->slots[slot];
+			av_frame_unref(target->hw);
+			const int width = player->width, height = player->height;
+			player->scaler = sws_getCachedContext(player->scaler, source->width, source->height, (enum AVPixelFormat)source->format,
+				width, height, planar ? AV_PIX_FMT_NV12 : AV_PIX_FMT_RGBA, SWS_BILINEAR, NULL, NULL, NULL);
+
+			if (player->scaler)
+			{
+				uint8_t *planes[4] = {target->pixels, planar ? target->pixels + width * height : NULL, NULL, NULL};
+				int strides[4] = {planar ? width : width * 4, planar ? (width + 1) / 2 * 2 : 0, 0, 0};
+				sws_scale(player->scaler, (const uint8_t *const *)source->data, source->linesize, 0, source->height, planes, strides);
+
+				int layout = FRAME_RGBA;
+
+				if (planar)
+				{
+					/* sws carries the range through, but squeezes the JPEG formats to limited */
+					const enum AVPixelFormat format = (enum AVPixelFormat)source->format;
+					const int squeezed = format == AV_PIX_FMT_YUVJ420P || format == AV_PIX_FMT_YUVJ422P || format == AV_PIX_FMT_YUVJ444P;
+					layout = FRAME_NV12 | colour_flags(source, height, squeezed);
+				}
+
+				pthread_mutex_lock(&player->lock);
+				target->pts = pts;
+				target->serial = serial;
+				target->layout = layout;
+				target->ready = 1;
+				pthread_mutex_unlock(&player->lock);
+			}
+		}
+
+		av_frame_unref(transfer);
+		av_frame_unref(frame);
+	return 0;
+}
+
+#ifdef HXFFMPEG_FILTERS
+/* Video thread: a decoded frame through the graph, each frame it gives delivered */
+static int filter_video(HxFFmpegPlayer *player, AVFrame *frame, AVFrame *transfer, int serial)
+{
+	if (!player->filtered && !(player->filtered = av_frame_alloc()))
+		return 0;
+
+	/* A graph that does not take hardware frames gets them in memory, which the next graph remembers */
+	if (frame->hw_frames_ctx && player->cpu_filter)
+	{
+		if (av_hwframe_transfer_data(transfer, frame, 0) < 0 || av_frame_copy_props(transfer, frame) < 0)
+		{
+			av_frame_unref(transfer);
+			av_frame_unref(frame);
+			return -1;
+		}
+
+		av_frame_unref(frame);
+		av_frame_move_ref(frame, transfer);
+	}
+
+	if (!player->video_graph || frame->width != player->video_graph_width || frame->height != player->video_graph_height
+		|| frame->format != player->video_graph_format)
+	{
+		int result = build_video_graph(player, frame->width, frame->height, frame->format, frame->sample_aspect_ratio, frame->hw_frames_ctx);
+
+		if (result < 0 && frame->hw_frames_ctx)
+		{
+			player->cpu_filter = 1;
+			return filter_video(player, frame, transfer, serial);
+		}
+
+		if (result < 0)
+		{
+			char reason[AV_ERROR_MAX_STRING_SIZE];
+			av_strerror(result, reason, sizeof(reason));
+			av_log(NULL, AV_LOG_ERROR, \"hxffmpeg: video filter \\\"%s\\\" failed: %s\\n\", player->video_filter, reason);
+			pthread_mutex_lock(&player->lock);
+			fail(player, \"Can not filter the video\", result);
+			pthread_mutex_unlock(&player->lock);
+			av_frame_unref(frame);
+			return 0;
+		}
+	}
+
+	frame->pts = frame->best_effort_timestamp;
+
+	if (av_buffersrc_add_frame(player->video_source, frame) < 0)
+		av_frame_unref(frame);
+
+	const AVRational base = av_buffersink_get_time_base(player->video_sink);
+
+	while (av_buffersink_get_frame(player->video_sink, player->filtered) >= 0)
+	{
+		const int64_t pts = player->filtered->pts != AV_NOPTS_VALUE ? av_rescale_q(player->filtered->pts, base, AV_TIME_BASE_Q) : 0;
+
+		if (deliver_video(player, player->filtered, transfer, serial, pts, 1) < 0)
+			av_frame_unref(player->filtered);
+	}
+
+	return 0;
+}
+#endif
+
 static void *video_worker_main(void *opaque)
 {
 	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
@@ -2865,6 +3318,9 @@ static void *video_worker_main(void *opaque)
 			serial = packet.serial;
 			pthread_mutex_unlock(&player->lock);
 			avcodec_flush_buffers(player->video_codec);
+#ifdef HXFFMPEG_FILTERS
+			free_video_graph(player);
+#endif
 			gop_clear(&gop);
 			wait_key = 0;
 			since_frame = 0;
@@ -2924,106 +3380,24 @@ static void *video_worker_main(void *opaque)
 			}
 
 			last_pts = pts;
-			const AVFrame *source = frame;
-
-			pthread_mutex_lock(&player->lock);
-			/* Subtitles are drawn over RGBA */
-			const int keep = player->zero_copy && player->subtitle_track < 0 && keeps_frame(frame);
-			pthread_mutex_unlock(&player->lock);
-
-			/* Only a window takes these: it no longer does */
-			if (frame->format == AV_PIX_FMT_MEDIACODEC && !keep)
+#ifdef HXFFMPEG_FILTERS
+			if (player->video_filter[0])
 			{
-				av_frame_unref(frame);
-				failed = 1;
-				break;
-			}
-
-			if (frame->hw_frames_ctx && !keep)
-			{
-				if (av_hwframe_transfer_data(transfer, frame, 0) < 0)
+				if (filter_video(player, frame, transfer, serial) < 0)
 				{
-					av_frame_unref(frame);
 					failed = 1;
 					break;
 				}
 
-				source = transfer;
+				continue;
 			}
+#endif
 
-			pthread_mutex_lock(&player->lock);
-
-			if (player->video_stage < STAGE_SOFTWARE)
-				player->hardware_frames = 1;
-
-			int slot = -1;
-
-			while (!player->quit && serial == player->serial)
+			if (deliver_video(player, frame, transfer, serial, pts, 0) < 0)
 			{
-				for (int i = 0; i < FRAME_SLOTS && slot < 0; i++)
-				{
-					if (!player->slots[i].ready && i != player->shown_slot)
-						slot = i;
-				}
-
-				if (slot >= 0)
-					break;
-
-				timed_wait(player, 5000);
+				failed = 1;
+				break;
 			}
-
-			const int drop = slot < 0 || pts < player->not_before;
-			const int planar = player->planar && player->subtitle_track < 0;
-			pthread_mutex_unlock(&player->lock);
-
-			if (!drop && keep)
-			{
-				FrameSlot *target = &player->slots[slot];
-				av_frame_unref(target->hw);
-				av_frame_move_ref(target->hw, frame);
-
-				pthread_mutex_lock(&player->lock);
-				target->pts = pts;
-				target->serial = serial;
-				target->layout = FRAME_HARDWARE;
-				target->ready = 1;
-				pthread_mutex_unlock(&player->lock);
-			}
-			else if (!drop)
-			{
-				FrameSlot *target = &player->slots[slot];
-				av_frame_unref(target->hw);
-				const int width = player->width, height = player->height;
-				player->scaler = sws_getCachedContext(player->scaler, source->width, source->height, (enum AVPixelFormat)source->format,
-					width, height, planar ? AV_PIX_FMT_NV12 : AV_PIX_FMT_RGBA, SWS_BILINEAR, NULL, NULL, NULL);
-
-				if (player->scaler)
-				{
-					uint8_t *planes[4] = {target->pixels, planar ? target->pixels + width * height : NULL, NULL, NULL};
-					int strides[4] = {planar ? width : width * 4, planar ? (width + 1) / 2 * 2 : 0, 0, 0};
-					sws_scale(player->scaler, (const uint8_t *const *)source->data, source->linesize, 0, source->height, planes, strides);
-
-					int layout = FRAME_RGBA;
-
-					if (planar)
-					{
-						/* sws carries the range through, but squeezes the JPEG formats to limited */
-						const enum AVPixelFormat format = (enum AVPixelFormat)source->format;
-						const int squeezed = format == AV_PIX_FMT_YUVJ420P || format == AV_PIX_FMT_YUVJ422P || format == AV_PIX_FMT_YUVJ444P;
-						layout = FRAME_NV12 | colour_flags(source, height, squeezed);
-					}
-
-					pthread_mutex_lock(&player->lock);
-					target->pts = pts;
-					target->serial = serial;
-					target->layout = layout;
-					target->ready = 1;
-					pthread_mutex_unlock(&player->lock);
-				}
-			}
-
-			av_frame_unref(transfer);
-			av_frame_unref(frame);
 		}
 
 		if (!failed && received != AVERROR(EAGAIN) && received != AVERROR_EOF)
@@ -4323,6 +4697,12 @@ static void close_media(HxFFmpegPlayer *player)
 	}
 
 	avcodec_free_context(&player->video_codec);
+#ifdef HXFFMPEG_FILTERS
+	free_video_graph(player);
+	av_frame_free(&player->filtered);
+	av_frame_free(&player->audio_filtered);
+	av_channel_layout_uninit(&player->audio_graph_layout);
+#endif
 	sws_freeContext(player->scaler);
 	player->scaler = NULL;
 
@@ -4486,6 +4866,20 @@ void hxffmpeg_player_set_subtitle_language(HxFFmpegPlayer *player, const char *l
 void hxffmpeg_player_set_subtitle_font(HxFFmpegPlayer *player, const char *path)
 {
 	av_strlcpy(player->subtitle_font, path ? path : \"\", sizeof(player->subtitle_font));
+}
+
+void hxffmpeg_player_set_video_filter(HxFFmpegPlayer *player, const char *filter)
+{
+	av_strlcpy(player->video_filter, filter ? filter : \"\", sizeof(player->video_filter));
+}
+
+void hxffmpeg_player_set_audio_filter(HxFFmpegPlayer *player, const char *filter)
+{
+	av_strlcpy(player->audio_filter, filter ? filter : \"\", sizeof(player->audio_filter));
+#ifndef HXFFMPEG_FILTERS
+	if (filter && *filter)
+		av_log(NULL, AV_LOG_WARNING, \"hxffmpeg: built without HXFFMPEG_FILTERS, the audio filter is left out\\n\");
+#endif
 }
 
 /* Sources */
@@ -5903,6 +6297,26 @@ class Player
 			Native.setSubtitleFont(handle, path);
 	}
 
+	/**
+	 * A filtergraph the video goes through, in FFmpeg's `-vf` syntax, e.g. `hflip,scale=640:-2`.
+	 * Needs `-D HXFFMPEG_FILTERS`. Set it before opening a media.
+	 */
+	public function setVideoFilter(filter:String):Void
+	{
+		if (handle != null)
+			Native.setVideoFilter(handle, filter);
+	}
+
+	/**
+	 * A filtergraph the audio goes through, in FFmpeg's `-af` syntax, e.g. `atempo=1.5`.
+	 * Needs `-D HXFFMPEG_FILTERS`. Set it before opening a media.
+	 */
+	public function setAudioFilter(filter:String):Void
+	{
+		if (handle != null)
+			Native.setAudioFilter(handle, filter);
+	}
+
 	/** Opens a file. Returns `false` when it can not be read. */
 	public function openFile(path:String):Bool
 	{
@@ -6455,6 +6869,12 @@ private extern class Native
 
 	@:native('hxffmpeg_player_set_subtitle_font')
 	static function setSubtitleFont(player:cpp.Star<NativePlayer>, path:cpp.ConstCharStar):Void;
+
+	@:native('hxffmpeg_player_set_video_filter')
+	static function setVideoFilter(player:cpp.Star<NativePlayer>, filter:cpp.ConstCharStar):Void;
+
+	@:native('hxffmpeg_player_set_audio_filter')
+	static function setAudioFilter(player:cpp.Star<NativePlayer>, filter:cpp.ConstCharStar):Void;
 
 	@:native('hxffmpeg_player_open_file')
 	static function openFile(player:cpp.Star<NativePlayer>, path:cpp.ConstCharStar):Int;

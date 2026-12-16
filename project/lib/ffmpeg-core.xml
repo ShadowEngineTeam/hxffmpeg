@@ -92,6 +92,31 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_cuda.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_vulkan.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/vulkan.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ffv1_vulkan.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_apv.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_dpx.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_ffv1.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_prores.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_prores_raw.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/apv_decode.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/apv_idct.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/dpx_copy.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/dpx_unpack.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec_bayer.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec_bayer_golomb.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec_golomb.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec_reset.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec_reset_golomb.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec_rgb.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec_rgb_float.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec_rgb_float_golomb.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec_rgb_golomb.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_dec_setup.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/prores_idct.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/prores_raw_decode.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/prores_raw_idct.comp.spv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/prores_vld.comp.spv.c" />
 	</section>
 
 	<!-- Quick Sync and AMF -->
@@ -213,6 +238,8 @@
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/av1_parser.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/av1dec.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/avcodec.c" />
+	<!-- Encoders and the elbg filter -->
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/elbg.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/avdct.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/avrndec.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/avs.c" />
@@ -1735,6 +1762,7 @@
 
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/aarch64/aes.S" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/aarch64/aes_init.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/aarch64/pixelutils_neon.S" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/aarch64/base64.S" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/aarch64/cpu.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/aarch64/cpu_sme.S" />
@@ -1867,6 +1895,7 @@
 
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/cpu.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/float_dsp_init_arm.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/pixelutils_armv6.S" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/float_dsp_init_neon.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/float_dsp_init_vfp.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/arm/float_dsp_neon.S" />
@@ -1988,7 +2017,6 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dvdsubenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dvenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dxvenc.c" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/elbg.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/exrenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/fitsenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/flashsv2enc.c" />
@@ -2248,6 +2276,31 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_av1.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_h264.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/vulkan_encode_h265.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/apv_encode_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ffv1enc_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/proresenc_kostya_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/apv_encode_dct.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/apv_encode_tiles.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_bayer.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_bayer_golomb.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_golomb.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_rct_search.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_remap.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_reset.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_reset_golomb.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_rgb.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_rgb_float.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_rgb_float_golomb.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_rgb_golomb.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_setup.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/ffv1_enc_sort32.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/prores_ks_alpha_data.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/prores_ks_encode_slice.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/prores_ks_estimate_slice.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/prores_ks_slice_data.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/prores_ks_trellis_node.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/seg_gather.comp.spv.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc_av1.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc_h264.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/nvenc_hevc.c" />
