@@ -25,6 +25,7 @@
 	<include name="${HXFFMPEG_LIB}/libxml2-files.xml" />
 	<include name="${HXFFMPEG_LIB}/zimg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/lcms2-files.xml" />
+	<include name="${HXFFMPEG_LIB}/libbluray-files.xml" />
 	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/kvazaar-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/opus-files.xml" if="HXFFMPEG_ENCODE" />
@@ -69,6 +70,7 @@
 		<compilerflag value="-DHXFFMPEG_SUBTITLES" />
 		<compilerflag value="-DHXFFMPEG_IMAGES" />
 		<compilerflag value="-DHXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_BLURAY" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
 	</files>
@@ -81,6 +83,7 @@
 		<compilerflag value="-DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
 		<compilerflag value="-DHXFFMPEG_IMAGES" if="HXFFMPEG_IMAGES" />
 		<compilerflag value="-DHXFFMPEG_DASH" if="HXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_BLURAY" if="HXFFMPEG_BLURAY" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
 	</files>
@@ -115,6 +118,7 @@
 		<compilerflag value="-DHXFFMPEG_SUBTITLES" />
 		<compilerflag value="-DHXFFMPEG_IMAGES" />
 		<compilerflag value="-DHXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_BLURAY" />
 		<compilerflag value="-DHXFFMPEG_ENCODE" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
@@ -128,6 +132,7 @@
 		<compilerflag value="-DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
 		<compilerflag value="-DHXFFMPEG_IMAGES" if="HXFFMPEG_IMAGES" />
 		<compilerflag value="-DHXFFMPEG_DASH" if="HXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_BLURAY" if="HXFFMPEG_BLURAY" />
 		<compilerflag value="-DHXFFMPEG_ENCODE" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
@@ -137,12 +142,14 @@
 	<target id="ffmpeg_core" output="${HXFFMPEG_PREFIX}ffmpeg_core${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg" />
+		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
 	<target id="ffmpeg_core_encode" output="${HXFFMPEG_PREFIX}ffmpeg_core_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg-encode" />
+		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -196,7 +203,7 @@
 		<files id="hxffmpeg-set-asked-encode" />
 	</target>
 
-	<!-- What FFmpeg uses: dav1d for AV1, libass with its own FreeType, HarfBuzz and FriBidi, libxml2 for DASH,
+	<!-- What FFmpeg uses: dav1d for AV1, libass with its own FreeType, HarfBuzz and FriBidi, libxml2 for DASH, libbluray,
 	     zlib with its names prefixed, and mbedTLS where the system has no TLS -->
 	<target id="ffmpeg_filters" output="${HXFFMPEG_PREFIX}ffmpeg_filters${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
@@ -243,6 +250,12 @@
 	<target id="lcms2" output="${HXFFMPEG_PREFIX}lcms2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-lcms2" />
+	</target>
+
+	<target id="bluray" output="${HXFFMPEG_PREFIX}bluray${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="emscripten">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-bluray" />
+		<files id="hxffmpeg-udfread" />
 	</target>
 
 	<target id="xml2" output="${HXFFMPEG_PREFIX}xml2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
@@ -414,6 +427,7 @@
 		<target id="ass" />
 		<target id="zimg" />
 		<target id="lcms2" />
+		<target id="bluray" unless="emscripten" />
 		<target id="xml2" />
 		<target id="zlib" />
 		<target id="mbedtls" if="HXFFMPEG_MBEDTLS" />

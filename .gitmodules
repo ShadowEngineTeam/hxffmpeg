@@ -114,3 +114,9 @@
 [submodule "project/lib/lcms2"]
 	path = project/lib/lcms2
 	url = https://github.com/mm2/Little-CMS
+[submodule "project/lib/libbluray"]
+	path = project/lib/libbluray
+	url = https://code.videolan.org/videolan/libbluray.git
+[submodule "project/lib/libudfread"]
+	path = project/lib/libudfread
+	url = https://code.videolan.org/videolan/libudfread.git

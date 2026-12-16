@@ -23,6 +23,7 @@
 		<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
 		<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_IMAGES" if="HXFFMPEG_IMAGES" />
 		<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_DASH" if="HXFFMPEG_DASH" />
+		<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_BLURAY" if="HXFFMPEG_BLURAY" />
 	</section>
 	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_ENCODE" if="HXFFMPEG_ENCODE" />
 	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXCPP_NO_WASM_PTHREADS" if="emscripten HXCPP_NO_WASM_PTHREADS" />
@@ -67,6 +68,7 @@
 		<lib name="${HXFFMPEG_A}jxl_enc${HXFFMPEG_Z}" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE" />
 		<lib name="${HXFFMPEG_A}jxl${HXFFMPEG_Z}" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE || HXFFMPEG_LIBJXL HXFFMPEG_IMAGES" />
 		<lib name="${HXFFMPEG_A}xml2${HXFFMPEG_Z}" if="HXFFMPEG_LIBXML2" />
+		<lib name="${HXFFMPEG_A}bluray${HXFFMPEG_Z}" if="HXFFMPEG_LIBBLURAY" />
 		<lib name="${HXFFMPEG_A}ass${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}zimg${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}lcms2${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
@@ -174,6 +176,7 @@
 			<flag name="-framework" value="CoreVideo" />
 			<flag name="-framework" value="CoreMedia" />
 			<flag name="-framework" value="CoreText" />
+			<flag name="-framework" value="DiskArbitration" if="HXFFMPEG_LIBBLURAY" />
 			<flag name="-framework" value="VideoToolbox" />
 			<flag name="-framework" value="OpenCL" />
 			<flag name="-framework" value="Metal" />

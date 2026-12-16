@@ -15,10 +15,12 @@
 	<set name="HXFFMPEG_SUBTITLES" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_IMAGES" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_DASH" value="1" if="HXFFMPEG_FULL" />
+	<set name="HXFFMPEG_BLURAY" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_LIBASS" value="1" if="HXFFMPEG_SUBTITLES || HXFFMPEG_HXVLC" />
 	<set name="HXFFMPEG_LIBXML2" value="1" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
 	<!-- HXFFMPEG_ENCODE adds the Recorder: OpenH264, Kvazaar, FFmpeg's own encoders and the hardware ones -->
 	<unset name="HXFFMPEG_ENCODE" if="emscripten" />
+	<set name="HXFFMPEG_LIBBLURAY" value="1" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" unless="emscripten" />
 
 	<!-- The set's archive: ffmpeg_video, ffmpeg_minimal_audio_dash, ffmpeg_full_encode... -->
 	<set name="HXFFMPEG_SET" value="video" />
@@ -29,7 +31,8 @@
 		<set name="HXFFMPEG_SET" value="${HXFFMPEG_SET}_subtitles" if="HXFFMPEG_SUBTITLES" />
 		<set name="HXFFMPEG_SET" value="${HXFFMPEG_SET}_images" if="HXFFMPEG_IMAGES" />
 		<set name="HXFFMPEG_SET" value="${HXFFMPEG_SET}_dash" if="HXFFMPEG_DASH" />
-		<set name="HXFFMPEG_SET_ADDS" value="1" if="HXFFMPEG_AUDIO || HXFFMPEG_SUBTITLES || HXFFMPEG_IMAGES || HXFFMPEG_DASH" />
+		<set name="HXFFMPEG_SET" value="${HXFFMPEG_SET}_bluray" if="HXFFMPEG_BLURAY" />
+		<set name="HXFFMPEG_SET_ADDS" value="1" if="HXFFMPEG_AUDIO || HXFFMPEG_SUBTITLES || HXFFMPEG_IMAGES || HXFFMPEG_DASH || HXFFMPEG_BLURAY" />
 	</section>
 	<set name="HXFFMPEG_SET" value="full" if="HXFFMPEG_FULL" />
 
