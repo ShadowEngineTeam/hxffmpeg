@@ -53,6 +53,19 @@ typedef RecorderOptions =
 	 * playing. Rendering a song offline wants every frame: leave it `false`.
 	 */
 	?realtime:Bool,
+
+	/**
+	 * An FFmpeg `-vf` graph for the frames, such as `scale=1280:-2,fps=30`; the encoder takes its size and rate.
+	 * Needs `-D HXFFMPEG_FILTERS`. With `filterDevice`, hardware filters work too: `format=nv12,hwupload,scale_vaapi=1280:720`
+	 * hands the frames to `h264_vaapi` on the device.
+	 */
+	?videoFilter:String,
+
+	/** An FFmpeg `-af` graph for the audio, such as `loudnorm`. Needs `-D HXFFMPEG_FILTERS`. */
+	?audioFilter:String,
+
+	/** A device for hardware filters, `type` or `type:device`, as `-filter_hw_device`: `vaapi`, `vulkan`, `cuda`... */
+	?filterDevice:String,
 }
 
 /**
@@ -90,6 +103,11 @@ extern \"C\"
 #include <libavutil/pixdesc.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
+#ifdef HXFFMPEG_FILTERS
+#include <libavfilter/avfilter.h>
+#include <libavfilter/buffersink.h>
+#include <libavfilter/buffersrc.h>
+#endif
 }
 
 struct HxFFmpegRecorderItem
@@ -111,8 +129,11 @@ struct HxFFmpegRecorder
 	AVFrame *hw_frame;
 	AVBufferRef *hw_device;
 	AVBufferRef *hw_frames;
+	int in_width;
+	int in_height;
 	int width;
 	int height;
+	AVRational encode_rate;
 	int encode_width;
 	int encode_height;
 	int fps;
@@ -130,6 +151,25 @@ struct HxFFmpegRecorder
 	int in_rate;
 	int in_channels;
 	int64_t audio_pts;
+	AVSampleFormat src_sample_fmt;
+	int src_rate;
+	AVChannelLayout src_layout;
+
+	char video_filter[1024];
+	char audio_filter[1024];
+	char filter_device[256];
+#ifdef HXFFMPEG_FILTERS
+	AVFilterGraph *video_graph;
+	AVFilterContext *video_source;
+	AVFilterContext *video_sink;
+	AVFilterGraph *audio_graph;
+	AVFilterContext *audio_source;
+	AVFilterContext *audio_sink;
+	AVBufferRef *filter_device_ref;
+	AVFrame *filtered;
+	int64_t in_audio_pts;
+	int64_t encoded_pts;
+#endif
 
 	std::thread worker;
 	std::mutex lock;
@@ -238,9 +278,9 @@ static int hxffmpeg_recorder_open_video(HxFFmpegRecorder *rec, const AVCodec *co
 	rec->encode_height = FFALIGN(rec->height, align);
 	ctx->width = rec->encode_width;
 	ctx->height = rec->encode_height;
-	ctx->time_base = av_make_q(1, rec->fps);
-	ctx->framerate = av_make_q(rec->fps, 1);
-	ctx->gop_size = rec->fps * 2;
+	ctx->time_base = av_inv_q(rec->encode_rate);
+	ctx->framerate = rec->encode_rate;
+	ctx->gop_size = FFMAX(1, (int)(av_q2d(rec->encode_rate) * 2 + 0.5));
 	ctx->max_b_frames = 0;
 	if (bitrate > 0)
 		ctx->bit_rate = bitrate;
@@ -277,8 +317,26 @@ static int hxffmpeg_recorder_open_video(HxFFmpegRecorder *rec, const AVCodec *co
 	if (chosen == AV_PIX_FMT_NONE && !formats)
 		chosen = AV_PIX_FMT_YUV420P;
 
+	/* Frames a filter left on a device go to an encoder that takes them as they are */
+	AVBufferRef *filter_frames = NULL;
+#ifdef HXFFMPEG_FILTERS
+	if (rec->video_sink)
+		filter_frames = av_buffersink_get_hw_frames_ctx(rec->video_sink);
+#endif
+	AVPixelFormat direct = AV_PIX_FMT_NONE;
+	for (int i = 0; filter_frames && formats && i < count; i++)
+		if (formats[i] == ((AVHWFramesContext *)filter_frames->data)->format)
+			direct = formats[i];
+
 	int ret = 0;
-	if (chosen != AV_PIX_FMT_NONE)
+	if (direct != AV_PIX_FMT_NONE)
+	{
+		ctx->pix_fmt = direct;
+		ctx->hw_frames_ctx = av_buffer_ref(filter_frames);
+		ctx->width = rec->encode_width = ((AVHWFramesContext *)filter_frames->data)->width;
+		ctx->height = rec->encode_height = ((AVHWFramesContext *)filter_frames->data)->height;
+	}
+	else if (chosen != AV_PIX_FMT_NONE)
 		ctx->pix_fmt = chosen;
 	else if (hardware != AV_PIX_FMT_NONE)
 	{
@@ -341,16 +399,16 @@ static int hxffmpeg_recorder_open_audio(HxFFmpegRecorder *rec, const AVCodec *co
 	avcodec_get_supported_config(ctx, codec, AV_CODEC_CONFIG_SAMPLE_RATE, 0, (const void **)&rates, &rate_count);
 
 	ctx->sample_fmt = formats && count > 0 ? formats[0] : AV_SAMPLE_FMT_S16;
-	ctx->sample_rate = rec->in_rate;
+	ctx->sample_rate = rec->src_rate;
 	if (rates && rate_count > 0)
 	{
 		int best = rates[0];
 		for (int i = 0; i < rate_count; i++)
-			if (rates[i] == rec->in_rate)
+			if (rates[i] == rec->src_rate)
 				best = rates[i];
 		ctx->sample_rate = best;
 	}
-	av_channel_layout_default(&ctx->ch_layout, rec->in_channels);
+	av_channel_layout_copy(&ctx->ch_layout, &rec->src_layout);
 	ctx->time_base = av_make_q(1, ctx->sample_rate);
 	if (bitrate > 0)
 		ctx->bit_rate = bitrate;
@@ -364,9 +422,7 @@ static int hxffmpeg_recorder_open_audio(HxFFmpegRecorder *rec, const AVCodec *co
 		return ret;
 	}
 
-	AVChannelLayout in_layout;
-	av_channel_layout_default(&in_layout, rec->in_channels);
-	ret = swr_alloc_set_opts2(&rec->swr, &ctx->ch_layout, ctx->sample_fmt, ctx->sample_rate, &in_layout, AV_SAMPLE_FMT_S16, rec->in_rate, 0, NULL);
+	ret = swr_alloc_set_opts2(&rec->swr, &ctx->ch_layout, ctx->sample_fmt, ctx->sample_rate, &rec->src_layout, rec->src_sample_fmt, rec->src_rate, 0, NULL);
 	if (ret >= 0 && av_opt_set(rec->swr, \"resampler\", \"soxr\", 0) >= 0 && swr_init(rec->swr) < 0)
 		av_opt_set(rec->swr, \"resampler\", \"swr\", 0);
 	if (ret >= 0 && !swr_is_initialized(rec->swr))
@@ -410,6 +466,8 @@ static int hxffmpeg_recorder_drain(HxFFmpegRecorder *rec, AVCodecContext *ctx, A
 	}
 }
 
+static int hxffmpeg_recorder_send_video(HxFFmpegRecorder *rec, int64_t pts);
+
 static int hxffmpeg_recorder_encode_video(HxFFmpegRecorder *rec, const uint8_t *pixels, int64_t pts)
 {
 	int ret = av_frame_make_writable(rec->video_frame);
@@ -420,6 +478,13 @@ static int hxffmpeg_recorder_encode_video(HxFFmpegRecorder *rec, const uint8_t *
 	const uint8_t *src[4] = {rec->flip ? pixels + (size_t)stride * (rec->height - 1) : pixels, NULL, NULL, NULL};
 	const int src_stride[4] = {rec->flip ? -stride : stride, 0, 0, 0};
 	sws_scale(rec->sws, src, src_stride, 0, rec->height, rec->video_frame->data, rec->video_frame->linesize);
+	return hxffmpeg_recorder_send_video(rec, pts);
+}
+
+/* Sends video_frame, uploaded to the encoder's device if it takes frames there */
+static int hxffmpeg_recorder_send_video(HxFFmpegRecorder *rec, int64_t pts)
+{
+	int ret = 0;
 	rec->video_frame->pts = pts;
 
 	AVFrame *frame = rec->video_frame;
@@ -464,20 +529,192 @@ static int hxffmpeg_recorder_flush_fifo(HxFFmpegRecorder *rec, int last)
 	return 0;
 }
 
-static int hxffmpeg_recorder_encode_audio(HxFFmpegRecorder *rec, const uint8_t *samples, int frames)
+/* Resamples to the encoder's format into the FIFO */
+static int hxffmpeg_recorder_convert_audio(HxFFmpegRecorder *rec, const uint8_t **in, int frames)
 {
 	const int out_count = swr_get_out_samples(rec->swr, frames);
 	uint8_t **out = NULL;
 	int ret = av_samples_alloc_array_and_samples(&out, NULL, rec->audio->ch_layout.nb_channels, out_count, rec->audio->sample_fmt, 0);
 	if (ret < 0)
 		return ret;
-	const uint8_t *in[1] = {samples};
 	const int converted = swr_convert(rec->swr, out, out_count, in, frames);
 	ret = converted < 0 ? converted : av_audio_fifo_write(rec->fifo, (void **)out, converted);
 	av_freep(&out[0]);
 	av_freep(&out);
 	return ret < 0 ? ret : hxffmpeg_recorder_flush_fifo(rec, 0);
 }
+
+static int hxffmpeg_recorder_encode_audio(HxFFmpegRecorder *rec, const uint8_t *samples, int frames)
+{
+	const uint8_t *in[1] = {samples};
+	return hxffmpeg_recorder_convert_audio(rec, in, frames);
+}
+
+#ifdef HXFFMPEG_FILTERS
+/* One input and one output, built as ffmpeg builds -vf and -af: filters get the device before they are set up */
+static int hxffmpeg_recorder_graph(AVFilterGraph **graph, AVFilterContext **source, AVFilterContext **sink, const char *description, int audio,
+	const char *args, AVBufferRef *device)
+{
+	*source = *sink = NULL;
+	if (!(*graph = avfilter_graph_alloc()))
+		return AVERROR(ENOMEM);
+
+	AVFilterGraphSegment *segment = NULL;
+	AVFilterInOut *inputs = NULL, *outputs = NULL;
+	int ret = avfilter_graph_create_filter(source, avfilter_get_by_name(audio ? \"abuffer\" : \"buffer\"), \"in\", args, NULL, *graph);
+	if (ret >= 0)
+		ret = avfilter_graph_create_filter(sink, avfilter_get_by_name(audio ? \"abuffersink\" : \"buffersink\"), \"out\", NULL, NULL, *graph);
+	if (ret >= 0)
+		ret = avfilter_graph_segment_parse(*graph, description, 0, &segment);
+	if (ret >= 0)
+		ret = avfilter_graph_segment_create_filters(segment, 0);
+	for (unsigned i = 0; ret >= 0 && device && i < (*graph)->nb_filters; i++)
+	{
+		AVFilterContext *filter = (*graph)->filters[i];
+		if (!filter->hw_device_ctx && filter != *source && filter != *sink)
+			filter->hw_device_ctx = av_buffer_ref(device);
+	}
+	if (ret >= 0)
+		ret = avfilter_graph_segment_apply_opts(segment, 0);
+	if (ret >= 0)
+		ret = avfilter_graph_segment_init(segment, 0);
+	if (ret >= 0)
+		ret = avfilter_graph_segment_link(segment, 0, &inputs, &outputs);
+	if (ret >= 0 && (!inputs || inputs->next || !outputs || outputs->next))
+	{
+		av_log(NULL, AV_LOG_ERROR, \"hxffmpeg: a filtergraph takes one input and gives one output\\n\");
+		ret = AVERROR(EINVAL);
+	}
+	if (ret >= 0)
+		ret = avfilter_link(*source, 0, inputs->filter_ctx, (unsigned)inputs->pad_idx);
+	if (ret >= 0)
+		ret = avfilter_link(outputs->filter_ctx, (unsigned)outputs->pad_idx, *sink, 0);
+	if (ret >= 0)
+		ret = avfilter_graph_config(*graph, NULL);
+
+	avfilter_graph_segment_free(&segment);
+	avfilter_inout_free(&inputs);
+	avfilter_inout_free(&outputs);
+	if (ret < 0)
+	{
+		avfilter_graph_free(graph);
+		*source = *sink = NULL;
+	}
+	return ret;
+}
+
+/* Encodes what the video graph gives, in the encoder's format */
+static int hxffmpeg_recorder_pull_video(HxFFmpegRecorder *rec)
+{
+	for (;;)
+	{
+		av_frame_unref(rec->filtered);
+		int ret = av_buffersink_get_frame(rec->video_sink, rec->filtered);
+		if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
+			return 0;
+		if (ret < 0)
+			return ret;
+
+		AVFrame *out = rec->filtered;
+		const int64_t pts = out->pts == AV_NOPTS_VALUE ? rec->encoded_pts + 1 : av_rescale_q(out->pts, av_buffersink_get_time_base(rec->video_sink), rec->video->time_base);
+		if (pts <= rec->encoded_pts)
+			continue;
+		rec->encoded_pts = pts;
+
+		if (out->hw_frames_ctx && rec->video->hw_frames_ctx && out->format == rec->video->pix_fmt)
+		{
+			out->pts = pts;
+			ret = hxffmpeg_recorder_drain(rec, rec->video, rec->video_stream, out);
+		}
+		else
+		{
+			AVFrame *downloaded = NULL;
+			if (out->hw_frames_ctx)
+			{
+				if (!(downloaded = av_frame_alloc()))
+					return AVERROR(ENOMEM);
+				ret = av_hwframe_transfer_data(downloaded, out, 0);
+				out = downloaded;
+			}
+			if (ret >= 0)
+				ret = av_frame_make_writable(rec->video_frame);
+			if (ret >= 0)
+			{
+				rec->sws = sws_getCachedContext(rec->sws, out->width, out->height, (AVPixelFormat)out->format, rec->encode_width, rec->encode_height,
+					(AVPixelFormat)rec->video_frame->format, SWS_BILINEAR, NULL, NULL, NULL);
+				ret = rec->sws ? 0 : AVERROR(EINVAL);
+			}
+			if (ret >= 0)
+			{
+				sws_scale(rec->sws, out->data, out->linesize, 0, out->height, rec->video_frame->data, rec->video_frame->linesize);
+				ret = hxffmpeg_recorder_send_video(rec, pts);
+			}
+			av_frame_free(&downloaded);
+		}
+		if (ret < 0)
+			return ret;
+	}
+}
+
+static int hxffmpeg_recorder_filter_video(HxFFmpegRecorder *rec, const uint8_t *pixels, int64_t pts)
+{
+	AVFrame *in = av_frame_alloc();
+	if (!in)
+		return AVERROR(ENOMEM);
+	in->format = AV_PIX_FMT_RGBA;
+	in->width = rec->in_width;
+	in->height = rec->in_height;
+	int ret = av_frame_get_buffer(in, 0);
+	if (ret >= 0)
+	{
+		const int stride = rec->in_width * 4;
+		for (int y = 0; y < rec->in_height; y++)
+			memcpy(in->data[0] + (size_t)in->linesize[0] * y, pixels + (size_t)stride * (rec->flip ? rec->in_height - 1 - y : y), stride);
+		in->pts = pts;
+		ret = av_buffersrc_add_frame(rec->video_source, in);
+	}
+	av_frame_free(&in);
+	return ret < 0 ? ret : hxffmpeg_recorder_pull_video(rec);
+}
+
+static int hxffmpeg_recorder_pull_audio(HxFFmpegRecorder *rec)
+{
+	for (;;)
+	{
+		av_frame_unref(rec->filtered);
+		int ret = av_buffersink_get_frame(rec->audio_sink, rec->filtered);
+		if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
+			return 0;
+		if (ret < 0)
+			return ret;
+		ret = hxffmpeg_recorder_convert_audio(rec, (const uint8_t **)rec->filtered->extended_data, rec->filtered->nb_samples);
+		if (ret < 0)
+			return ret;
+	}
+}
+
+static int hxffmpeg_recorder_filter_audio(HxFFmpegRecorder *rec, const uint8_t *samples, int frames)
+{
+	AVFrame *in = av_frame_alloc();
+	if (!in)
+		return AVERROR(ENOMEM);
+	in->format = AV_SAMPLE_FMT_S16;
+	in->sample_rate = rec->in_rate;
+	in->nb_samples = frames;
+	av_channel_layout_default(&in->ch_layout, rec->in_channels);
+	int ret = av_frame_get_buffer(in, 0);
+	if (ret >= 0)
+	{
+		memcpy(in->data[0], samples, (size_t)frames * rec->in_channels * 2);
+		in->pts = rec->in_audio_pts;
+		rec->in_audio_pts += frames;
+		ret = av_buffersrc_add_frame(rec->audio_source, in);
+	}
+	av_frame_free(&in);
+	return ret < 0 ? ret : hxffmpeg_recorder_pull_audio(rec);
+}
+#endif
+
 
 static void hxffmpeg_recorder_run(HxFFmpegRecorder *rec)
 {
@@ -499,6 +736,13 @@ static void hxffmpeg_recorder_run(HxFFmpegRecorder *rec)
 		int ret = 0;
 		if (!rec->failed)
 		{
+#ifdef HXFFMPEG_FILTERS
+			if (item.frames < 0 && rec->video_graph)
+				ret = hxffmpeg_recorder_filter_video(rec, item.data, item.pts);
+			else if (item.frames >= 0 && rec->audio_graph)
+				ret = hxffmpeg_recorder_filter_audio(rec, item.data, item.frames);
+			else
+#endif
 			ret = item.frames < 0 ? hxffmpeg_recorder_encode_video(rec, item.data, item.pts) : hxffmpeg_recorder_encode_audio(rec, item.data, item.frames);
 			if (ret < 0)
 			{
@@ -513,7 +757,13 @@ static void hxffmpeg_recorder_run(HxFFmpegRecorder *rec)
 	if (!rec->failed)
 	{
 		int ret = 0;
-		if (rec->audio)
+#ifdef HXFFMPEG_FILTERS
+		if (rec->audio_graph && (ret = av_buffersrc_add_frame(rec->audio_source, NULL)) >= 0)
+			ret = hxffmpeg_recorder_pull_audio(rec);
+		if (ret >= 0 && rec->video_graph && (ret = av_buffersrc_add_frame(rec->video_source, NULL)) >= 0)
+			ret = hxffmpeg_recorder_pull_video(rec);
+#endif
+		if (ret >= 0 && rec->audio)
 		{
 			ret = hxffmpeg_recorder_flush_fifo(rec, 1);
 			if (ret >= 0)
@@ -550,7 +800,21 @@ HxFFmpegRecorder *hxffmpeg_recorder_create(void)
 	rec->dropped = rec->queued_video = rec->closing = rec->started = rec->failed = 0;
 	rec->in_rate = 44100;
 	rec->in_channels = 2;
+	rec->in_width = rec->in_height = 0;
+	rec->encode_rate = av_make_q(1, 1);
+	rec->src_sample_fmt = AV_SAMPLE_FMT_S16;
+	rec->src_rate = 44100;
+	memset(&rec->src_layout, 0, sizeof(rec->src_layout));
 	rec->error[0] = rec->video_name[0] = rec->audio_name[0] = 0;
+	rec->video_filter[0] = rec->audio_filter[0] = rec->filter_device[0] = 0;
+#ifdef HXFFMPEG_FILTERS
+	rec->video_graph = rec->audio_graph = NULL;
+	rec->video_source = rec->video_sink = rec->audio_source = rec->audio_sink = NULL;
+	rec->filter_device_ref = NULL;
+	rec->filtered = NULL;
+	rec->in_audio_pts = 0;
+	rec->encoded_pts = -1;
+#endif
 	return rec;
 }
 
@@ -570,6 +834,16 @@ static void hxffmpeg_recorder_free(HxFFmpegRecorder *rec)
 	av_buffer_unref(&rec->hw_frames);
 	av_buffer_unref(&rec->hw_device);
 	av_packet_free(&rec->packet);
+	av_channel_layout_uninit(&rec->src_layout);
+#ifdef HXFFMPEG_FILTERS
+	avfilter_graph_free(&rec->video_graph);
+	avfilter_graph_free(&rec->audio_graph);
+	rec->video_source = rec->video_sink = rec->audio_source = rec->audio_sink = NULL;
+	av_buffer_unref(&rec->filter_device_ref);
+	av_frame_free(&rec->filtered);
+	rec->in_audio_pts = 0;
+	rec->encoded_pts = -1;
+#endif
 	if (rec->format)
 	{
 		if (!(rec->format->oformat->flags & AVFMT_NOFILE))
@@ -579,7 +853,7 @@ static void hxffmpeg_recorder_free(HxFFmpegRecorder *rec)
 	}
 }
 
-int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, int height, int fps, const char *video_codec, double video_bitrate, int hardware, const char *video_options, const char *audio_codec, double audio_bitrate, int sample_rate, int channels, int flip, int realtime)
+int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, int height, int fps, const char *video_codec, double video_bitrate, int hardware, const char *video_options, const char *audio_codec, double audio_bitrate, int sample_rate, int channels, int flip, int realtime, const char *video_filter, const char *audio_filter, const char *filter_device)
 {
 	if (rec->started || width <= 0 || height <= 0 || fps <= 0)
 	{
@@ -605,14 +879,78 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 	const int image2 = !strcmp(muxer, \"image2\");
 	const int image = !strcmp(muxer, \"gif\") || !strcmp(muxer, \"apng\") || !strcmp(muxer, \"webp\") || image2;
 
-	rec->width = width;
-	rec->height = height;
+	rec->in_width = rec->width = width;
+	rec->in_height = rec->height = height;
 	rec->fps = fps;
+	rec->encode_rate = av_make_q(fps, 1);
+	av_strlcpy(rec->video_filter, video_filter ? video_filter : \"\", sizeof(rec->video_filter));
+	av_strlcpy(rec->audio_filter, audio_filter ? audio_filter : \"\", sizeof(rec->audio_filter));
+	av_strlcpy(rec->filter_device, filter_device ? filter_device : \"\", sizeof(rec->filter_device));
 	rec->flip = flip;
 	rec->realtime = realtime;
 	rec->in_rate = sample_rate > 0 ? sample_rate : 44100;
 	rec->in_channels = channels == 1 ? 1 : 2;
 	rec->packet = av_packet_alloc();
+	rec->src_sample_fmt = AV_SAMPLE_FMT_S16;
+	rec->src_rate = rec->in_rate;
+	av_channel_layout_uninit(&rec->src_layout);
+	av_channel_layout_default(&rec->src_layout, rec->in_channels);
+
+#ifdef HXFFMPEG_FILTERS
+	/* The filters come first: the encoders take what they give */
+	rec->filtered = av_frame_alloc();
+	if (rec->filter_device[0])
+	{
+		char type[64];
+		const char *colon = strchr(rec->filter_device, ':');
+		av_strlcpy(type, rec->filter_device, colon ? FFMIN(sizeof(type), (size_t)(colon - rec->filter_device + 1)) : sizeof(type));
+		ret = av_hwdevice_ctx_create(&rec->filter_device_ref, av_hwdevice_find_type_by_name(type), colon ? colon + 1 : NULL, NULL, 0);
+		if (ret < 0)
+		{
+			hxffmpeg_recorder_fail(rec, \"filter device\", ret);
+			hxffmpeg_recorder_free(rec);
+			return 0;
+		}
+	}
+	if (rec->video_filter[0])
+	{
+		char args[256];
+		snprintf(args, sizeof(args), \"video_size=%dx%d:pix_fmt=%d:time_base=1/%d:frame_rate=%d/1:pixel_aspect=1/1\", width, height, (int)AV_PIX_FMT_RGBA, fps, fps);
+		ret = hxffmpeg_recorder_graph(&rec->video_graph, &rec->video_source, &rec->video_sink, rec->video_filter, 0, args, rec->filter_device_ref);
+		if (ret < 0)
+		{
+			hxffmpeg_recorder_fail(rec, \"video filter\", ret);
+			hxffmpeg_recorder_free(rec);
+			return 0;
+		}
+		rec->width = av_buffersink_get_w(rec->video_sink);
+		rec->height = av_buffersink_get_h(rec->video_sink);
+		const AVRational rate = av_buffersink_get_frame_rate(rec->video_sink);
+		if (rate.num > 0 && rate.den > 0)
+			rec->encode_rate = rate;
+	}
+	if (rec->audio_filter[0])
+	{
+		char layout[64] = \"stereo\";
+		av_channel_layout_describe(&rec->src_layout, layout, sizeof(layout));
+		char args[256];
+		snprintf(args, sizeof(args), \"sample_rate=%d:sample_fmt=s16:channel_layout=%s:time_base=1/%d\", rec->in_rate, layout, rec->in_rate);
+		ret = hxffmpeg_recorder_graph(&rec->audio_graph, &rec->audio_source, &rec->audio_sink, rec->audio_filter, 1, args, NULL);
+		if (ret < 0)
+		{
+			hxffmpeg_recorder_fail(rec, \"audio filter\", ret);
+			hxffmpeg_recorder_free(rec);
+			return 0;
+		}
+		rec->src_sample_fmt = (AVSampleFormat)av_buffersink_get_format(rec->audio_sink);
+		rec->src_rate = av_buffersink_get_sample_rate(rec->audio_sink);
+		av_channel_layout_uninit(&rec->src_layout);
+		av_buffersink_get_ch_layout(rec->audio_sink, &rec->src_layout);
+	}
+#else
+	if (rec->video_filter[0] || rec->audio_filter[0])
+		av_log(NULL, AV_LOG_WARNING, \"hxffmpeg: built without HXFFMPEG_FILTERS, the filters are left out\\n\");
+#endif
 
 	/* Video */
 	if (!wav && !mp3 && !ogg && !flac && !adts && !audio_only)
@@ -650,9 +988,16 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 		rec->video_frame = av_frame_alloc();
 		rec->hw_frame = av_frame_alloc();
 		const AVPixelFormat sw_format = rec->hw_frames ? ((AVHWFramesContext *)rec->hw_frames->data)->sw_format : rec->video->pix_fmt;
-		rec->sws = sws_getContext(width, height, AV_PIX_FMT_RGBA, rec->encode_width, rec->encode_height, sw_format, SWS_BILINEAR, NULL, NULL, NULL);
-		ret = rec->video_stream && rec->video_frame && rec->hw_frame && rec->sws ? 0 : AVERROR(ENOMEM);
-		if (ret >= 0)
+		/* A graph's frames are converted as they come; frames it leaves on the encoder's device are not */
+		int filtered = 0;
+#ifdef HXFFMPEG_FILTERS
+		filtered = rec->video_graph != NULL;
+#endif
+		const int direct = filtered && rec->video->hw_frames_ctx && !rec->hw_frames;
+		if (!filtered)
+			rec->sws = sws_getContext(width, height, AV_PIX_FMT_RGBA, rec->encode_width, rec->encode_height, sw_format, SWS_BILINEAR, NULL, NULL, NULL);
+		ret = rec->video_stream && rec->video_frame && rec->hw_frame && (filtered || rec->sws) ? 0 : AVERROR(ENOMEM);
+		if (ret >= 0 && !direct)
 		{
 			rec->video_frame->format = sw_format;
 			rec->video_frame->width = rec->encode_width;
@@ -722,7 +1067,7 @@ int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, 
 
 int hxffmpeg_recorder_add_video(HxFFmpegRecorder *rec, const uint8_t *pixels, int size, double time)
 {
-	if (!rec->started || rec->closing || !rec->video || size < rec->width * rec->height * 4)
+	if (!rec->started || rec->closing || !rec->video || size < rec->in_width * rec->in_height * 4)
 		return 0;
 
 	int64_t pts = time >= 0 ? (int64_t)(time * rec->fps / 1000.0 + 0.5) : rec->video_pts;
@@ -742,7 +1087,7 @@ int hxffmpeg_recorder_add_video(HxFFmpegRecorder *rec, const uint8_t *pixels, in
 		rec->cond.wait(guard, [rec] { return rec->queued_video < 8 || rec->failed; });
 	}
 
-	const size_t bytes = (size_t)rec->width * rec->height * 4;
+	const size_t bytes = (size_t)rec->in_width * rec->in_height * 4;
 	uint8_t *copy = (uint8_t *)av_malloc(bytes);
 	if (!copy)
 		return 0;
@@ -872,9 +1217,12 @@ class Recorder
 		final audioBitrate:Float = o.audioBitrate != null ? o.audioBitrate : 0;
 		final sampleRate:Int = o.sampleRate != null ? o.sampleRate : 44100;
 		final channels:Int = o.channels != null ? o.channels : 2;
+		final videoFilter:String = o.videoFilter != null ? o.videoFilter : '';
+		final audioFilter:String = o.audioFilter != null ? o.audioFilter : '';
+		final filterDevice:String = o.filterDevice != null ? o.filterDevice : '';
 
 		return NativeRecorderApi.start(handle, path, width, height, fps, videoCodec, videoBitrate, o.hardware != false ? 1 : 0, videoOptions, audioCodec,
-			audioBitrate, sampleRate, channels, o.flipY == true ? 1 : 0, o.realtime == true ? 1 : 0) != 0;
+			audioBitrate, sampleRate, channels, o.flipY == true ? 1 : 0, o.realtime == true ? 1 : 0, videoFilter, audioFilter, filterDevice) != 0;
 	}
 
 	/**
@@ -979,7 +1327,7 @@ private extern class NativeRecorderApi
 	@:native('hxffmpeg_recorder_start')
 	static function start(rec:cpp.Star<NativeRecorder>, path:cpp.ConstCharStar, width:Int, height:Int, fps:Int, videoCodec:cpp.ConstCharStar,
 		videoBitrate:Float, hardware:Int, videoOptions:cpp.ConstCharStar, audioCodec:cpp.ConstCharStar, audioBitrate:Float, sampleRate:Int, channels:Int,
-		flip:Int, realtime:Int):Int;
+		flip:Int, realtime:Int, videoFilter:cpp.ConstCharStar, audioFilter:cpp.ConstCharStar, filterDevice:cpp.ConstCharStar):Int;
 
 	@:native('hxffmpeg_recorder_add_video')
 	static function addVideo(rec:cpp.Star<NativeRecorder>, pixels:cpp.RawPointer<cpp.UInt8>, size:Int, time:Float):Int;
