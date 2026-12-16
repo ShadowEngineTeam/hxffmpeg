@@ -4,6 +4,7 @@
 	<files id="hxffmpeg-ffmpeg-filters" c_standard="17">
 		<objprefix value="filters_" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/filter_list.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/aeval.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/af_aap.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/af_acontrast.c" />
@@ -378,6 +379,107 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_testsrc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/yadif_common.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/allfilters.c" />
+
+		<!-- Hardware filters -->
+		<section if="linux" unless="android">
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/hwload" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vaapi_vpp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_deinterlace_vaapi.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_drawbox_vaapi.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_misc_vaapi.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_overlay_vaapi.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_pad_vaapi.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_procamp_vaapi.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_scale_vaapi.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_stack_vaapi.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_tonemap_vaapi.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_transpose_vaapi.c" />
+		</section>
+
+		<section if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android">
+			<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api/vpl" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/amf" />
+			<compilerflag value="-DMFX_DEPRECATED_OFF" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/qsvvpp.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_overlay_qsv.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_stack_qsv.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_vpp_qsv.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_amf_common.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_sr_amf.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_vpp_amf.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_amf.c" />
+		</section>
+
+		<section if="windows HXFFMPEG_X86">
+			<compilerflag value="-I${HXFFMPEG_LIB}/amf" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_frc_amf.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_vqe_amf.c" />
+		</section>
+
+		<section if="windows">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_scale_d3d11.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_ddagrab.c" />
+		</section>
+
+		<section if="windows isMsvc">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_deinterlace_d3d12.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_mestimate_d3d12.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_scale_d3d12.c" />
+		</section>
+
+		<section if="macos || iphoneos || iphonesim">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_scale_vt.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_transpose_vt.c" />
+		</section>
+
+		<section if="linux || windows" unless="android">
+			<compilerflag value="-I${HXFFMPEG_LIB}/vulkan-headers/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/nv-codec-headers/include" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vulkan_filter.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_avgblur_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_blackdetect_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_blend_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_bwdif_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_chromaber_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_flip_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_fruc_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_gblur_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_interlace_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_nlmeans_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_overlay_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_scale_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_scdet_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_transpose_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_v360_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_xfade_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_testsrc_vulkan.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_hwupload_cuda.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/avgblur.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/blackdetect.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/blend.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/bwdif.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/chromaber.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/color.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/debayer.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/flip.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/fruc_grayscale.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/fruc_interpolate.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/gblur.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/interlace.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/nlmeans_denoise.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/nlmeans_horizontal.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/nlmeans_vertical.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/nlmeans_weights.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/overlay.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/scale.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/scdet.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/transpose.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/v360.comp.spv.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/vulkan/xfade.comp.spv.c" />
+		</section>
 
 		<section if="HXFFMPEG_NASM || HXFFMPEG_X86_INLINE">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/x86/af_afir_init.c" />

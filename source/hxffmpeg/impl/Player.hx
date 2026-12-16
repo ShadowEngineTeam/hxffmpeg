@@ -436,6 +436,8 @@ struct HxFFmpegPlayer
 	/* Filtergraphs, in FFmpeg's -vf and -af syntax */
 	char video_filter[1024];
 	char audio_filter[1024];
+	/* The device filters get when the decoder has none, as in FFmpeg's -filter_hw_device: a type, then :device */
+	char filter_device[256];
 
 	/* Source, owned by the worker once it runs */
 	int source;
@@ -542,7 +544,9 @@ struct HxFFmpegPlayer
 	int video_graph_height;
 	int video_graph_format;
 	int cpu_filter;
+	int video_filter_failed;
 	AVFrame *filtered;
+	AVBufferRef *filter_device_ref;
 	AVFilterGraph *audio_graph;
 	AVFilterContext *audio_source;
 	AVFilterContext *audio_sink;
@@ -1483,7 +1487,7 @@ static int pick_track(AVFormatContext *format, const int *streams, int count, co
 }
 
 #ifdef HXFFMPEG_FILTERS
-/* source -> description -> sink; filters that want a device get the decoder's */
+/* source -> description -> sink, as FFmpeg's own tool builds it: filters that want a device get one before they start */
 static int build_graph(AVFilterGraph **graph, AVFilterContext **source, AVFilterContext **sink, const char *description, int audio,
 	const char *args, AVBufferRef *frames, AVBufferRef *device)
 {
@@ -1494,11 +1498,11 @@ static int build_graph(AVFilterGraph **graph, AVFilterContext **source, AVFilter
 		return AVERROR(ENOMEM);
 
 	int result = AVERROR(ENOMEM);
-	AVFilterInOut *outputs = avfilter_inout_alloc();
-	AVFilterInOut *inputs = avfilter_inout_alloc();
+	AVFilterGraphSegment *segment = NULL;
+	AVFilterInOut *inputs = NULL, *outputs = NULL;
 	*source = avfilter_graph_alloc_filter(*graph, avfilter_get_by_name(audio ? \"abuffer\" : \"buffer\"), \"in\");
 
-	if (*source && outputs && inputs)
+	if (*source)
 	{
 		result = 0;
 
@@ -1524,26 +1528,46 @@ static int build_graph(AVFilterGraph **graph, AVFilterContext **source, AVFilter
 			result = avfilter_graph_create_filter(sink, avfilter_get_by_name(audio ? \"abuffersink\" : \"buffersink\"), \"out\", NULL, NULL, *graph);
 
 		if (result >= 0)
-		{
-			outputs->name = av_strdup(\"in\");
-			outputs->filter_ctx = *source;
-			inputs->name = av_strdup(\"out\");
-			inputs->filter_ctx = *sink;
-			result = avfilter_graph_parse_ptr(*graph, description, &inputs, &outputs, NULL);
-		}
+			result = avfilter_graph_segment_parse(*graph, description, 0, &segment);
+
+		if (result >= 0)
+			result = avfilter_graph_segment_create_filters(segment, 0);
 
 		for (unsigned i = 0; result >= 0 && device && i < (*graph)->nb_filters; i++)
 		{
 			AVFilterContext *filter = (*graph)->filters[i];
 
-			if (!filter->hw_device_ctx)
+			if (!filter->hw_device_ctx && filter != *source && filter != *sink)
 				filter->hw_device_ctx = av_buffer_ref(device);
 		}
+
+		if (result >= 0)
+			result = avfilter_graph_segment_apply_opts(segment, 0);
+
+		if (result >= 0)
+			result = avfilter_graph_segment_init(segment, 0);
+
+		if (result >= 0)
+			result = avfilter_graph_segment_link(segment, 0, &inputs, &outputs);
+
+		/* One way in and one way out */
+		if (result >= 0 && (!inputs || inputs->next || !outputs || outputs->next))
+		{
+			av_log(NULL, AV_LOG_ERROR, \"hxffmpeg: a filtergraph takes one input and gives one output\\n\");
+			result = AVERROR(EINVAL);
+		}
+
+		if (result >= 0)
+			result = avfilter_link(*source, 0, inputs->filter_ctx, (unsigned)inputs->pad_idx);
+
+		if (result >= 0)
+			result = avfilter_link(outputs->filter_ctx, (unsigned)outputs->pad_idx, *sink, 0);
 
 		if (result >= 0)
 			result = avfilter_graph_config(*graph, NULL);
 	}
 
+	avfilter_graph_segment_free(&segment);
 	avfilter_inout_free(&inputs);
 	avfilter_inout_free(&outputs);
 
@@ -1562,8 +1586,23 @@ static int build_video_graph(HxFFmpegPlayer *player, int width, int height, int 
 	snprintf(args, sizeof(args), \"video_size=%dx%d:pix_fmt=%d:time_base=1/%d:pixel_aspect=%d/%d\", width, height, format, AV_TIME_BASE,
 		aspect.num > 0 && aspect.den > 0 ? aspect.num : 1, aspect.num > 0 && aspect.den > 0 ? aspect.den : 1);
 
-	const int result = build_graph(&player->video_graph, &player->video_source, &player->video_sink, player->video_filter, 0, args, frames,
-		player->video_codec ? player->video_codec->hw_device_ctx : NULL);
+	AVBufferRef *device = player->video_codec ? player->video_codec->hw_device_ctx : NULL;
+
+	if (player->filter_device[0] && !player->filter_device_ref)
+	{
+		char type[64];
+		const char *colon = strchr(player->filter_device, ':');
+		av_strlcpy(type, player->filter_device, colon && colon - player->filter_device < (int)sizeof(type) ? (size_t)(colon - player->filter_device + 1) : sizeof(type));
+		const enum AVHWDeviceType found = av_hwdevice_find_type_by_name(type);
+
+		if (found == AV_HWDEVICE_TYPE_NONE || av_hwdevice_ctx_create(&player->filter_device_ref, found, colon && colon[1] ? colon + 1 : NULL, NULL, 0) < 0)
+			av_log(NULL, AV_LOG_WARNING, \"hxffmpeg: can not open the filter device %s\\n\", player->filter_device);
+	}
+
+	if (player->filter_device_ref)
+		device = player->filter_device_ref;
+
+	const int result = build_graph(&player->video_graph, &player->video_source, &player->video_sink, player->video_filter, 0, args, frames, device);
 
 	player->video_graph_width = width;
 	player->video_graph_height = height;
@@ -3203,8 +3242,11 @@ static int deliver_video(HxFFmpegPlayer *player, AVFrame *frame, AVFrame *transf
 /* Video thread: a decoded frame through the graph, each frame it gives delivered */
 static int filter_video(HxFFmpegPlayer *player, AVFrame *frame, AVFrame *transfer, int serial)
 {
-	if (!player->filtered && !(player->filtered = av_frame_alloc()))
+	if (player->video_filter_failed || (!player->filtered && !(player->filtered = av_frame_alloc())))
+	{
+		av_frame_unref(frame);
 		return 0;
+	}
 
 	/* A graph that does not take hardware frames gets them in memory, which the next graph remembers */
 	if (frame->hw_frames_ctx && player->cpu_filter)
@@ -3239,6 +3281,7 @@ static int filter_video(HxFFmpegPlayer *player, AVFrame *frame, AVFrame *transfe
 			pthread_mutex_lock(&player->lock);
 			fail(player, \"Can not filter the video\", result);
 			pthread_mutex_unlock(&player->lock);
+			player->video_filter_failed = 1;
 			av_frame_unref(frame);
 			return 0;
 		}
@@ -4701,6 +4744,8 @@ static void close_media(HxFFmpegPlayer *player)
 	free_video_graph(player);
 	av_frame_free(&player->filtered);
 	av_frame_free(&player->audio_filtered);
+	av_buffer_unref(&player->filter_device_ref);
+	player->video_filter_failed = 0;
 	av_channel_layout_uninit(&player->audio_graph_layout);
 #endif
 	sws_freeContext(player->scaler);
@@ -4871,6 +4916,11 @@ void hxffmpeg_player_set_subtitle_font(HxFFmpegPlayer *player, const char *path)
 void hxffmpeg_player_set_video_filter(HxFFmpegPlayer *player, const char *filter)
 {
 	av_strlcpy(player->video_filter, filter ? filter : \"\", sizeof(player->video_filter));
+}
+
+void hxffmpeg_player_set_filter_device(HxFFmpegPlayer *player, const char *device)
+{
+	av_strlcpy(player->filter_device, device ? device : \"\", sizeof(player->filter_device));
 }
 
 void hxffmpeg_player_set_audio_filter(HxFFmpegPlayer *player, const char *filter)
@@ -6308,6 +6358,17 @@ class Player
 	}
 
 	/**
+	 * The hardware device filters get when the video is decoded without one, as FFmpeg's `-filter_hw_device`:
+	 * a type (`vulkan`, `vaapi`, `cuda`, `qsv`, `d3d11va`, `opencl`, ...), then `:` and the device, e.g. `vaapi:/dev/dri/renderD128`.
+	 * Set it before opening a media.
+	 */
+	public function setFilterDevice(device:String):Void
+	{
+		if (handle != null)
+			Native.setFilterDevice(handle, device);
+	}
+
+	/**
 	 * A filtergraph the audio goes through, in FFmpeg's `-af` syntax, e.g. `atempo=1.5`.
 	 * Needs `-D HXFFMPEG_FILTERS`. Set it before opening a media.
 	 */
@@ -6872,6 +6933,9 @@ private extern class Native
 
 	@:native('hxffmpeg_player_set_video_filter')
 	static function setVideoFilter(player:cpp.Star<NativePlayer>, filter:cpp.ConstCharStar):Void;
+
+	@:native('hxffmpeg_player_set_filter_device')
+	static function setFilterDevice(player:cpp.Star<NativePlayer>, device:cpp.ConstCharStar):Void;
 
 	@:native('hxffmpeg_player_set_audio_filter')
 	static function setAudioFilter(player:cpp.Star<NativePlayer>, filter:cpp.ConstCharStar):Void;

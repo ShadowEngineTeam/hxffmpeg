@@ -1,4 +1,6 @@
 /* hxffmpeg: every LGPL filter, from configure (--enable-avfilter --enable-version3) */
+#include "config_components.h"
+
 static const FFFilter * const filter_list[] = {
     &ff_af_aap,
     &ff_af_abench,
@@ -441,6 +443,162 @@ static const FFFilter * const filter_list[] = {
     &ff_avsrc_avsynctest,
     &ff_avsrc_amovie,
     &ff_avsrc_movie,
+#if CONFIG_DEINTERLACE_VAAPI_FILTER
+    &ff_vf_deinterlace_vaapi,
+#endif
+#if CONFIG_DENOISE_VAAPI_FILTER
+    &ff_vf_denoise_vaapi,
+#endif
+#if CONFIG_DRAWBOX_VAAPI_FILTER
+    &ff_vf_drawbox_vaapi,
+#endif
+#if CONFIG_HSTACK_VAAPI_FILTER
+    &ff_vf_hstack_vaapi,
+#endif
+#if CONFIG_OVERLAY_VAAPI_FILTER
+    &ff_vf_overlay_vaapi,
+#endif
+#if CONFIG_PAD_VAAPI_FILTER
+    &ff_vf_pad_vaapi,
+#endif
+#if CONFIG_PROCAMP_VAAPI_FILTER
+    &ff_vf_procamp_vaapi,
+#endif
+#if CONFIG_SCALE_VAAPI_FILTER
+    &ff_vf_scale_vaapi,
+#endif
+#if CONFIG_SHARPNESS_VAAPI_FILTER
+    &ff_vf_sharpness_vaapi,
+#endif
+#if CONFIG_TONEMAP_VAAPI_FILTER
+    &ff_vf_tonemap_vaapi,
+#endif
+#if CONFIG_TRANSPOSE_VAAPI_FILTER
+    &ff_vf_transpose_vaapi,
+#endif
+#if CONFIG_VSTACK_VAAPI_FILTER
+    &ff_vf_vstack_vaapi,
+#endif
+#if CONFIG_XSTACK_VAAPI_FILTER
+    &ff_vf_xstack_vaapi,
+#endif
+#if CONFIG_DEINTERLACE_QSV_FILTER
+    &ff_vf_deinterlace_qsv,
+#endif
+#if CONFIG_HSTACK_QSV_FILTER
+    &ff_vf_hstack_qsv,
+#endif
+#if CONFIG_OVERLAY_QSV_FILTER
+    &ff_vf_overlay_qsv,
+#endif
+#if CONFIG_SCALE_QSV_FILTER
+    &ff_vf_scale_qsv,
+#endif
+#if CONFIG_VPP_QSV_FILTER
+    &ff_vf_vpp_qsv,
+#endif
+#if CONFIG_VSTACK_QSV_FILTER
+    &ff_vf_vstack_qsv,
+#endif
+#if CONFIG_XSTACK_QSV_FILTER
+    &ff_vf_xstack_qsv,
+#endif
+#if CONFIG_AMF_CAPTURE_FILTER
+    &ff_vsrc_amf_capture,
+#endif
+#if CONFIG_SR_AMF_FILTER
+    &ff_vf_sr_amf,
+#endif
+#if CONFIG_VPP_AMF_FILTER
+    &ff_vf_vpp_amf,
+#endif
+#if CONFIG_FRC_AMF_FILTER
+    &ff_vf_frc_amf,
+#endif
+#if CONFIG_VQE_AMF_FILTER
+    &ff_vf_vqe_amf,
+#endif
+#if CONFIG_SCALE_D3D11_FILTER
+    &ff_vf_scale_d3d11,
+#endif
+#if CONFIG_DDAGRAB_FILTER
+    &ff_vsrc_ddagrab,
+#endif
+#if CONFIG_SCALE_D3D12_FILTER
+    &ff_vf_scale_d3d12,
+#endif
+#if CONFIG_DEINTERLACE_D3D12_FILTER
+    &ff_vf_deinterlace_d3d12,
+#endif
+#if CONFIG_MESTIMATE_D3D12_FILTER
+    &ff_vf_mestimate_d3d12,
+#endif
+#if CONFIG_SCALE_VT_FILTER
+    &ff_vf_scale_vt,
+#endif
+#if CONFIG_TRANSPOSE_VT_FILTER
+    &ff_vf_transpose_vt,
+#endif
+#if CONFIG_AVGBLUR_VULKAN_FILTER
+    &ff_vf_avgblur_vulkan,
+#endif
+#if CONFIG_BLACKDETECT_VULKAN_FILTER
+    &ff_vf_blackdetect_vulkan,
+#endif
+#if CONFIG_BLEND_VULKAN_FILTER
+    &ff_vf_blend_vulkan,
+#endif
+#if CONFIG_BWDIF_VULKAN_FILTER
+    &ff_vf_bwdif_vulkan,
+#endif
+#if CONFIG_CHROMABER_VULKAN_FILTER
+    &ff_vf_chromaber_vulkan,
+#endif
+#if CONFIG_COLOR_VULKAN_FILTER
+    &ff_vsrc_color_vulkan,
+#endif
+#if CONFIG_FLIP_VULKAN_FILTER
+    &ff_vf_flip_vulkan,
+#endif
+#if CONFIG_FRUC_VULKAN_FILTER
+    &ff_vf_fruc_vulkan,
+#endif
+#if CONFIG_GBLUR_VULKAN_FILTER
+    &ff_vf_gblur_vulkan,
+#endif
+#if CONFIG_HFLIP_VULKAN_FILTER
+    &ff_vf_hflip_vulkan,
+#endif
+#if CONFIG_INTERLACE_VULKAN_FILTER
+    &ff_vf_interlace_vulkan,
+#endif
+#if CONFIG_NLMEANS_VULKAN_FILTER
+    &ff_vf_nlmeans_vulkan,
+#endif
+#if CONFIG_OVERLAY_VULKAN_FILTER
+    &ff_vf_overlay_vulkan,
+#endif
+#if CONFIG_SCALE_VULKAN_FILTER
+    &ff_vf_scale_vulkan,
+#endif
+#if CONFIG_SCDET_VULKAN_FILTER
+    &ff_vf_scdet_vulkan,
+#endif
+#if CONFIG_TRANSPOSE_VULKAN_FILTER
+    &ff_vf_transpose_vulkan,
+#endif
+#if CONFIG_V360_VULKAN_FILTER
+    &ff_vf_v360_vulkan,
+#endif
+#if CONFIG_VFLIP_VULKAN_FILTER
+    &ff_vf_vflip_vulkan,
+#endif
+#if CONFIG_XFADE_VULKAN_FILTER
+    &ff_vf_xfade_vulkan,
+#endif
+#if CONFIG_HWUPLOAD_CUDA_FILTER
+    &ff_vf_hwupload_cuda,
+#endif
     &ff_asrc_abuffer,
     &ff_vsrc_buffer,
     &ff_asink_abuffer,

@@ -1,6 +1,7 @@
 #include <dlfcn.h>
 #include <va/va_drm.h>
 #include <va/va_str.h>
+#include <va/va_vpp.h>
 
 static void *symbol(int drm, const char *name)
 {
@@ -341,6 +342,26 @@ VAStatus hxffmpeg_vaQuerySurfaceAttributes(VADisplay dpy, VAConfigID config, VAS
 		return VA_STATUS_ERROR_OPERATION_FAILED;
 
 	return function(dpy, config, attrib_list, num_attribs);
+}
+
+VAStatus hxffmpeg_vaQueryVideoProcFilterCaps(VADisplay dpy, VAContextID context, VAProcFilterType type, void *filter_caps, unsigned int *num_filter_caps)
+{
+	static VAStatus (*function)(VADisplay dpy, VAContextID context, VAProcFilterType type, void *filter_caps, unsigned int *num_filter_caps);
+
+	if (!function && !(function = (VAStatus (*)(VADisplay dpy, VAContextID context, VAProcFilterType type, void *filter_caps, unsigned int *num_filter_caps))symbol(0, "vaQueryVideoProcFilterCaps")))
+		return VA_STATUS_ERROR_OPERATION_FAILED;
+
+	return function(dpy, context, type, filter_caps, num_filter_caps);
+}
+
+VAStatus hxffmpeg_vaQueryVideoProcPipelineCaps(VADisplay dpy, VAContextID context, VABufferID *filters, unsigned int num_filters, VAProcPipelineCaps *pipeline_caps)
+{
+	static VAStatus (*function)(VADisplay dpy, VAContextID context, VABufferID *filters, unsigned int num_filters, VAProcPipelineCaps *pipeline_caps);
+
+	if (!function && !(function = (VAStatus (*)(VADisplay dpy, VAContextID context, VABufferID *filters, unsigned int num_filters, VAProcPipelineCaps *pipeline_caps))symbol(0, "vaQueryVideoProcPipelineCaps")))
+		return VA_STATUS_ERROR_OPERATION_FAILED;
+
+	return function(dpy, context, filters, num_filters, pipeline_caps);
 }
 
 const char * hxffmpeg_vaQueryVendorString(VADisplay dpy)

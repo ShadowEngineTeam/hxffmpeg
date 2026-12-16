@@ -121,6 +121,8 @@
 #define vaQueryImageFormats hxffmpeg_vaQueryImageFormats
 #define vaQuerySurfaceAttributes hxffmpeg_vaQuerySurfaceAttributes
 #define vaQueryVendorString hxffmpeg_vaQueryVendorString
+#define vaQueryVideoProcFilterCaps hxffmpeg_vaQueryVideoProcFilterCaps
+#define vaQueryVideoProcPipelineCaps hxffmpeg_vaQueryVideoProcPipelineCaps
 #define vaReleaseBufferHandle hxffmpeg_vaReleaseBufferHandle
 #define vaRenderPicture hxffmpeg_vaRenderPicture
 #define vaSetDriverName hxffmpeg_vaSetDriverName
