@@ -91,6 +91,7 @@
 #define vaBeginPicture hxffmpeg_vaBeginPicture
 #define vaCreateBuffer hxffmpeg_vaCreateBuffer
 #define vaCreateConfig hxffmpeg_vaCreateConfig
+#define vaDisplayIsValid hxffmpeg_vaDisplayIsValid
 #define vaCreateContext hxffmpeg_vaCreateContext
 #define vaCreateImage hxffmpeg_vaCreateImage
 #define vaCreateSurfaces hxffmpeg_vaCreateSurfaces

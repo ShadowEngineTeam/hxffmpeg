@@ -599,6 +599,63 @@ static const FFFilter * const filter_list[] = {
 #if CONFIG_HWUPLOAD_CUDA_FILTER
     &ff_vf_hwupload_cuda,
 #endif
+#if CONFIG_AVGBLUR_OPENCL_FILTER
+    &ff_vf_avgblur_opencl,
+#endif
+#if CONFIG_COLORKEY_OPENCL_FILTER
+    &ff_vf_colorkey_opencl,
+#endif
+#if CONFIG_CONVOLUTION_OPENCL_FILTER
+    &ff_vf_convolution_opencl,
+#endif
+#if CONFIG_DESHAKE_OPENCL_FILTER
+    &ff_vf_deshake_opencl,
+#endif
+#if CONFIG_DILATION_OPENCL_FILTER
+    &ff_vf_dilation_opencl,
+#endif
+#if CONFIG_EROSION_OPENCL_FILTER
+    &ff_vf_erosion_opencl,
+#endif
+#if CONFIG_NLMEANS_OPENCL_FILTER
+    &ff_vf_nlmeans_opencl,
+#endif
+#if CONFIG_OVERLAY_OPENCL_FILTER
+    &ff_vf_overlay_opencl,
+#endif
+#if CONFIG_PAD_OPENCL_FILTER
+    &ff_vf_pad_opencl,
+#endif
+#if CONFIG_PREWITT_OPENCL_FILTER
+    &ff_vf_prewitt_opencl,
+#endif
+#if CONFIG_PROGRAM_OPENCL_FILTER
+    &ff_vf_program_opencl,
+#endif
+#if CONFIG_REMAP_OPENCL_FILTER
+    &ff_vf_remap_opencl,
+#endif
+#if CONFIG_ROBERTS_OPENCL_FILTER
+    &ff_vf_roberts_opencl,
+#endif
+#if CONFIG_SOBEL_OPENCL_FILTER
+    &ff_vf_sobel_opencl,
+#endif
+#if CONFIG_TONEMAP_OPENCL_FILTER
+    &ff_vf_tonemap_opencl,
+#endif
+#if CONFIG_TRANSPOSE_OPENCL_FILTER
+    &ff_vf_transpose_opencl,
+#endif
+#if CONFIG_UNSHARP_OPENCL_FILTER
+    &ff_vf_unsharp_opencl,
+#endif
+#if CONFIG_XFADE_OPENCL_FILTER
+    &ff_vf_xfade_opencl,
+#endif
+#if CONFIG_OPENCLSRC_FILTER
+    &ff_vsrc_openclsrc,
+#endif
     &ff_asrc_abuffer,
     &ff_vsrc_buffer,
     &ff_asink_abuffer,

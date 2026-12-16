@@ -364,6 +364,16 @@ VAStatus hxffmpeg_vaQueryVideoProcPipelineCaps(VADisplay dpy, VAContextID contex
 	return function(dpy, context, filters, num_filters, pipeline_caps);
 }
 
+int hxffmpeg_vaDisplayIsValid(VADisplay dpy)
+{
+	static int (*function)(VADisplay dpy);
+
+	if (!function && !(function = (int (*)(VADisplay dpy))symbol(0, "vaDisplayIsValid")))
+		return 0;
+
+	return function(dpy);
+}
+
 const char * hxffmpeg_vaQueryVendorString(VADisplay dpy)
 {
 	static const char * (*function)(VADisplay dpy);

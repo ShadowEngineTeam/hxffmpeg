@@ -119,6 +119,18 @@
 		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/prores_vld.comp.spv.c" />
 	</section>
 
+	<!-- OpenCL: the library is opened at run time, the system framework on macOS -->
+	<section if="windows || linux || android || macos">
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/opencl" unless="macos" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/opencl" unless="macos" />
+		<compilerflag value="-DCL_TARGET_OPENCL_VERSION=300" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api" if="linux HXFFMPEG_X86" unless="android" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api/vpl" if="linux HXFFMPEG_X86" unless="android" />
+		<compilerflag value="-DMFX_DEPRECATED_OFF" if="linux HXFFMPEG_X86" unless="android" />
+		<file name="${HXFFMPEG_LIB}/custom/opencl/opencl_loader.c" unless="macos" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/hwcontext_opencl.c" />
+	</section>
+
 	<!-- Quick Sync and AMF -->
 	<section if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android">
 		<compilerflag value="-I${HXFFMPEG_LIB}/libvpl/api" />

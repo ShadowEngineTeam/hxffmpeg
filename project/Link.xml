@@ -144,6 +144,7 @@
 			<flag name="-framework" value="CoreMedia" />
 			<flag name="-framework" value="CoreText" />
 			<flag name="-framework" value="VideoToolbox" />
+			<flag name="-framework" value="OpenCL" />
 		</section>
 	</target>
 </xml>

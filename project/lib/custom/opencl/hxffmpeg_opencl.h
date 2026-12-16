@@ -1,0 +1,46 @@
+/* hxffmpeg: OpenCL is opened at run time by opencl_loader.c, so FFmpeg calls it under names of its own */
+#ifndef HXFFMPEG_OPENCL_H
+#define HXFFMPEG_OPENCL_H
+#define clBuildProgram hxffmpeg_clBuildProgram
+#define clCreateBuffer hxffmpeg_clCreateBuffer
+#define clCreateCommandQueue hxffmpeg_clCreateCommandQueue
+#define clCreateCommandQueueWithProperties hxffmpeg_clCreateCommandQueueWithProperties
+#define clCreateContext hxffmpeg_clCreateContext
+#define clCreateImage hxffmpeg_clCreateImage
+#define clCreateKernel hxffmpeg_clCreateKernel
+#define clCreateProgramWithSource hxffmpeg_clCreateProgramWithSource
+#define clCreateSubBuffer hxffmpeg_clCreateSubBuffer
+#define clEnqueueCopyImage hxffmpeg_clEnqueueCopyImage
+#define clEnqueueFillBuffer hxffmpeg_clEnqueueFillBuffer
+#define clEnqueueMapBuffer hxffmpeg_clEnqueueMapBuffer
+#define clEnqueueMapImage hxffmpeg_clEnqueueMapImage
+#define clEnqueueNDRangeKernel hxffmpeg_clEnqueueNDRangeKernel
+#define clEnqueueReadBuffer hxffmpeg_clEnqueueReadBuffer
+#define clEnqueueReadImage hxffmpeg_clEnqueueReadImage
+#define clEnqueueUnmapMemObject hxffmpeg_clEnqueueUnmapMemObject
+#define clEnqueueWriteBuffer hxffmpeg_clEnqueueWriteBuffer
+#define clEnqueueWriteImage hxffmpeg_clEnqueueWriteImage
+#define clFinish hxffmpeg_clFinish
+#define clFlush hxffmpeg_clFlush
+#define clGetContextInfo hxffmpeg_clGetContextInfo
+#define clGetDeviceIDs hxffmpeg_clGetDeviceIDs
+#define clGetDeviceInfo hxffmpeg_clGetDeviceInfo
+#define clGetEventProfilingInfo hxffmpeg_clGetEventProfilingInfo
+#define clGetExtensionFunctionAddressForPlatform hxffmpeg_clGetExtensionFunctionAddressForPlatform
+#define clGetImageInfo hxffmpeg_clGetImageInfo
+#define clGetMemObjectInfo hxffmpeg_clGetMemObjectInfo
+#define clGetPlatformIDs hxffmpeg_clGetPlatformIDs
+#define clGetPlatformInfo hxffmpeg_clGetPlatformInfo
+#define clGetProgramBuildInfo hxffmpeg_clGetProgramBuildInfo
+#define clGetSupportedImageFormats hxffmpeg_clGetSupportedImageFormats
+#define clImportMemoryARM hxffmpeg_clImportMemoryARM
+#define clReleaseCommandQueue hxffmpeg_clReleaseCommandQueue
+#define clReleaseContext hxffmpeg_clReleaseContext
+#define clReleaseEvent hxffmpeg_clReleaseEvent
+#define clReleaseKernel hxffmpeg_clReleaseKernel
+#define clReleaseMemObject hxffmpeg_clReleaseMemObject
+#define clReleaseProgram hxffmpeg_clReleaseProgram
+#define clRetainCommandQueue hxffmpeg_clRetainCommandQueue
+#define clSetKernelArg hxffmpeg_clSetKernelArg
+#define clWaitForEvents hxffmpeg_clWaitForEvents
+#endif

@@ -381,6 +381,42 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/allfilters.c" />
 
 		<!-- Hardware filters -->
+		<section if="windows || linux || android || macos">
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/opencl" unless="macos" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/opencl" unless="macos" />
+			<compilerflag value="-DCL_TARGET_OPENCL_VERSION=300" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/boxblur.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_avgblur_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_colorkey_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_convolution_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_deshake_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_neighbor_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_nlmeans_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_overlay_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_pad_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_program_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_remap_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_tonemap_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_transpose_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_unsharp_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_xfade_opencl.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/avgblur.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/colorkey.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/colorspace_common.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/convolution.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/deshake.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/neighbor.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/nlmeans.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/overlay.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/pad.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/remap.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/tonemap.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/transpose.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/unsharp.c" />
+			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/opencl/xfade.c" />
+		</section>
+
 		<section if="linux" unless="android">
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/hwload" />
