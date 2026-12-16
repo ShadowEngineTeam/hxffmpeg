@@ -1,0 +1,174 @@
+name: Build and Push NDLLs
+
+on:
+  workflow_dispatch:
+
+env:
+  HAXE_VERSION: 4.3.7
+  EMSDK_VERSION: 7.0.1
+  NDK_TAG: "r30"
+  SDK_VERSION: "37.0.0"
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows i686, os: windows-2025, ndll: Windows, args: "windows -32 -D HXCPP_M32" }
+          - { name: Windows x86_64, os: windows-2025, ndll: Windows64, args: "windows -64 -D HXCPP_M64" }
+          - { name: Windows ARM64, os: windows-2025, ndll: WindowsArm64, args: "windows -arm64 -D HXCPP_ARM64" }
+          - { name: Linux i686, os: ubuntu-22.04, ndll: Linux, args: "linux -32 -D HXCPP_M32" }
+          - { name: Linux x86_64, os: ubuntu-22.04, ndll: Linux64, args: "linux -64 -D HXCPP_M64" }
+          - { name: Linux ARMV7, os: ubuntu-22.04-arm, ndll: LinuxArm, args: "linux -armv7 -D HXCPP_ARMV7" }
+          - { name: Linux ARM64, os: ubuntu-22.04-arm, ndll: LinuxArm64, args: "linux -arm64 -D HXCPP_ARM64" }
+          - { name: macOS x86_64, os: macos-26, ndll: Mac64, args: "mac -64 -D HXCPP_M64" }
+          - { name: macOS ARM64, os: macos-26, ndll: MacArm64, args: "mac -arm64 -D HXCPP_ARM64" }
+          - { name: Android, os: macos-26, ndll: Android, args: "android -ONLY_ARM64;android -ONLY_ARMV7" }
+          - { name: iOS, os: macos-26, ndll: iPhone, args: "ios -arm64 -D HXCPP_ARM64;ios -arm64 -simulator -D HXCPP_ARM64" }
+          - { name: Emscripten, os: ubuntu-22.04, ndll: Emscripten, args: "webassembly" }
+    defaults:
+      run:
+        shell: bash
+        working-directory: examples
+    steps:
+      - name: Checkout
+        uses: actions/checkout@main
+        with:
+          submodules: true
+
+      - name: Setup Haxe
+        uses: ShadowEngineTeam/setup-haxe@main
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Setup Linux
+        if: ${{ startsWith(matrix.name, 'Linux') }}
+        run: |
+          sudo apt-get update
+          case "${{ matrix.name }}" in
+            "Linux i686") sudo apt-get install -y g++-i686-linux-gnu nasm ;;
+            "Linux ARMV7") sudo apt-get install -y g++-arm-linux-gnueabihf ;;
+            "Linux x86_64") sudo apt-get install -y nasm ;;
+          esac
+
+      - name: Setup NASM
+        if: ${{ matrix.name == 'macOS x86_64' }}
+        run: brew install nasm
+
+      - name: Setup NASM (Windows)
+        if: ${{ matrix.name == 'Windows i686' || matrix.name == 'Windows x86_64' }}
+        run: |
+          choco install nasm -y --no-progress
+          echo "C:\Program Files\NASM" >> "$GITHUB_PATH"
+
+      - name: Install Libraries
+        run: |
+          haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet
+          for example in openfl flixel; do
+            (cd $example && haxelib run hmm install --quiet)
+          done
+
+      - name: Setup Emscripten
+        if: ${{ matrix.name == 'Emscripten' }}
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
+          ~/emsdk/emsdk install $EMSDK_VERSION
+          ~/emsdk/emsdk activate $EMSDK_VERSION
+          echo "EMSDK=$HOME/emsdk" >> "$GITHUB_ENV"
+          echo "$HOME/emsdk" >> "$GITHUB_PATH"
+          echo "$HOME/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
+
+      - name: Setup Android
+        if: ${{ matrix.name == 'Android' }}
+        working-directory: examples/openfl
+        run: |
+          case "$(uname -s)-$(uname -m)" in
+            Darwin-arm64) HOST=arm64-apple-darwin ;;
+            Darwin-x86_64) HOST=x86_64-apple-darwin ;;
+            Linux-x86_64) HOST=x86_64-linux-gnu ;;
+            *) echo "No NDK for this runner" >&2; exit 1 ;;
+          esac
+          BASE=https://github.com/HomuHomu833
+          mkdir -p "$HOME/android/ndk" "$HOME/android/sdk"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ndk.tar.xz" "$BASE/android-ndk-custom/releases/download/$NDK_TAG/android-ndk-$NDK_TAG-$HOST.tar.xz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/sdk.tar.xz" "$BASE/android-sdk-custom/releases/download/$SDK_VERSION/android-sdk-$HOST.tar.xz"
+          tar -xJf "$RUNNER_TEMP/ndk.tar.xz" -C "$HOME/android/ndk" --strip-components=1
+          tar -xJf "$RUNNER_TEMP/sdk.tar.xz" -C "$HOME/android/sdk" --strip-components=1
+          haxelib run lime config ANDROID_SDK "$HOME/android/sdk"
+          haxelib run lime config ANDROID_NDK_ROOT "$HOME/android/ndk"
+          haxelib run lime config JAVA_HOME "$JAVA_HOME_25_arm64"
+          haxelib run lime config ANDROID_SETUP true
+
+      - name: Build
+        env:
+          HXCPP_COMPILE_CACHE: ${{ runner.temp }}/hxcpp-cache
+          ARGS: ${{ matrix.args }}
+        run: |
+          lime() {
+            case "${{ matrix.name }}" in
+              "Linux ARMV7")
+                CXX=arm-linux-gnueabihf-g++ HXCPP_AR=arm-linux-gnueabihf-ar HXCPP_RANLIB=arm-linux-gnueabihf-ranlib HXCPP_STRIP=arm-linux-gnueabihf-strip haxelib run lime "$@"
+                ;;
+              "Linux i686")
+                CXX=i686-linux-gnu-g++ HXCPP_STRIP=i686-linux-gnu-strip linux32 haxelib run lime "$@"
+                ;;
+              *)
+                haxelib run lime "$@"
+                ;;
+            esac
+          }
+          cd openfl
+          IFS=';' read -ra list <<< "$ARGS"
+          for args in "${list[@]}"; do
+            lime rebuild hxffmpeg $args -release
+            # The web has no encoders.
+            if [ "${{ matrix.name }}" != "Emscripten" ]; then
+              lime rebuild hxffmpeg $args -release -D HXFFMPEG_ENCODE
+            fi
+          done
+
+      - name: Upload
+        uses: actions/upload-artifact@main
+        with:
+          name: ${{ matrix.ndll }}-NDLL
+          # haxelib.json keeps the paths relative to the repository root.
+          path: |
+            ndll/${{ matrix.ndll }}/
+            haxelib.json
+          if-no-files-found: error
+
+  publisher:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@main
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Clear
+        run: rm -rf ndll
+
+      - name: Download
+        uses: actions/download-artifact@main
+        with:
+          path: .
+          merge-multiple: true
+
+      - name: Push
+        env:
+          USERACTOR: ${{ github.actor }}
+        run: |
+          USERNAME=$(curl -s https://api.github.com/users/$USERACTOR | jq -r .name)
+          USERID=$(curl -s https://api.github.com/users/$USERACTOR | jq -r .id)
+          [ "$USERNAME" = "null" ] && USERNAME=$USERACTOR
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add -f ndll
+          git commit --author="${USERNAME} <${USERID}+${USERACTOR}@users.noreply.github.com>" -m "Built and Pushed New NDLL's." || exit 0
+          git push
