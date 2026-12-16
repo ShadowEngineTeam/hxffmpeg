@@ -17,4 +17,5 @@
 #include "vvenc/hxffmpeg_vvenc_rename.h"
 #include "openh264/hxffmpeg_openh264_rename.h"
 #include "libvpl/hxffmpeg_vpl_rename.h"
+#include "zimg/hxffmpeg_zimg_rename.h"
 #endif

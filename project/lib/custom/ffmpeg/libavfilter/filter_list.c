@@ -402,6 +402,7 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_yadif,
     &ff_vf_yaepblur,
     &ff_vf_zoompan,
+    &ff_vf_zscale,
     &ff_vsrc_allrgb,
     &ff_vsrc_allyuv,
     &ff_vsrc_cellauto,

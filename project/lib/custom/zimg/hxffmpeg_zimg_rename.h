@@ -1,0 +1,27 @@
+/* hxffmpeg: zimg under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
+#ifndef HXFFMPEG_ZIMG_RENAME_H
+#define HXFFMPEG_ZIMG_RENAME_H
+#define zimg_clear_last_error hxffmpeg_zimg_clear_last_error
+#define zimg_filter_graph_build hxffmpeg_zimg_filter_graph_build
+#define zimg_filter_graph_free hxffmpeg_zimg_filter_graph_free
+#define zimg_filter_graph_get_input_buffering hxffmpeg_zimg_filter_graph_get_input_buffering
+#define zimg_filter_graph_get_output_buffering hxffmpeg_zimg_filter_graph_get_output_buffering
+#define zimg_filter_graph_get_tmp_size hxffmpeg_zimg_filter_graph_get_tmp_size
+#define zimg_filter_graph_process hxffmpeg_zimg_filter_graph_process
+#define zimg_get_api_version hxffmpeg_zimg_get_api_version
+#define zimg_get_last_error hxffmpeg_zimg_get_last_error
+#define zimg_get_version_info hxffmpeg_zimg_get_version_info
+#define zimg_graph_builder_params_default hxffmpeg_zimg_graph_builder_params_default
+#define zimg_image_format_default hxffmpeg_zimg_image_format_default
+#define zimg_select_buffer_mask hxffmpeg_zimg_select_buffer_mask
+#define zimg_x_cos hxffmpeg_zimg_x_cos
+#define zimg_x_expf hxffmpeg_zimg_x_expf
+#define zimg_x_log10f hxffmpeg_zimg_x_log10f
+#define zimg_x_logf hxffmpeg_zimg_x_logf
+#define zimg_x_powf hxffmpeg_zimg_x_powf
+#define zimg_x_sin hxffmpeg_zimg_x_sin
+#define zimg_filter_graph hxffmpeg_zimg_filter_graph
+#ifdef __cplusplus
+#define zimg hxffmpeg_zimg
+#endif
+#endif

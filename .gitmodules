@@ -108,3 +108,6 @@
 	path = project/lib/skcms
 	url = https://github.com/google/skcms
 	shallow = true
+[submodule "project/lib/zimg"]
+	path = project/lib/zimg
+	url = https://github.com/sekrit-twc/zimg
