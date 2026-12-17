@@ -169,3 +169,11 @@
 	path = project/lib/mysofa
 	url = https://github.com/hoene/libmysofa
 	shallow = true
+[submodule "project/lib/twolame"]
+	path = project/lib/twolame
+	url = https://github.com/njh/twolame
+	shallow = true
+[submodule "project/lib/shine"]
+	path = project/lib/shine
+	url = https://github.com/toots/shine
+	shallow = true

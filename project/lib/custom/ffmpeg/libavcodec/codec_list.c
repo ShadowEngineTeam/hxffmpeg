@@ -1037,6 +1037,12 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_LIBMP3LAME_ENCODER
     &ff_libmp3lame_encoder,
 #endif
+#if CONFIG_LIBSHINE_ENCODER
+    &ff_libshine_encoder,
+#endif
+#if CONFIG_LIBTWOLAME_ENCODER
+    &ff_libtwolame_encoder,
+#endif
 #if CONFIG_LIBLC3_ENCODER
     &ff_liblc3_encoder,
 #endif
