@@ -159,4 +159,4 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 
 **Rockchip MPP headers** are made available under the **Apache License 2.0** or the **MIT License**. Check [Rockchip MPP's license](project/lib/rkmpp/README) for more information.
 
-**Mbed TLS** comes from hxcpp and is made available under the **Apache License 2.0** or the **GPL version 2.0 or later**, used here under Apache 2.0. Check hxcpp's `project/thirdparty/mbedtls` for more information.
+**Mbed TLS** is made available under the **Apache License 2.0**. Check [Mbed TLS's license](https://github.com/Mbed-TLS/mbedtls/blob/068ff080b369adfac81509f9b57b2afabaf82dc5/LICENSE) for more information.
