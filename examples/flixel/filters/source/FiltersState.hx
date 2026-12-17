@@ -15,11 +15,11 @@ class FiltersState extends FlxState
 {
 	static final GRAPHS:Array<{video:String, audio:String}> = [
 		{video: 'hflip', audio: ''},
-		{video: 'hue=s=0,eq=contrast=1.4', audio: 'aecho=0.8:0.8:250:0.4'},
+		{video: 'hue=s=0,curves=preset=strong_contrast', audio: 'aecho=0.8:0.8:250:0.4'},
 		{video: 'edgedetect=mode=colormix', audio: ''},
-		{video: 'boxblur=8:1', audio: 'lowpass=f=600'},
+		{video: 'gblur=sigma=8', audio: 'lowpass=f=600'},
 		{video: 'drawgrid=w=64:h=64:t=2:c=white@0.5,negate', audio: ''},
-		{video: 'zscale=w=320:h=180:filter=point,zscale=w=640:h=360:filter=point', audio: ''},
+		{video: 'zscale=w=320:h=180:filter=point:pin=709:tin=709:min=709:p=709:t=709:m=709,zscale=w=640:h=360:filter=point', audio: ''},
 		{video: 'qrencode=text=hxffmpeg:q=100:Q=140:x=20:y=20,quirc', audio: 'atempo=1.25'},
 	];
 
