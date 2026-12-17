@@ -1,0 +1,254 @@
+<xml>
+
+	<!-- libvmaf, for FFmpeg's libvmaf filter: no CUDA, no float features, its built-in models from custom/vmaf/model -->
+
+	<files id="hxffmpeg-vmaf" c_standard="11">
+
+		<depend name="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" if="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/msvc/hxffmpeg_vmaf_msvc.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/compat/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common" />
+		<compilerflag value="-DOC_NEW_STYLE_INCLUDES" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
+		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
+		<compilerflag value="-wd4028" if="isMsvc" />
+		<compilerflag value="-wd4996" if="isMsvc" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-Werror=implicit-function-declaration" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/cpu.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/src/libvmaf.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/src/predict.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/model.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/picture.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/mem.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/output.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/fex_ctx_vector.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/thread_pool.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/dict.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/opt.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/ref.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/src/read_json_model.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/pdjson.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/log.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/framesync.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/metadata_handler.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/picture_pool.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/picture_copy.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/integer_psnr.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/third_party/xiph/psnr_hvs.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/feature_extractor.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/feature_name.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/alias.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/integer_adm.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/feature_collector.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/integer_motion.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/src/integer_vif.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/ciede.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common/alignment.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/mkdirp.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/float_ssim.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/float_ms_ssim.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/ssim.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/ms_ssim.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/iqa/decimate.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/iqa/ssim_tools.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/iqa/math_utils.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/iqa/convolve.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/cambi.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/luminance_tools.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/null.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common/convolution.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/vif_tools.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/speed.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_4k_v0.6.1.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_4k_v0.6.1neg.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_b_v0.6.3.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_v0.6.1.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_v0.6.1neg.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_v1.0.16_1d5h_2160.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_v1.0.16_3d0h.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_v1.0.16_3d0h_2160.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_v1.0.16_5d0h.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_v1.0.16_hfr_1d5h_2160.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_v1.0.16_hfr_3d0h.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_v1.0.16_hfr_3d0h_2160.json.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/model/vmaf_v1.0.16_hfr_5d0h.json.c" />
+
+		<section if="HXFFMPEG_X86">
+			<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/x86/cpu.c" />
+			<file name="${HXFFMPEG_LIB}/custom/vmaf/cpuid.c" />
+		</section>
+		<section if="HXCPP_ARM64">
+			<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/arm/cpu.c" />
+		</section>
+
+	</files>
+
+	<files id="hxffmpeg-vmaf-svm" cxx_standard="11">
+
+		<depend name="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_svm.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_svm.h" unless="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/compat/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common" />
+		<compilerflag value="-DOC_NEW_STYLE_INCLUDES" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
+		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
+		<compilerflag value="-wd4028" if="isMsvc" />
+		<compilerflag value="-wd4996" if="isMsvc" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-Werror=implicit-function-declaration" unless="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/svm.cpp" />
+
+	</files>
+
+	<files id="hxffmpeg-vmaf-avx2" c_standard="11" if="HXFFMPEG_X86">
+
+		<depend name="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/compat/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common" />
+		<compilerflag value="-DOC_NEW_STYLE_INCLUDES" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
+		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
+		<compilerflag value="-wd4028" if="isMsvc" />
+		<compilerflag value="-wd4996" if="isMsvc" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-Werror=implicit-function-declaration" unless="isMsvc" />
+		<compilerflag value="-mavx" unless="isMsvc" />
+		<compilerflag value="-mavx2" unless="isMsvc" />
+		<compilerflag value="-mfma" unless="isMsvc" />
+		<compilerflag value="-arch:AVX2" if="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common/convolution_avx.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/motion_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/vif_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/src/adm_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/cambi_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/speed_avx2.c" />
+
+	</files>
+
+	<files id="hxffmpeg-vmaf-avx512" c_standard="11" if="HXFFMPEG_X86_64" unless="isMsvc">
+
+		<depend name="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/compat/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common" />
+		<compilerflag value="-DOC_NEW_STYLE_INCLUDES" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
+		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
+		<compilerflag value="-wd4028" if="isMsvc" />
+		<compilerflag value="-wd4996" if="isMsvc" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-Werror=implicit-function-declaration" unless="isMsvc" />
+		<compilerflag value="-mavx512f" unless="isMsvc" />
+		<compilerflag value="-mavx512dq" unless="isMsvc" />
+		<compilerflag value="-mavx512bw" unless="isMsvc" />
+		<compilerflag value="-mavx512cd" unless="isMsvc" />
+		<compilerflag value="-mavx512vl" unless="isMsvc" />
+		<compilerflag value="-arch:AVX512" if="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/motion_avx512.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/vif_avx512.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/adm_avx512.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/speed_avx512.c" />
+
+	</files>
+
+	<files id="hxffmpeg-vmaf-neon" c_standard="11" if="HXCPP_ARM64">
+
+		<depend name="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/compat/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common" />
+		<compilerflag value="-DOC_NEW_STYLE_INCLUDES" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
+		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
+		<compilerflag value="-wd4028" if="isMsvc" />
+		<compilerflag value="-wd4996" if="isMsvc" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-Werror=implicit-function-declaration" unless="isMsvc" />
+		<compilerflag value="-DARCH_AARCH64" />
+
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/arm64/vif_neon.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/arm64/adm_neon.c" />
+		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/arm64/motion_neon.c" />
+
+	</files>
+
+	<target id="vmaf" output="${HXFFMPEG_PREFIX}vmaf${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-vmaf" />
+		<files id="hxffmpeg-vmaf-svm" />
+		<files id="hxffmpeg-vmaf-avx2" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-vmaf-avx512" if="HXFFMPEG_X86_64" unless="isMsvc" />
+		<files id="hxffmpeg-vmaf-neon" if="HXCPP_ARM64" />
+	</target>
+
+</xml>

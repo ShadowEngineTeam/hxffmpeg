@@ -1,0 +1,21 @@
+<xml>
+
+	<!-- libbs2b, for FFmpeg's bs2b filter -->
+
+	<files id="hxffmpeg-bs2b">
+		<depend name="${HXFFMPEG_LIB}/custom/bs2b/hxffmpeg_bs2b_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/bs2b/hxffmpeg_bs2b_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/bs2b/hxffmpeg_bs2b_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/bs2b/src" />
+		<file name="${HXFFMPEG_LIB}/bs2b/src/bs2b.c" />
+	</files>
+
+	<target id="bs2b" output="${HXFFMPEG_PREFIX}bs2b${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-bs2b" />
+	</target>
+
+</xml>

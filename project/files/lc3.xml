@@ -1,0 +1,35 @@
+<xml>
+
+	<!-- liblc3, for FFmpeg's LC3 decoder and encoder -->
+
+	<files id="hxffmpeg-lc3">
+		<depend name="${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-ffast-math" unless="isMsvc" />
+		<compilerflag value="-fp:fast" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/lc3/msvc" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/lc3/include" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/attdet.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/bits.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/bwdet.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/energy.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/lc3.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/ltpf.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/mdct.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/plc.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/sns.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/spec.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/tables.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/tns.c" />
+	</files>
+
+	<target id="lc3" output="${HXFFMPEG_PREFIX}lc3${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-lc3" />
+	</target>
+
+</xml>

@@ -1,0 +1,76 @@
+<xml>
+
+	<!-- libavdevice (HXFFMPEG_DEVICES). custom/devload opens the Linux system libraries at run time -->
+	<files id="hxffmpeg-ffmpeg-devices" c_standard="17">
+		<objprefix value="devices_" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavdevice/indev_list.c" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavdevice/outdev_list.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/alldevices.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/lavfi.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/avdevice.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/timefilter.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/utils.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/version.c" />
+
+		<section if="linux" unless="android">
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/devload" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/alsa/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/pulseaudio/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/xcb/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/jack/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/hwload" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libdrm/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libdrm/include/libdrm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/alsa.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/alsa_dec.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/alsa_enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/fbdev_common.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/fbdev_dec.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/fbdev_enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/jack.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/kmsgrab.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/oss.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/oss_dec.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/oss_enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/pulse_audio_common.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/pulse_audio_dec.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/pulse_audio_enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/v4l2.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/v4l2-common.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/v4l2enc.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/xcbgrab.c" />
+			<file name="${HXFFMPEG_LIB}/custom/devload/alsa_loader.c" />
+			<file name="${HXFFMPEG_LIB}/custom/devload/pulse_loader.c" />
+			<file name="${HXFFMPEG_LIB}/custom/devload/xcb_loader.c" />
+			<file name="${HXFFMPEG_LIB}/custom/devload/jack_loader.c" />
+		</section>
+
+		<section if="android">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/android_camera.c" />
+		</section>
+
+		<section if="windows">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/dshow.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/dshow_common.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/dshow_crossbar.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/dshow_enummediatypes.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/dshow_enumpins.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/dshow_filter.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/dshow_pin.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/gdigrab.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/vfwcap.c" />
+		</section>
+
+		<section if="macos">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/avfoundation.m" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/audiotoolbox.m" />
+		</section>
+	</files>
+
+	<target id="ffmpeg_devices" output="${HXFFMPEG_PREFIX}ffmpeg_devices${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="emscripten">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-ffmpeg-devices" />
+	</target>
+
+</xml>

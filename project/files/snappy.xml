@@ -1,0 +1,34 @@
+<xml>
+
+	<!-- Snappy, for FFmpeg's HAP encoder -->
+
+	<files id="hxffmpeg-snappy" cxx_standard="17">
+
+		<depend name="${HXFFMPEG_LIB}/custom/snappy/hxffmpeg_snappy_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/snappy/hxffmpeg_snappy_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/snappy/hxffmpeg_snappy_rename.h" if="isMsvc" />
+
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/snappy/config.h" />
+
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/snappy" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/snappy" />
+		<compilerflag value="/std:c++17" if="isMsvc" unlessApi="500" />
+		<compilerflag value="-std=c++17" unless="isMsvc" unlessApi="500" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+
+		<file name="${HXFFMPEG_LIB}/snappy/snappy.cc" />
+		<file name="${HXFFMPEG_LIB}/snappy/snappy-c.cc" />
+		<file name="${HXFFMPEG_LIB}/snappy/snappy-sinksource.cc" />
+		<file name="${HXFFMPEG_LIB}/snappy/snappy-stubs-internal.cc" />
+
+	</files>
+
+	<target id="snappy" output="${HXFFMPEG_PREFIX}snappy${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-snappy" />
+	</target>
+
+</xml>

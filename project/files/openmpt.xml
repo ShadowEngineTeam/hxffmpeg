@@ -1,0 +1,210 @@
+<xml>
+
+	<!-- libopenmpt, for FFmpeg's tracker module demuxer -->
+
+	<files id="hxffmpeg-openmpt" cxx_standard="17">
+
+		<depend name="${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DLIBOPENMPT_BUILD" />
+		<compilerflag value="-DMPT_WITH_ZLIB" />
+		<compilerflag value="-DMPT_WITH_MINIMP3" />
+		<compilerflag value="-DMPT_WITH_STBVORBIS" />
+		<compilerflag value="-DSTB_VORBIS_NO_PULLDATA_API" />
+		<compilerflag value="-DSTB_VORBIS_NO_STDIO" />
+		<compilerflag value="-DZ_PREFIX" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt/common" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt/include" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="-bigobj" if="isMsvc" />
+		<compilerflag value="-utf-8" if="isMsvc" />
+
+		<file name="${HXFFMPEG_LIB}/openmpt/common/ComponentManager.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/common/Logging.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/common/Profiler.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/common/mptFileType.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/common/mptPathString.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/common/mptRandom.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/common/mptStringBuffer.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/common/mptTime.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/common/serialization_utils.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/common/version.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/libopenmpt/libopenmpt_c.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/libopenmpt/libopenmpt_cxx.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/libopenmpt/libopenmpt_ext_impl.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/libopenmpt/libopenmpt_impl.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/sounddsp/AGC.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/sounddsp/DSP.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/sounddsp/EQ.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/sounddsp/Reverb.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/AudioCriticalSection.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/ContainerMMCMP.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/ContainerPP20.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/ContainerUMX.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/ContainerXPK.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Dlsbank.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Fastmix.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/ITCompression.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/ITTools.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/InstrumentExtensions.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/InstrumentSynth.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_667.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_669.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_amf.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_ams.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_c67.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_cba.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_dbm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_digi.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_dmf.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_dsm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_dsym.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_dtm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_etx.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_far.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_fc.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_fmt.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_ftm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_gdm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_gmc.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_gt2.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_ice.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_imf.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_ims.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_it.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_itp.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_kris.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_mdl.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_med.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_mid.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_mo3.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_mod.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_mt2.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_mtm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_mus_km.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_okt.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_plm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_psm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_pt36.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_ptm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_puma.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_rtm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_s3m.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_sfx.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_stk.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_stm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_stp.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_symmod.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_tcb.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_uax.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_ult.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_unic.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_wav.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_xm.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Load_xmf.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/MIDIEvents.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/MIDIMacroParser.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/MIDIMacros.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/MODTools.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/MPEGFrame.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Message.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/MixFuncTable.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/MixerLoops.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/MixerSettings.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/ModChannel.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/ModInstrument.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/ModSample.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/ModSequence.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/OPL.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/OggStream.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Paula.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/PlayState.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/PlaybackTest.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/RowVisitor.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/S3MTools.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/SampleFormatBRR.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/SampleFormatFLAC.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/SampleFormatMP3.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/SampleFormatMediaFoundation.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/SampleFormatOpus.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/SampleFormatSFZ.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/SampleFormatVorbis.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/SampleFormats.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/SampleIO.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Snd_flt.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Snd_fx.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Sndfile.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Sndmix.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/SoundFilePlayConfig.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Tables.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/Tagging.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/TinyFFT.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/UMXTools.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/UpgradeModule.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/WAVTools.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/WindowedFIR.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/XMTools.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/load_j2b.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/mod_specifications.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/modcommand.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/modsmp_ctrl.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/pattern.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/patternContainer.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/DigiBoosterEcho.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/LFOPlugin.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/PlugInterface.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/PluginManager.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/SymMODEcho.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/Chorus.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/Compressor.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/DMOPlugin.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/DMOUtils.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/Distortion.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/Echo.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/Flanger.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/Gargle.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/I3DL2Reverb.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/ParamEq.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/plugins/dmo/WavesReverb.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/tuning.cpp" />
+		<file name="${HXFFMPEG_LIB}/openmpt/soundlib/tuningCollection.cpp" />
+
+	</files>
+
+	<files id="hxffmpeg-openmpt-c">
+
+		<depend name="${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DSTB_VORBIS_NO_PULLDATA_API" />
+		<compilerflag value="-DSTB_VORBIS_NO_STDIO" />
+
+		<file name="${HXFFMPEG_LIB}/openmpt/include/minimp3/minimp3.c" />
+		<file name="${HXFFMPEG_LIB}/openmpt/include/stb_vorbis/stb_vorbis.c" />
+
+	</files>
+
+	<target id="openmpt" output="${HXFFMPEG_PREFIX}openmpt${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-openmpt" />
+		<files id="hxffmpeg-openmpt-c" />
+	</target>
+
+</xml>

@@ -1,0 +1,66 @@
+<xml>
+
+	<!-- libmodplug, for FFmpeg's libmodplug demuxer -->
+
+	<files id="hxffmpeg-modplug">
+
+		<depend name="${HXFFMPEG_LIB}/custom/libmodplug/hxffmpeg_modplug_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libmodplug/hxffmpeg_modplug_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libmodplug/hxffmpeg_modplug_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DMODPLUG_BUILD" />
+		<compilerflag value="-DMODPLUG_STATIC" />
+		<compilerflag value="-DHAVE_STDINT_H" />
+		<compilerflag value="-DHAVE_SINF" />
+		<compilerflag value="-DHAVE_STRINGS_H" unless="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
+		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libmodplug/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libmodplug/src/libmodplug" />
+
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/fastmix.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_669.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_abc.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_amf.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_ams.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_dbm.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_dmf.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_dsm.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_far.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_it.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_j2b.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_mdl.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_med.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_mid.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_mod.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_mt2.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_mtm.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_okt.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_pat.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_psm.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_ptm.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_s3m.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_stm.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_ult.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_umx.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_wav.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/load_xm.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/mmcmp.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/modplug.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/snd_dsp.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/snd_flt.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/snd_fx.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/sndfile.cpp" />
+		<file name="${HXFFMPEG_LIB}/libmodplug/src/sndmix.cpp" />
+
+	</files>
+
+	<target id="modplug" output="${HXFFMPEG_PREFIX}modplug${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-modplug" />
+	</target>
+
+</xml>

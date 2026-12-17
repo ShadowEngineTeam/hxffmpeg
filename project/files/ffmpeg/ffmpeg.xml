@@ -1,0 +1,397 @@
+<xml>
+
+	<!-- FFmpeg: a core with every component compiled, and one small group for each component set, whose lists reach into it. c_standard needs hxcpp 5; the unlessApi="500" flags stand in for it before -->
+
+	<files id="hxffmpeg-ffmpeg" c_standard="17">
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/core.xml" />
+	</files>
+
+	<!-- The bluray: protocol, apart so that libbluray's headers stay out of the rest -->
+	<files id="hxffmpeg-ffmpeg-bluray" c_standard="17">
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/libbluray/hxffmpeg_bluray_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libbluray/hxffmpeg_bluray_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libbluray/hxffmpeg_bluray_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg-bluray" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libbluray/src" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/bluray.c" />
+	</files>
+
+	<!-- Tracker and game music demuxers, apart for their libraries' renamed symbols -->
+	<files id="hxffmpeg-ffmpeg-modules" c_standard="17">
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/gme/hxffmpeg_gme_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/gme/hxffmpeg_gme_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/gme/hxffmpeg_gme_rename.h" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/libmodplug/hxffmpeg_modplug_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libmodplug/hxffmpeg_modplug_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libmodplug/hxffmpeg_modplug_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/gme" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg-modules" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libgme.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libmodplug.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libopenmpt.c" />
+	</files>
+
+	<!-- Speech codecs, each apart for its library's renamed symbols -->
+	<files id="hxffmpeg-ffmpeg-lc3" c_standard="17">
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/lc3/include" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/liblc3dec.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/liblc3enc.c" />
+	</files>
+
+	<files id="hxffmpeg-ffmpeg-aribb24" c_standard="17" unless="isMsvc">
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/aribb24/hxffmpeg_aribb24_rename.h" />
+		<compilerflag value="-include" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/aribb24/hxffmpeg_aribb24_rename.h" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/aribb24/src" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libaribb24.c" />
+	</files>
+
+	<files id="hxffmpeg-ffmpeg-aribcaption" c_standard="17" if="windows || macos || iphoneos || iphonesim || android">
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/libaribcaption/hxffmpeg_aribcaption_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libaribcaption/hxffmpeg_aribcaption_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libaribcaption/hxffmpeg_aribcaption_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libaribcaption" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libaribcaption/include" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libaribcaption.c" />
+	</files>
+
+	<files id="hxffmpeg-ffmpeg-codec2" c_standard="17" unless="isMsvc">
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/codec2" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libcodec2.c" />
+	</files>
+
+	<section if="HXFFMPEG_ENCODE">
+		<set name="HXFFMPEG_CORE_ENCODE" value="1" />
+		<!-- EVC encoder, apart for xeve's renamed symbols -->
+		<files id="hxffmpeg-ffmpeg-xeve" c_standard="17">
+			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/xeve/hxffmpeg_xeve_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/xeve/hxffmpeg_xeve_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/xeve/hxffmpeg_xeve_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/xeve/inc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/xeve/include" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libxeve.c" />
+		</files>
+		<!-- APV encoder, apart for openapv's renamed symbols -->
+		<files id="hxffmpeg-ffmpeg-oapv" c_standard="17">
+			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/openapv/hxffmpeg_oapv_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/openapv/hxffmpeg_oapv_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/openapv/hxffmpeg_oapv_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/openapv/include" />
+			<compilerflag value="-DOAPV_STATIC_DEFINE" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/liboapvenc.c" />
+		</files>
+		<!-- iLBC, GSM and Speex encoders and decoders -->
+		<files id="hxffmpeg-ffmpeg-ilbc" c_standard="17">
+			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/ilbc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/ilbc" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libilbc.c" />
+		</files>
+		<files id="hxffmpeg-ffmpeg-gsm" c_standard="17">
+			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/gsm" />
+			<compilerflag value="-DHXFFMPEG_ENCODE" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libgsmdec.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libgsmenc.c" />
+		</files>
+		<files id="hxffmpeg-ffmpeg-speex" c_standard="17">
+			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/speex" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/speex/include" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libspeexdec.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libspeexenc.c" />
+		</files>
+		<files id="hxffmpeg-ffmpeg-amr" c_standard="17">
+			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrnb_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrnb_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrnb_rename.h" if="isMsvc" />
+			<depend name="${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrwb_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrwb_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrwb_rename.h" if="isMsvc" />
+			<depend name="${HXFFMPEG_LIB}/custom/vo-amrwbenc/hxffmpeg_vo_amrwbenc_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/vo-amrwbenc/hxffmpeg_vo_amrwbenc_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vo-amrwbenc/hxffmpeg_vo_amrwbenc_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/opencore-amr/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/vo-amrwbenc/include" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopencore-amr.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvo-amrwbenc.c" />
+		</files>
+		<files id="hxffmpeg-ffmpeg-chromaprint" c_standard="17">
+			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/chromaprint/hxffmpeg_chromaprint_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/chromaprint/hxffmpeg_chromaprint_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/chromaprint/hxffmpeg_chromaprint_rename.h" if="isMsvc" />
+			<compilerflag value="-DCHROMAPRINT_NODLL" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/chromaprint/src" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/chromaprint.c" />
+		</files>
+		<files id="hxffmpeg-ffmpeg-mpa" c_standard="17">
+			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/twolame/hxffmpeg_twolame_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/twolame/hxffmpeg_twolame_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/twolame/hxffmpeg_twolame_rename.h" if="isMsvc" />
+			<depend name="${HXFFMPEG_LIB}/custom/shine/hxffmpeg_shine_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/shine/hxffmpeg_shine_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/shine/hxffmpeg_shine_rename.h" if="isMsvc" />
+			<compilerflag value="-DLIBTWOLAME_STATIC" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/twolame/libtwolame" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/shine" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libtwolame.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libshine.c" />
+		</files>
+		<unset name="HXFFMPEG_CORE_ENCODE" />
+	</section>
+
+	<!-- The core with encoders and muxers (HXFFMPEG_ENCODE) -->
+	<section if="HXFFMPEG_ENCODE">
+		<set name="HXFFMPEG_CORE_ENCODE" value="1" />
+		<files id="hxffmpeg-ffmpeg-encode" c_standard="17">
+			<objprefix value="encode_" />
+			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+			<include name="${HXFFMPEG_FILES}/ffmpeg/core.xml" />
+		</files>
+		<unset name="HXFFMPEG_CORE_ENCODE" />
+	</section>
+
+	<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM">
+
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config.asm" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config_components.asm" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavutil/x86/x86inc.asm" />
+		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavutil/x86/x86inc_pic32.asm" />
+		<assembler name="nasm" />
+
+		<compilerflag value="-f" />
+		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
+		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="macho64" if="macos || iphonesim" />
+		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
+		<compilerflag value="elf32" if="HXFFMPEG_X86_32" unless="windows" />
+		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
+		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DHXFFMPEG_AVX" unless="HXCPP_NO_ARCH_LEVEL || iphonesim" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg/" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/" />
+		<compilerflag value="-Pconfig.asm" />
+
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/aacpsdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/ac3dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/ac3dsp_downmix.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/alacdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/apv_dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/audiodsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/bitpacked.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/blockdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/bswapdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/cavs_qpel.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/cavsidct.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/cfhddsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/dcadsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/dct32.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/dirac_dwt.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/diracdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/exrdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/flacdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/fpel.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/g722dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h263_loopfilter.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_chromamc.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_chromamc_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_deblock.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_deblock_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/x86/h264_idct.asm" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/x86/h264_idct_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_intrapred.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_intrapred_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/x86/h264_qpel_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_qpel_8bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_weight.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h264_weight_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/h26x/h2656_inter.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/add_res.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/deblock.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/dequant.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/idct.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/mc.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/pred.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/sao.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hevc/sao_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/hpeldsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/huffyuvdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/idctdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/imdct36.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/jpeg2000dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_audiodsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videodsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/me_cmp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/mlpdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/mpegvideoencdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/opusdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/pngdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/proresdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/qpel.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/qpeldsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/rv34dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/x86/rv40dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/sbrdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/x86/simple_idct.asm" /><!-- 32-bit only -->
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/simple_idct10.asm" /><!-- 64-bit only -->
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/x86/snowdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/synth_filter.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/takdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/ttadsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/utvideodsp.asm" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/x86/v210.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vc1dsp_inv_trans.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vc1dsp_loopfilter.asm" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/x86/vc1dsp_mc.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/videodsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vorbisdsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp3dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp6dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp8dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp8dsp_loopfilter.asm" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/x86/vp9intrapred.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9intrapred_16bpp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9itxfm.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9itxfm_16bpp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9itxfm_16bpp_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9itxfm_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9itxfm_avx512.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9lpf.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9lpf_16bpp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9mc.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vp9mc_16bpp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vvc/alf.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vvc/dmvr.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vvc/intra.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vvc/mc.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vvc/of.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vvc/sad.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vvc/sao.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/vvc/sao_10bit.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/xvididct.asm" />
+
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/aes.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/pixelutils.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/cpuid.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/crc.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/emms.asm" /><!-- For compilers without _mm_empty -->
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/fixed_dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/float_dsp.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/imgutils.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/lls.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/tx_float.asm" />
+
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/x86/audio_convert.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/x86/rematrix.asm" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libswresample/x86/resample.asm" />
+
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/input.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/output.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/range_convert.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/rgb_2_rgb.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/scale.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/scale_avx2.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv2yuvX.asm" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv_2_rgb.asm" />
+
+		<!-- x86/flac_dsp_gpl.asm is GPL -->
+		<section if="HXFFMPEG_ENCODE">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/aacencdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/cfhdencdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/dnxhdenc.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/huffyuvencdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lossless_videoencdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/lpc.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/pixblockdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/celt_pvq_search.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/sbcdsp.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/svq1enc.asm" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/v210enc.asm" />
+		</section>
+
+	</files>
+
+	<target id="ffmpeg_core" output="${HXFFMPEG_PREFIX}ffmpeg_core${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-ffmpeg" />
+		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
+		<files id="hxffmpeg-ffmpeg-modules" />
+		<files id="hxffmpeg-ffmpeg-lc3" />
+		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
+		<files id="hxffmpeg-ffmpeg-aribb24" unless="isMsvc" />
+		<files id="hxffmpeg-ffmpeg-aribcaption" if="windows || macos || iphoneos || iphonesim || android" />
+		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
+	</target>
+
+	<target id="ffmpeg_core_encode" output="${HXFFMPEG_PREFIX}ffmpeg_core_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-ffmpeg-encode" />
+		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
+		<files id="hxffmpeg-ffmpeg-modules" />
+		<files id="hxffmpeg-ffmpeg-lc3" />
+		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
+		<files id="hxffmpeg-ffmpeg-aribb24" unless="isMsvc" />
+		<files id="hxffmpeg-ffmpeg-aribcaption" if="windows || macos || iphoneos || iphonesim || android" />
+		<files id="hxffmpeg-ffmpeg-xeve" />
+		<files id="hxffmpeg-ffmpeg-oapv" />
+		<files id="hxffmpeg-ffmpeg-ilbc" />
+		<files id="hxffmpeg-ffmpeg-gsm" />
+		<files id="hxffmpeg-ffmpeg-speex" />
+		<files id="hxffmpeg-ffmpeg-mpa" />
+		<files id="hxffmpeg-ffmpeg-amr" />
+		<files id="hxffmpeg-ffmpeg-chromaprint" />
+		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
+	</target>
+
+</xml>

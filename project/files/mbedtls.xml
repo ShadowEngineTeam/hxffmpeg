@@ -1,0 +1,20 @@
+<xml>
+
+	<include name="${HXCPP}/project/thirdparty/mbedtls-files.xml" />
+
+	<!-- hxcpp's mbedTLS, renamed so that it links next to hxcpp's own copy -->
+	<files id="mbedtls">
+		<depend name="${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" if="isMsvc" />
+		<!-- DTLS-SRTP, for WHIP. It changes mbedTLS's structures, so FFmpeg is built with it too -->
+		<compilerflag value="-DMBEDTLS_SSL_DTLS_SRTP" />
+	</files>
+
+	<target id="mbedtls" output="${HXFFMPEG_PREFIX}mbedtls${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="mbedtls" />
+	</target>
+
+</xml>

@@ -5,6 +5,7 @@
 	<!-- Shared by Build.xml and Link.xml -->
 
 	<set name="HXFFMPEG_LIB" value="${this_dir}/lib" />
+	<set name="HXFFMPEG_FILES" value="${this_dir}/files" />
 	<set name="HXFFMPEG_OUT" value="${this_dir}/../ndll/${BINDIR}" />
 	<set name="HXFFMPEG_PREFIX" value="lib" unless="isMsvc" />
 	<set name="HXFFMPEG_PREFIX" value="" if="isMsvc" />

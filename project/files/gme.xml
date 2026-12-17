@@ -1,0 +1,87 @@
+<xml>
+
+	<!-- Game_Music_Emu, for FFmpeg's libgme demuxer -->
+
+	<files id="hxffmpeg-gme">
+
+		<depend name="${HXFFMPEG_LIB}/custom/gme/hxffmpeg_gme_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/gme/hxffmpeg_gme_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/gme/hxffmpeg_gme_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DVGM_YM2612_NUKED" />
+		<compilerflag value="-DBLARGG_LITTLE_ENDIAN=1" />
+		<compilerflag value="-DHAVE_ZLIB_H" />
+		<compilerflag value="-DZ_PREFIX" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/gme/gme" />
+		<compilerflag value="-fwrapv" unless="isMsvc" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+
+		<!-- Ym2612_MAME.cpp is GPL -->
+		<file name="${HXFFMPEG_LIB}/gme/gme/Ay_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Ay_Cpu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Ay_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Blip_Buffer.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Classic_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Data_Reader.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Dual_Resampler.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Effects_Buffer.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Fir_Resampler.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Gb_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Gb_Cpu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Gb_Oscs.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Gbs_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Gme_File.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Gym_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Hes_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Hes_Apu_Adpcm.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Hes_Cpu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Hes_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Kss_Cpu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Kss_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Kss_Scc_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/M3u_Playlist.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Multi_Buffer.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Music_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Nes_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Nes_Cpu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Nes_Fds_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Nes_Fme7_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Nes_Namco_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Nes_Oscs.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Nes_Vrc6_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Nes_Vrc7_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Nsf_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Nsfe_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Sap_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Sap_Cpu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Sap_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Sms_Apu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Snes_Spc.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Sp2_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Spc_Cpu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Spc_Dsp.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Spc_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Spc_Filter.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Vgm_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Vgm_Emu_Impl.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Ym2413_Emu.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/Ym2612_Nuked.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/gme.cpp" />
+		<file name="${HXFFMPEG_LIB}/gme/gme/ext/emu2413.c" />
+
+	</files>
+
+	<target id="gme" output="${HXFFMPEG_PREFIX}gme${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-gme" />
+	</target>
+
+</xml>

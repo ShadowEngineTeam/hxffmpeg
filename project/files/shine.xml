@@ -1,0 +1,37 @@
+<xml>
+
+	<!-- shine, for FFmpeg's libshine fixed-point MP3 encoder -->
+
+	<files id="hxffmpeg-shine">
+		<depend name="${HXFFMPEG_LIB}/custom/shine/hxffmpeg_shine_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/shine/hxffmpeg_shine_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/shine/hxffmpeg_shine_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-fsigned-char" unless="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/shine/src/lib" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/bitstream.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/huffman.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/kernels.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/kernels_arm.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/kernels_x86.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/l3bitstream.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/l3loop.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/l3mdct.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/info.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/l3subband.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/layer3.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/resample.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/reservoir.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/tables.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/precomputed_tables.c" />
+		<file name="${HXFFMPEG_LIB}/shine/src/lib/psy.c" />
+	</files>
+
+	<target id="shine" output="${HXFFMPEG_PREFIX}shine${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-shine" />
+	</target>
+
+</xml>

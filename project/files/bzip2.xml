@@ -1,0 +1,29 @@
+<xml>
+
+	<!-- bzip2, for FFmpeg's Matroska demuxer -->
+
+	<files id="hxffmpeg-bzip2">
+		<depend name="${HXFFMPEG_LIB}/custom/bzip2/hxffmpeg_bzip2_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/bzip2/hxffmpeg_bzip2_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/bzip2/hxffmpeg_bzip2_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/bzip2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/bzip2" />
+		<file name="${HXFFMPEG_LIB}/bzip2/blocksort.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/huffman.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/crctable.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/randtable.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/compress.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/decompress.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/bzlib.c" />
+	</files>
+
+	<target id="bzip2" output="${HXFFMPEG_PREFIX}bz2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-bzip2" />
+	</target>
+
+</xml>

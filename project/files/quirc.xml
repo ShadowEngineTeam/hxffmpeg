@@ -1,0 +1,24 @@
+<xml>
+
+	<!-- quirc, for FFmpeg's quirc filter -->
+
+	<files id="hxffmpeg-quirc">
+		<depend name="${HXFFMPEG_LIB}/custom/quirc/hxffmpeg_quirc_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/quirc/hxffmpeg_quirc_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/quirc/hxffmpeg_quirc_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/quirc/lib" />
+		<file name="${HXFFMPEG_LIB}/quirc/lib/decode.c" />
+		<file name="${HXFFMPEG_LIB}/quirc/lib/identify.c" />
+		<file name="${HXFFMPEG_LIB}/quirc/lib/quirc.c" />
+		<file name="${HXFFMPEG_LIB}/quirc/lib/version_db.c" />
+	</files>
+
+	<target id="quirc" output="${HXFFMPEG_PREFIX}quirc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-quirc" />
+	</target>
+
+</xml>

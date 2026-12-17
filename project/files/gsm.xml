@@ -1,0 +1,42 @@
+<xml>
+
+	<!-- libgsm 1.0.24 from www.quut.com/gsm, for FFmpeg's libgsm encoder -->
+
+	<files id="hxffmpeg-gsm">
+		<depend name="${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DSASR" />
+		<compilerflag value="-DWAV49" />
+		<compilerflag value="-DNeedFunctionPrototypes=1" />
+		<compilerflag value="-DNDEBUG" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/gsm/inc" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/add.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/code.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/debug.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/decode.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/long_term.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/lpc.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/preprocess.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/rpe.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_destroy.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_decode.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_encode.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_explode.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_implode.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_create.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_print.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_option.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/short_term.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/table.c" />
+	</files>
+
+	<target id="gsm" output="${HXFFMPEG_PREFIX}gsm${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-gsm" />
+	</target>
+
+</xml>

@@ -1,0 +1,42 @@
+<xml>
+
+	<!-- twolame, for FFmpeg's libtwolame MP2 encoder -->
+
+	<files id="hxffmpeg-twolame">
+		<depend name="${HXFFMPEG_LIB}/custom/twolame/hxffmpeg_twolame_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/twolame/hxffmpeg_twolame_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/twolame/hxffmpeg_twolame_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DLIBTWOLAME_STATIC" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/twolame" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/twolame/libtwolame" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/ath.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/availbits.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/bitbuffer.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/crc.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/dab.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/encode.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/energy.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/fft.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/get_set.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/mem.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/psycho_0.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/psycho_1.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/psycho_2.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/psycho_3.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/psycho_4.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/psycho_n1.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/subband.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/twolame.c" />
+		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/util.c" />
+	</files>
+
+	<target id="twolame" output="${HXFFMPEG_PREFIX}twolame${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-twolame" />
+	</target>
+
+</xml>

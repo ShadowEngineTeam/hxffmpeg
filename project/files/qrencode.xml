@@ -1,0 +1,33 @@
+<xml>
+
+	<!-- libqrencode, for FFmpeg's qrencode and qrencodesrc filters -->
+
+	<files id="hxffmpeg-qrencode">
+		<depend name="${HXFFMPEG_LIB}/custom/qrencode/hxffmpeg_qrencode_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/qrencode/hxffmpeg_qrencode_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/qrencode/hxffmpeg_qrencode_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/qrencode/config.h" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/qrencode" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/qrencode" />
+		<file name="${HXFFMPEG_LIB}/qrencode/bitstream.c" />
+		<file name="${HXFFMPEG_LIB}/qrencode/mask.c" />
+		<file name="${HXFFMPEG_LIB}/qrencode/mmask.c" />
+		<file name="${HXFFMPEG_LIB}/qrencode/mqrspec.c" />
+		<file name="${HXFFMPEG_LIB}/qrencode/qrencode.c" />
+		<file name="${HXFFMPEG_LIB}/qrencode/qrinput.c" />
+		<file name="${HXFFMPEG_LIB}/qrencode/qrspec.c" />
+		<file name="${HXFFMPEG_LIB}/qrencode/rsecc.c" />
+		<file name="${HXFFMPEG_LIB}/qrencode/split.c" />
+	</files>
+
+	<target id="qrencode" output="${HXFFMPEG_PREFIX}qrencode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-qrencode" />
+	</target>
+
+</xml>

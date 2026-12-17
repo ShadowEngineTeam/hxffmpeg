@@ -1,0 +1,149 @@
+<xml>
+
+	<!-- Component sets: the codecs, formats, parsers, filters and protocols an app links -->
+	<files id="hxffmpeg-set-video" c_standard="17">
+		<objprefix value="video_" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-minimal" c_standard="17">
+		<objprefix value="minimal_" />
+		<compilerflag value="-DHXFFMPEG_MINIMAL" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-hxvlc" c_standard="17">
+		<objprefix value="hxvlc_" />
+		<compilerflag value="-DHXFFMPEG_HXVLC" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-full" c_standard="17">
+		<objprefix value="full_" />
+		<compilerflag value="-DHXFFMPEG_FULL" />
+		<compilerflag value="-DHXFFMPEG_AUDIO" />
+		<compilerflag value="-DHXFFMPEG_SUBTITLES" />
+		<compilerflag value="-DHXFFMPEG_IMAGES" />
+		<compilerflag value="-DHXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_BLURAY" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-asked" c_standard="17" if="HXFFMPEG_SET_ADDS">
+		<objprefix value="asked_" />
+		<compilerflag value="-DHXFFMPEG_MINIMAL" if="HXFFMPEG_MINIMAL" />
+		<compilerflag value="-DHXFFMPEG_HXVLC" if="HXFFMPEG_HXVLC" />
+		<compilerflag value="-DHXFFMPEG_AUDIO" if="HXFFMPEG_AUDIO" />
+		<compilerflag value="-DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
+		<compilerflag value="-DHXFFMPEG_IMAGES" if="HXFFMPEG_IMAGES" />
+		<compilerflag value="-DHXFFMPEG_DASH" if="HXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_BLURAY" if="HXFFMPEG_BLURAY" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-video-encode" c_standard="17" if="HXFFMPEG_ENCODE">
+		<objprefix value="video_encode_" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-minimal-encode" c_standard="17" if="HXFFMPEG_ENCODE">
+		<objprefix value="minimal_encode_" />
+		<compilerflag value="-DHXFFMPEG_MINIMAL" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-hxvlc-encode" c_standard="17" if="HXFFMPEG_ENCODE">
+		<objprefix value="hxvlc_encode_" />
+		<compilerflag value="-DHXFFMPEG_HXVLC" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-full-encode" c_standard="17" if="HXFFMPEG_ENCODE">
+		<objprefix value="full_encode_" />
+		<compilerflag value="-DHXFFMPEG_FULL" />
+		<compilerflag value="-DHXFFMPEG_AUDIO" />
+		<compilerflag value="-DHXFFMPEG_SUBTITLES" />
+		<compilerflag value="-DHXFFMPEG_IMAGES" />
+		<compilerflag value="-DHXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_BLURAY" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
+	</files>
+
+	<files id="hxffmpeg-set-asked-encode" c_standard="17" if="HXFFMPEG_SET_ADDS HXFFMPEG_ENCODE">
+		<objprefix value="asked_encode_" />
+		<compilerflag value="-DHXFFMPEG_MINIMAL" if="HXFFMPEG_MINIMAL" />
+		<compilerflag value="-DHXFFMPEG_HXVLC" if="HXFFMPEG_HXVLC" />
+		<compilerflag value="-DHXFFMPEG_AUDIO" if="HXFFMPEG_AUDIO" />
+		<compilerflag value="-DHXFFMPEG_SUBTITLES" if="HXFFMPEG_SUBTITLES" />
+		<compilerflag value="-DHXFFMPEG_IMAGES" if="HXFFMPEG_IMAGES" />
+		<compilerflag value="-DHXFFMPEG_DASH" if="HXFFMPEG_DASH" />
+		<compilerflag value="-DHXFFMPEG_BLURAY" if="HXFFMPEG_BLURAY" />
+		<compilerflag value="-DHXFFMPEG_ENCODE" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
+		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
+	</files>
+
+	<target id="ffmpeg_video" output="${HXFFMPEG_PREFIX}ffmpeg_video${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-video" />
+	</target>
+
+	<target id="ffmpeg_minimal" output="${HXFFMPEG_PREFIX}ffmpeg_minimal${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-minimal" />
+	</target>
+
+	<target id="ffmpeg_hxvlc" output="${HXFFMPEG_PREFIX}ffmpeg_hxvlc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-hxvlc" />
+	</target>
+
+	<target id="ffmpeg_full" output="${HXFFMPEG_PREFIX}ffmpeg_full${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-full" />
+	</target>
+
+	<target id="ffmpeg_video_encode" output="${HXFFMPEG_PREFIX}ffmpeg_video_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-video-encode" />
+	</target>
+
+	<target id="ffmpeg_minimal_encode" output="${HXFFMPEG_PREFIX}ffmpeg_minimal_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-minimal-encode" />
+	</target>
+
+	<target id="ffmpeg_hxvlc_encode" output="${HXFFMPEG_PREFIX}ffmpeg_hxvlc_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-hxvlc-encode" />
+	</target>
+
+	<target id="ffmpeg_full_encode" output="${HXFFMPEG_PREFIX}ffmpeg_full_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-full-encode" />
+	</target>
+
+	<target id="ffmpeg_asked" output="${HXFFMPEG_PREFIX}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_SET_ADDS">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-asked" />
+	</target>
+
+	<target id="ffmpeg_asked_encode" output="${HXFFMPEG_PREFIX}ffmpeg_${HXFFMPEG_SET}_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_SET_ADDS HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-set-asked-encode" />
+	</target>
+
+</xml>

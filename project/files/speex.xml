@@ -1,0 +1,54 @@
+<xml>
+
+	<!-- Speex, for FFmpeg's libspeex encoder -->
+
+	<files id="hxffmpeg-speex">
+		<depend name="${HXFFMPEG_LIB}/custom/speex/config.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/speex" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/speex/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/speex/include/speex" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/bits.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/cb_search.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_10_16_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_10_32_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_20_32_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_5_256_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_5_64_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_8_128_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/filters.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/gain_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/gain_table_lbr.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/hexc_10_32_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/hexc_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/high_lsp_tables.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/lpc.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/lsp.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/lsp_tables_nb.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/ltp.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/modes.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/modes_wb.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/nb_celp.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/quant_lsp.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/sb_celp.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/speex.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/speex_callbacks.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/speex_header.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/stereo.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/vbr.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/vq.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/window.c" />
+	</files>
+
+	<target id="speex" output="${HXFFMPEG_PREFIX}speex${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-speex" />
+	</target>
+
+</xml>

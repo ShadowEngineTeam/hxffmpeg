@@ -1,0 +1,103 @@
+<xml>
+
+	<!-- Flags of every FFmpeg group -->
+
+	<include name="${HXFFMPEG_FILES}/flags.xml" />
+	<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config.h" />
+	<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config_components.h" />
+	<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/hxffmpeg_components.h" />
+	<depend name="${HXFFMPEG_LIB}/custom/libxml2/include/libxml/xmlversion.h" />
+	<depend name="${HXFFMPEG_LIB}/custom/libva/va/va_version.h" />
+	<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
+	<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_libs_rename.h" />
+	<compilerflag value="-include" unless="isMsvc" />
+	<compilerflag value="${HXFFMPEG_LIB}/custom/hxffmpeg_libs_rename.h" unless="isMsvc" />
+	<compilerflag value="-FI${HXFFMPEG_LIB}/custom/hxffmpeg_libs_rename.h" if="isMsvc" />
+	<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/bsf_list.c" />
+	<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/codec_list.c" />
+	<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/parser_list.c" />
+	<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavformat/demuxer_list.c" />
+	<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavformat/muxer_list.c" />
+	<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavformat/protocol_list.c" />
+
+	<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/stdbit" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/API" if="HXFFMPEG_SVTJPEGXS" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/custom/libjxl" if="HXFFMPEG_LIBJXL" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/libjxl/lib/include" if="HXFFMPEG_LIBJXL" />
+	<compilerflag value="-DJXL_STATIC_DEFINE" if="HXFFMPEG_LIBJXL" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/custom/libxml2/include" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/libxml2/include" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/lcms2/include" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/xz/src/liblzma/api" />
+	<compilerflag value="-DLZMA_API_STATIC" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/bzip2" />
+	<compilerflag value="-DZ_PREFIX" />
+	<compilerflag value="-include" unless="isMsvc" />
+	<compilerflag value="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" unless="isMsvc" />
+	<compilerflag value="-FI${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" if="isMsvc" />
+
+	<compilerflag value="-DHAVE_AV_CONFIG_H" />
+	<compilerflag value="-D_ISOC11_SOURCE" />
+	<compilerflag value="-D_FILE_OFFSET_BITS=64" />
+	<compilerflag value="-D_LARGEFILE_SOURCE" />
+	<compilerflag value="-DZLIB_CONST" />
+	<compilerflag value="-DPIC" unless="windows || emscripten" />
+	<compilerflag value="-DPIC" if="mingw HXFFMPEG_X86_64" /> <!-- RIP-relative inline assembly, as configure has it -->
+	<compilerflag value="-D_POSIX_C_SOURCE=200112" if="linux || emscripten" />
+	<compilerflag value="-D_XOPEN_SOURCE=600" if="linux || emscripten" />
+	<compilerflag value="-Dstrtod=avpriv_strtod" if="android" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/dispatch_semaphore" if="macos || iphoneos || iphonesim" />
+	<compilerflag value="-fno-common" if="macos || iphoneos || iphonesim" />
+	<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+	<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
+	<compilerflag value="-DHXFFMPEG_NO_X86_INLINE" if="HXFFMPEG_X86_32 debug" unless="isMsvc" />
+	<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
+	<compilerflag value="-marm" if="HXCPP_ARMV7" unless="isMsvc" />
+	<!-- MinGW's headers lack the D3D12 video API; DirectX-Headers accept MinGW's rpcndr.h -->
+	<compilerflag value="-I${HXFFMPEG_LIB}/custom/directx" if="mingw" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/directx-headers/include/directx" if="mingw" />
+	<compilerflag value="-D__REQUIRED_RPCNDR_H_VERSION__=475" if="mingw" />
+
+	<section if="windows">
+		<compilerflag value="-DWIN32_LEAN_AND_MEAN" />
+		<compilerflag value="-D_USE_MATH_DEFINES" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" />
+		<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" />
+	</section>
+
+	<section if="mingw">
+		<compilerflag value="-D__USE_MINGW_ANSI_STDIO=1" />
+		<compilerflag value="-U__STRICT_ANSI__" />
+		<compilerflag value="-D_POSIX_C_SOURCE=200112" />
+		<compilerflag value="-D_XOPEN_SOURCE=600" />
+	</section>
+
+	<section if="isMsvc">
+		<compilerflag value="/std:c17" unlessApi="500" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/atomics" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/atomics/win32" />
+		<compilerflag value="-utf-8" />
+	</section>
+
+	<section unless="isMsvc">
+		<compilerflag value="-std=c17" unlessApi="500" />
+		<compilerflag value="-fomit-frame-pointer" />
+		<compilerflag value="-fno-math-errno" />
+		<compilerflag value="-fno-signed-zeros" />
+		<compilerflag value="-Wno-parentheses" />
+		<compilerflag value="-Wno-switch" />
+		<compilerflag value="-Wno-format-zero-length" />
+		<compilerflag value="-Wno-pointer-sign" />
+		<compilerflag value="-Wno-unused-const-variable" />
+		<compilerflag value="-Wno-bool-operation" />
+		<compilerflag value="-Wno-char-subscripts" />
+		<compilerflag value="-Wno-implicit-const-int-float-conversion" />
+		<compilerflag value="-Wno-deprecated-declarations" />
+	</section>
+
+</xml>

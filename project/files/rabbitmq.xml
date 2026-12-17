@@ -1,0 +1,36 @@
+<xml>
+
+	<!-- rabbitmq-c, for FFmpeg's amqp protocol: plain TCP, no SSL -->
+
+	<files id="hxffmpeg-rabbitmq">
+		<depend name="${HXFFMPEG_LIB}/custom/rabbitmq/hxffmpeg_rabbitmq_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/rabbitmq/hxffmpeg_rabbitmq_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/rabbitmq/hxffmpeg_rabbitmq_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-DAMQP_STATIC" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/rabbitmq" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/rabbitmq/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/rabbitmq/librabbitmq" />
+		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_api.c" />
+		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_connection.c" />
+		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_consumer.c" />
+		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_framing.c" />
+		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_mem.c" />
+		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_socket.c" />
+		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_table.c" />
+		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_tcp_socket.c" />
+		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_time.c" />
+		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_url.c" />
+	</files>
+
+	<target id="rabbitmq" output="${HXFFMPEG_PREFIX}rabbitmq${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc || emscripten">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-rabbitmq" />
+	</target>
+
+</xml>

@@ -1,0 +1,9 @@
+<xml>
+
+	<!-- A section for each function and variable, so that the linker drops the unused ones -->
+	<compilerflag value="-ffunction-sections" unless="isMsvc" />
+	<compilerflag value="-fdata-sections" unless="isMsvc" />
+	<compilerflag value="-Gy" if="isMsvc" />
+	<compilerflag value="-Gw" if="isMsvc" />
+
+</xml>

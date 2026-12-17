@@ -1,0 +1,42 @@
+<xml>
+
+	<!-- Codec 2, for FFmpeg's libcodec2 decoder and encoder. It needs variable-length arrays, which MSVC lacks -->
+
+	<files id="hxffmpeg-codec2">
+		<depend name="${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" if="isMsvc" />
+		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/codec2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/codec2/src" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/codec2.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/quantise.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/sine.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/codec2_fft.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/newamp1.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/interp.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/lsp.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/nlp.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/pack.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/phase.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/postfilter.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/lpc.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/kiss_fft.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/kiss_fftr.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/mbest.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebook.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebookd.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebookjmv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebookge.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebooknewamp1.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebooknewamp1_energy.c" />
+	</files>
+
+	<target id="codec2" output="${HXFFMPEG_PREFIX}codec2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-codec2" />
+	</target>
+
+</xml>
