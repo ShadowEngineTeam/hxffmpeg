@@ -1,0 +1,115 @@
+name: Setup
+description: Installs everything a target needs to build
+
+inputs:
+  target:
+    description: The name of the target in the workflow's matrix
+    required: true
+  haxe-version:
+    description: The version of Haxe
+    default: 4.3.7
+  emsdk-version:
+    description: The version of the Emscripten SDK
+    default: 7.0.1
+  ndk-tag:
+    description: The release of the Android NDK
+    default: r30
+  sdk-version:
+    description: The version of the Android SDK
+    default: 37.0.0
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Haxe
+      uses: ShadowEngineTeam/setup-haxe@main
+      with:
+        haxe-version: ${{ inputs.haxe-version }}
+
+    - name: Setup Linux
+      if: ${{ runner.os == 'Linux' && startsWith(inputs.target, 'Linux') }}
+      shell: bash
+      run: |
+        case "${{ inputs.target }}" in
+          "Linux i686") TRIPLE=i686-linux-gnu ;;
+          "Linux ARMV7") TRIPLE=arm-linux-gnueabihf ;;
+        esac
+        sudo apt-get update
+        sudo apt-get install -y g++-12${TRIPLE:+-$TRIPLE}
+        echo "CXX=${TRIPLE:+$TRIPLE-}g++-12" >> "$GITHUB_ENV"
+        if [ -n "$TRIPLE" ]; then
+          echo "HXCPP_STRIP=$TRIPLE-strip" >> "$GITHUB_ENV"
+        fi
+        if [ "${{ inputs.target }}" = "Linux ARMV7" ]; then
+          echo "HXCPP_AR=$TRIPLE-ar" >> "$GITHUB_ENV"
+          echo "HXCPP_RANLIB=$TRIPLE-ranlib" >> "$GITHUB_ENV"
+        fi
+
+    - name: Setup NASM
+      if: ${{ contains(inputs.target, 'i686') || contains(inputs.target, 'x86_64') || contains(inputs.target, 'Simulator') }}
+      shell: bash
+      run: |
+        case "$RUNNER_OS" in
+          Linux) sudo apt-get install -y nasm ;;
+          macOS) brew install nasm ;;
+          Windows)
+            choco install nasm -y --no-progress
+            echo "C:\Program Files\NASM" >> "$GITHUB_PATH"
+            ;;
+        esac
+
+    # FFmpeg's yadif_videotoolbox filter embeds its compiled Metal library
+    - name: Build Metal library
+      if: ${{ startsWith(inputs.target, 'macOS') }}
+      shell: bash
+      working-directory: project/lib
+      run: |
+        xcrun -sdk macosx metal ffmpeg/libavfilter/metal/vf_yadif_videotoolbox.metal -o "$RUNNER_TEMP/yadif.air"
+        xcrun -sdk macosx metallib --split-module-without-linking "$RUNNER_TEMP/yadif.air" -o "$RUNNER_TEMP/yadif.metallib"
+        cc ffmpeg/ffbuild/bin2c.c -o "$RUNNER_TEMP/bin2c"
+        "$RUNNER_TEMP/bin2c" "$RUNNER_TEMP/yadif.metallib" custom/ffmpeg/libavfilter/metal/vf_yadif_videotoolbox.metallib.c vf_yadif_videotoolbox_metallib
+
+    - name: Install Libraries
+      shell: bash
+      working-directory: examples
+      run: |
+        haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet
+        haxelib run hmm install --quiet
+        # lime rebuild runs hxcpp from the library's folder, which can not see this local repository
+        echo "HAXELIB_PATH=${{ github.workspace }}/examples/.haxelib" >> "$GITHUB_ENV"
+
+    - name: Setup Emscripten
+      if: ${{ inputs.target == 'Emscripten' }}
+      shell: bash
+      run: |
+        git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
+        ~/emsdk/emsdk install ${{ inputs.emsdk-version }}
+        ~/emsdk/emsdk activate ${{ inputs.emsdk-version }}
+        echo "EMSDK=$HOME/emsdk" >> "$GITHUB_ENV"
+        echo "$HOME/emsdk" >> "$GITHUB_PATH"
+        echo "$HOME/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
+
+    - name: Setup Android
+      if: ${{ inputs.target == 'Android' }}
+      working-directory: examples/openfl/play
+      shell: bash
+      env:
+        NDK_TAG: ${{ inputs.ndk-tag }}
+        SDK_VERSION: ${{ inputs.sdk-version }}
+      run: |
+        case "$(uname -s)-$(uname -m)" in
+          Darwin-arm64) HOST=arm64-apple-darwin ;;
+          Darwin-x86_64) HOST=x86_64-apple-darwin ;;
+          Linux-x86_64) HOST=x86_64-linux-gnu ;;
+          *) echo "No NDK for this runner" >&2; exit 1 ;;
+        esac
+        BASE=https://github.com/HomuHomu833
+        mkdir -p "$HOME/android/ndk" "$HOME/android/sdk"
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/ndk.tar.xz" "$BASE/android-ndk-custom/releases/download/$NDK_TAG/android-ndk-$NDK_TAG-$HOST.tar.xz"
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/sdk.tar.xz" "$BASE/android-sdk-custom/releases/download/$SDK_VERSION/android-sdk-$HOST.tar.xz"
+        tar -xJf "$RUNNER_TEMP/ndk.tar.xz" -C "$HOME/android/ndk" --strip-components=1
+        tar -xJf "$RUNNER_TEMP/sdk.tar.xz" -C "$HOME/android/sdk" --strip-components=1
+        haxelib run lime config ANDROID_SDK "$HOME/android/sdk"
+        haxelib run lime config ANDROID_NDK_ROOT "$HOME/android/ndk"
+        haxelib run lime config JAVA_HOME "$JAVA_HOME_25_arm64"
+        haxelib run lime config ANDROID_SETUP true

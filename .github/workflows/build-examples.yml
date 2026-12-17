@@ -7,12 +7,6 @@ on:
         type: boolean
         default: false
 
-env:
-  HAXE_VERSION: 4.3.7
-  EMSDK_VERSION: 7.0.1
-  NDK_TAG: "r30"
-  SDK_VERSION: "37.0.0"
-
 jobs:
   build:
     name: ${{ matrix.name }}
@@ -44,90 +38,18 @@ jobs:
         with:
           submodules: true
 
-      - name: Setup Haxe
-        uses: ShadowEngineTeam/setup-haxe@main
+      - name: Setup
+        uses: ./.github/actions/setup
         with:
-          haxe-version: ${{ env.HAXE_VERSION }}
-
-      - name: Setup Linux
-        if: ${{ startsWith(matrix.name, 'Linux') }}
-        run: |
-          sudo apt-get update
-          case "${{ matrix.name }}" in
-            "Linux i686") sudo apt-get install -y g++-12-i686-linux-gnu nasm ;;
-            "Linux ARMV7") sudo apt-get install -y g++-12-arm-linux-gnueabihf ;;
-            "Linux x86_64") sudo apt-get install -y g++-12 nasm ;;
-            "Linux ARM64") sudo apt-get install -y g++-12 ;;
-          esac
-
-      - name: Setup NASM
-        if: ${{ matrix.name == 'macOS x86_64' || matrix.name == 'iOS (Simulator)' }}
-        run: brew install nasm
-
-      - name: Setup NASM (Windows)
-        if: ${{ matrix.name == 'Windows i686' || matrix.name == 'Windows x86_64' }}
-        run: |
-          choco install nasm -y --no-progress
-          echo "C:\Program Files\NASM" >> "$GITHUB_PATH"
-
-      - name: Install Libraries
-        run: |
-          haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet
-          haxelib run hmm install --quiet
-          # lime rebuild runs hxcpp from the hxffmpeg folder, which can't see this local repository
-          echo "HAXELIB_PATH=${{ github.workspace }}/examples/.haxelib" >> "$GITHUB_ENV"
-
-      - name: Setup Emscripten
-        if: ${{ matrix.name == 'Emscripten' }}
-        run: |
-          git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
-          ~/emsdk/emsdk install $EMSDK_VERSION
-          ~/emsdk/emsdk activate $EMSDK_VERSION
-          echo "EMSDK=$HOME/emsdk" >> "$GITHUB_ENV"
-          echo "$HOME/emsdk" >> "$GITHUB_PATH"
-          echo "$HOME/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
-
-      - name: Setup Android
-        if: ${{ matrix.name == 'Android' }}
-        working-directory: examples/openfl/play
-        run: |
-          case "$(uname -s)-$(uname -m)" in
-            Darwin-arm64) HOST=arm64-apple-darwin ;;
-            Darwin-x86_64) HOST=x86_64-apple-darwin ;;
-            Linux-x86_64) HOST=x86_64-linux-gnu ;;
-            *) echo "No NDK for this runner" >&2; exit 1 ;;
-          esac
-          BASE=https://github.com/HomuHomu833
-          mkdir -p "$HOME/android/ndk" "$HOME/android/sdk"
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ndk.tar.xz" "$BASE/android-ndk-custom/releases/download/$NDK_TAG/android-ndk-$NDK_TAG-$HOST.tar.xz"
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/sdk.tar.xz" "$BASE/android-sdk-custom/releases/download/$SDK_VERSION/android-sdk-$HOST.tar.xz"
-          tar -xJf "$RUNNER_TEMP/ndk.tar.xz" -C "$HOME/android/ndk" --strip-components=1
-          tar -xJf "$RUNNER_TEMP/sdk.tar.xz" -C "$HOME/android/sdk" --strip-components=1
-          haxelib run lime config ANDROID_SDK "$HOME/android/sdk"
-          haxelib run lime config ANDROID_NDK_ROOT "$HOME/android/ndk"
-          haxelib run lime config JAVA_HOME "$JAVA_HOME_25_arm64"
-          haxelib run lime config ANDROID_SETUP true
+          target: ${{ matrix.name }}
 
       - name: Build
         env:
           HXCPP_COMPILE_CACHE: ${{ runner.temp }}/hxcpp-cache
         run: |
-          lime() {
-            case "${{ matrix.name }}" in
-              "Linux ARMV7")
-                CXX=arm-linux-gnueabihf-g++-12 HXCPP_AR=arm-linux-gnueabihf-ar HXCPP_RANLIB=arm-linux-gnueabihf-ranlib HXCPP_STRIP=arm-linux-gnueabihf-strip haxelib run lime "$@"
-                ;;
-              "Linux i686")
-                CXX=i686-linux-gnu-g++-12 HXCPP_STRIP=i686-linux-gnu-strip linux32 haxelib run lime "$@"
-                ;;
-              "Linux x86_64" | "Linux ARM64")
-                CXX=g++-12 haxelib run lime "$@"
-                ;;
-              *)
-                haxelib run lime "$@"
-                ;;
-            esac
-          }
+          lime="haxelib run lime"
+          # hxcpp asks the system whether it is 32-bit
+          [ "${{ matrix.name }}" = "Linux i686" ] && lime="linux32 $lime"
           for example in openfl/play flixel/play flixel/encode flixel/filters flixel/subtitles flixel/audio flixel/devices; do
             case "$example" in
               flixel/encode) flags="-D HXFFMPEG_ENCODE" ;;
@@ -139,8 +61,8 @@ jobs:
             if [ "${{ matrix.name }}" = "Emscripten" ] && { [ "$example" = flixel/encode ] || [ "$example" = flixel/devices ]; }; then
               continue
             fi
-            lime rebuild hxffmpeg ${{ matrix.args }} $flags ${{ inputs.debug && '-debug' || '' }}
-            (cd $example && lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }})
+            $lime rebuild hxffmpeg ${{ matrix.args }} $flags ${{ inputs.debug && '-debug' || '' }}
+            (cd $example && $lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }})
             mkdir -p "../out/${example/\//-}"
             cp -R $example/${{ matrix.path }} "../out/${example/\//-}/"
           done

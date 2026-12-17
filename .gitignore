@@ -2,3 +2,4 @@
 export/
 .haxelib
 project/obj/
+project/lib/custom/ffmpeg/libavfilter/metal/*.metallib.c
