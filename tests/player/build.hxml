@@ -1,0 +1,7 @@
+--class-path player
+--library hxffmpeg
+--main Main
+--define HXFFMPEG_FULL
+--define HXFFMPEG_ENCODE
+--define HXFFMPEG_FILTERS
+--cpp export/player

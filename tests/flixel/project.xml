@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<meta title="hxffmpeg Tests" package="org.shadowengineteam.hxffmpeg.tests" version="1.0.0" company="ShadowEngineTeam" />
+	<app main="Main" path="export" file="Main" />
+
+	<window width="640" height="360" fps="60" background="#000000" hidden="true" />
+
+	<source path="source" />
+	<assets path="../../examples/assets" rename="assets" exclude="CREDITS.txt" />
+
+	<haxelib name="flixel" />
+	<haxelib name="hxffmpeg" />
+
+	<define name="HXCPP_NO_ARCH_LEVEL" />
+</project>
