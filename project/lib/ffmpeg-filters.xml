@@ -628,6 +628,24 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_zscale.c" />
 	</files>
 
+	<!-- The qrencode, qrencodesrc and quirc filters, kept apart with libqrencode's and quirc's names -->
+	<files id="hxffmpeg-ffmpeg-filters-qr" c_standard="17">
+		<objprefix value="filters_" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/qrencode/hxffmpeg_qrencode_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/qrencode/hxffmpeg_qrencode_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/qrencode/hxffmpeg_qrencode_rename.h" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/quirc/hxffmpeg_quirc_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/quirc/hxffmpeg_quirc_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/quirc/hxffmpeg_quirc_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/qrencode" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/quirc/lib" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/qrencode.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_quirc.c" />
+	</files>
+
 	<!-- The libvmaf filter, kept apart with libvmaf's names -->
 	<files id="hxffmpeg-ffmpeg-filters-vmaf" c_standard="17">
 		<objprefix value="filters_" />

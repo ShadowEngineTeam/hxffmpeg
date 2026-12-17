@@ -153,3 +153,11 @@
 	path = project/lib/speex
 	url = https://github.com/xiph/speex
 	shallow = true
+[submodule "project/lib/qrencode"]
+	path = project/lib/qrencode
+	url = https://github.com/fukuchi/libqrencode
+	shallow = true
+[submodule "project/lib/quirc"]
+	path = project/lib/quirc
+	url = https://github.com/dlbeer/quirc
+	shallow = true

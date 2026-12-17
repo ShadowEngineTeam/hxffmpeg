@@ -29,6 +29,7 @@
 	<include name="${HXFFMPEG_LIB}/modules-files.xml" />
 	<include name="${HXFFMPEG_LIB}/vmaf-files.xml" />
 	<include name="${HXFFMPEG_LIB}/speech-files.xml" />
+	<include name="${HXFFMPEG_LIB}/qr-files.xml" />
 	<include name="${HXFFMPEG_LIB}/xeve-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/kvazaar-files.xml" if="HXFFMPEG_ENCODE" />
@@ -224,6 +225,7 @@
 		<files id="hxffmpeg-ffmpeg-filters" />
 		<files id="hxffmpeg-ffmpeg-filters-text" />
 		<files id="hxffmpeg-ffmpeg-filters-vmaf" />
+		<files id="hxffmpeg-ffmpeg-filters-qr" />
 		<files id="hxffmpeg-ffmpeg-filters-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -287,6 +289,16 @@
 	<target id="modplug" output="${HXFFMPEG_PREFIX}modplug${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-modplug" />
+	</target>
+
+	<target id="qrencode" output="${HXFFMPEG_PREFIX}qrencode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-qrencode" />
+	</target>
+
+	<target id="quirc" output="${HXFFMPEG_PREFIX}quirc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-quirc" />
 	</target>
 
 	<target id="lc3" output="${HXFFMPEG_PREFIX}lc3${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
@@ -501,6 +513,8 @@
 		<target id="zimg" />
 		<target id="lcms2" />
 		<target id="vmaf" />
+		<target id="qrencode" />
+		<target id="quirc" />
 		<target id="bluray" unless="emscripten" />
 		<target id="openmpt" />
 		<target id="gme" />
