@@ -55,5 +55,6 @@
 	<set name="HXFFMPEG_SVTJPEGXS" value="1" if="HXFFMPEG_X86_64 || HXCPP_ARM64" unless="emscripten" />
 	<set name="HXFFMPEG_LIBJXL" value="1" unless="emscripten" />
 	<set name="HXFFMPEG_LIBVPL" value="1" if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android" />
-	<set name="HXFFMPEG_MBEDTLS" value="1" if="linux || android" unless="emscripten" />
+	<!-- mbedTLS: TLS on Linux and Android; everywhere the RTMPE key exchange, and on Apple DTLS, which SecureTransport has none of -->
+	<set name="HXFFMPEG_MBEDTLS" value="1" unless="emscripten" />
 </xml>

@@ -103,6 +103,9 @@ static const URLProtocol * const url_protocols[] = {
 #if CONFIG_SRTP_PROTOCOL
     &ff_srtp_protocol,
 #endif
+#if CONFIG_DTLS_PROTOCOL
+    &ff_dtls_protocol,
+#endif
 #if CONFIG_SUBFILE_PROTOCOL
     &ff_subfile_protocol,
 #endif

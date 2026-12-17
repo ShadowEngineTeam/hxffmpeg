@@ -1610,9 +1610,11 @@
 
 	<section if="HXFFMPEG_MBEDTLS">
 		<include name="${HXCPP}/project/thirdparty/mbedtls-flags.xml" />
+		<compilerflag value="-DMBEDTLS_SSL_DTLS_SRTP" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtmpcrypt.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtmpdh.c" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls_mbedtls.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/tls_mbedtls.c" if="linux || android" />
+		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavformat/tls_mbedtls_dtls.c" if="macos || iphoneos || iphonesim" />
 	</section>
 
 	<section if="android">
@@ -2306,6 +2308,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rawutils.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/riffenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/rtpenc_chain.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/whip.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/vvc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/wavenc.c" />
 

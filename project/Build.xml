@@ -17,8 +17,11 @@
 	<!-- hxcpp's mbedTLS files, under hxffmpeg's names, so that hxcpp's own copy can link next to them -->
 	<files id="mbedtls" if="HXFFMPEG_MBEDTLS">
 		<depend name="${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" />
-		<compilerflag value="-include" />
-		<compilerflag value="${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" if="isMsvc" />
+		<!-- DTLS-SRTP for WHIP; FFmpeg is built with it too, as it changes mbedTLS's structures -->
+		<compilerflag value="-DMBEDTLS_SSL_DTLS_SRTP" />
 	</files>
 	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/ffmpeg-filters.xml" />
