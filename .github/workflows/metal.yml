@@ -16,9 +16,10 @@ jobs:
       - name: Metal library
         run: tools/metal.sh
 
-      - name: Upload
-        uses: actions/upload-artifact@main
-        with:
-          name: metallib
-          path: project/lib/custom/ffmpeg/libavfilter/metal/vf_yadif_videotoolbox.metallib.c
-          if-no-files-found: error
+      - name: Push
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add -f project/lib/custom/ffmpeg/libavfilter/metal/vf_yadif_videotoolbox.metallib.c
+          git commit -m "Add yadif_videotoolbox's Metal library" || exit 0
+          git push
