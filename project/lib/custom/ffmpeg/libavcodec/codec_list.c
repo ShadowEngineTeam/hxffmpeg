@@ -871,6 +871,9 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_LIBXEVE_ENCODER
     &ff_libxeve_encoder,
 #endif
+#if CONFIG_LIBOAPV_ENCODER
+    &ff_liboapv_encoder,
+#endif
 #if CONFIG_AAC_ENCODER
     &ff_aac_encoder,
 #endif

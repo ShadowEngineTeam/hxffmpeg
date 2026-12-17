@@ -90,6 +90,7 @@
 			<lib name="${HXFFMPEG_A}openh264${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}kvazaar${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}xeve${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}oapv${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}opus${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}mp3lame${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}vpx${HXFFMPEG_Z}" />

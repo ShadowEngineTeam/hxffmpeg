@@ -209,3 +209,7 @@
 	path = project/lib/chromaprint
 	url = https://github.com/acoustid/chromaprint
 	shallow = true
+[submodule "project/lib/openapv"]
+	path = project/lib/openapv
+	url = https://github.com/AcademySoftwareFoundation/openapv
+	shallow = true

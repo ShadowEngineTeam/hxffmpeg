@@ -88,6 +88,17 @@
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/xeve/include" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libxeve.c" />
 		</files>
+		<!-- The APV encoder, kept apart with openapv's names -->
+		<files id="hxffmpeg-ffmpeg-oapv" c_standard="17">
+			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/openapv/hxffmpeg_oapv_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/openapv/hxffmpeg_oapv_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/openapv/hxffmpeg_oapv_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/openapv/include" />
+			<compilerflag value="-DOAPV_STATIC_DEFINE" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/liboapvenc.c" />
+		</files>
 		<!-- iLBC, GSM and Speex encoders and decoders -->
 		<files id="hxffmpeg-ffmpeg-ilbc" c_standard="17">
 			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />

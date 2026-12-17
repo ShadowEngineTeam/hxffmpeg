@@ -47,6 +47,7 @@
 	<include name="${HXFFMPEG_LIB}/vo-amrwbenc-files.xml" />
 	<include name="${HXFFMPEG_LIB}/chromaprint-files.xml" />
 	<include name="${HXFFMPEG_LIB}/xeve-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/openapv-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/kvazaar-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/opus-files.xml" if="HXFFMPEG_ENCODE" />
@@ -183,6 +184,7 @@
 		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-aribb24" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-xeve" />
+		<files id="hxffmpeg-ffmpeg-oapv" />
 		<files id="hxffmpeg-ffmpeg-ilbc" />
 		<files id="hxffmpeg-ffmpeg-gsm" />
 		<files id="hxffmpeg-ffmpeg-speex" />
@@ -445,6 +447,14 @@
 		<files id="hxffmpeg-xeve-neon" if="HXCPP_ARM64" />
 	</target>
 
+	<target id="openapv" output="${HXFFMPEG_PREFIX}oapv${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-openapv" />
+		<files id="hxffmpeg-openapv-sse" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-openapv-avx" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-openapv-neon" if="HXCPP_ARM64" />
+	</target>
+
 	<target id="kvazaar" output="${HXFFMPEG_PREFIX}kvazaar${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-kvazaar" />
@@ -630,6 +640,7 @@
 			<target id="openh264" />
 			<target id="kvazaar" />
 			<target id="xeve" />
+			<target id="openapv" />
 			<target id="opus" />
 			<target id="mp3lame" />
 			<target id="vpx" />
