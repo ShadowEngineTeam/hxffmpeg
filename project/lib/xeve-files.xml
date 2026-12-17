@@ -22,6 +22,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/xeve/src_base/neon" />
 		<compilerflag value="-DX86=1" if="HXFFMPEG_X86" />
 		<compilerflag value="-DARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DNDEBUG" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -91,6 +92,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/xeve/src_base/neon" />
 		<compilerflag value="-DX86=1" if="HXFFMPEG_X86" />
 		<compilerflag value="-DARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DNDEBUG" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -126,6 +128,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/xeve/src_base/neon" />
 		<compilerflag value="-DX86=1" if="HXFFMPEG_X86" />
 		<compilerflag value="-DARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DNDEBUG" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -163,6 +166,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/xeve/src_base/neon" />
 		<compilerflag value="-DX86=1" if="HXFFMPEG_X86" />
 		<compilerflag value="-DARM=1" if="HXCPP_ARM64" />
+		<compilerflag value="-DNDEBUG" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-w" unless="isMsvc" />

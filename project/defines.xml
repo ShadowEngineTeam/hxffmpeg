@@ -22,8 +22,6 @@
 	<!-- HXFFMPEG_ENCODE adds the Recorder: OpenH264, Kvazaar, FFmpeg's own encoders and the hardware ones -->
 	<unset name="HXFFMPEG_ENCODE" if="emscripten" />
 	<set name="HXFFMPEG_LIBBLURAY" value="1" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" unless="emscripten" />
-	<!-- The EVC decoder, in the sets with the EVC demuxer -->
-	<set name="HXFFMPEG_XEVD" value="1" unless="HXFFMPEG_MINIMAL || HXFFMPEG_HXVLC" />
 
 	<!-- The set's archive: ffmpeg_video, ffmpeg_minimal_audio_dash, ffmpeg_full_encode... -->
 	<set name="HXFFMPEG_SET" value="video" />

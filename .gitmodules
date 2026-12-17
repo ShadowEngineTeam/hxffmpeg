@@ -134,9 +134,6 @@
 	path = project/lib/vmaf
 	url = https://github.com/Netflix/vmaf
 	shallow = true
-[submodule "project/lib/xevd"]
-	path = project/lib/xevd
-	url = https://github.com/mpeg5/xevd
 [submodule "project/lib/xeve"]
 	path = project/lib/xeve
 	url = https://github.com/mpeg5/xeve

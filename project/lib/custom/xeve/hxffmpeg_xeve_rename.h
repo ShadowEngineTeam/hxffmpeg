@@ -1,4 +1,4 @@
-/* hxffmpeg: xeve under names of its own, so that it links next to other copies and next to xevd, which shares names with it. Generated from the objects' symbols. */
+/* hxffmpeg: xeve under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_XEVE_RENAME_H
 #define HXFFMPEG_XEVE_RENAME_H
 
