@@ -5,7 +5,7 @@ on:
 
 jobs:
   metal:
-    runs-on: macos-26
+    runs-on: xocde-27
     steps:
       - name: Checkout
         uses: actions/checkout@main
