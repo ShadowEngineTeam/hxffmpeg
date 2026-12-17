@@ -261,7 +261,7 @@
 		<files id="hxffmpeg-zimg-avx2" if="HXFFMPEG_X86" />
 		<files id="hxffmpeg-zimg-avx512" if="HXFFMPEG_X86_64" />
 		<files id="hxffmpeg-zimg-avx512-vnni" if="HXFFMPEG_X86_64" />
-		<files id="hxffmpeg-zimg-neon" if="HXCPP_ARM64 || HXCPP_ARMV7 android" />
+		<files id="hxffmpeg-zimg-neon" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 	</target>
 
 	<target id="lcms2" output="${HXFFMPEG_PREFIX}lcms2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
