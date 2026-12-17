@@ -1,4 +1,4 @@
-name: NDLLs
+name: Build NDLLs
 
 on:
   workflow_dispatch:
