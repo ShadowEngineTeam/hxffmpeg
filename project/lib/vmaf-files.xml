@@ -172,7 +172,7 @@
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common/convolution_avx.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/motion_avx2.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/vif_avx2.c" />
-		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/adm_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/src/adm_avx2.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/cambi_avx2.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/x86/speed_avx2.c" />
 

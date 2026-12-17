@@ -14,6 +14,7 @@
 		<compilerflag value="-w" unless="isMsvc" />
 		<compilerflag value="-ffast-math" unless="isMsvc" />
 		<compilerflag value="-fp:fast" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/lc3/msvc" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/lc3/include" />
 		<file name="${HXFFMPEG_LIB}/lc3/src/attdet.c" />
 		<file name="${HXFFMPEG_LIB}/lc3/src/bits.c" />
