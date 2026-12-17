@@ -27,7 +27,8 @@
 	<include name="${HXFFMPEG_LIB}/ffmpeg-filters.xml" />
 	<include name="${HXFFMPEG_LIB}/ffmpeg-devices.xml" />
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
-	<include name="${HXFFMPEG_LIB}/compress-files.xml" />
+	<include name="${HXFFMPEG_LIB}/xz-files.xml" />
+	<include name="${HXFFMPEG_LIB}/bzip2-files.xml" />
 	<include name="${HXFFMPEG_LIB}/dav1d-files.xml" />
 	<include name="${HXFFMPEG_LIB}/svtjpegxs-files.xml" if="HXFFMPEG_SVTJPEGXS" />
 	<include name="${HXFFMPEG_LIB}/libjxl-files.xml" if="HXFFMPEG_LIBJXL" />
@@ -53,6 +54,7 @@
 	<include name="${HXFFMPEG_LIB}/webp-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/vorbis-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/theora-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/rabbitmq-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/soxr-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/snappy-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/openjpeg-files.xml" if="HXFFMPEG_ENCODE" />
@@ -542,6 +544,11 @@
 		<files id="hxffmpeg-srt-c" />
 	</target>
 
+	<target id="rabbitmq" output="${HXFFMPEG_PREFIX}rabbitmq${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE" unless="isMsvc || emscripten">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-rabbitmq" />
+	</target>
+
 	<target id="rist" output="${HXFFMPEG_PREFIX}rist${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-librist" />
@@ -608,6 +615,7 @@
 			<target id="vvenc" if="HXFFMPEG_VVENC" />
 			<target id="srt" />
 			<target id="rist" />
+			<target id="rabbitmq" unless="isMsvc || emscripten" />
 		</section>
 	</target>
 

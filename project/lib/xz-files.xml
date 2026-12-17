@@ -1,6 +1,6 @@
 <xml>
 
-	<!-- liblzma (decoding only) for FFmpeg's TIFF decoder, bzip2 for Matroska -->
+	<!-- liblzma, decoding only, for FFmpeg's TIFF decoder -->
 
 	<files id="hxffmpeg-xz">
 		<depend name="${HXFFMPEG_LIB}/custom/xz/hxffmpeg_xz_rename.h" />
@@ -68,28 +68,6 @@
 		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/powerpc.c" />
 		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/sparc.c" />
 		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/riscv.c" />
-	</files>
-
-	<files id="hxffmpeg-bzip2">
-		<depend name="${HXFFMPEG_LIB}/custom/bzip2/hxffmpeg_bzip2_rename.h" />
-		<compilerflag value="-include" unless="isMsvc" />
-		<compilerflag value="${HXFFMPEG_LIB}/custom/bzip2/hxffmpeg_bzip2_rename.h" unless="isMsvc" />
-		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/bzip2/hxffmpeg_bzip2_rename.h" if="isMsvc" />
-		<compilerflag value="-ffunction-sections" unless="isMsvc" />
-		<compilerflag value="-fdata-sections" unless="isMsvc" />
-		<compilerflag value="-Gy" if="isMsvc" />
-		<compilerflag value="-Gw" if="isMsvc" />
-		<compilerflag value="-w" unless="isMsvc" />
-		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom/bzip2" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/bzip2" />
-		<file name="${HXFFMPEG_LIB}/bzip2/blocksort.c" />
-		<file name="${HXFFMPEG_LIB}/bzip2/huffman.c" />
-		<file name="${HXFFMPEG_LIB}/bzip2/crctable.c" />
-		<file name="${HXFFMPEG_LIB}/bzip2/randtable.c" />
-		<file name="${HXFFMPEG_LIB}/bzip2/compress.c" />
-		<file name="${HXFFMPEG_LIB}/bzip2/decompress.c" />
-		<file name="${HXFFMPEG_LIB}/bzip2/bzlib.c" />
 	</files>
 
 </xml>

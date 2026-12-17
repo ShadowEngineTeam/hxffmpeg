@@ -107,6 +107,7 @@
 			<lib name="${HXFFMPEG_A}vvenc${HXFFMPEG_Z}" if="HXFFMPEG_VVENC" />
 			<lib name="${HXFFMPEG_A}srt${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}rist${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}rabbitmq${HXFFMPEG_Z}" unless="isMsvc || emscripten" />
 		</section>
 		<lib name="${HXFFMPEG_A}lzma${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}bz2${HXFFMPEG_Z}" />

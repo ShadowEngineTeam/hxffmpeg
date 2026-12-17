@@ -1977,6 +1977,9 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/librist/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/librist" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/librist/librist" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/rabbitmq" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/rabbitmq/include" />
+		<compilerflag value="-DAMQP_STATIC" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/soxr/src" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/snappy" />
 		<compilerflag value="-DOPJ_STATIC" />
@@ -2024,6 +2027,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/img2enc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/ivfenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/latmenc.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libamqp.c" unless="isMsvc" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/librist.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libsrt.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/mpegtsenc.c" />

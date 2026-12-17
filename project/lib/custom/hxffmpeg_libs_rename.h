@@ -15,6 +15,7 @@
 #include "libjxl/hxffmpeg_jxl_rename.h"
 #include "snappy/hxffmpeg_snappy_rename.h"
 #include "srt/hxffmpeg_srt_rename.h"
+#include "rabbitmq/hxffmpeg_rabbitmq_rename.h"
 #include "vvenc/hxffmpeg_vvenc_rename.h"
 #include "openh264/hxffmpeg_openh264_rename.h"
 #include "libvpl/hxffmpeg_vpl_rename.h"

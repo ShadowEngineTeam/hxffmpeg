@@ -18,6 +18,9 @@ static const URLProtocol * const url_protocols[] = {
     &ff_libsrt_protocol,
     &ff_librist_protocol,
 #endif
+#if CONFIG_LIBAMQP_PROTOCOL
+    &ff_libamqp_protocol,
+#endif
 #if !defined(__EMSCRIPTEN__) && HXFFMPEG_WITH(1, 0, 1, 0)
 #if CONFIG_ANDROID_CONTENT_PROTOCOL
     &ff_android_content_protocol,

@@ -189,3 +189,6 @@
 	path = project/lib/bzip2
 	url = https://gitlab.com/bzip2/bzip2.git
 	shallow = true
+[submodule "project/lib/rabbitmq"]
+	path = project/lib/rabbitmq
+	url = https://github.com/alanxz/rabbitmq-c
