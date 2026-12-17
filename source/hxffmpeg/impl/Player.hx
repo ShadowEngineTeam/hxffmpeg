@@ -435,6 +435,16 @@ typedef struct Cue
 	char *text;
 } Cue;
 
+/* A PGS, DVD or DVB picture, RGBA, placed on a reference_width x reference_height canvas */
+typedef struct Bitmap
+{
+	int64_t start;
+	int64_t end;
+	int x, y, w, h;
+	int reference_width, reference_height;
+	uint8_t *rgba;
+} Bitmap;
+
 struct HxFFmpegPlayer
 {
 	pthread_mutex_t lock;
@@ -541,6 +551,14 @@ struct HxFFmpegPlayer
 	int cue_count;
 	int cue_capacity;
 	char *subtitle_shown;
+	/* Under ass_lock: added by the worker, shown and dropped by the main thread */
+	Bitmap *bitmaps;
+	int bitmap_count;
+	int bitmap_capacity;
+	int subtitle_bitmap;
+	uint64_t bitmap_signature;
+	int64_t bitmap_clock;
+	int bitmaps_shown;
 
 	/* Video packets, for WebCodecs or the software decoder */
 	PacketQueue video_queue;
@@ -1926,6 +1944,14 @@ static void clear_cues(HxFFmpegPlayer *player)
 		av_free(player->cues[i].text);
 
 	player->cue_count = 0;
+
+	pthread_mutex_lock(&player->ass_lock);
+
+	for (int i = 0; i < player->bitmap_count; i++)
+		av_free(player->bitmaps[i].rgba);
+
+	player->bitmap_count = 0;
+	pthread_mutex_unlock(&player->ass_lock);
 }
 
 static int open_subtitles(HxFFmpegPlayer *player)
@@ -1953,6 +1979,7 @@ static int open_subtitles(HxFFmpegPlayer *player)
 
 	/* Text subtitles: FFmpeg's decoders give them as ASS, which libass draws */
 	const AVCodecDescriptor *descriptor = avcodec_descriptor_get(stream->codecpar->codec_id);
+	player->subtitle_bitmap = descriptor && (descriptor->props & AV_CODEC_PROP_BITMAP_SUB);
 
 	if (descriptor && (descriptor->props & AV_CODEC_PROP_TEXT_SUB))
 	{
@@ -2129,6 +2156,84 @@ static void decode_audio(HxFFmpegPlayer *player, AVPacket *packet, int64_t offse
 	}
 }
 
+/* Worker: a palette picture as RGBA, kept until its end */
+static void add_bitmap(HxFFmpegPlayer *player, const AVSubtitleRect *rect, int64_t start, int64_t end)
+{
+	if (rect->w <= 0 || rect->h <= 0 || !rect->data[0] || !rect->data[1] || rect->w > 16384 || rect->h > 16384)
+		return;
+
+	int reference_width = player->subtitle_codec->width, reference_height = player->subtitle_codec->height;
+
+	if ((reference_width <= 0 || reference_height <= 0) && player->video_stream >= 0)
+	{
+		reference_width = player->format->streams[player->video_stream]->codecpar->width;
+		reference_height = player->format->streams[player->video_stream]->codecpar->height;
+	}
+
+	if (reference_width <= 0 || reference_height <= 0)
+	{
+		reference_width = rect->x + rect->w;
+		reference_height = rect->y + rect->h;
+	}
+
+	uint8_t *rgba = (uint8_t *)av_malloc((size_t)rect->w * rect->h * 4);
+
+	if (!rgba)
+		return;
+
+	const uint32_t *palette = (const uint32_t *)rect->data[1];
+	const int colors = rect->nb_colors > 0 && rect->nb_colors <= 256 ? rect->nb_colors : 256;
+	int visible = 0;
+
+	for (int y = 0; y < rect->h; y++)
+	{
+		const uint8_t *source = rect->data[0] + (size_t)y * rect->linesize[0];
+		uint8_t *target = rgba + (size_t)y * rect->w * 4;
+
+		for (int x = 0; x < rect->w; x++, target += 4)
+		{
+			const uint32_t color = source[x] < colors ? palette[source[x]] : 0;
+			target[0] = (uint8_t)(color >> 16);
+			target[1] = (uint8_t)(color >> 8);
+			target[2] = (uint8_t)color;
+			target[3] = (uint8_t)(color >> 24);
+			visible |= target[3];
+		}
+	}
+
+	pthread_mutex_lock(&player->ass_lock);
+
+	if (visible && player->bitmap_count == player->bitmap_capacity)
+	{
+		const int capacity = player->bitmap_capacity ? player->bitmap_capacity * 2 : 8;
+		Bitmap *bitmaps = (Bitmap *)av_realloc_array(player->bitmaps, (size_t)capacity, sizeof(Bitmap));
+
+		if (bitmaps)
+		{
+			player->bitmaps = bitmaps;
+			player->bitmap_capacity = capacity;
+		}
+	}
+
+	if (visible && player->bitmap_count < player->bitmap_capacity)
+	{
+		Bitmap *bitmap = &player->bitmaps[player->bitmap_count++];
+		bitmap->start = start;
+		bitmap->end = end;
+		bitmap->x = rect->x;
+		bitmap->y = rect->y;
+		bitmap->w = rect->w;
+		bitmap->h = rect->h;
+		bitmap->reference_width = reference_width;
+		bitmap->reference_height = reference_height;
+		bitmap->rgba = rgba;
+		rgba = NULL;
+	}
+
+	pthread_mutex_unlock(&player->ass_lock);
+	av_free(rgba);
+}
+
 static void decode_subtitle(HxFFmpegPlayer *player, AVPacket *packet, int64_t pts, int64_t duration)
 {
 	AVSubtitle subtitle;
@@ -2137,10 +2242,24 @@ static void decode_subtitle(HxFFmpegPlayer *player, AVPacket *packet, int64_t pt
 	if (avcodec_decode_subtitle2(player->subtitle_codec, &subtitle, &got, packet) < 0 || !got)
 		return;
 
+	/* Pictures with no end (PGS) last until the next one */
 	const int64_t start = pts + (int64_t)subtitle.start_display_time * 1000;
 	const int64_t end = subtitle.end_display_time > subtitle.start_display_time && subtitle.end_display_time != UINT32_MAX
 		? pts + (int64_t)subtitle.end_display_time * 1000
-		: pts + (duration > 0 ? duration : 5000000);
+		: pts + (duration > 0 ? duration : player->subtitle_bitmap ? INT64_MAX / 2 : 5000000);
+
+	if (player->subtitle_bitmap)
+	{
+		pthread_mutex_lock(&player->ass_lock);
+
+		for (int i = 0; i < player->bitmap_count; i++)
+		{
+			if (player->bitmaps[i].start < start && player->bitmaps[i].end > start)
+				player->bitmaps[i].end = start;
+		}
+
+		pthread_mutex_unlock(&player->ass_lock);
+	}
 
 	for (unsigned i = 0; i < subtitle.num_rects; i++)
 	{
@@ -2160,6 +2279,8 @@ static void decode_subtitle(HxFFmpegPlayer *player, AVPacket *packet, int64_t pt
 		}
 		else if (rect->type == SUBTITLE_TEXT && rect->text)
 			text = av_strdup(rect->text);
+		else if (rect->type == SUBTITLE_BITMAP)
+			add_bitmap(player, rect, start, end);
 
 		if (text)
 		{
@@ -5895,6 +6016,10 @@ static void close_media(HxFFmpegPlayer *player)
 	clear_cues(player);
 	av_freep(&player->cues);
 	player->cue_capacity = 0;
+	av_freep(&player->bitmaps);
+	player->bitmap_capacity = 0;
+	player->bitmaps_shown = 0;
+	player->bitmap_signature = 0;
 	av_freep(&player->subtitle_shown);
 	av_freep(&player->path);
 	av_freep(&player->data);
@@ -6260,6 +6385,21 @@ int64_t hxffmpeg_player_get_time(HxFFmpegPlayer *player)
 	return time < 0 ? 0 : time;
 }
 
+/* A seek to where the clock is, the loops left as they are */
+static void reread(HxFFmpegPlayer *player)
+{
+	int64_t clock = clock_now(player);
+
+	if (player->length > 0 && player->repeat != 0)
+		clock %= player->length * 1000;
+	const int repeats = player->repeats_left;
+	const int wanted = player->want_play;
+	request_seek(player, clock < 0 ? 0 : clock);
+	player->repeats_left = repeats;
+	player->playing = 0;
+	player->want_play = wanted;
+}
+
 void hxffmpeg_player_set_time(HxFFmpegPlayer *player, int64_t time)
 {
 	pthread_mutex_lock(&player->lock);
@@ -6410,6 +6550,11 @@ void hxffmpeg_player_set_subtitle_track(HxFFmpegPlayer *player, int track)
 	{
 		player->subtitle_track = track;
 		player->track_request = 1;
+
+		/* Reads again from here, so the cue on screen now shows too */
+		if (track >= 0 && player->seekable && !player->ended)
+			reread(player);
+
 		pthread_cond_broadcast(&player->cond);
 	}
 
@@ -6547,6 +6692,88 @@ static void blend_ass(HxFFmpegPlayer *player, uint8_t *pixels, int width, int he
 			}
 		}
 	}
+}
+
+/* Main thread: which pictures show at the clock, the ones long past dropped */
+static int render_bitmaps(HxFFmpegPlayer *player, int64_t clock)
+{
+	uint64_t signature = 1469598103934665603ULL;
+	int shown = 0, kept = 0;
+
+	pthread_mutex_lock(&player->ass_lock);
+
+	for (int i = 0; i < player->bitmap_count; i++)
+	{
+		Bitmap *bitmap = &player->bitmaps[i];
+
+		if (bitmap->end + 1000000 < clock)
+		{
+			av_free(bitmap->rgba);
+			continue;
+		}
+
+		if (bitmap->start <= clock && clock < bitmap->end)
+		{
+			signature = (signature ^ (uint64_t)(uintptr_t)bitmap->rgba) * 1099511628211ULL;
+			shown++;
+		}
+
+		player->bitmaps[kept++] = *bitmap;
+	}
+
+	player->bitmap_count = kept;
+	player->bitmap_clock = clock;
+	player->bitmaps_shown = shown;
+	pthread_mutex_unlock(&player->ass_lock);
+
+	const int changed = signature != player->bitmap_signature;
+	player->bitmap_signature = signature;
+	return changed;
+}
+
+/* The pictures over an RGBA frame, scaled from their canvas to it */
+static void blend_bitmaps(HxFFmpegPlayer *player, uint8_t *pixels, int width, int height)
+{
+	pthread_mutex_lock(&player->ass_lock);
+
+	for (int i = 0; i < player->bitmap_count && player->bitmaps_shown > 0; i++)
+	{
+		const Bitmap *bitmap = &player->bitmaps[i];
+
+		if (bitmap->start > player->bitmap_clock || player->bitmap_clock >= bitmap->end)
+			continue;
+
+		const int64_t left = (int64_t)bitmap->x * width / bitmap->reference_width;
+		const int64_t top = (int64_t)bitmap->y * height / bitmap->reference_height;
+		const int64_t right = (int64_t)(bitmap->x + bitmap->w) * width / bitmap->reference_width;
+		const int64_t bottom = (int64_t)(bitmap->y + bitmap->h) * height / bitmap->reference_height;
+
+		if (right <= left || bottom <= top)
+			continue;
+
+		for (int64_t y = top < 0 ? 0 : top; y < bottom && y < height; y++)
+		{
+			const int sy = (int)((y - top) * bitmap->h / (bottom - top));
+			const uint8_t *row = bitmap->rgba + (size_t)sy * bitmap->w * 4;
+			uint8_t *target = pixels + ((size_t)y * width + (left < 0 ? 0 : left)) * 4;
+
+			for (int64_t x = left < 0 ? 0 : left; x < right && x < width; x++, target += 4)
+			{
+				const uint8_t *source = row + (size_t)((x - left) * bitmap->w / (right - left)) * 4;
+				const unsigned k = source[3];
+
+				if (k == 0)
+					continue;
+
+				target[0] = (uint8_t)((source[0] * k + target[0] * (255 - k) + 127) / 255);
+				target[1] = (uint8_t)((source[1] * k + target[1] * (255 - k) + 127) / 255);
+				target[2] = (uint8_t)((source[2] * k + target[2] * (255 - k) + 127) / 255);
+				target[3] = (uint8_t)(k + (target[3] * (255 - k) + 127) / 255);
+			}
+		}
+	}
+
+	pthread_mutex_unlock(&player->ass_lock);
 }
 
 static void choose_backend(HxFFmpegPlayer *player)
@@ -7133,7 +7360,7 @@ int hxffmpeg_player_update(HxFFmpegPlayer *player)
 
 		update_subtitle(player, clock);
 
-		if (render_ass(player, clock))
+		if (render_ass(player, clock) | render_bitmaps(player, clock))
 			player->frame_changed = 1;
 	}
 
@@ -7190,7 +7417,7 @@ int hxffmpeg_player_upload(HxFFmpegPlayer *player, int renderer, double texture)
 	pthread_mutex_unlock(&player->lock);
 
 	/* Subtitles are drawn over the frame on the CPU */
-	if (backend == HXFFMPEG_BACKEND_SOFTWARE || player->ass_images)
+	if (backend == HXFFMPEG_BACKEND_SOFTWARE || player->ass_images || player->bitmaps_shown)
 		return -1;
 
 	if (!changed)
@@ -7265,7 +7492,10 @@ int hxffmpeg_player_copy_frame(HxFFmpegPlayer *player, uint8_t *pixels, int size
 	memcpy(pixels, source, (size_t)needed);
 
 	if (layout & FRAME_RGBA)
+	{
 		blend_ass(player, pixels, width, height);
+		blend_bitmaps(player, pixels, width, height);
+	}
 
 	return 1;
 }
