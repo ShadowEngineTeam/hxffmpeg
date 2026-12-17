@@ -473,7 +473,7 @@ static int hxffmpeg_recorder_open_audio(HxFFmpegRecorder *rec, const AVCodec *co
 		/* libilbc and libgsm take only 8 kHz mono, without listing it */
 		ctx->sample_rate = 8000;
 		av_channel_layout_uninit(&ctx->ch_layout);
-		ctx->ch_layout = (AVChannelLayout)AV_CHANNEL_LAYOUT_MONO;
+		av_channel_layout_default(&ctx->ch_layout, 1);
 	}
 	ctx->time_base = av_make_q(1, ctx->sample_rate);
 	if (bitrate > 0)
