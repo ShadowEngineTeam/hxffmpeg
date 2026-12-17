@@ -455,6 +455,9 @@ static const FFOutputFormat * const muxer_list[] = {
 #if CONFIG_WHIP_MUXER
     &ff_whip_muxer,
 #endif
+#if CONFIG_CHROMAPRINT_MUXER
+    &ff_chromaprint_muxer,
+#endif
 #if CONFIG_RTP_MPEGTS_MUXER
     &ff_rtp_mpegts_muxer,
 #endif

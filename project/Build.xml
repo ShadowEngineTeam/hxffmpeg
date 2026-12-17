@@ -45,6 +45,7 @@
 	<include name="${HXFFMPEG_LIB}/mpa-files.xml" />
 	<include name="${HXFFMPEG_LIB}/opencore-amr-files.xml" />
 	<include name="${HXFFMPEG_LIB}/vo-amrwbenc-files.xml" />
+	<include name="${HXFFMPEG_LIB}/chromaprint-files.xml" />
 	<include name="${HXFFMPEG_LIB}/xeve-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/kvazaar-files.xml" if="HXFFMPEG_ENCODE" />
@@ -187,6 +188,7 @@
 		<files id="hxffmpeg-ffmpeg-speex" />
 		<files id="hxffmpeg-ffmpeg-mpa" />
 		<files id="hxffmpeg-ffmpeg-amr" />
+		<files id="hxffmpeg-ffmpeg-chromaprint" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -367,6 +369,11 @@
 	<target id="vo-amrwbenc" output="${HXFFMPEG_PREFIX}vo-amrwbenc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-vo-amrwbenc" />
+	</target>
+
+	<target id="chromaprint" output="${HXFFMPEG_PREFIX}chromaprint${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-chromaprint" />
 	</target>
 
 	<target id="twolame" output="${HXFFMPEG_PREFIX}twolame${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
@@ -639,6 +646,7 @@
 			<target id="opencore-amrnb" />
 			<target id="opencore-amrwb" />
 			<target id="vo-amrwbenc" />
+			<target id="chromaprint" />
 			<target id="soxr" />
 			<target id="snappy" />
 			<target id="openjpeg" />

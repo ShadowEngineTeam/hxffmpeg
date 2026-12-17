@@ -205,3 +205,7 @@
 	path = project/lib/vo-amrwbenc
 	url = https://git.code.sf.net/p/opencore-amr/vo-amrwbenc
 	shallow = true
+[submodule "project/lib/chromaprint"]
+	path = project/lib/chromaprint
+	url = https://github.com/acoustid/chromaprint
+	shallow = true
