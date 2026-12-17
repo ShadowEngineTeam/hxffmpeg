@@ -156,6 +156,7 @@
 			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vo-amrwbenc/hxffmpeg_vo_amrwbenc_rename.h" if="isMsvc" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/opencore-amr/include" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/vo-amrwbenc/include" />
+			<compilerflag value="-DHXFFMPEG_ENCODE" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopencore-amr.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvo-amrwbenc.c" />
 		</files>
