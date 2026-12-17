@@ -81,7 +81,7 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 
 **Kvazaar** is made available under the **BSD 3-Clause License**. Check [Kvazaar's license](https://github.com/ultravideo/kvazaar/blob/6040962bed5cc68c5ad01234c38c08b8b2822068/LICENSE) for more information.
 
-**SVT-AV1** is made available under the **BSD 3-Clause Clear License**. Check [SVT-AV1's license](https://gitlab.com/AOMediaCodec/SVT-AV1/-/blob/e3d63405f9ba8219913a7276c2c47d10e5d022fe/LICENSE.md) for more information.
+**SVT-AV1** is made available under the **BSD 3-Clause Clear License**. Check [SVT-AV1's license](https://github.com/AOMediaCodec/SVT-AV1/blob/e3d63405f9ba8219913a7276c2c47d10e5d022fe/LICENSE.md) for more information.
 
 **libvpx** is made available under the **BSD 3-Clause License**. Check [libvpx's license](https://github.com/webmproject/libvpx/blob/6df3ec34557879fff673706f4a1d9fbd0f3a6f0e/LICENSE) for more information.
 
@@ -120,3 +120,43 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **SRT** is made available under the **Mozilla Public License 2.0**. Check [SRT's license](https://github.com/Haivision/srt/blob/899348d8318eb9a3c5a5b6ec43c4a1114288773a/LICENSE) for more information.
 
 **librist** is made available under the **BSD 2-Clause License**. Check [librist's license](https://code.videolan.org/rist/librist/-/blob/6318ea2dfea22b0fa12bd6dc6d20baec6a7ad8be/COPYING) for more information.
+
+**zimg** is made available under the **WTFPL**. Check [zimg's license](https://github.com/sekrit-twc/zimg/blob/f819b14e8f39d1282400b0d9543e8ef73c1b2bbd/COPYING) for more information.
+
+**Little-CMS** is made available under the **MIT License**. Check [Little-CMS's license](https://github.com/mm2/Little-CMS/blob/7717fce0d85447ef3b2df0cca2e99207c15eeecd/LICENSE) for more information.
+
+**libbluray** is made available under the **LGPL version 2.1 or later**. Check [libbluray's license](https://code.videolan.org/videolan/libbluray/-/blob/9a9f9c7c10c911dcf5bb95548947b5047c72159d/COPYING) for more information.
+
+**libudfread** is made available under the **LGPL version 2.1 or later**. Check [libudfread's license](https://code.videolan.org/videolan/libudfread/-/blob/139a2194525f2745b98a98e4d8fa627d07440176/COPYING) for more information.
+
+**libopenmpt** is made available under the **BSD 3-Clause License**. Check [libopenmpt's license](https://github.com/OpenMPT/openmpt/blob/dc4ddcf682763d55c33dcf6c874a3153dea7b304/LICENSE) for more information.
+
+**Game_Music_Emu** is made available under the **LGPL version 2.1 or later**. Check [Game_Music_Emu's license](https://github.com/libgme/game-music-emu/blob/e5088858f504c200a65b798fa9553dabff089458/license.txt) for more information.
+
+**libmodplug** is in the **public domain**. Check [libmodplug's license](https://github.com/Konstanty/libmodplug/blob/a52647673746f5ba944bf3cc09be8ccb51cc9db5/COPYING) for more information.
+
+**libvmaf** is made available under the **BSD-2-Clause Plus Patent License**. Check [libvmaf's license](https://github.com/Netflix/vmaf/blob/f85a853692a8c730d0270cd733c8bb30b5b93b7c/LICENSE) for more information.
+
+**xeve** is made available under the **BSD 3-Clause License**. Check [xeve's license](https://github.com/mpeg5/xeve/blob/fe229fec19e14907c60d65626ebd59f41517d9b3/COPYING) for more information.
+
+**liblc3** is made available under the **Apache License 2.0**. Check [liblc3's license](https://github.com/google/liblc3/blob/96a3af0beb5487aca3b98a4b992a539a1f6d80d1/LICENSE) for more information.
+
+**Codec 2** is made available under the **LGPL version 2.1**. Check [Codec 2's license](https://github.com/drowe67/codec2/blob/78bad410515690eac071865dd564f1cf1c44f8db/COPYING) for more information.
+
+**libilbc** is made available under the **BSD 3-Clause License**. Check [libilbc's license](https://github.com/TimothyGu/libilbc/blob/cd064edf2c6c104a4e1fd87b34fd24cfa6dbe401/COPYING) for more information.
+
+**Speex** is made available under the **BSD 3-Clause License**. Check [Speex's license](https://github.com/xiph/speex/blob/5dceaaf3e23ee7fd17c80cb5f02a838fd6c18e01/COPYING) for more information.
+
+**libqrencode** is made available under the **LGPL version 2.1 or later**. Check [libqrencode's license](https://github.com/fukuchi/libqrencode/blob/715e29fd4cd71b6e452ae0f4e36d917b43122ce8/COPYING) for more information.
+
+**quirc** is made available under the **ISC License**. Check [quirc's license](https://github.com/dlbeer/quirc/blob/542848dd6b9b0eaa9587bbf25b9bc67bd8a71fca/LICENSE) for more information.
+
+**libgsm** is made available under its own permissive license. Check [libgsm's license](project/lib/gsm/COPYRIGHT) for more information.
+
+**MMAL headers** are made available under the **BSD 3-Clause License**. Check [MMAL's license](project/lib/mmal/LICENCE) for more information.
+
+**VDPAU headers** are made available under the **MIT License**. Check [VDPAU's license](project/lib/vdpau/COPYING) for more information.
+
+**Rockchip MPP headers** are made available under the **Apache License 2.0** or the **MIT License**. Check [Rockchip MPP's license](project/lib/rkmpp/README) for more information.
+
+**Mbed TLS** comes from hxcpp and is made available under the **Apache License 2.0** or the **GPL version 2.0 or later**, used here under Apache 2.0. Check hxcpp's `project/thirdparty/mbedtls` for more information.
