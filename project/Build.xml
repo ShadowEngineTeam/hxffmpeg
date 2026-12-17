@@ -14,6 +14,12 @@
 	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_DEBUG_TAG}" if="debug" />
 
 	<include name="${HXCPP}/project/thirdparty/mbedtls-files.xml" if="HXFFMPEG_MBEDTLS" />
+	<!-- hxcpp's mbedTLS files, under hxffmpeg's names, so that hxcpp's own copy can link next to them -->
+	<files id="mbedtls" if="HXFFMPEG_MBEDTLS">
+		<depend name="${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" />
+		<compilerflag value="-include" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" />
+	</files>
 	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/ffmpeg-filters.xml" />
 	<include name="${HXFFMPEG_LIB}/ffmpeg-devices.xml" />

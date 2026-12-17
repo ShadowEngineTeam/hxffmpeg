@@ -18,5 +18,6 @@
 #include "openh264/hxffmpeg_openh264_rename.h"
 #include "libvpl/hxffmpeg_vpl_rename.h"
 #include "zimg/hxffmpeg_zimg_rename.h"
+#include "mbedtls/hxffmpeg_mbedtls_rename.h"
 #include "lcms2/hxffmpeg_lcms2_rename.h"
 #endif
