@@ -74,4 +74,15 @@ class VideoSprite extends FlxSprite
 	{
 		bitmap.playVideo(Path, Loop, PauseMusic);
 	}
+
+	override public function destroy():Void
+	{
+		if (bitmap != null)
+		{
+			bitmap.dispose();
+			bitmap = null;
+		}
+
+		super.destroy();
+	}
 }

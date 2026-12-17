@@ -50,14 +50,8 @@ class MP4Handler extends HxvlcVideo
 
 		if (FlxG.autoPause)
 		{
-			FlxG.signals.focusGained.add(function()
-			{
-				resume();
-			});
-			FlxG.signals.focusLost.add(function()
-			{
-				pause();
-			});
+			FlxG.signals.focusGained.add(resume);
+			FlxG.signals.focusLost.add(pause);
 		}
 	}
 
@@ -107,29 +101,16 @@ class MP4Handler extends HxvlcVideo
 
 	private function onVLCComplete():Void
 	{
-		if (_repeat < 0)
-		{
-			stop();
-			haxe.Timer.delay(function()
-			{
-				if (_location != null && load(_location))
-					resume();
-			}, 50);
-		}
-		else if (_repeat > 0)
-		{
-			_repeat--;
-			stop();
-			haxe.Timer.delay(function()
-			{
-				if (_location != null && load(_location))
-					resume();
-			}, 50);
-		}
-		else
+		if (_repeat == 0)
 		{
 			finishVideo();
+			return;
 		}
+
+		if (_repeat > 0)
+			_repeat--;
+
+		play();
 	}
 
 	public function finishVideo():Void
@@ -137,13 +118,7 @@ class MP4Handler extends HxvlcVideo
 		if (FlxG.sound.music != null && pauseMusic)
 			FlxG.sound.music.resume();
 
-		if (FlxG.stage.hasEventListener(Event.ENTER_FRAME))
-			FlxG.stage.removeEventListener(Event.ENTER_FRAME, update);
-
 		dispose();
-
-		if (FlxG.game.contains(this))
-			FlxG.game.removeChild(this);
 
 		if (finishCallback != null)
 			finishCallback();
@@ -174,6 +149,12 @@ class MP4Handler extends HxvlcVideo
 			FlxG.signals.focusGained.remove(resume);
 			FlxG.signals.focusLost.remove(pause);
 		}
+
+		if (FlxG.stage.hasEventListener(Event.ENTER_FRAME))
+			FlxG.stage.removeEventListener(Event.ENTER_FRAME, update);
+
+		if (FlxG.game.contains(this))
+			FlxG.game.removeChild(this);
 
 		super.dispose();
 	}

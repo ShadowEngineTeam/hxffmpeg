@@ -8,8 +8,6 @@ import sys.FileSystem;
 class FlxVideo extends HxvlcVideo
 {
 	public var autoResize:Bool = true;
-	private var _shouldLoop:Bool = false;
-	private var _location:String = null;
 
 	public function new():Void
 	{
@@ -27,8 +25,6 @@ class FlxVideo extends HxvlcVideo
 
 	public function playMP4(location:String, shouldLoop:Bool = false):Bool
 	{
-		_shouldLoop = shouldLoop;
-
 		if (FlxG.autoPause)
 		{
 			if (!FlxG.signals.focusGained.has(resume))
@@ -40,34 +36,15 @@ class FlxVideo extends HxvlcVideo
 
 		FlxG.stage.addEventListener(Event.ENTER_FRAME, onEnterFrame);
 
-		if (_shouldLoop)
-		{
-			onEndReached.add(function()
-			{
-				stop();
-				haxe.Timer.delay(function()
-				{
-					if (this != null && _location != null)
-					{
-						if (load(_location))
-							resume();
-					}
-				}, 50);
-			});
-		}
-
 		var videoPath = location;
 		if (FileSystem.exists(Sys.getCwd() + location))
 			videoPath = Sys.getCwd() + location;
 
-		_location = videoPath;
-		var success = load(videoPath);
-		if (success)
-		{
-			resume();
-			return true;
-		}
-		return false;
+		if (!load(videoPath, shouldLoop ? ['input-repeat=65535'] : null))
+			return false;
+
+		resume();
+		return true;
 	}
 
 	override public function dispose():Void
@@ -84,9 +61,9 @@ class FlxVideo extends HxvlcVideo
 		if (FlxG.stage.hasEventListener(Event.ENTER_FRAME))
 			FlxG.stage.removeEventListener(Event.ENTER_FRAME, onEnterFrame);
 
-		stop();
-
 		FlxG.removeChild(this);
+
+		super.dispose();
 	}
 
 	@:noCompletion private function onEnterFrame(e:Event):Void

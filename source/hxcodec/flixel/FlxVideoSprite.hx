@@ -9,7 +9,6 @@ import sys.FileSystem;
 class FlxVideoSprite extends FlxSprite
 {
 	public var bitmap(default, null):Video;
-	private var _shouldLoop:Bool = false;
 
 	public function new(x:Float = 0, y:Float = 0):Void
 	{
@@ -34,8 +33,6 @@ class FlxVideoSprite extends FlxSprite
 
 	public function play(location:String, shouldLoop:Bool = false):Bool
 	{
-		_shouldLoop = shouldLoop;
-
 		if (FlxG.autoPause)
 		{
 			if (!FlxG.signals.focusGained.has(resume))
@@ -45,39 +42,18 @@ class FlxVideoSprite extends FlxSprite
 				FlxG.signals.focusLost.add(pause);
 		}
 
-		if (bitmap != null)
-		{
-			if (_shouldLoop)
-			{
-				bitmap.onEndReached.add(function()
-				{
-					bitmap.stop();
-					haxe.Timer.delay(function()
-					{
-						if (bitmap != null)
-						{
-							var path = bitmap.location;
-							if (path != null && bitmap.load(path))
-								bitmap.resume();
-						}
-					}, 50);
-				});
-			}
-
-			var videoPath = location;
-			if (FileSystem.exists(Sys.getCwd() + location))
-				videoPath = Sys.getCwd() + location;
-
-			var success = bitmap.load(videoPath);
-			if (success)
-			{
-				bitmap.resume();
-				return true;
-			}
+		if (bitmap == null)
 			return false;
-		}
-		else
+
+		var videoPath = location;
+		if (FileSystem.exists(Sys.getCwd() + location))
+			videoPath = Sys.getCwd() + location;
+
+		if (!bitmap.load(videoPath, shouldLoop ? ['input-repeat=65535'] : null))
 			return false;
+
+		bitmap.resume();
+		return true;
 	}
 
 	public function stop():Void

@@ -74,25 +74,10 @@ class VideoHandler extends HxvlcVideo
 
 	private function onVLCEndReached():Void
 	{
-		_isPlaying = false;
-
 		if (FlxG.sound.music != null && pauseMusic)
 			FlxG.sound.music.resume();
 
-		if (FlxG.stage.hasEventListener(Event.ENTER_FRAME))
-			FlxG.stage.removeEventListener(Event.ENTER_FRAME, update);
-
-		if (FlxG.autoPause)
-		{
-			if (FlxG.signals.focusGained.has(resume))
-				FlxG.signals.focusGained.remove(resume);
-
-			if (FlxG.signals.focusLost.has(pause))
-				FlxG.signals.focusLost.remove(pause);
-		}
-
 		dispose();
-		FlxG.removeChild(this);
 
 		if (finishCallback != null)
 			finishCallback();
@@ -119,20 +104,7 @@ class VideoHandler extends HxvlcVideo
 
 		_location = videoPath;
 
-		if (Loop)
-		{
-			onEndReached.add(function()
-			{
-				stop();
-				haxe.Timer.delay(function()
-				{
-					if (load(videoPath))
-						resume();
-				}, 50);
-			});
-		}
-
-		if (load(videoPath))
+		if (load(videoPath, Loop ? ['input-repeat=65535'] : null))
 		{
 			resume();
 			_isPlaying = true;
@@ -186,6 +158,21 @@ class VideoHandler extends HxvlcVideo
 	{
 		_isPlaying = false;
 		_location = null;
+
+		if (FlxG.stage.hasEventListener(Event.ENTER_FRAME))
+			FlxG.stage.removeEventListener(Event.ENTER_FRAME, update);
+
+		if (FlxG.autoPause)
+		{
+			if (FlxG.signals.focusGained.has(resume))
+				FlxG.signals.focusGained.remove(resume);
+
+			if (FlxG.signals.focusLost.has(pause))
+				FlxG.signals.focusLost.remove(pause);
+		}
+
+		FlxG.removeChild(this);
+
 		super.dispose();
 	}
 }
