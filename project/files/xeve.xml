@@ -22,6 +22,7 @@
 		<compilerflag value="-DARM=1" if="HXCPP_ARM64" />
 		<compilerflag value="-DNDEBUG" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-DWIN32" if="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-w" unless="isMsvc" />
 		<compilerflag value="-Werror=implicit-function-declaration" unless="isMsvc" />
