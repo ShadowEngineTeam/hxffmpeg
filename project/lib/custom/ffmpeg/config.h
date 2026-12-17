@@ -136,7 +136,7 @@
 #define HXFFMPEG_X86_DESKTOP (HXFFMPEG_X86 && (HXFFMPEG_WINDOWS || HXFFMPEG_LINUX))
 #define HXFFMPEG_VAAPI (HXFFMPEG_LINUX || HXFFMPEG_WINDOWS)
 #define HXFFMPEG_VULKAN (HXFFMPEG_LINUX || HXFFMPEG_WINDOWS || HXFFMPEG_ANDROID)
-/* yadif_videotoolbox's Metal library comes from tools/metal.sh */
+/* yadif_videotoolbox's Metal library comes from the Build and Push workflow */
 #define HXFFMPEG_METAL 0
 #if HXFFMPEG_MACOS && defined(__has_include)
 #if __has_include("libavfilter/metal/vf_yadif_videotoolbox.metallib.c")

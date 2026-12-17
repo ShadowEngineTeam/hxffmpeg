@@ -470,7 +470,7 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_transpose_vt.c" />
 		</section>
 
-		<!-- yadif_videotoolbox: empty until tools/metal.sh has made its Metal library -->
+		<!-- yadif_videotoolbox: empty until the Build and Push workflow has made its Metal library -->
 		<section if="macos">
 			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/metal/yadif_videotoolbox.m" />
 			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/metal/utils.m" />

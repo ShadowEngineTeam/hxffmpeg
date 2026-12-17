@@ -59,9 +59,14 @@ jobs:
         if: ${{ matrix.name == 'macOS x86_64' }}
         run: brew install nasm
 
+      # From Build and Push's metal job; once it is committed, a run on its own has it already
       - name: Metal library
         if: ${{ startsWith(matrix.name, 'macOS') }}
-        run: ../tools/metal.sh
+        continue-on-error: true
+        uses: actions/download-artifact@main
+        with:
+          name: Metal
+          path: .
 
       - name: Setup NASM (Windows)
         if: ${{ matrix.name == 'Windows i686' || matrix.name == 'Windows x86_64' }}

@@ -2,4 +2,3 @@
 export/
 .haxelib
 project/obj/
-project/lib/custom/ffmpeg/libavfilter/metal/vf_yadif_videotoolbox.metallib.c

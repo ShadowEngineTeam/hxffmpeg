@@ -4,11 +4,41 @@ on:
   workflow_dispatch:
 
 jobs:
+  metal:
+    name: Metal
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@main
+
+      - name: FFmpeg
+        run: git submodule update --init --depth 1 project/lib/ffmpeg
+
+      # yadif_videotoolbox's Metal library, as FFmpeg's build makes it
+      - name: Metal library
+        working-directory: project/lib
+        run: |
+          xcrun -sdk macosx metal ffmpeg/libavfilter/metal/vf_yadif_videotoolbox.metal -o "$RUNNER_TEMP/yadif.air"
+          xcrun -sdk macosx metallib --split-module-without-linking "$RUNNER_TEMP/yadif.air" -o "$RUNNER_TEMP/yadif.metallib"
+          cc ffmpeg/ffbuild/bin2c.c -o "$RUNNER_TEMP/bin2c"
+          "$RUNNER_TEMP/bin2c" "$RUNNER_TEMP/yadif.metallib" custom/ffmpeg/libavfilter/metal/vf_yadif_videotoolbox.metallib.c vf_yadif_videotoolbox_metallib
+
+      - name: Upload
+        uses: actions/upload-artifact@main
+        with:
+          name: Metal
+          # haxelib.json keeps the path relative to the repository root.
+          path: |
+            project/lib/custom/ffmpeg/libavfilter/metal/vf_yadif_videotoolbox.metallib.c
+            haxelib.json
+          if-no-files-found: error
+
   ndll:
+    needs: metal
     uses: ./.github/workflows/build-ndlls.yml
 
   publisher:
-    needs: ndll
+    needs: [metal, ndll]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -36,6 +66,6 @@ jobs:
           [ "$USERNAME" = "null" ] && USERNAME=$USERACTOR
           git config --local user.email "actions@github.com"
           git config --local user.name "GitHub Actions"
-          git add -f ndll
+          git add -f ndll project/lib/custom/ffmpeg/libavfilter/metal/vf_yadif_videotoolbox.metallib.c
           git commit --author="${USERNAME} <${USERID}+${USERACTOR}@users.noreply.github.com>" -m "Built and Pushed New NDLL's." || exit 0
           git push
