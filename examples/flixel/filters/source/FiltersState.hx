@@ -68,12 +68,9 @@ class FiltersState extends FlxState
 
 	function fit():Void
 	{
-		if (video.bitmap == null || video.bitmap.bitmapData == null)
-			return;
+		final scale:Float = Math.min(FlxG.width / video.frameWidth, FlxG.height / video.frameHeight);
 
-		final scale:Float = Math.min(FlxG.width / video.bitmap.bitmapData.width, FlxG.height / video.bitmap.bitmapData.height);
-
-		video.setGraphicSize(video.bitmap.bitmapData.width * scale, video.bitmap.bitmapData.height * scale);
+		video.scale.set(scale, scale);
 		video.updateHitbox();
 		video.screenCenter();
 	}

@@ -4,10 +4,8 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.graphics.FlxGraphic;
 import flixel.util.FlxColor;
-import hxcodec.VideoHandler;
 
-import VideoSprite as ToKeep;
-
+@:keep
 class VideoSprite extends FlxSprite
 {
 	public var bitmap:VideoHandler;

@@ -6,8 +6,7 @@ import hxvlc.openfl.Video as HxvlcVideo;
 import openfl.events.Event;
 import sys.FileSystem;
 
-import VideoHandler as ToKeep;
-
+@:keep
 class VideoHandler extends HxvlcVideo
 {
 	public var canSkip:Bool = true;
@@ -162,7 +161,7 @@ class VideoHandler extends HxvlcVideo
 	{
 		var stageWidth = FlxG.stage.stageWidth;
 		var stageHeight = FlxG.stage.stageHeight;
-		
+
 		var appliedWidth:Float = stageHeight * (FlxG.width / FlxG.height);
 		var appliedHeight:Float = stageWidth * (FlxG.height / FlxG.width);
 

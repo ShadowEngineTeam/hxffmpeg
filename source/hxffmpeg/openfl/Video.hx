@@ -30,7 +30,6 @@ import openfl.utils.Assets;
 
 import sys.FileSystem;
 
-
 using StringTools;
 
 /**

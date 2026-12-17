@@ -1,0 +1,5336 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "hxffmpeg.h"
+#include "threads.h"
+#include "web.h"
+
+#ifdef _WIN32
+#include <d3d11_4.h>
+#include <d3d12.h>
+#include <d3d9.h>
+#include <dxgi.h>
+#elif defined(__linux__) && !defined(__ANDROID__)
+#include <dlfcn.h>
+#include <unistd.h>
+#elif defined(__ANDROID__)
+#include <dlfcn.h>
+#include <unistd.h>
+#include <android/hardware_buffer.h>
+#include <media/NdkImageReader.h>
+#elif defined(__APPLE__)
+#include <TargetConditionals.h>
+#include <dlfcn.h>
+#include <CoreVideo/CoreVideo.h>
+#if TARGET_OS_IPHONE
+#include <objc/message.h>
+#include <objc/runtime.h>
+#endif
+#endif
+
+extern "C"
+{
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+#include <libavutil/audio_fifo.h>
+#include <libavutil/avstring.h>
+#include <libavutil/cpu.h>
+#include <libavutil/hwcontext.h>
+#include <libavutil/imgutils.h>
+#include <libavutil/pixdesc.h>
+#include <libavutil/time.h>
+#include <libswresample/swresample.h>
+#include <libswscale/swscale.h>
+#ifdef HXFFMPEG_DEVICES
+#include <libavdevice/avdevice.h>
+#endif
+#ifdef HXFFMPEG_FILTERS
+#include <libavfilter/avfilter.h>
+#include <libavfilter/buffersink.h>
+#include <libavfilter/buffersrc.h>
+#endif
+
+#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__))
+#include <ffnvcodec/dynlink_loader.h>
+#include <libavutil/hwcontext_cuda.h>
+#endif
+#ifdef _WIN32
+#include <libavutil/hwcontext_d3d11va.h>
+#include <libavutil/hwcontext_d3d12va.h>
+#include <libavutil/hwcontext_dxva2.h>
+#include <libavutil/hwcontext_vaapi.h>
+#include <va/va_win32.h>
+#elif defined(__linux__) && !defined(__ANDROID__)
+#include <libavutil/hwcontext_drm.h>
+#include <libavutil/hwcontext_vdpau.h>
+#elif defined(__ANDROID__)
+#include <libavcodec/mediacodec.h>
+#include <libavutil/hwcontext_mediacodec.h>
+#endif
+
+#include <hxffmpeg_rename.h>
+#include <ass.h>
+}
+
+#ifndef HXFFMPEG_LIBASS
+/* Built without subtitles: libass is not linked, and no stream is taken as subtitles */
+#undef ass_library_init
+#undef ass_library_done
+#undef ass_set_message_cb
+#undef ass_set_extract_fonts
+#undef ass_add_font
+#undef ass_renderer_init
+#undef ass_renderer_done
+#undef ass_set_fonts
+#undef ass_new_track
+#undef ass_free_track
+#undef ass_process_codec_private
+#undef ass_process_chunk
+#undef ass_flush_events
+#undef ass_set_frame_size
+#undef ass_set_storage_size
+#undef ass_render_frame
+#define ass_library_init() ((ASS_Library *)NULL)
+#define ass_library_done(library) ((void)0)
+#define ass_set_message_cb(library, callback, data) ((void)0)
+#define ass_set_extract_fonts(library, extract) ((void)0)
+#define ass_add_font(library, name, data, size) ((void)0)
+#define ass_renderer_init(library) ((ASS_Renderer *)NULL)
+#define ass_renderer_done(renderer) ((void)0)
+#define ass_set_fonts(renderer, font, family, provider, config, update) ((void)0)
+#define ass_new_track(library) ((ASS_Track *)NULL)
+#define ass_free_track(track) ((void)0)
+#define ass_process_codec_private(track, data, size) ((void)0)
+#define ass_process_chunk(track, data, size, start, duration) ((void)0)
+#define ass_flush_events(track) ((void)0)
+#define ass_set_frame_size(renderer, width, height) ((void)0)
+#define ass_set_storage_size(renderer, width, height) ((void)0)
+#define ass_render_frame(renderer, track, now, changed) ((ASS_Image *)NULL)
+#endif
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <emscripten/fetch.h>
+#endif
+
+/* Events, as hxffmpeg_player_poll_event returns them; see hxffmpeg.impl.PlayerEvent */
+#define HXFFMPEG_EVENT_NONE 0
+#define HXFFMPEG_EVENT_OPENING 1
+#define HXFFMPEG_EVENT_VIDEO_FORMAT 2
+#define HXFFMPEG_EVENT_AUDIO_FORMAT 3
+#define HXFFMPEG_EVENT_PLAYING 4
+#define HXFFMPEG_EVENT_PAUSED 5
+#define HXFFMPEG_EVENT_STOPPED 6
+#define HXFFMPEG_EVENT_END_REACHED 7
+#define HXFFMPEG_EVENT_ERROR 8
+#define HXFFMPEG_EVENT_LENGTH_CHANGED 9
+#define HXFFMPEG_EVENT_SUBTITLE_CHANGED 10
+
+/* Where the video is decoded; see hxffmpeg.impl.VideoBackend */
+#define HXFFMPEG_BACKEND_NONE 0
+#define HXFFMPEG_BACKEND_WEBCODECS_HARDWARE 1
+#define HXFFMPEG_BACKEND_WEBCODECS 2
+#define HXFFMPEG_BACKEND_SOFTWARE 3
+#define HXFFMPEG_BACKEND_HARDWARE 4
+#define HXFFMPEG_BACKEND_GPU 5
+
+/* How far ahead the worker reads: as long as either is below its mark */
+#define READ_AHEAD_VIDEO_US 1500000
+#define READ_AHEAD_AUDIO_US 1000000
+#define READ_AHEAD_MAX_PACKETS 2048
+
+/* Audio given to the output ahead of the clock, about what the output holds */
+#define AUDIO_LEAD_US 100000
+/* Audio this far behind the clock is dropped, not played late */
+#define AUDIO_LATE_US 200000
+
+/* Chunks plus frames WebCodecs may hold */
+#define WEB_PENDING_MAX 8
+/* Audio chunks WebCodecs may hold at once */
+#define WEB_AUDIO_PENDING_MAX 16
+
+/* Decoded frames the software path keeps ready, the one on screen included */
+#define FRAME_SLOTS 4
+
+#define EVENT_QUEUE_SIZE 64
+#define MAX_TRACKS 32
+#define AVIO_BUFFER_SIZE 65536
+/* Bytes fetched by one ranged request when streaming a URL */
+#define URL_BLOCK_SIZE (1 << 20)
+
+enum
+{
+	STATE_IDLE,
+	STATE_OPENING,
+	STATE_READY,
+	STATE_ERROR
+};
+
+/* Who decodes the audio */
+enum
+{
+	/* WebCodecs is being asked; packets wait in the audio queue */
+	AUDIO_MODE_PENDING,
+	/* WebCodecs on the main thread */
+	AUDIO_MODE_WEB,
+	/* FFmpeg in the worker */
+	AUDIO_MODE_SOFTWARE
+};
+
+enum
+{
+	SOURCE_NONE,
+	SOURCE_FILE,
+	SOURCE_MEMORY,
+	SOURCE_URL,
+	/* A capture device, through libavdevice */
+	SOURCE_DEVICE
+};
+
+typedef struct Packet
+{
+	AVPacket *packet;
+	int serial;
+	/* In microseconds, with the loop offset added */
+	int64_t pts;
+	int64_t duration;
+	/* The loop offset in pts */
+	int64_t offset;
+} Packet;
+
+typedef struct PacketQueue
+{
+	Packet *items;
+	int capacity;
+	int head;
+	int count;
+	/* Microseconds of media queued */
+	int64_t duration;
+} PacketQueue;
+
+typedef struct FrameSlot
+{
+	uint8_t *pixels;
+	int64_t pts;
+	int serial;
+	/* 0 free, 1 decoded */
+	int ready;
+	/* FRAME_* */
+	int layout;
+	/* The decoder's own frame, kept on the GPU, for FRAME_HARDWARE */
+	AVFrame *hw;
+} FrameSlot;
+
+/* RGBA, or NV12 with its matrix and range for the GPU to convert */
+#define FRAME_RGBA 1
+#define FRAME_NV12 2
+#define FRAME_BT709 4
+#define FRAME_BT2020 8
+#define FRAME_FULL_RANGE 16
+#define FRAME_HARDWARE 32
+/* The chroma plane's U and V are its red and green, not luminance and alpha */
+#define FRAME_CHROMA_RG 64
+/* The planes are rectangle textures, sampled in pixels */
+#define FRAME_RECT 128
+/* One external texture (GL_TEXTURE_EXTERNAL_OES) the GL samples as RGB */
+#define FRAME_EXTERNAL 256
+
+typedef struct Cue
+{
+	int64_t start;
+	int64_t end;
+	char *text;
+} Cue;
+
+/* A PGS, DVD or DVB picture, RGBA, placed on a reference_width x reference_height canvas */
+typedef struct Bitmap
+{
+	int64_t start;
+	int64_t end;
+	int x, y, w, h;
+	int reference_width, reference_height;
+	uint8_t *rgba;
+} Bitmap;
+
+struct HxFFmpegPlayer
+{
+	pthread_mutex_t lock;
+	pthread_cond_t cond;
+
+	/* A WebCodecs frame read back for when the GPU could not take it */
+	uint8_t *web_pixels;
+	int web_pixels_size;
+
+	/* Settings */
+	int repeat;
+	char audio_language[64];
+	char subtitle_language[64];
+	/* Filtergraphs, in FFmpeg's -vf and -af syntax */
+	char video_filter[1024];
+	char audio_filter[1024];
+	/* The device filters get when the decoder has none, as in FFmpeg's -filter_hw_device: a type, then :device */
+	char filter_device[256];
+	/* The capture device's options, key=value pairs split by : */
+	char device_options[1024];
+
+	/* Source, owned by the worker once it runs */
+	int source;
+	const AVInputFormat *device;
+	char *path;
+	uint8_t *data;
+	size_t size;
+	size_t position;
+	FILE *file;
+	/* Opened by FFmpeg's own protocols (native URLs), so closed by FFmpeg too */
+	int avio_opened;
+	/* URL: the block fetched last, and the whole size, -1 when the server does not say */
+	uint8_t *url_block;
+	int64_t url_block_start;
+	int url_block_size;
+	int64_t url_size;
+	int64_t url_position;
+
+	/* Worker */
+	pthread_t worker;
+	int worker_running;
+	int quit;
+	int seek_request;
+	int64_t seek_target;
+	int track_request;
+	int eof;
+	int serial;
+	int repeats_left;
+	int64_t loop_offset;
+	int64_t last_end;
+
+	AVFormatContext *format;
+	AVIOContext *avio;
+
+	int audio_streams[MAX_TRACKS];
+	int audio_stream_count;
+	int subtitle_streams[MAX_TRACKS];
+	int subtitle_stream_count;
+	int video_stream;
+	int audio_track;
+	int subtitle_track;
+	int planar;
+	int zero_copy;
+	/* Main thread: what draws hardware frames into the renderer's textures, and the colours of the last one */
+	void *interop;
+	/* A path's state beside it (CUDA, VDPAU, DXVA2, D3D12), and how it is freed */
+	void *aux_interop;
+	void (*aux_free)(void *);
+	int hardware_layout;
+	/* Android: the AImageReader the system's decoder draws into, and whether the open decoder does */
+	void *reader;
+	int video_surface;
+
+	AVCodecContext *audio_codec;
+	SwrContext *resampler;
+	AVAudioFifo *audio_fifo;
+	/* Microseconds of the fifo's first sample, -1 when empty */
+	int64_t audio_fifo_pts;
+	AVFrame *audio_frame;
+	int audio_mode;
+	/* Audio packets while WebCodecs decodes or is being asked */
+	PacketQueue audio_queue;
+	/* Bumped by every open_audio, so the main thread sets WebCodecs up again */
+	int audio_config;
+	char web_audio_codec[32];
+	uint8_t *web_audio_description;
+	int web_audio_description_size;
+	int web_audio_rate;
+	int web_audio_channels;
+
+	AVCodecContext *subtitle_codec;
+	/* libass: the library and renderer live with the media, the track with the subtitle stream. ass_lock guards them
+	   between the worker, which adds events, and the main thread, which renders */
+	pthread_mutex_t ass_lock;
+	char subtitle_font[1024];
+	ASS_Library *ass_library;
+	ASS_Renderer *ass_renderer;
+	ASS_Track *ass_track;
+	/* Main thread: what libass rendered last, valid until it renders again */
+	ASS_Image *ass_images;
+	int ass_width;
+	int ass_height;
+	Cue *cues;
+	int cue_count;
+	int cue_capacity;
+	char *subtitle_shown;
+	/* Under ass_lock: added by the worker, shown and dropped by the main thread */
+	Bitmap *bitmaps;
+	int bitmap_count;
+	int bitmap_capacity;
+	int subtitle_bitmap;
+	uint64_t bitmap_signature;
+	int64_t bitmap_clock;
+	int bitmaps_shown;
+
+	/* Video packets, for WebCodecs or the software decoder */
+	PacketQueue video_queue;
+
+	/* Software video */
+	pthread_t video_worker;
+	int video_worker_running;
+	AVCodecContext *video_codec;
+	struct SwsContext *scaler;
+	FrameSlot slots[FRAME_SLOTS];
+	int shown_slot;
+	enum AVPixelFormat hardware_format;
+	int hardware_frames;
+	int video_stage;
+	int video_serial;
+#ifdef HXFFMPEG_FILTERS
+	/* The video graph and the frames it was set up for; cpu_filter when it only takes frames in memory */
+	AVFilterGraph *video_graph;
+	AVFilterContext *video_source;
+	AVFilterContext *video_sink;
+	int video_graph_width;
+	int video_graph_height;
+	int video_graph_format;
+	int cpu_filter;
+	int video_filter_failed;
+	AVFrame *filtered;
+	AVBufferRef *filter_device_ref;
+	AVFilterGraph *audio_graph;
+	AVFilterContext *audio_source;
+	AVFilterContext *audio_sink;
+	int audio_graph_rate;
+	int audio_graph_format;
+	AVChannelLayout audio_graph_layout;
+	AVFrame *audio_filtered;
+#endif
+
+	/* Video for bgfx's decoder, which decodes into the texture itself: set by the worker, then used on the main thread */
+	int gpu_codec;
+	/* Bytes of each NAL unit's size before it, 0 when the stream has start codes already */
+	int gpu_nal_length;
+	uint8_t *gpu_params;
+	int gpu_params_size;
+	int gpu_wanted;
+	int gpu_state;
+	int gpu_reset;
+	int gpu_serial;
+	int64_t gpu_first;
+	int64_t gpu_last;
+	int gpu_submitted;
+	int64_t gpu_tick_clock;
+	int gpu_tick_submitted;
+	uint8_t *gpu_bits;
+	int gpu_bits_size;
+	int gpu_bits_capacity;
+	struct GpuAu *gpu_aus;
+	int gpu_au_count;
+	int gpu_au_capacity;
+
+	/* Format, set by the worker */
+	int state;
+	int width;
+	int height;
+	int audio_rate;
+	int audio_channels;
+	int64_t length;
+	int seekable;
+	char web_codec[128];
+	uint8_t *web_description;
+	int web_description_size;
+
+	/* Main thread */
+	int backend;
+	int web_configured;
+	int web_flushed;
+	int web_audio_configured;
+	int web_audio_flushed;
+	int audio_main_config;
+	int audio_main_serial;
+	SwrContext *web_resampler;
+	int web_resampler_rate;
+	int web_resampler_channels;
+	float *web_audio_buffer;
+	int web_audio_buffer_frames;
+	int want_play;
+	int playing;
+	int started;
+	int ended;
+	int main_serial;
+	int64_t clock_media;
+	int64_t clock_wall;
+	float rate;
+	int64_t not_before;
+	int frame_changed;
+
+	int events[EVENT_QUEUE_SIZE];
+	int event_head;
+	int event_count;
+	char error[256];
+};
+
+const char *hxffmpeg_version(void)
+{
+	return av_version_info();
+}
+
+const char *hxffmpeg_configuration(void)
+{
+	return avformat_configuration();
+}
+
+static int copy_string(const char *value, char *buffer, int size)
+{
+	if (!value)
+		return -1;
+
+	const int length = (int)strlen(value);
+
+	if (buffer && size > 0)
+		av_strlcpy(buffer, value, (size_t)size);
+
+	return length;
+}
+
+static void push_event(HxFFmpegPlayer *player, int event)
+{
+	if (player->event_count == EVENT_QUEUE_SIZE)
+		return;
+
+	player->events[(player->event_head + player->event_count) % EVENT_QUEUE_SIZE] = event;
+	player->event_count++;
+}
+
+/* With the lock held */
+static void fail(HxFFmpegPlayer *player, const char *message, int code)
+{
+	if (code < 0)
+	{
+		char reason[AV_ERROR_MAX_STRING_SIZE];
+		av_strerror(code, reason, sizeof(reason));
+		snprintf(player->error, sizeof(player->error), "%s: %s", message, reason);
+	}
+	else
+		av_strlcpy(player->error, message, sizeof(player->error));
+
+	player->state = STATE_ERROR;
+	push_event(player, HXFFMPEG_EVENT_ERROR);
+}
+
+static void timed_wait(HxFFmpegPlayer *player, int64_t microseconds)
+{
+#ifdef _WIN32
+	SleepConditionVariableSRW(&player->cond, &player->lock, (DWORD)((microseconds + 999) / 1000), 0);
+#else
+	struct timespec until;
+	clock_gettime(CLOCK_REALTIME, &until);
+	until.tv_nsec += (long)((microseconds % 1000000) * 1000);
+	until.tv_sec += (time_t)(microseconds / 1000000) + until.tv_nsec / 1000000000;
+	until.tv_nsec %= 1000000000;
+	pthread_cond_timedwait(&player->cond, &player->lock, &until);
+#endif
+}
+
+/* Sources */
+
+static int file_read(void *opaque, uint8_t *buffer, int size)
+{
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
+	const size_t read = fread(buffer, 1, (size_t)size, player->file);
+	return read > 0 ? (int)read : AVERROR_EOF;
+}
+
+static int64_t file_seek(void *opaque, int64_t offset, int whence)
+{
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
+
+	if (whence & AVSEEK_SIZE)
+	{
+		const int64_t position = ftello(player->file);
+		fseeko(player->file, 0, SEEK_END);
+		const int64_t size = ftello(player->file);
+		fseeko(player->file, position, SEEK_SET);
+		return size;
+	}
+
+	if (fseeko(player->file, offset, whence & ~AVSEEK_FORCE) != 0)
+		return AVERROR(EIO);
+
+	return ftello(player->file);
+}
+
+static int memory_read(void *opaque, uint8_t *buffer, int size)
+{
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
+	const size_t left = player->size - player->position;
+
+	if (left == 0)
+		return AVERROR_EOF;
+
+	const size_t count = (size_t)size < left ? (size_t)size : left;
+	memcpy(buffer, player->data + player->position, count);
+	player->position += count;
+	return (int)count;
+}
+
+static int64_t memory_seek(void *opaque, int64_t offset, int whence)
+{
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
+	int64_t position;
+
+	switch (whence & ~AVSEEK_FORCE)
+	{
+		case AVSEEK_SIZE:
+			return (int64_t)player->size;
+		case SEEK_SET:
+			position = offset;
+			break;
+		case SEEK_CUR:
+			position = (int64_t)player->position + offset;
+			break;
+		case SEEK_END:
+			position = (int64_t)player->size + offset;
+			break;
+		default:
+			return AVERROR(EINVAL);
+	}
+
+	if (position < 0 || position > (int64_t)player->size)
+		return AVERROR(EINVAL);
+
+	player->position = (size_t)position;
+	return position;
+}
+
+/* URLs, read in ranged blocks by the worker; Emscripten's fetch may block there, off the main thread */
+
+#ifdef __EMSCRIPTEN__
+/* Content-Range's total, or -1 */
+static int64_t url_total(emscripten_fetch_t *fetch)
+{
+	const size_t length = emscripten_fetch_get_response_headers_length(fetch);
+
+	if (length == 0)
+		return -1;
+
+	char *headers = (char *)av_malloc(length + 1);
+
+	if (!headers)
+		return -1;
+
+	emscripten_fetch_get_response_headers(fetch, headers, length + 1);
+	int64_t total = -1;
+	const char *range = av_stristr(headers, "content-range:");
+
+	if (range)
+	{
+		const char *slash = strchr(range, '/');
+
+		if (slash && slash[1] != '*')
+			total = strtoll(slash + 1, NULL, 10);
+	}
+
+	av_free(headers);
+	return total;
+}
+
+static emscripten_fetch_t *url_get(const char *url, int64_t from, int64_t to)
+{
+	emscripten_fetch_attr_t attributes;
+	emscripten_fetch_attr_init(&attributes);
+	strcpy(attributes.requestMethod, "GET");
+	attributes.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY | EMSCRIPTEN_FETCH_SYNCHRONOUS;
+
+	char range[64];
+	const char *headers[] = {"Range", range, NULL};
+	snprintf(range, sizeof(range), "bytes=%lld-%lld", (long long)from, (long long)to);
+	attributes.requestHeaders = headers;
+	return emscripten_fetch(&attributes, url);
+}
+#endif
+
+/* Fetches the block at position; 0 when done, AVERROR_EOF past the end */
+static int url_fetch(HxFFmpegPlayer *player, int64_t position)
+{
+#ifdef __EMSCRIPTEN__
+	if (player->url_size >= 0 && position >= player->url_size)
+		return AVERROR_EOF;
+
+	emscripten_fetch_t *fetch = url_get(player->path, position, position + URL_BLOCK_SIZE - 1);
+
+	if (!fetch)
+		return AVERROR(EIO);
+
+	int result = 0;
+
+	if (fetch->status == 416)
+		result = AVERROR_EOF;
+	else if (fetch->status == 200 && position == 0)
+	{
+		/* No ranges: the server sent everything, which is then played from memory */
+		player->data = (uint8_t *)av_memdup(fetch->data, (size_t)fetch->numBytes);
+		player->size = player->data ? (size_t)fetch->numBytes : 0;
+		player->position = 0;
+		player->source = SOURCE_MEMORY;
+		result = player->data ? 0 : AVERROR(ENOMEM);
+	}
+	else if (fetch->status == 404 || fetch->status == 410)
+		result = AVERROR(ENOENT);
+	else if (fetch->status == 401 || fetch->status == 403)
+		result = AVERROR(EACCES);
+	else if (fetch->status != 206)
+		result = AVERROR(EIO);
+	else
+	{
+		if (player->url_size < 0)
+			player->url_size = url_total(fetch);
+
+		av_freep(&player->url_block);
+		player->url_block = (uint8_t *)av_memdup(fetch->data, (size_t)fetch->numBytes);
+		player->url_block_size = player->url_block ? (int)fetch->numBytes : 0;
+		player->url_block_start = position;
+
+		if (!player->url_block)
+			result = AVERROR(ENOMEM);
+		else if (fetch->numBytes == 0)
+			result = AVERROR_EOF;
+	}
+
+	emscripten_fetch_close(fetch);
+	return result;
+#else
+	return AVERROR_PROTOCOL_NOT_FOUND;
+#endif
+}
+
+static int memory_read(void *opaque, uint8_t *buffer, int size);
+static int64_t memory_seek(void *opaque, int64_t offset, int whence);
+
+static int url_read(void *opaque, uint8_t *buffer, int size)
+{
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
+
+	if (player->source == SOURCE_MEMORY)
+		return memory_read(opaque, buffer, size);
+
+	const int64_t position = player->url_position;
+
+	if (!player->url_block || position < player->url_block_start || position >= player->url_block_start + player->url_block_size)
+	{
+		const int result = url_fetch(player, position);
+
+		if (result < 0)
+			return result;
+
+		if (player->source == SOURCE_MEMORY)
+			return memory_read(opaque, buffer, size);
+	}
+
+	const int offset = (int)(position - player->url_block_start);
+	const int left = player->url_block_size - offset;
+	const int count = size < left ? size : left;
+	memcpy(buffer, player->url_block + offset, (size_t)count);
+	player->url_position += count;
+	return count;
+}
+
+static int64_t url_seek(void *opaque, int64_t offset, int whence)
+{
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
+
+	if (player->source == SOURCE_MEMORY)
+		return memory_seek(opaque, offset, whence);
+
+	int64_t position;
+
+	switch (whence & ~AVSEEK_FORCE)
+	{
+		case AVSEEK_SIZE:
+			return player->url_size >= 0 ? player->url_size : AVERROR(ENOSYS);
+		case SEEK_SET:
+			position = offset;
+			break;
+		case SEEK_CUR:
+			position = player->url_position + offset;
+			break;
+		case SEEK_END:
+			if (player->url_size < 0)
+				return AVERROR(ENOSYS);
+
+			position = player->url_size + offset;
+			break;
+		default:
+			return AVERROR(EINVAL);
+	}
+
+	if (position < 0)
+		return AVERROR(EINVAL);
+
+	player->url_position = position;
+	return position;
+}
+
+/* Packet queue, with the lock held */
+
+static void queue_clear(PacketQueue *queue)
+{
+	while (queue->count > 0)
+	{
+		av_packet_free(&queue->items[queue->head].packet);
+		queue->head = (queue->head + 1) % queue->capacity;
+		queue->count--;
+	}
+
+	queue->head = 0;
+	queue->duration = 0;
+}
+
+static void queue_free(PacketQueue *queue)
+{
+	queue_clear(queue);
+	av_freep(&queue->items);
+	queue->capacity = 0;
+}
+
+static int queue_push(PacketQueue *queue, int serial, AVPacket *source, int64_t pts, int64_t duration)
+{
+	if (queue->count == queue->capacity)
+	{
+		const int capacity = queue->capacity ? queue->capacity * 2 : 256;
+		Packet *items = (Packet *)av_malloc_array((size_t)capacity, sizeof(Packet));
+
+		if (!items)
+			return AVERROR(ENOMEM);
+
+		for (int i = 0; i < queue->count; i++)
+			items[i] = queue->items[(queue->head + i) % queue->capacity];
+
+		av_free(queue->items);
+		queue->items = items;
+		queue->capacity = capacity;
+		queue->head = 0;
+	}
+
+	AVPacket *packet = av_packet_clone(source);
+
+	if (!packet)
+		return AVERROR(ENOMEM);
+
+	Packet *slot = &queue->items[(queue->head + queue->count) % queue->capacity];
+	slot->packet = packet;
+	slot->serial = serial;
+	slot->pts = pts;
+	slot->duration = duration;
+	slot->offset = 0;
+	queue->count++;
+	queue->duration += duration;
+	return 0;
+}
+
+static int queue_pop(PacketQueue *queue, Packet *out)
+{
+	if (queue->count == 0)
+		return 0;
+
+	*out = queue->items[queue->head];
+	queue->head = (queue->head + 1) % queue->capacity;
+	queue->count--;
+	queue->duration -= out->duration;
+	return 1;
+}
+
+/* Codec strings for WebCodecs */
+
+static void h264_codec(const AVCodecParameters *parameters, char *out, size_t size)
+{
+	if (parameters->extradata_size >= 4 && parameters->extradata[0] == 1)
+		snprintf(out, size, "avc1.%02X%02X%02X", parameters->extradata[1], parameters->extradata[2], parameters->extradata[3]);
+	else
+	{
+		const int profile = parameters->profile >= 0 ? (parameters->profile & 0xFF) : 66;
+		const int constraints = (parameters->profile >= 0 && (parameters->profile & AV_PROFILE_H264_CONSTRAINED)) ? 0x40 : 0;
+		const int level = parameters->level > 0 ? parameters->level : 31;
+		snprintf(out, size, "avc1.%02X%02X%02X", profile, constraints, level);
+	}
+}
+
+static int hevc_codec(const AVCodecParameters *parameters, char *out, size_t size)
+{
+	/* hvcC: profile space, tier and profile; compatibility flags; constraint flags; level */
+	if (parameters->extradata_size < 13 || parameters->extradata[0] != 1)
+		return 0;
+
+	const uint8_t *hvcc = parameters->extradata;
+	const int space = hvcc[1] >> 6;
+	const int tier = (hvcc[1] >> 5) & 1;
+	const int profile = hvcc[1] & 0x1F;
+	uint32_t compatibility = ((uint32_t)hvcc[2] << 24) | ((uint32_t)hvcc[3] << 16) | ((uint32_t)hvcc[4] << 8) | hvcc[5];
+	uint32_t reversed = 0;
+
+	for (int i = 0; i < 32; i++)
+		reversed |= ((compatibility >> i) & 1) << (31 - i);
+
+	int written = snprintf(out, size, "hvc1.%s%d.%X.%c%d", space == 0 ? "" : (space == 1 ? "A" : (space == 2 ? "B" : "C")), profile,
+		reversed, tier ? 'H' : 'L', hvcc[12]);
+
+	int last = 11;
+
+	while (last >= 6 && hvcc[last] == 0)
+		last--;
+
+	for (int i = 6; i <= last && written > 0 && (size_t)written < size; i++)
+		written += snprintf(out + written, size - (size_t)written, ".%X", hvcc[i]);
+
+	return 1;
+}
+
+static void vp9_codec(const AVCodecParameters *parameters, char *out, size_t size)
+{
+	const AVPixFmtDescriptor *descriptor = av_pix_fmt_desc_get((enum AVPixelFormat)parameters->format);
+	const int depth = descriptor ? descriptor->comp[0].depth : 8;
+	const int profile = parameters->profile >= 0 ? parameters->profile : 0;
+	const int level = parameters->level > 0 ? parameters->level : (parameters->width * parameters->height > 1920 * 1088 ? 51 : 41);
+	snprintf(out, size, "vp09.%02d.%02d.%02d", profile, level, depth);
+}
+
+static int av1_codec(const AVCodecParameters *parameters, char *out, size_t size)
+{
+	/* av1C: marker and version; profile and level; tier and bit depth */
+	if (parameters->extradata_size < 4 || (parameters->extradata[0] & 0x80) == 0)
+		return 0;
+
+	const uint8_t *av1c = parameters->extradata;
+	const int profile = av1c[1] >> 5;
+	const int level = av1c[1] & 0x1F;
+	const int tier = av1c[2] >> 7;
+	const int high = (av1c[2] >> 6) & 1;
+	const int twelve = (av1c[2] >> 5) & 1;
+	snprintf(out, size, "av01.%d.%02d%c.%02d", profile, level, tier ? 'H' : 'M', high ? (twelve ? 12 : 10) : 8);
+	return 1;
+}
+
+/* With the lock held; the codec string stays empty when WebCodecs can not take the stream */
+static void web_codec_for(HxFFmpegPlayer *player, const AVCodecParameters *parameters)
+{
+	player->web_codec[0] = '\0';
+	av_freep(&player->web_description);
+	player->web_description_size = 0;
+
+	int description = 0;
+
+	switch (parameters->codec_id)
+	{
+		case AV_CODEC_ID_H264:
+			h264_codec(parameters, player->web_codec, sizeof(player->web_codec));
+			description = parameters->extradata_size > 0 && parameters->extradata[0] == 1;
+			break;
+		case AV_CODEC_ID_HEVC:
+			description = hevc_codec(parameters, player->web_codec, sizeof(player->web_codec));
+			break;
+		case AV_CODEC_ID_VP8:
+			av_strlcpy(player->web_codec, "vp8", sizeof(player->web_codec));
+			break;
+		case AV_CODEC_ID_VP9:
+			vp9_codec(parameters, player->web_codec, sizeof(player->web_codec));
+			break;
+		case AV_CODEC_ID_AV1:
+			av1_codec(parameters, player->web_codec, sizeof(player->web_codec));
+			break;
+		default:
+			break;
+	}
+
+	if (description && parameters->extradata_size > 0)
+	{
+		player->web_description = (uint8_t *)av_memdup(parameters->extradata, (size_t)parameters->extradata_size);
+		player->web_description_size = player->web_description ? parameters->extradata_size : 0;
+	}
+}
+
+/* With the lock held; the codec string stays empty when WebCodecs can not take the stream */
+static void web_audio_codec_for(HxFFmpegPlayer *player, const AVCodecParameters *parameters)
+{
+	player->web_audio_codec[0] = '\0';
+	av_freep(&player->web_audio_description);
+	player->web_audio_description_size = 0;
+	player->web_audio_rate = parameters->sample_rate;
+	player->web_audio_channels = parameters->ch_layout.nb_channels;
+
+	const uint8_t *extra = parameters->extradata;
+	const int extra_size = parameters->extradata_size;
+	uint8_t *description = NULL;
+	int description_size = 0;
+
+	switch (parameters->codec_id)
+	{
+		case AV_CODEC_ID_AAC:
+		{
+			/* Raw AAC needs its AudioSpecificConfig; ADTS (no extradata) is left to FFmpeg */
+			if (extra_size < 2)
+				break;
+
+			int object = extra[0] >> 3;
+
+			if (object == 31)
+				object = 32 + (((extra[0] & 7) << 3) | (extra[1] >> 5));
+
+			snprintf(player->web_audio_codec, sizeof(player->web_audio_codec), "mp4a.40.%d", object);
+			description = (uint8_t *)av_memdup(extra, (size_t)extra_size);
+			description_size = extra_size;
+			break;
+		}
+		case AV_CODEC_ID_MP3:
+			av_strlcpy(player->web_audio_codec, "mp3", sizeof(player->web_audio_codec));
+			break;
+		case AV_CODEC_ID_OPUS:
+			av_strlcpy(player->web_audio_codec, "opus", sizeof(player->web_audio_codec));
+
+			if (extra_size >= 19)
+			{
+				description = (uint8_t *)av_memdup(extra, (size_t)extra_size);
+				description_size = extra_size;
+			}
+			break;
+		case AV_CODEC_ID_VORBIS:
+			/* The three headers, Xiph laced, as Matroska and Ogg give them */
+			if (extra_size < 3 || extra[0] != 2)
+				break;
+
+			av_strlcpy(player->web_audio_codec, "vorbis", sizeof(player->web_audio_codec));
+			description = (uint8_t *)av_memdup(extra, (size_t)extra_size);
+			description_size = extra_size;
+			break;
+		case AV_CODEC_ID_FLAC:
+			/* "fLaC" and the STREAMINFO block; FFmpeg keeps only STREAMINFO's 34 bytes */
+			if (extra_size >= 4 && memcmp(extra, "fLaC", 4) == 0)
+			{
+				description = (uint8_t *)av_memdup(extra, (size_t)extra_size);
+				description_size = extra_size;
+			}
+			else if (extra_size >= 34 && (description = (uint8_t *)av_malloc(8 + 34)))
+			{
+				memcpy(description, "fLaC\x80\x00\x00\x22", 8);
+				memcpy(description + 8, extra, 34);
+				description_size = 8 + 34;
+			}
+
+			if (description)
+				av_strlcpy(player->web_audio_codec, "flac", sizeof(player->web_audio_codec));
+			break;
+		default:
+			break;
+	}
+
+	player->web_audio_description = description;
+	player->web_audio_description_size = description ? description_size : 0;
+}
+
+/* bgfx's video decoder takes H.264 and H.265 as Annex B, AV1 as OBUs; the layouts below are bgfx's own */
+
+#define GPU_UNTRIED 0
+#define GPU_ON 1
+#define GPU_OFF 2
+
+#define GPU_H264 0
+#define GPU_H265 1
+#define GPU_AV1 2
+
+#define GPU_INIT_MAGIC 0x00494456u
+#define GPU_FRAME_MAGIC 0x00464456u
+#define GPU_FRAME_SET 0x01
+
+/* Microseconds of video handed to the decoder ahead of the clock */
+#define GPU_LEAD 500000
+#define GPU_MAX_AUS 64
+
+typedef struct GpuMemory
+{
+	uint8_t *data;
+	uint32_t size;
+} GpuMemory;
+
+typedef struct GpuInit
+{
+	uint32_t magic;
+	int32_t codec;
+	const uint8_t *parameter_sets;
+	uint32_t parameter_sets_size;
+	uint32_t cached_au_bytes;
+	uint8_t flags;
+} GpuInit;
+
+typedef struct GpuAu
+{
+	uint32_t size;
+	int64_t pts;
+} GpuAu;
+
+typedef struct GpuFrame
+{
+	uint32_t magic;
+	const uint8_t *bitstream;
+	const GpuAu *aus;
+	uint32_t num_aus;
+	int64_t presentation_time;
+	uint8_t flags;
+} GpuFrame;
+
+static int gpu_append(uint8_t **buffer, int *size, int *capacity, const uint8_t *data, int length, int start_code)
+{
+	const int needed = *size + length + (start_code ? 4 : 0);
+
+	if (needed > *capacity)
+	{
+		const int grown = needed > *capacity * 2 ? needed : *capacity * 2;
+		uint8_t *bigger = (uint8_t *)av_realloc(*buffer, (size_t)grown);
+
+		if (!bigger)
+			return 0;
+
+		*buffer = bigger;
+		*capacity = grown;
+	}
+
+	if (start_code)
+	{
+		static const uint8_t code[4] = {0, 0, 0, 1};
+		memcpy(*buffer + *size, code, 4);
+		*size += 4;
+	}
+
+	memcpy(*buffer + *size, data, (size_t)length);
+	*size += length;
+	return 1;
+}
+
+/* avcC or hvcC parameter sets as Annex B; 0 when the record is cut short */
+static int gpu_params_from_record(HxFFmpegPlayer *player, const uint8_t *data, int size, int hevc)
+{
+	int capacity = 0;
+	int at;
+	int arrays;
+
+	if (hevc)
+	{
+		if (size < 23)
+			return 0;
+
+		player->gpu_nal_length = (data[21] & 3) + 1;
+		arrays = data[22];
+		at = 23;
+	}
+	else
+	{
+		if (size < 7)
+			return 0;
+
+		player->gpu_nal_length = (data[4] & 3) + 1;
+		arrays = 2;
+		at = 5;
+	}
+
+	for (int array = 0; array < arrays; array++)
+	{
+		int count;
+
+		if (hevc)
+		{
+			if (at + 3 > size)
+				return 0;
+
+			count = (data[at + 1] << 8) | data[at + 2];
+			at += 3;
+		}
+		else
+		{
+			if (at + 1 > size)
+				return 0;
+
+			count = array == 0 ? data[at] & 31 : data[at];
+			at++;
+		}
+
+		for (int i = 0; i < count; i++)
+		{
+			if (at + 2 > size)
+				return 0;
+
+			const int length = (data[at] << 8) | data[at + 1];
+			at += 2;
+
+			if (at + length > size || !gpu_append(&player->gpu_params, &player->gpu_params_size, &capacity, data + at, length, 1))
+				return 0;
+
+			at += length;
+		}
+	}
+
+	return player->gpu_params_size > 0;
+}
+
+/* With the lock held, from the worker once the media is open */
+static void gpu_codec_for(HxFFmpegPlayer *player, const AVCodecParameters *parameters)
+{
+	av_freep(&player->gpu_params);
+	player->gpu_params_size = 0;
+	player->gpu_nal_length = 0;
+	player->gpu_codec = -1;
+
+	const uint8_t *extra = parameters->extradata;
+	const int extra_size = parameters->extradata_size;
+
+	if (!extra || extra_size <= 0 || parameters->width <= 0 || parameters->height <= 0 || parameters->width > 65535 || parameters->height > 65535)
+		return;
+
+	int codec = -1;
+	int done = 0;
+	int capacity = 0;
+
+	switch (parameters->codec_id)
+	{
+		case AV_CODEC_ID_H264:
+		case AV_CODEC_ID_HEVC:
+			codec = parameters->codec_id == AV_CODEC_ID_H264 ? GPU_H264 : GPU_H265;
+
+			if (extra[0] == 1)
+				done = gpu_params_from_record(player, extra, extra_size, codec == GPU_H265);
+			else
+				done = gpu_append(&player->gpu_params, &player->gpu_params_size, &capacity, extra, extra_size, 0);
+			break;
+		case AV_CODEC_ID_AV1:
+		{
+			codec = GPU_AV1;
+			/* av1C: four bytes, then the sequence header OBU */
+			const int record = extra_size >= 4 && (extra[0] & 0x80);
+			const uint8_t *obus = record ? extra + 4 : extra;
+			const int obus_size = record ? extra_size - 4 : extra_size;
+			done = obus_size > 0 && gpu_append(&player->gpu_params, &player->gpu_params_size, &capacity, obus, obus_size, 0);
+			break;
+		}
+		default:
+			break;
+	}
+
+	if (done)
+		player->gpu_codec = codec;
+	else
+	{
+		av_freep(&player->gpu_params);
+		player->gpu_params_size = 0;
+		player->gpu_nal_length = 0;
+	}
+}
+
+static void gpu_clear(HxFFmpegPlayer *player)
+{
+	player->gpu_bits_size = 0;
+	player->gpu_au_count = 0;
+}
+
+static void gpu_free(HxFFmpegPlayer *player)
+{
+	av_freep(&player->gpu_params);
+	av_freep(&player->gpu_bits);
+	av_freep(&player->gpu_aus);
+	player->gpu_params_size = 0;
+	player->gpu_bits_capacity = 0;
+	player->gpu_au_capacity = 0;
+	player->gpu_codec = -1;
+	player->gpu_state = GPU_UNTRIED;
+	gpu_clear(player);
+}
+
+/* One packet as an access unit, start codes put in place of the sizes */
+static int gpu_stage(HxFFmpegPlayer *player, const AVPacket *packet, int64_t pts)
+{
+	if (player->gpu_au_count >= player->gpu_au_capacity)
+	{
+		const int grown = player->gpu_au_capacity ? player->gpu_au_capacity * 2 : 16;
+		GpuAu *bigger = (GpuAu *)av_realloc(player->gpu_aus, sizeof(GpuAu) * (size_t)grown);
+
+		if (!bigger)
+			return 0;
+
+		player->gpu_aus = bigger;
+		player->gpu_au_capacity = grown;
+	}
+
+	const int before = player->gpu_bits_size;
+	const int length_size = player->gpu_nal_length;
+
+	if (length_size == 0)
+	{
+		if (!gpu_append(&player->gpu_bits, &player->gpu_bits_size, &player->gpu_bits_capacity, packet->data, packet->size, 0))
+			return 0;
+	}
+	else
+	{
+		int at = 0;
+
+		while (at + length_size <= packet->size)
+		{
+			uint32_t length = 0;
+
+			for (int i = 0; i < length_size; i++)
+				length = (length << 8) | packet->data[at + i];
+
+			at += length_size;
+
+			if (length > (uint32_t)(packet->size - at))
+				break;
+
+			if (!gpu_append(&player->gpu_bits, &player->gpu_bits_size, &player->gpu_bits_capacity, packet->data + at, (int)length, 1))
+			{
+				player->gpu_bits_size = before;
+				return 0;
+			}
+
+			at += (int)length;
+		}
+	}
+
+	if (player->gpu_bits_size == before)
+		return 0;
+
+	player->gpu_aus[player->gpu_au_count].size = (uint32_t)(player->gpu_bits_size - before);
+	player->gpu_aus[player->gpu_au_count].pts = pts;
+	player->gpu_au_count++;
+	return 1;
+}
+
+/* Streams */
+
+static int language_matches(AVStream *stream, const char *language)
+{
+	if (!language || !language[0])
+		return 0;
+
+	const AVDictionaryEntry *entry = av_dict_get(stream->metadata, "language", NULL, 0);
+
+	if (entry && (av_strcasecmp(entry->value, language) == 0 || av_strncasecmp(entry->value, language, 2) == 0))
+		return 1;
+
+	entry = av_dict_get(stream->metadata, "title", NULL, 0);
+	return entry && av_stristr(entry->value, language) != NULL;
+}
+
+/* The track to take for a language preference: -1 for "none", else a match, else the default one, else the first */
+static int pick_track(AVFormatContext *format, const int *streams, int count, const char *language, int fallback)
+{
+	if (count == 0 || (language && av_strcasecmp(language, "none") == 0))
+		return -1;
+
+	for (int i = 0; i < count; i++)
+	{
+		if (language_matches(format->streams[streams[i]], language))
+			return i;
+	}
+
+	for (int i = 0; i < count; i++)
+	{
+		if (format->streams[streams[i]]->disposition & AV_DISPOSITION_DEFAULT)
+			return i;
+	}
+
+	return fallback;
+}
+
+#ifdef HXFFMPEG_FILTERS
+/* source -> description -> sink, as FFmpeg's own tool builds it: filters that want a device get one before they start */
+static int build_graph(AVFilterGraph **graph, AVFilterContext **source, AVFilterContext **sink, const char *description, int audio,
+	const char *args, AVBufferRef *frames, AVBufferRef *device)
+{
+	avfilter_graph_free(graph);
+	*source = *sink = NULL;
+
+	if (!(*graph = avfilter_graph_alloc()))
+		return AVERROR(ENOMEM);
+
+	int result = AVERROR(ENOMEM);
+	AVFilterGraphSegment *segment = NULL;
+	AVFilterInOut *inputs = NULL, *outputs = NULL;
+	*source = avfilter_graph_alloc_filter(*graph, avfilter_get_by_name(audio ? "abuffer" : "buffer"), "in");
+
+	if (*source)
+	{
+		result = 0;
+
+		if (frames)
+		{
+			AVBufferSrcParameters *parameters = av_buffersrc_parameters_alloc();
+
+			if (!parameters)
+				result = AVERROR(ENOMEM);
+			else
+			{
+				parameters->format = AV_PIX_FMT_NONE;
+				parameters->hw_frames_ctx = frames;
+				result = av_buffersrc_parameters_set(*source, parameters);
+				av_free(parameters);
+			}
+		}
+
+		if (result >= 0)
+			result = avfilter_init_str(*source, args);
+
+		if (result >= 0)
+			result = avfilter_graph_create_filter(sink, avfilter_get_by_name(audio ? "abuffersink" : "buffersink"), "out", NULL, NULL, *graph);
+
+		if (result >= 0)
+			result = avfilter_graph_segment_parse(*graph, description, 0, &segment);
+
+		if (result >= 0)
+			result = avfilter_graph_segment_create_filters(segment, 0);
+
+		for (unsigned i = 0; result >= 0 && device && i < (*graph)->nb_filters; i++)
+		{
+			AVFilterContext *filter = (*graph)->filters[i];
+
+			if (!filter->hw_device_ctx && filter != *source && filter != *sink)
+				filter->hw_device_ctx = av_buffer_ref(device);
+		}
+
+		if (result >= 0)
+			result = avfilter_graph_segment_apply_opts(segment, 0);
+
+		if (result >= 0)
+			result = avfilter_graph_segment_init(segment, 0);
+
+		if (result >= 0)
+			result = avfilter_graph_segment_link(segment, 0, &inputs, &outputs);
+
+		/* One way in and one way out */
+		if (result >= 0 && (!inputs || inputs->next || !outputs || outputs->next))
+		{
+			av_log(NULL, AV_LOG_ERROR, "hxffmpeg: a filtergraph takes one input and gives one output\n");
+			result = AVERROR(EINVAL);
+		}
+
+		if (result >= 0)
+			result = avfilter_link(*source, 0, inputs->filter_ctx, (unsigned)inputs->pad_idx);
+
+		if (result >= 0)
+			result = avfilter_link(outputs->filter_ctx, (unsigned)outputs->pad_idx, *sink, 0);
+
+		if (result >= 0)
+			result = avfilter_graph_config(*graph, NULL);
+	}
+
+	avfilter_graph_segment_free(&segment);
+	avfilter_inout_free(&inputs);
+	avfilter_inout_free(&outputs);
+
+	if (result < 0)
+	{
+		avfilter_graph_free(graph);
+		*source = *sink = NULL;
+	}
+
+	return result;
+}
+
+static int build_video_graph(HxFFmpegPlayer *player, int width, int height, int format, AVRational aspect, AVBufferRef *frames)
+{
+	char args[256];
+	snprintf(args, sizeof(args), "video_size=%dx%d:pix_fmt=%d:time_base=1/%d:pixel_aspect=%d/%d", width, height, format, AV_TIME_BASE,
+		aspect.num > 0 && aspect.den > 0 ? aspect.num : 1, aspect.num > 0 && aspect.den > 0 ? aspect.den : 1);
+
+	AVBufferRef *device = player->video_codec ? player->video_codec->hw_device_ctx : NULL;
+
+	if (player->filter_device[0] && !player->filter_device_ref)
+	{
+		char type[64];
+		const char *colon = strchr(player->filter_device, ':');
+		av_strlcpy(type, player->filter_device, colon && colon - player->filter_device < (int)sizeof(type) ? (size_t)(colon - player->filter_device + 1) : sizeof(type));
+		const enum AVHWDeviceType found = av_hwdevice_find_type_by_name(type);
+
+		if (found == AV_HWDEVICE_TYPE_NONE || av_hwdevice_ctx_create(&player->filter_device_ref, found, colon && colon[1] ? colon + 1 : NULL, NULL, 0) < 0)
+			av_log(NULL, AV_LOG_WARNING, "hxffmpeg: can not open the filter device %s\n", player->filter_device);
+	}
+
+	if (player->filter_device_ref)
+		device = player->filter_device_ref;
+
+	const int result = build_graph(&player->video_graph, &player->video_source, &player->video_sink, player->video_filter, 0, args, frames, device);
+
+	player->video_graph_width = width;
+	player->video_graph_height = height;
+	player->video_graph_format = result >= 0 ? format : AV_PIX_FMT_NONE;
+	return result;
+}
+
+static void free_video_graph(HxFFmpegPlayer *player)
+{
+	avfilter_graph_free(&player->video_graph);
+	player->video_source = player->video_sink = NULL;
+	player->video_graph_format = AV_PIX_FMT_NONE;
+	player->cpu_filter = 0;
+}
+
+static int build_audio_graph(HxFFmpegPlayer *player, const AVFrame *frame)
+{
+	const AVCodecContext *codec = player->audio_codec;
+	const AVRational base = player->format->streams[player->audio_streams[player->audio_track]]->time_base;
+	const int rate = frame ? frame->sample_rate : codec->sample_rate;
+	const int format = frame ? frame->format : codec->sample_fmt;
+	const AVChannelLayout *layout = frame ? &frame->ch_layout : &codec->ch_layout;
+	char layout_name[128] = "";
+	char args[384];
+
+	if (layout->order == AV_CHANNEL_ORDER_UNSPEC)
+	{
+		AVChannelLayout fallback;
+		av_channel_layout_default(&fallback, layout->nb_channels);
+		av_channel_layout_describe(&fallback, layout_name, sizeof(layout_name));
+	}
+	else
+		av_channel_layout_describe(layout, layout_name, sizeof(layout_name));
+
+	snprintf(args, sizeof(args), "time_base=%d/%d:sample_rate=%d:sample_fmt=%s:channel_layout=%s", base.num, base.den, rate,
+		av_get_sample_fmt_name((enum AVSampleFormat)format), layout_name);
+
+	const int result = build_graph(&player->audio_graph, &player->audio_source, &player->audio_sink, player->audio_filter, 1, args, NULL, NULL);
+	player->audio_graph_rate = rate;
+	player->audio_graph_format = format;
+	av_channel_layout_uninit(&player->audio_graph_layout);
+	av_channel_layout_copy(&player->audio_graph_layout, layout);
+	return result;
+}
+
+/* The resampler takes what the graph gives, at the rate the player already plays */
+static int filter_resampler(HxFFmpegPlayer *player)
+{
+	AVChannelLayout in, out;
+	memset(&in, 0, sizeof(in));
+	av_buffersink_get_ch_layout(player->audio_sink, &in);
+	av_channel_layout_default(&out, player->audio_channels);
+	swr_free(&player->resampler);
+	int result = swr_alloc_set_opts2(&player->resampler, &out, AV_SAMPLE_FMT_S16, player->audio_rate, &in,
+		(enum AVSampleFormat)av_buffersink_get_format(player->audio_sink), av_buffersink_get_sample_rate(player->audio_sink), 0, NULL);
+	av_channel_layout_uninit(&in);
+
+	if (result >= 0)
+		result = swr_init(player->resampler);
+
+	return result;
+}
+#endif
+
+static void close_audio(HxFFmpegPlayer *player)
+{
+	avcodec_free_context(&player->audio_codec);
+	swr_free(&player->resampler);
+#ifdef HXFFMPEG_FILTERS
+	avfilter_graph_free(&player->audio_graph);
+	player->audio_source = player->audio_sink = NULL;
+#endif
+}
+
+static int open_audio(HxFFmpegPlayer *player)
+{
+	close_audio(player);
+
+	if (player->audio_track < 0)
+		return 0;
+
+	AVStream *stream = player->format->streams[player->audio_streams[player->audio_track]];
+	const AVCodec *codec = avcodec_find_decoder(stream->codecpar->codec_id);
+
+	if (!codec)
+		return AVERROR_DECODER_NOT_FOUND;
+
+	player->audio_codec = avcodec_alloc_context3(codec);
+
+	if (!player->audio_codec)
+		return AVERROR(ENOMEM);
+
+	int result = avcodec_parameters_to_context(player->audio_codec, stream->codecpar);
+
+	if (result < 0 || (result = avcodec_open2(player->audio_codec, codec, NULL)) < 0)
+		return result;
+
+	/* Mono stays mono; everything else is mixed to stereo */
+	int channels = player->audio_codec->ch_layout.nb_channels == 1 ? 1 : 2;
+	int rate = player->audio_codec->sample_rate;
+	int filtered = 0;
+#ifdef HXFFMPEG_FILTERS
+	if (player->audio_filter[0])
+	{
+		if ((result = build_audio_graph(player, NULL)) < 0)
+		{
+			av_log(NULL, AV_LOG_ERROR, "hxffmpeg: audio filter \"%s\" failed\n", player->audio_filter);
+			return result;
+		}
+
+		channels = av_buffersink_get_channels(player->audio_sink) == 1 ? 1 : 2;
+		rate = av_buffersink_get_sample_rate(player->audio_sink);
+		filtered = 1;
+	}
+#endif
+
+	pthread_mutex_lock(&player->lock);
+	const int changed = player->audio_rate != rate || player->audio_channels != channels;
+	player->audio_rate = rate;
+	player->audio_channels = channels;
+	pthread_mutex_unlock(&player->lock);
+
+#ifdef HXFFMPEG_FILTERS
+	if (filtered)
+		result = filter_resampler(player);
+	else
+#endif
+	{
+		AVChannelLayout layout;
+		av_channel_layout_default(&layout, channels);
+		result = swr_alloc_set_opts2(&player->resampler, &layout, AV_SAMPLE_FMT_S16, rate, &player->audio_codec->ch_layout,
+			player->audio_codec->sample_fmt, rate, 0, NULL);
+
+		if (result >= 0)
+			result = swr_init(player->resampler);
+	}
+
+	if (result < 0)
+		return result;
+
+	pthread_mutex_lock(&player->lock);
+
+	if (player->audio_fifo)
+		av_audio_fifo_free(player->audio_fifo);
+
+	player->audio_fifo = av_audio_fifo_alloc(AV_SAMPLE_FMT_S16, channels, player->audio_rate);
+	player->audio_fifo_pts = -1;
+
+	/* WebCodecs is asked first; FFmpeg's decoder stays open for when it can not */
+	queue_clear(&player->audio_queue);
+	web_audio_codec_for(player, stream->codecpar);
+
+	/* WebCodecs decodes past the graph */
+	if (filtered)
+		player->web_audio_codec[0] = '\0';
+
+	player->audio_mode = player->web_audio_codec[0] ? AUDIO_MODE_PENDING : AUDIO_MODE_SOFTWARE;
+	player->audio_config++;
+
+	if (changed)
+		push_event(player, HXFFMPEG_EVENT_AUDIO_FORMAT);
+
+	pthread_mutex_unlock(&player->lock);
+	return 0;
+}
+
+static void close_subtitles(HxFFmpegPlayer *player)
+{
+	avcodec_free_context(&player->subtitle_codec);
+
+	pthread_mutex_lock(&player->ass_lock);
+
+	if (player->ass_track)
+	{
+		ass_free_track(player->ass_track);
+		player->ass_track = NULL;
+	}
+
+	pthread_mutex_unlock(&player->ass_lock);
+}
+
+static void ass_message(int level, const char *format, va_list arguments, void *data)
+{
+	if (level <= 2)
+		av_vlog(NULL, AV_LOG_WARNING, format, arguments);
+}
+
+/* A font to fall back on where libass has no system fonts to search */
+static const char *default_font(HxFFmpegPlayer *player)
+{
+	if (player->subtitle_font[0])
+		return player->subtitle_font;
+
+#if defined(__ANDROID__)
+	static const char *fonts[] = {"/system/fonts/Roboto-Regular.ttf", "/system/fonts/DroidSans.ttf"};
+#elif defined(__linux__)
+	static const char *fonts[] = {"/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/TTF/DejaVuSans.ttf",
+		"/usr/share/fonts/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+		"/usr/share/fonts/noto/NotoSans-Regular.ttf", "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"};
+#else
+	static const char *fonts[] = {NULL};
+#endif
+
+	for (size_t i = 0; i < sizeof(fonts) / sizeof(fonts[0]); i++)
+	{
+		FILE *file = fonts[i] ? fopen(fonts[i], "rb") : NULL;
+
+		if (file)
+		{
+			fclose(file);
+			return fonts[i];
+		}
+	}
+
+	return NULL;
+}
+
+/* Worker: libass, with the fonts the media carries */
+static void open_ass(HxFFmpegPlayer *player)
+{
+	ASS_Library *library = ass_library_init();
+
+	if (!library)
+		return;
+
+	ass_set_message_cb(library, ass_message, NULL);
+	ass_set_extract_fonts(library, 0);
+
+	for (unsigned i = 0; i < player->format->nb_streams; i++)
+	{
+		const AVStream *stream = player->format->streams[i];
+		const AVCodecParameters *parameters = stream->codecpar;
+
+		if (parameters->codec_type != AVMEDIA_TYPE_ATTACHMENT || !parameters->extradata || parameters->extradata_size <= 0)
+			continue;
+
+		const AVDictionaryEntry *mime = av_dict_get(stream->metadata, "mimetype", NULL, 0);
+		const int font = parameters->codec_id == AV_CODEC_ID_TTF || parameters->codec_id == AV_CODEC_ID_OTF
+			|| (mime && (av_stristr(mime->value, "font") || av_stristr(mime->value, "truetype") || av_stristr(mime->value, "opentype")));
+
+		if (font)
+		{
+			const AVDictionaryEntry *name = av_dict_get(stream->metadata, "filename", NULL, 0);
+			ass_add_font(library, name ? name->value : "attachment", (const char *)parameters->extradata, parameters->extradata_size);
+		}
+	}
+
+	ASS_Renderer *renderer = ass_renderer_init(library);
+
+	if (!renderer)
+	{
+		ass_library_done(library);
+		return;
+	}
+
+	ass_set_fonts(renderer, default_font(player), NULL, ASS_FONTPROVIDER_AUTODETECT, NULL, 1);
+
+	pthread_mutex_lock(&player->ass_lock);
+	player->ass_library = library;
+	player->ass_renderer = renderer;
+	player->ass_width = 0;
+	player->ass_height = 0;
+	pthread_mutex_unlock(&player->ass_lock);
+}
+
+static void close_ass(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->ass_lock);
+
+	if (player->ass_track)
+		ass_free_track(player->ass_track);
+
+	if (player->ass_renderer)
+		ass_renderer_done(player->ass_renderer);
+
+	if (player->ass_library)
+		ass_library_done(player->ass_library);
+
+	player->ass_track = NULL;
+	player->ass_renderer = NULL;
+	player->ass_library = NULL;
+	player->ass_images = NULL;
+	pthread_mutex_unlock(&player->ass_lock);
+}
+
+/* Events from before a seek or a loop come again with the same read order, which libass would take as repeats */
+static void flush_ass(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->ass_lock);
+
+	if (player->ass_track)
+		ass_flush_events(player->ass_track);
+
+	pthread_mutex_unlock(&player->ass_lock);
+}
+
+static void clear_cues(HxFFmpegPlayer *player)
+{
+	for (int i = 0; i < player->cue_count; i++)
+		av_free(player->cues[i].text);
+
+	player->cue_count = 0;
+
+	pthread_mutex_lock(&player->ass_lock);
+
+	for (int i = 0; i < player->bitmap_count; i++)
+		av_free(player->bitmaps[i].rgba);
+
+	player->bitmap_count = 0;
+	pthread_mutex_unlock(&player->ass_lock);
+}
+
+static int open_subtitles(HxFFmpegPlayer *player)
+{
+	close_subtitles(player);
+
+	if (player->subtitle_track < 0)
+		return 0;
+
+	AVStream *stream = player->format->streams[player->subtitle_streams[player->subtitle_track]];
+	const AVCodec *codec = avcodec_find_decoder(stream->codecpar->codec_id);
+
+	if (!codec)
+		return AVERROR_DECODER_NOT_FOUND;
+
+	player->subtitle_codec = avcodec_alloc_context3(codec);
+
+	if (!player->subtitle_codec)
+		return AVERROR(ENOMEM);
+
+	int result = avcodec_parameters_to_context(player->subtitle_codec, stream->codecpar);
+
+	if (result < 0 || (result = avcodec_open2(player->subtitle_codec, codec, NULL)) < 0)
+		return result;
+
+	/* Text subtitles: FFmpeg's decoders give them as ASS, which libass draws */
+	const AVCodecDescriptor *descriptor = avcodec_descriptor_get(stream->codecpar->codec_id);
+	player->subtitle_bitmap = descriptor && (descriptor->props & AV_CODEC_PROP_BITMAP_SUB);
+
+	if (descriptor && (descriptor->props & AV_CODEC_PROP_TEXT_SUB))
+	{
+		pthread_mutex_lock(&player->ass_lock);
+
+		if (player->ass_library && (player->ass_track = ass_new_track(player->ass_library)))
+		{
+			if (player->subtitle_codec->subtitle_header && player->subtitle_codec->subtitle_header_size > 0)
+				ass_process_codec_private(player->ass_track, (char *)player->subtitle_codec->subtitle_header, player->subtitle_codec->subtitle_header_size);
+		}
+
+		pthread_mutex_unlock(&player->ass_lock);
+	}
+
+	return 0;
+}
+
+/* ASS dialogue as plain text: the text after the eighth comma, {override tags} removed, \N as a new line */
+static char *ass_to_text(const char *ass)
+{
+	const char *text = ass;
+
+	for (int commas = 0; commas < 8 && text; commas++)
+	{
+		text = strchr(text, ',');
+
+		if (text)
+			text++;
+	}
+
+	if (!text)
+		text = ass;
+
+	char *out = (char *)av_malloc(strlen(text) + 1);
+
+	if (!out)
+		return NULL;
+
+	char *write = out;
+	int tag = 0;
+
+	for (const char *read = text; *read; read++)
+	{
+		if (*read == '{')
+			tag = 1;
+		else if (*read == '}')
+			tag = 0;
+		else if (!tag)
+		{
+			if (read[0] == '\\' && (read[1] == 'N' || read[1] == 'n'))
+			{
+				*write++ = '\n';
+				read++;
+			}
+			else if (read[0] == '\\' && read[1] == 'h')
+			{
+				*write++ = ' ';
+				read++;
+			}
+			else if (*read != '\r')
+				*write++ = *read;
+		}
+	}
+
+	while (write > out && (write[-1] == '\n' || write[-1] == ' '))
+		write--;
+
+	*write = '\0';
+	return out;
+}
+
+static void add_cue(HxFFmpegPlayer *player, int64_t start, int64_t end, char *text)
+{
+	if (player->cue_count == player->cue_capacity)
+	{
+		const int capacity = player->cue_capacity ? player->cue_capacity * 2 : 64;
+		Cue *cues = (Cue *)av_realloc_array(player->cues, (size_t)capacity, sizeof(Cue));
+
+		if (!cues)
+		{
+			av_free(text);
+			return;
+		}
+
+		player->cues = cues;
+		player->cue_capacity = capacity;
+	}
+
+	player->cues[player->cue_count].start = start;
+	player->cues[player->cue_count].end = end;
+	player->cues[player->cue_count].text = text;
+	player->cue_count++;
+}
+
+/* Worker: decoding audio and subtitles */
+
+static void queue_audio(HxFFmpegPlayer *player, AVFrame *frame, AVRational base, int64_t offset)
+{
+	const int capacity = swr_get_out_samples(player->resampler, frame->nb_samples);
+	uint8_t *samples = NULL;
+
+	if (capacity <= 0 || av_samples_alloc(&samples, NULL, player->audio_channels, capacity, AV_SAMPLE_FMT_S16, 0) < 0)
+	{
+		av_frame_unref(frame);
+		return;
+	}
+
+	const int converted = swr_convert(player->resampler, &samples, capacity, (const uint8_t **)frame->extended_data, frame->nb_samples);
+	const int64_t pts = frame->best_effort_timestamp != AV_NOPTS_VALUE ? av_rescale_q(frame->best_effort_timestamp, base, AV_TIME_BASE_Q) + offset : -1;
+
+	pthread_mutex_lock(&player->lock);
+
+	if (converted > 0 && player->audio_fifo && !player->seek_request)
+	{
+		if (av_audio_fifo_size(player->audio_fifo) == 0)
+			player->audio_fifo_pts = pts >= 0 ? pts : 0;
+
+		av_audio_fifo_write(player->audio_fifo, (void **)&samples, converted);
+	}
+
+	pthread_mutex_unlock(&player->lock);
+
+	av_freep(&samples);
+	av_frame_unref(frame);
+}
+
+static void decode_audio(HxFFmpegPlayer *player, AVPacket *packet, int64_t offset)
+{
+	if (avcodec_send_packet(player->audio_codec, packet) < 0)
+		return;
+
+	const AVRational base = player->format->streams[player->audio_streams[player->audio_track]]->time_base;
+
+	while (avcodec_receive_frame(player->audio_codec, player->audio_frame) >= 0)
+	{
+		AVFrame *frame = player->audio_frame;
+#ifdef HXFFMPEG_FILTERS
+		if (player->audio_filter[0])
+		{
+			if (!player->audio_filtered && !(player->audio_filtered = av_frame_alloc()))
+			{
+				av_frame_unref(frame);
+				continue;
+			}
+
+			/* A graph per input format; rebuilt too after a seek, so it starts afresh */
+			if (!player->audio_graph || frame->sample_rate != player->audio_graph_rate || frame->format != player->audio_graph_format
+				|| av_channel_layout_compare(&frame->ch_layout, &player->audio_graph_layout))
+			{
+				if (build_audio_graph(player, frame) < 0 || filter_resampler(player) < 0)
+				{
+					av_frame_unref(frame);
+					continue;
+				}
+			}
+
+			frame->pts = frame->best_effort_timestamp;
+
+			if (av_buffersrc_add_frame(player->audio_source, frame) < 0)
+				av_frame_unref(frame);
+
+			const AVRational out = av_buffersink_get_time_base(player->audio_sink);
+
+			while (av_buffersink_get_frame(player->audio_sink, player->audio_filtered) >= 0)
+			{
+				player->audio_filtered->best_effort_timestamp = player->audio_filtered->pts;
+				queue_audio(player, player->audio_filtered, out, offset);
+			}
+
+			continue;
+		}
+#endif
+		queue_audio(player, frame, base, offset);
+	}
+}
+
+/* Worker: a palette picture as RGBA, kept until its end */
+static void add_bitmap(HxFFmpegPlayer *player, const AVSubtitleRect *rect, int64_t start, int64_t end)
+{
+	if (rect->w <= 0 || rect->h <= 0 || !rect->data[0] || !rect->data[1] || rect->w > 16384 || rect->h > 16384)
+		return;
+
+	int reference_width = player->subtitle_codec->width, reference_height = player->subtitle_codec->height;
+
+	if ((reference_width <= 0 || reference_height <= 0) && player->video_stream >= 0)
+	{
+		reference_width = player->format->streams[player->video_stream]->codecpar->width;
+		reference_height = player->format->streams[player->video_stream]->codecpar->height;
+	}
+
+	if (reference_width <= 0 || reference_height <= 0)
+	{
+		reference_width = rect->x + rect->w;
+		reference_height = rect->y + rect->h;
+	}
+
+	uint8_t *rgba = (uint8_t *)av_malloc((size_t)rect->w * rect->h * 4);
+
+	if (!rgba)
+		return;
+
+	const uint32_t *palette = (const uint32_t *)rect->data[1];
+	const int colors = rect->nb_colors > 0 && rect->nb_colors <= 256 ? rect->nb_colors : 256;
+	int visible = 0;
+
+	for (int y = 0; y < rect->h; y++)
+	{
+		const uint8_t *source = rect->data[0] + (size_t)y * rect->linesize[0];
+		uint8_t *target = rgba + (size_t)y * rect->w * 4;
+
+		for (int x = 0; x < rect->w; x++, target += 4)
+		{
+			const uint32_t color = source[x] < colors ? palette[source[x]] : 0;
+			target[0] = (uint8_t)(color >> 16);
+			target[1] = (uint8_t)(color >> 8);
+			target[2] = (uint8_t)color;
+			target[3] = (uint8_t)(color >> 24);
+			visible |= target[3];
+		}
+	}
+
+	pthread_mutex_lock(&player->ass_lock);
+
+	if (visible && player->bitmap_count == player->bitmap_capacity)
+	{
+		const int capacity = player->bitmap_capacity ? player->bitmap_capacity * 2 : 8;
+		Bitmap *bitmaps = (Bitmap *)av_realloc_array(player->bitmaps, (size_t)capacity, sizeof(Bitmap));
+
+		if (bitmaps)
+		{
+			player->bitmaps = bitmaps;
+			player->bitmap_capacity = capacity;
+		}
+	}
+
+	if (visible && player->bitmap_count < player->bitmap_capacity)
+	{
+		Bitmap *bitmap = &player->bitmaps[player->bitmap_count++];
+		bitmap->start = start;
+		bitmap->end = end;
+		bitmap->x = rect->x;
+		bitmap->y = rect->y;
+		bitmap->w = rect->w;
+		bitmap->h = rect->h;
+		bitmap->reference_width = reference_width;
+		bitmap->reference_height = reference_height;
+		bitmap->rgba = rgba;
+		rgba = NULL;
+	}
+
+	pthread_mutex_unlock(&player->ass_lock);
+	av_free(rgba);
+}
+
+static void decode_subtitle(HxFFmpegPlayer *player, AVPacket *packet, int64_t pts, int64_t duration)
+{
+	AVSubtitle subtitle;
+	int got = 0;
+
+	if (avcodec_decode_subtitle2(player->subtitle_codec, &subtitle, &got, packet) < 0 || !got)
+		return;
+
+	/* Pictures with no end (PGS) last until the next one */
+	const int64_t start = pts + (int64_t)subtitle.start_display_time * 1000;
+	const int64_t end = subtitle.end_display_time > subtitle.start_display_time && subtitle.end_display_time != UINT32_MAX
+		? pts + (int64_t)subtitle.end_display_time * 1000
+		: pts + (duration > 0 ? duration : player->subtitle_bitmap ? INT64_MAX / 2 : 5000000);
+
+	if (player->subtitle_bitmap)
+	{
+		pthread_mutex_lock(&player->ass_lock);
+
+		for (int i = 0; i < player->bitmap_count; i++)
+		{
+			if (player->bitmaps[i].start < start && player->bitmaps[i].end > start)
+				player->bitmaps[i].end = start;
+		}
+
+		pthread_mutex_unlock(&player->ass_lock);
+	}
+
+	for (unsigned i = 0; i < subtitle.num_rects; i++)
+	{
+		const AVSubtitleRect *rect = subtitle.rects[i];
+		char *text = NULL;
+
+		if (rect->type == SUBTITLE_ASS && rect->ass)
+		{
+			text = ass_to_text(rect->ass);
+
+			pthread_mutex_lock(&player->ass_lock);
+
+			if (player->ass_track)
+				ass_process_chunk(player->ass_track, rect->ass, (int)strlen(rect->ass), start / 1000, (end - start) / 1000);
+
+			pthread_mutex_unlock(&player->ass_lock);
+		}
+		else if (rect->type == SUBTITLE_TEXT && rect->text)
+			text = av_strdup(rect->text);
+		else if (rect->type == SUBTITLE_BITMAP)
+			add_bitmap(player, rect, start, end);
+
+		if (text)
+		{
+			pthread_mutex_lock(&player->lock);
+			add_cue(player, start, end, text);
+			pthread_mutex_unlock(&player->lock);
+		}
+	}
+
+	avsubtitle_free(&subtitle);
+}
+
+/* Worker: opening */
+
+#ifndef __EMSCRIPTEN__
+/*
+ * FFmpeg checks no certificate unless told to. Schannel (Windows) and SecureTransport (Apple) check against the system's
+ * store; mbedTLS (Linux) against the system's bundle, where there is one. Android keeps its authorities one file each,
+ * which FFmpeg's mbedTLS code can not read, so it does not check there yet.
+ */
+/* A CA bundle for https to check servers against, where the system has none FFmpeg can read (Android) */
+static char *ca_file = NULL;
+
+static void set_tls_options(AVDictionary **options)
+{
+#if defined(_WIN32) || defined(__APPLE__)
+	av_dict_set(options, "tls_verify", "1", 0);
+#else
+	if (ca_file)
+	{
+		av_dict_set(options, "ca_file", ca_file, 0);
+		av_dict_set(options, "tls_verify", "1", 0);
+		return;
+	}
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+	static const char *const bundles[] = {
+		"/etc/ssl/certs/ca-certificates.crt",
+		"/etc/pki/tls/certs/ca-bundle.crt",
+		"/etc/ssl/ca-bundle.pem",
+		"/etc/pki/tls/cacert.pem",
+		"/etc/ssl/cert.pem",
+	};
+
+	for (size_t i = 0; i < sizeof(bundles) / sizeof(bundles[0]); i++)
+	{
+		FILE *file = fopen(bundles[i], "rb");
+
+		if (file)
+		{
+			fclose(file);
+			av_dict_set(options, "ca_file", bundles[i], 0);
+			av_dict_set(options, "tls_verify", "1", 0);
+			return;
+		}
+	}
+#endif
+}
+
+/* FFmpeg reads only http_proxy, so an https URL also takes https_proxy, as curl does. no_proxy still applies */
+static void set_proxy_options(const char *url, AVDictionary **options)
+{
+	if (strncmp(url, "https://", 8) != 0)
+		return;
+
+	const char *proxy = getenv("https_proxy");
+
+	if (!proxy || !*proxy)
+		proxy = getenv("HTTPS_PROXY");
+
+	if (proxy && strncmp(proxy, "http://", 7) == 0)
+		av_dict_set(options, "http_proxy", proxy, 0);
+}
+
+/* What a playlist or manifest (HLS, DASH) opens, its segments, with the options the player opens URLs with: from a
+   file (a path or a file: URL), files and the web; from anywhere else, only the web */
+static int open_nested(AVFormatContext *format, AVIOContext **pb, const char *url, int flags, AVDictionary **options)
+{
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)format->opaque;
+	AVDictionary *merged = NULL;
+
+	if (options)
+		av_dict_copy(&merged, *options, 0);
+
+	const int local = player->source == SOURCE_FILE || (player->source == SOURCE_URL && av_strncasecmp(player->path, "file:", 5) == 0);
+	av_dict_set(&merged, "protocol_whitelist", local ? "file,http,https,tcp,tls" : "http,https,tcp,tls", 0);
+	av_dict_set(&merged, "reconnect", "1", AV_DICT_DONT_OVERWRITE);
+	av_dict_set(&merged, "reconnect_on_network_error", "1", AV_DICT_DONT_OVERWRITE);
+	av_dict_set(&merged, "reconnect_delay_max", "5", AV_DICT_DONT_OVERWRITE);
+	av_dict_set(&merged, "rw_timeout", "15000000", AV_DICT_DONT_OVERWRITE);
+	set_tls_options(&merged);
+	set_proxy_options(url, &merged);
+
+	const int result = avio_open2(pb, url, flags, &format->interrupt_callback, &merged);
+
+	if (options)
+	{
+		av_dict_free(options);
+		*options = merged;
+	}
+	else
+		av_dict_free(&merged);
+
+	return result;
+}
+#endif
+
+/* Stops FFmpeg waiting on the network once the player is closing */
+static int interrupted(void *opaque)
+{
+	return *(volatile int *)&((HxFFmpegPlayer *)opaque)->quit;
+}
+
+static int open_io(HxFFmpegPlayer *player);
+
+static int open_input(HxFFmpegPlayer *player)
+{
+	player->format = avformat_alloc_context();
+
+	if (!player->format)
+		return AVERROR(ENOMEM);
+
+	player->format->interrupt_callback.callback = interrupted;
+	player->format->interrupt_callback.opaque = player;
+#ifndef __EMSCRIPTEN__
+	player->format->opaque = player;
+	player->format->io_open = open_nested;
+#endif
+
+	int result;
+#ifdef HXFFMPEG_DEVICES
+	if (player->source == SOURCE_DEVICE)
+	{
+		AVDictionary *options = NULL;
+		av_dict_parse_string(&options, player->device_options, "=", ":", 0);
+		result = avformat_open_input(&player->format, player->path, player->device, &options);
+		av_dict_free(&options);
+	}
+	else
+#endif
+		result = open_io(player);
+
+	if (result < 0)
+		return result;
+
+	if ((result = avformat_find_stream_info(player->format, NULL)) < 0)
+		return result;
+
+	/* A device stamps frames with the wall clock: its time starts at 0 */
+	if (player->source == SOURCE_DEVICE && player->format->start_time != AV_NOPTS_VALUE)
+		player->loop_offset = -player->format->start_time;
+
+	player->video_stream = av_find_best_stream(player->format, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
+
+	for (unsigned i = 0; i < player->format->nb_streams; i++)
+	{
+		AVStream *stream = player->format->streams[i];
+		stream->discard = (int)i == player->video_stream ? AVDISCARD_DEFAULT : AVDISCARD_ALL;
+
+		if (stream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO && player->audio_stream_count < MAX_TRACKS)
+			player->audio_streams[player->audio_stream_count++] = (int)i;
+#ifdef HXFFMPEG_LIBASS
+		else if (stream->codecpar->codec_type == AVMEDIA_TYPE_SUBTITLE && player->subtitle_stream_count < MAX_TRACKS)
+			player->subtitle_streams[player->subtitle_stream_count++] = (int)i;
+#endif
+	}
+
+	pthread_mutex_lock(&player->lock);
+	player->audio_track = pick_track(player->format, player->audio_streams, player->audio_stream_count, player->audio_language, 0);
+	player->subtitle_track = pick_track(player->format, player->subtitle_streams, player->subtitle_stream_count, player->subtitle_language, -1);
+	player->length = player->format->duration != AV_NOPTS_VALUE ? player->format->duration / 1000 : -1;
+	player->seekable = player->avio && (player->avio->seekable & AVIO_SEEKABLE_NORMAL) != 0;
+	pthread_mutex_unlock(&player->lock);
+
+	if (player->audio_track >= 0)
+		player->format->streams[player->audio_streams[player->audio_track]]->discard = AVDISCARD_DEFAULT;
+
+	if (player->subtitle_track >= 0)
+		player->format->streams[player->subtitle_streams[player->subtitle_track]]->discard = AVDISCARD_DEFAULT;
+
+	if (player->audio_track >= 0 && (result = open_audio(player)) < 0)
+	{
+		/* Plays without sound rather than not at all */
+		char reason[AV_ERROR_MAX_STRING_SIZE];
+		av_strerror(result, reason, sizeof(reason));
+		av_log(NULL, AV_LOG_WARNING, "hxffmpeg: no audio: %s\n", reason);
+		player->audio_track = -1;
+	}
+
+	if (player->subtitle_stream_count > 0)
+		open_ass(player);
+
+	if (player->subtitle_track >= 0 && open_subtitles(player) < 0)
+		player->subtitle_track = -1;
+
+	pthread_mutex_lock(&player->lock);
+
+	if (player->video_stream >= 0)
+	{
+		const AVCodecParameters *parameters = player->format->streams[player->video_stream]->codecpar;
+		player->width = parameters->width;
+		player->height = parameters->height;
+		web_codec_for(player, parameters);
+		gpu_codec_for(player, parameters);
+
+		if (player->video_filter[0])
+		{
+#ifdef HXFFMPEG_FILTERS
+			/* Decoders outside FFmpeg skip the graph */
+			player->web_codec[0] = '\0';
+			player->gpu_codec = -1;
+
+			/* The size the graph gives frames in memory; a graph that wants hardware frames keeps the stream's */
+			const int built = build_video_graph(player, parameters->width, parameters->height, parameters->format,
+				player->format->streams[player->video_stream]->sample_aspect_ratio, NULL);
+
+			if (built >= 0)
+			{
+				player->width = av_buffersink_get_w(player->video_sink);
+				player->height = av_buffersink_get_h(player->video_sink);
+			}
+
+			free_video_graph(player);
+
+			if (built == AVERROR_FILTER_NOT_FOUND)
+			{
+				av_log(NULL, AV_LOG_ERROR, "hxffmpeg: video filter \"%s\" has a filter this build lacks\n", player->video_filter);
+				pthread_mutex_unlock(&player->lock);
+				return built;
+			}
+#else
+			av_log(NULL, AV_LOG_WARNING, "hxffmpeg: built without HXFFMPEG_FILTERS, the video filter is left out\n");
+#endif
+		}
+		push_event(player, HXFFMPEG_EVENT_VIDEO_FORMAT);
+	}
+
+	if (player->length >= 0)
+		push_event(player, HXFFMPEG_EVENT_LENGTH_CHANGED);
+
+	player->state = STATE_READY;
+	pthread_cond_broadcast(&player->cond);
+	pthread_mutex_unlock(&player->lock);
+	return 0;
+}
+
+/* A file, memory or a URL, through the player's own I/O */
+static int open_io(HxFFmpegPlayer *player)
+{
+	uint8_t *buffer = (uint8_t *)av_malloc(AVIO_BUFFER_SIZE);
+
+	if (!buffer)
+		return AVERROR(ENOMEM);
+
+	if (player->source == SOURCE_FILE)
+	{
+		player->file = fopen(player->path, "rb");
+
+		if (!player->file)
+		{
+			av_free(buffer);
+			return AVERROR(ENOENT);
+		}
+
+		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, file_read, NULL, file_seek);
+	}
+	else if (player->source == SOURCE_URL)
+	{
+#ifdef __EMSCRIPTEN__
+		/* The first block says whether the server takes ranges, and the size */
+		const int result = url_fetch(player, 0);
+
+		if (result < 0)
+		{
+			av_free(buffer);
+			return result == AVERROR_EOF ? AVERROR_INVALIDDATA : result;
+		}
+
+		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, url_read, NULL, url_seek);
+#else
+		/* FFmpeg's http protocol, which seeks with Range requests and reconnects when a connection drops */
+		av_free(buffer);
+
+		AVDictionary *options = NULL;
+		av_dict_set(&options, "reconnect", "1", 0);
+		av_dict_set(&options, "reconnect_on_network_error", "1", 0);
+		av_dict_set(&options, "reconnect_delay_max", "5", 0);
+		av_dict_set(&options, "rw_timeout", "15000000", 0);
+		set_tls_options(&options);
+		set_proxy_options(player->path, &options);
+
+		const int result = avio_open2(&player->avio, player->path, AVIO_FLAG_READ, &player->format->interrupt_callback, &options);
+		av_dict_free(&options);
+
+		if (result < 0)
+			return result;
+
+		player->avio_opened = 1;
+#endif
+	}
+	else
+		player->avio = avio_alloc_context(buffer, AVIO_BUFFER_SIZE, 0, player, memory_read, NULL, memory_seek);
+
+	if (!player->avio)
+	{
+		av_free(buffer);
+		return AVERROR(ENOMEM);
+	}
+
+	player->format->pb = player->avio;
+	player->format->flags |= AVFMT_FLAG_CUSTOM_IO;
+
+	/* The name only helps FFmpeg guess the format */
+	return avformat_open_input(&player->format, player->path ? player->path : "", NULL, NULL);
+}
+
+/* Worker: the main loop, with the lock held between steps */
+
+static void handle_seek(HxFFmpegPlayer *player)
+{
+	const int64_t target = player->seek_target;
+	player->seek_request = 0;
+	player->eof = 0;
+	player->loop_offset = 0;
+	player->last_end = 0;
+	queue_clear(&player->video_queue);
+	queue_clear(&player->audio_queue);
+
+	if (player->audio_fifo)
+		av_audio_fifo_reset(player->audio_fifo);
+
+	player->audio_fifo_pts = -1;
+	clear_cues(player);
+
+	pthread_mutex_unlock(&player->lock);
+
+	avformat_seek_file(player->format, -1, INT64_MIN, target, target, 0);
+
+	if (player->audio_codec)
+		avcodec_flush_buffers(player->audio_codec);
+
+#ifdef HXFFMPEG_FILTERS
+	avfilter_graph_free(&player->audio_graph);
+#endif
+
+	if (player->subtitle_codec)
+		avcodec_flush_buffers(player->subtitle_codec);
+
+	flush_ass(player);
+
+	pthread_mutex_lock(&player->lock);
+}
+
+static void handle_track_change(HxFFmpegPlayer *player)
+{
+	player->track_request = 0;
+
+	const int audio = player->audio_track;
+	const int subtitle = player->subtitle_track;
+
+	pthread_mutex_unlock(&player->lock);
+
+	for (int i = 0; i < player->audio_stream_count; i++)
+		player->format->streams[player->audio_streams[i]]->discard = i == audio ? AVDISCARD_DEFAULT : AVDISCARD_ALL;
+
+	for (int i = 0; i < player->subtitle_stream_count; i++)
+		player->format->streams[player->subtitle_streams[i]]->discard = i == subtitle ? AVDISCARD_DEFAULT : AVDISCARD_ALL;
+
+	if (open_audio(player) < 0)
+		close_audio(player);
+
+	if (open_subtitles(player) < 0)
+		close_subtitles(player);
+
+	pthread_mutex_lock(&player->lock);
+	clear_cues(player);
+}
+
+static int needs_data(HxFFmpegPlayer *player)
+{
+	if (player->eof)
+		return 0;
+
+	if (player->video_queue.count >= READ_AHEAD_MAX_PACKETS)
+		return 0;
+
+	if (player->video_stream >= 0 && player->video_queue.duration < READ_AHEAD_VIDEO_US)
+		return 1;
+
+	if (player->audio_codec && player->audio_fifo && player->audio_rate > 0)
+	{
+		const int64_t buffered = (int64_t)av_audio_fifo_size(player->audio_fifo) * 1000000 / player->audio_rate + player->audio_queue.duration;
+
+		if (buffered < READ_AHEAD_AUDIO_US)
+			return 1;
+	}
+
+	return 0;
+}
+
+static void read_one(HxFFmpegPlayer *player, AVPacket *packet)
+{
+	const int64_t offset = player->loop_offset;
+
+	pthread_mutex_unlock(&player->lock);
+	const int result = av_read_frame(player->format, packet);
+	pthread_mutex_lock(&player->lock);
+
+	if (player->seek_request || player->quit)
+	{
+		av_packet_unref(packet);
+		return;
+	}
+
+	if (result < 0)
+	{
+		if (result != AVERROR_EOF && !avio_feof(player->format->pb))
+		{
+			fail(player, "Can not read the media", result);
+			player->eof = 1;
+			return;
+		}
+
+		if (player->repeats_left != 0 && player->seekable)
+		{
+			/* Plays again from the start, the times going on from the end */
+			if (player->repeats_left > 0)
+				player->repeats_left--;
+
+			player->loop_offset = player->last_end > 0 ? player->last_end : (player->length > 0 ? player->length * 1000 : 0);
+			pthread_mutex_unlock(&player->lock);
+			avformat_seek_file(player->format, -1, INT64_MIN, 0, 0, 0);
+
+			if (player->subtitle_codec)
+				avcodec_flush_buffers(player->subtitle_codec);
+
+			flush_ass(player);
+			pthread_mutex_lock(&player->lock);
+		}
+		else
+			player->eof = 1;
+
+		pthread_cond_broadcast(&player->cond);
+		return;
+	}
+
+	AVStream *stream = player->format->streams[packet->stream_index];
+	const int64_t pts = packet->pts != AV_NOPTS_VALUE ? av_rescale_q(packet->pts, stream->time_base, AV_TIME_BASE_Q) + offset
+		: (packet->dts != AV_NOPTS_VALUE ? av_rescale_q(packet->dts, stream->time_base, AV_TIME_BASE_Q) + offset : offset);
+	const int64_t duration = packet->duration > 0 ? av_rescale_q(packet->duration, stream->time_base, AV_TIME_BASE_Q) : 0;
+
+	if (pts + duration > player->last_end)
+		player->last_end = pts + duration;
+
+	if (packet->stream_index == player->video_stream)
+	{
+		queue_push(&player->video_queue, player->serial, packet, pts, duration > 0 ? duration : 33333);
+		pthread_cond_broadcast(&player->cond);
+	}
+	else if (player->audio_track >= 0 && packet->stream_index == player->audio_streams[player->audio_track] && player->audio_codec)
+	{
+		if (player->audio_mode == AUDIO_MODE_SOFTWARE && player->audio_queue.count == 0)
+		{
+			pthread_mutex_unlock(&player->lock);
+			decode_audio(player, packet, offset);
+			pthread_mutex_lock(&player->lock);
+		}
+		else if (queue_push(&player->audio_queue, player->serial, packet, pts, duration > 0 ? duration : 20000) >= 0)
+			player->audio_queue.items[(player->audio_queue.head + player->audio_queue.count - 1) % player->audio_queue.capacity].offset = offset;
+	}
+	else if (player->subtitle_track >= 0 && packet->stream_index == player->subtitle_streams[player->subtitle_track] && player->subtitle_codec)
+	{
+		pthread_mutex_unlock(&player->lock);
+		decode_subtitle(player, packet, pts, duration);
+		pthread_mutex_lock(&player->lock);
+	}
+
+	av_packet_unref(packet);
+}
+
+/* Audio packets queued for WebCodecs, decoded by FFmpeg after all, one at a time */
+static void drain_audio_queue(HxFFmpegPlayer *player)
+{
+	Packet packet;
+
+	if (!queue_pop(&player->audio_queue, &packet))
+		return;
+
+	if (packet.serial == player->serial && player->audio_codec)
+	{
+		pthread_mutex_unlock(&player->lock);
+		decode_audio(player, packet.packet, packet.offset);
+		pthread_mutex_lock(&player->lock);
+	}
+
+	av_packet_free(&packet.packet);
+}
+
+static void *worker_main(void *opaque)
+{
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
+	const int result = open_input(player);
+
+	pthread_mutex_lock(&player->lock);
+
+	if (result < 0)
+	{
+		fail(player, "Can not open the media", result);
+		pthread_mutex_unlock(&player->lock);
+		return NULL;
+	}
+
+	AVPacket *packet = av_packet_alloc();
+	player->audio_frame = av_frame_alloc();
+
+	while (!player->quit)
+	{
+		if (player->seek_request)
+			handle_seek(player);
+		else if (player->track_request)
+			handle_track_change(player);
+		else if (player->audio_mode == AUDIO_MODE_SOFTWARE && player->audio_queue.count > 0)
+			drain_audio_queue(player);
+		else if (needs_data(player))
+			read_one(player, packet);
+		else
+			timed_wait(player, 10000);
+	}
+
+	pthread_mutex_unlock(&player->lock);
+
+	av_packet_free(&packet);
+	av_frame_free(&player->audio_frame);
+	return NULL;
+}
+
+/* Software video */
+
+static int keeps_frame(const AVFrame *frame);
+static void free_interop(HxFFmpegPlayer *player);
+
+/* The matrix and range flags of a YUV frame */
+static int colour_flags(const AVFrame *frame, int height, int squeezed)
+{
+	int flags = 0;
+
+	if (frame->colorspace == AVCOL_SPC_BT709 || (frame->colorspace == AVCOL_SPC_UNSPECIFIED && height > 576))
+		flags |= FRAME_BT709;
+	else if (frame->colorspace == AVCOL_SPC_BT2020_NCL || frame->colorspace == AVCOL_SPC_BT2020_CL)
+		flags |= FRAME_BT2020;
+
+	if (frame->color_range == AVCOL_RANGE_JPEG && !squeezed)
+		flags |= FRAME_FULL_RANGE;
+
+	return flags;
+}
+
+static int hxffmpeg_hardware = 1;
+
+/* Decoders and devices to try before the defaults, as names separated by commas (Player.decoders, Player.hardwareDevices) */
+static char hxffmpeg_decoders[256];
+static char hxffmpeg_devices[256];
+
+int hxffmpeg_get_hardware(void)
+{
+	return hxffmpeg_hardware;
+}
+
+void hxffmpeg_set_hardware(int on)
+{
+	hxffmpeg_hardware = on;
+}
+
+const char *hxffmpeg_get_decoders(void)
+{
+	return hxffmpeg_decoders;
+}
+
+void hxffmpeg_set_decoders(const char *names)
+{
+	av_strlcpy(hxffmpeg_decoders, names, sizeof(hxffmpeg_decoders));
+}
+
+const char *hxffmpeg_get_devices(void)
+{
+	return hxffmpeg_devices;
+}
+
+void hxffmpeg_set_devices(const char *names)
+{
+	av_strlcpy(hxffmpeg_devices, names, sizeof(hxffmpeg_devices));
+}
+
+static const enum AVHWDeviceType hardware_types[] = {
+#if defined(_WIN32)
+	AV_HWDEVICE_TYPE_D3D11VA,
+	AV_HWDEVICE_TYPE_D3D12VA,
+	AV_HWDEVICE_TYPE_DXVA2,
+	AV_HWDEVICE_TYPE_CUDA,
+	AV_HWDEVICE_TYPE_VULKAN,
+	/* Microsoft's VA-on-D3D12, when va.dll is installed */
+	AV_HWDEVICE_TYPE_VAAPI,
+#elif defined(__APPLE__)
+	AV_HWDEVICE_TYPE_VIDEOTOOLBOX,
+#elif defined(__ANDROID__)
+	/* After MediaCodec, which stage 0 takes */
+	AV_HWDEVICE_TYPE_VULKAN,
+#elif !defined(__EMSCRIPTEN__)
+	AV_HWDEVICE_TYPE_VAAPI,
+	AV_HWDEVICE_TYPE_CUDA,
+	AV_HWDEVICE_TYPE_VULKAN,
+	AV_HWDEVICE_TYPE_VDPAU,
+#endif
+	AV_HWDEVICE_TYPE_NONE
+};
+
+/* Decoders are tried in stages: the ones asked for and the system's own (0), each hardware device, the wrappers
+   of boards' decoders (V4L2, Rockchip, Raspberry Pi), then FFmpeg's in software */
+#define MAX_DEVICES 8
+#define STAGE_WRAPPER (MAX_DEVICES + 1)
+#define STAGE_SOFTWARE (MAX_DEVICES + 2)
+#define IS_DEVICE_STAGE(stage) ((stage) >= 1 && (stage) <= MAX_DEVICES)
+
+/* The `index`th name in a list separated by commas, into `out` */
+static int list_item(const char *list, int index, char *out, size_t size)
+{
+	while (list && *list)
+	{
+		const char *end = strchr(list, ',');
+		const size_t length = end ? (size_t)(end - list) : strlen(list);
+
+		if (index-- == 0)
+		{
+			if (length >= size)
+				return 0;
+
+			memcpy(out, list, length);
+			out[length] = 0;
+			return length > 0;
+		}
+
+		list = end ? end + 1 : NULL;
+	}
+
+	return 0;
+}
+
+/* The device of a device stage: the ones asked for, else the defaults */
+static enum AVHWDeviceType stage_device(int index)
+{
+	const char *asked = getenv("HXFFMPEG_HWDEVICES");
+	char name[32];
+
+	if (!asked || !*asked)
+		asked = hxffmpeg_devices;
+
+	if (*asked)
+		return list_item(asked, index, name, sizeof(name)) ? av_hwdevice_find_type_by_name(name) : AV_HWDEVICE_TYPE_NONE;
+
+	return index < (int)(sizeof(hardware_types) / sizeof(*hardware_types)) ? hardware_types[index] : AV_HWDEVICE_TYPE_NONE;
+}
+
+/* Packets since the last keyframe, sent again to the next decoder when one fails */
+#define GOP_LIMIT (64 * 1024 * 1024)
+
+typedef struct Gop
+{
+	AVPacket **packets;
+	int count;
+	int capacity;
+	size_t bytes;
+	int overflow;
+} Gop;
+
+static void gop_clear(Gop *gop)
+{
+	for (int i = 0; i < gop->count; i++)
+		av_packet_free(&gop->packets[i]);
+
+	gop->count = 0;
+	gop->bytes = 0;
+	gop->overflow = 0;
+}
+
+static void gop_add(Gop *gop, const AVPacket *packet)
+{
+	if (packet->flags & AV_PKT_FLAG_KEY)
+		gop_clear(gop);
+
+	if (gop->overflow)
+		return;
+
+	if (gop->bytes + (size_t)packet->size > GOP_LIMIT)
+	{
+		gop_clear(gop);
+		gop->overflow = 1;
+		return;
+	}
+
+	if (gop->count == gop->capacity)
+	{
+		const int capacity = gop->capacity ? gop->capacity * 2 : 64;
+		AVPacket **packets = (AVPacket **)av_realloc_array(gop->packets, (size_t)capacity, sizeof(AVPacket *));
+
+		if (!packets)
+		{
+			gop_clear(gop);
+			gop->overflow = 1;
+			return;
+		}
+
+		gop->packets = packets;
+		gop->capacity = capacity;
+	}
+
+	AVPacket *copy = av_packet_clone(packet);
+
+	if (!copy)
+	{
+		gop_clear(gop);
+		gop->overflow = 1;
+		return;
+	}
+
+	gop->packets[gop->count++] = copy;
+	gop->bytes += (size_t)packet->size;
+}
+
+static enum AVPixelFormat pick_format(AVCodecContext *context, const enum AVPixelFormat *formats)
+{
+	const HxFFmpegPlayer *player = (const HxFFmpegPlayer *)context->opaque;
+
+	for (const enum AVPixelFormat *format = formats; *format != AV_PIX_FMT_NONE; format++)
+	{
+		if (*format == player->hardware_format)
+			return *format;
+	}
+
+	/* The device turned the stream down: these frames come out in software, and the player moves on */
+	for (const enum AVPixelFormat *format = formats; *format != AV_PIX_FMT_NONE; format++)
+	{
+		if (!(av_pix_fmt_desc_get(*format)->flags & AV_PIX_FMT_FLAG_HWACCEL))
+			return *format;
+	}
+
+	return AV_PIX_FMT_NONE;
+}
+
+/* A decoder of the system's own, such as MediaCodec */
+/* A decoder for `id` that wraps `wrapper`, such as v4l2m2m */
+static const AVCodec *wrapper_decoder(enum AVCodecID id, const char *wrapper)
+{
+	void *iterator = NULL;
+	const AVCodec *codec;
+
+	while ((codec = av_codec_iterate(&iterator)))
+	{
+		if (codec->id == id && codec->wrapper_name && !strcmp(codec->wrapper_name, wrapper) && av_codec_is_decoder(codec))
+			return codec;
+	}
+
+	return NULL;
+}
+
+static const AVCodec *system_decoder(enum AVCodecID id)
+{
+	void *iterator = NULL;
+	const AVCodec *codec;
+
+	while ((codec = av_codec_iterate(&iterator)))
+	{
+		if (codec->id == id && codec->wrapper_name && !strcmp(codec->wrapper_name, "mediacodec") && av_codec_is_decoder(codec))
+			return codec;
+	}
+
+	return NULL;
+}
+
+static int open_video(HxFFmpegPlayer *player, const AVCodec *codec, enum AVHWDeviceType type)
+{
+	const AVCodecHWConfig *config = NULL;
+
+	if (type != AV_HWDEVICE_TYPE_NONE)
+	{
+		for (int i = 0; (config = avcodec_get_hw_config(codec, i)); i++)
+		{
+			if ((config->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX) && config->device_type == type)
+				break;
+		}
+
+		if (!config)
+			return AVERROR(ENOSYS);
+	}
+
+	AVCodecContext *context = avcodec_alloc_context3(codec);
+
+	if (!context)
+		return AVERROR(ENOMEM);
+
+	int result = avcodec_parameters_to_context(context, player->format->streams[player->video_stream]->codecpar);
+	const int cpus = av_cpu_count();
+	context->thread_count = cpus > 4 ? 4 : (cpus > 1 ? cpus : 1);
+	context->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
+	context->pkt_timebase = AV_TIME_BASE_Q;
+	player->hardware_format = config ? config->pix_fmt : AV_PIX_FMT_NONE;
+
+	if (result >= 0 && config)
+	{
+		result = av_hwdevice_ctx_create(&context->hw_device_ctx, type, NULL, NULL, 0);
+		context->opaque = player;
+		/* Frames kept in the slots are surfaces the decoder can not use meanwhile */
+		context->extra_hw_frames = FRAME_SLOTS + 1;
+		context->get_format = pick_format;
+	}
+
+	if (result >= 0)
+		result = avcodec_open2(context, codec, NULL);
+
+	if (result < 0)
+	{
+		avcodec_free_context(&context);
+		return result;
+	}
+
+	player->video_codec = context;
+	player->video_surface = 0;
+	return 0;
+}
+
+#ifdef __ANDROID__
+/* MediaCodec renders into an AImageReader's window; the reader's buffers are GPU images. Its API is 26's, looked up */
+#define READER_FORMAT_PRIVATE 0x22
+#define READER_USAGE_GPU_SAMPLED_IMAGE 0x100ULL
+
+typedef struct ReaderApi
+{
+	media_status_t (*NewWithUsage)(int32_t, int32_t, int32_t, uint64_t, int32_t, AImageReader **);
+	media_status_t (*GetWindow)(AImageReader *, ANativeWindow **);
+	media_status_t (*AcquireLatestImage)(AImageReader *, AImage **);
+	void (*Delete)(AImageReader *);
+	void (*ImageDelete)(AImage *);
+	media_status_t (*GetHardwareBuffer)(const AImage *, AHardwareBuffer **);
+	media_status_t (*GetCropRect)(const AImage *, AImageCropRect *);
+	media_status_t (*GetWidth)(const AImage *, int32_t *);
+	media_status_t (*GetHeight)(const AImage *, int32_t *);
+	int loaded;
+} ReaderApi;
+
+static ReaderApi reader_api;
+static pthread_once_t reader_once = PTHREAD_ONCE_INIT;
+
+static void load_reader_api(void)
+{
+	void *library = dlopen("libmediandk.so", RTLD_NOW | RTLD_LOCAL);
+
+	if (!library)
+		return;
+
+	*(void **)&reader_api.NewWithUsage = dlsym(library, "AImageReader_newWithUsage");
+	*(void **)&reader_api.GetWindow = dlsym(library, "AImageReader_getWindow");
+	*(void **)&reader_api.AcquireLatestImage = dlsym(library, "AImageReader_acquireLatestImage");
+	*(void **)&reader_api.Delete = dlsym(library, "AImageReader_delete");
+	*(void **)&reader_api.ImageDelete = dlsym(library, "AImage_delete");
+	*(void **)&reader_api.GetHardwareBuffer = dlsym(library, "AImage_getHardwareBuffer");
+	*(void **)&reader_api.GetCropRect = dlsym(library, "AImage_getCropRect");
+	*(void **)&reader_api.GetWidth = dlsym(library, "AImage_getWidth");
+	*(void **)&reader_api.GetHeight = dlsym(library, "AImage_getHeight");
+	reader_api.loaded = reader_api.NewWithUsage && reader_api.GetWindow && reader_api.AcquireLatestImage && reader_api.Delete &&
+		reader_api.ImageDelete && reader_api.GetHardwareBuffer && reader_api.GetCropRect && reader_api.GetWidth && reader_api.GetHeight;
+}
+
+/* The system's decoder, drawing into the reader's window: its frames are AV_PIX_FMT_MEDIACODEC */
+static int open_video_surface(HxFFmpegPlayer *player, const AVCodec *codec)
+{
+	pthread_once(&reader_once, load_reader_api);
+
+	if (!reader_api.loaded)
+		return AVERROR(ENOSYS);
+
+	const AVCodecParameters *parameters = player->format->streams[player->video_stream]->codecpar;
+
+	/* One reader for the media: an image from it may still be on screen */
+	if (!player->reader && reader_api.NewWithUsage(parameters->width, parameters->height, READER_FORMAT_PRIVATE,
+								 READER_USAGE_GPU_SAMPLED_IMAGE, 4, (AImageReader **)&player->reader) != AMEDIA_OK)
+	{
+		player->reader = NULL;
+		return AVERROR(ENOSYS);
+	}
+
+	ANativeWindow *window = NULL;
+
+	if (reader_api.GetWindow((AImageReader *)player->reader, &window) != AMEDIA_OK || !window)
+		return AVERROR(ENOSYS);
+
+	AVBufferRef *device = av_hwdevice_ctx_alloc(AV_HWDEVICE_TYPE_MEDIACODEC);
+
+	if (!device)
+		return AVERROR(ENOMEM);
+
+	((AVMediaCodecDeviceContext *)((AVHWDeviceContext *)device->data)->hwctx)->native_window = window;
+	int result = av_hwdevice_ctx_init(device);
+	AVCodecContext *context = result >= 0 ? avcodec_alloc_context3(codec) : NULL;
+
+	if (!context)
+	{
+		av_buffer_unref(&device);
+		return result < 0 ? result : AVERROR(ENOMEM);
+	}
+
+	result = avcodec_parameters_to_context(context, parameters);
+	context->pkt_timebase = AV_TIME_BASE_Q;
+	context->hw_device_ctx = device;
+	context->opaque = player;
+	context->get_format = pick_format;
+	player->hardware_format = AV_PIX_FMT_MEDIACODEC;
+
+	if (result >= 0)
+		result = avcodec_open2(context, codec, NULL);
+
+	if (result < 0)
+	{
+		avcodec_free_context(&context);
+		return result;
+	}
+
+	player->video_codec = context;
+	player->video_surface = 1;
+	return 0;
+}
+
+static void free_reader(HxFFmpegPlayer *player)
+{
+	if (player->reader)
+		reader_api.Delete((AImageReader *)player->reader);
+
+	player->reader = NULL;
+}
+#endif
+
+/* Opens the first decoder that opens, from `stage` on */
+static int open_video_from(HxFFmpegPlayer *player, int stage)
+{
+	const enum AVCodecID id = player->format->streams[player->video_stream]->codecpar->codec_id;
+	const AVCodec *codec = avcodec_find_decoder(id);
+	int result = AVERROR_DECODER_NOT_FOUND;
+
+	const int hardware = hxffmpeg_hardware && !getenv("HXFFMPEG_NO_HARDWARE");
+
+	for (; stage <= STAGE_SOFTWARE; stage++)
+	{
+		if (!hardware && stage > 0 && stage < STAGE_SOFTWARE)
+			continue;
+
+		if (stage == 0)
+		{
+			const char *asked = getenv("HXFFMPEG_DECODERS");
+			char name[64];
+
+			if (!asked || !*asked)
+				asked = hxffmpeg_decoders;
+
+			for (int i = 0; result < 0 && list_item(asked, i, name, sizeof(name)); i++)
+			{
+				const AVCodec *named = avcodec_find_decoder_by_name(name);
+
+				if (named && named->id == id)
+					result = open_video(player, named, AV_HWDEVICE_TYPE_NONE);
+			}
+
+			const AVCodec *system = result < 0 && hardware ? system_decoder(id) : NULL;
+
+			if (system)
+			{
+				result = AVERROR(ENOSYS);
+#ifdef __ANDROID__
+				if (player->zero_copy && !player->video_filter[0])
+					result = open_video_surface(player, system);
+#endif
+				if (result < 0)
+					result = open_video(player, system, AV_HWDEVICE_TYPE_NONE);
+			}
+		}
+		else if (IS_DEVICE_STAGE(stage))
+		{
+			const enum AVHWDeviceType type = stage_device(stage - 1);
+
+			if (!codec || type == AV_HWDEVICE_TYPE_NONE)
+				continue;
+
+			result = open_video(player, codec, type);
+		}
+		else if (stage == STAGE_WRAPPER)
+		{
+			static const char *const wrappers[] = {"v4l2m2m", "rkmpp", "mmal"};
+
+			for (int i = 0; result < 0 && i < (int)(sizeof(wrappers) / sizeof(*wrappers)); i++)
+			{
+				const AVCodec *wrapper = wrapper_decoder(id, wrappers[i]);
+
+				if (wrapper)
+					result = open_video(player, wrapper, AV_HWDEVICE_TYPE_NONE);
+			}
+		}
+		else
+		{
+			/* FFmpeg's own AV1 decoder only drives hardware */
+			const AVCodec *software = id == AV_CODEC_ID_AV1 ? avcodec_find_decoder_by_name("libdav1d") : NULL;
+
+			if (!software && !(software = codec))
+				continue;
+
+			result = open_video(player, software, AV_HWDEVICE_TYPE_NONE);
+		}
+
+		if (result >= 0)
+		{
+			player->video_stage = stage;
+			return 0;
+		}
+	}
+
+	return result;
+}
+
+/* Video thread, without the lock: the decoder failed, so the next one takes over */
+static int fall_back(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	/* A decoder drawing into a window GL no longer takes opens again, giving pixels */
+	const int again = player->video_surface && !player->zero_copy;
+	pthread_mutex_unlock(&player->lock);
+
+	if (!again && player->video_stage >= STAGE_SOFTWARE)
+		return 0;
+
+	avcodec_free_context(&player->video_codec);
+
+	if (open_video_from(player, player->video_stage + (again ? 0 : 1)) < 0)
+	{
+		pthread_mutex_lock(&player->lock);
+		fail(player, "Can not decode the video", AVERROR_DECODER_NOT_FOUND);
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+
+	pthread_mutex_lock(&player->lock);
+	player->hardware_frames = 0;
+	pthread_mutex_unlock(&player->lock);
+	return 1;
+}
+
+/* Video thread, without the lock: a frame into a free slot, kept on the GPU or converted. -1 when the decoder should give way */
+static int deliver_video(HxFFmpegPlayer *player, AVFrame *frame, AVFrame *transfer, int serial, int64_t pts, int filtered)
+{
+		const AVFrame *source = frame;
+
+		pthread_mutex_lock(&player->lock);
+		/* Subtitles are drawn over RGBA, and a graph's frames go through memory */
+		const int keep = !filtered && player->zero_copy && player->subtitle_track < 0 && keeps_frame(frame);
+		pthread_mutex_unlock(&player->lock);
+
+		/* Only a window takes these: it no longer does */
+		if (frame->format == AV_PIX_FMT_MEDIACODEC && !keep)
+		{
+			av_frame_unref(frame);
+			return -1;
+		}
+
+		if (frame->hw_frames_ctx && !keep)
+		{
+			if (av_hwframe_transfer_data(transfer, frame, 0) < 0)
+			{
+				av_frame_unref(frame);
+				return -1;
+			}
+
+			source = transfer;
+		}
+
+		pthread_mutex_lock(&player->lock);
+
+		if (player->video_stage < STAGE_SOFTWARE)
+			player->hardware_frames = 1;
+
+		int slot = -1;
+
+		while (!player->quit && serial == player->serial)
+		{
+			for (int i = 0; i < FRAME_SLOTS && slot < 0; i++)
+			{
+				if (!player->slots[i].ready && i != player->shown_slot)
+					slot = i;
+			}
+
+			if (slot >= 0)
+				break;
+
+			timed_wait(player, 5000);
+		}
+
+		const int drop = slot < 0 || pts < player->not_before;
+		const int planar = player->planar && player->subtitle_track < 0;
+		pthread_mutex_unlock(&player->lock);
+
+		if (!drop && keep)
+		{
+			FrameSlot *target = &player->slots[slot];
+			av_frame_unref(target->hw);
+			av_frame_move_ref(target->hw, frame);
+
+			pthread_mutex_lock(&player->lock);
+			target->pts = pts;
+			target->serial = serial;
+			target->layout = FRAME_HARDWARE;
+			target->ready = 1;
+			pthread_mutex_unlock(&player->lock);
+		}
+		else if (!drop)
+		{
+			FrameSlot *target = &player->slots[slot];
+			av_frame_unref(target->hw);
+			const int width = player->width, height = player->height;
+			player->scaler = sws_getCachedContext(player->scaler, source->width, source->height, (enum AVPixelFormat)source->format,
+				width, height, planar ? AV_PIX_FMT_NV12 : AV_PIX_FMT_RGBA, SWS_BILINEAR, NULL, NULL, NULL);
+
+			if (player->scaler)
+			{
+				uint8_t *planes[4] = {target->pixels, planar ? target->pixels + width * height : NULL, NULL, NULL};
+				int strides[4] = {planar ? width : width * 4, planar ? (width + 1) / 2 * 2 : 0, 0, 0};
+				sws_scale(player->scaler, (const uint8_t *const *)source->data, source->linesize, 0, source->height, planes, strides);
+
+				int layout = FRAME_RGBA;
+
+				if (planar)
+				{
+					/* sws carries the range through, but squeezes the JPEG formats to limited */
+					const enum AVPixelFormat format = (enum AVPixelFormat)source->format;
+					const int squeezed = format == AV_PIX_FMT_YUVJ420P || format == AV_PIX_FMT_YUVJ422P || format == AV_PIX_FMT_YUVJ444P;
+					layout = FRAME_NV12 | colour_flags(source, height, squeezed);
+				}
+
+				pthread_mutex_lock(&player->lock);
+				target->pts = pts;
+				target->serial = serial;
+				target->layout = layout;
+				target->ready = 1;
+				pthread_mutex_unlock(&player->lock);
+			}
+		}
+
+		av_frame_unref(transfer);
+		av_frame_unref(frame);
+	return 0;
+}
+
+#ifdef HXFFMPEG_FILTERS
+/* Video thread: a decoded frame through the graph, each frame it gives delivered */
+static int filter_video(HxFFmpegPlayer *player, AVFrame *frame, AVFrame *transfer, int serial)
+{
+	if (player->video_filter_failed || (!player->filtered && !(player->filtered = av_frame_alloc())))
+	{
+		av_frame_unref(frame);
+		return 0;
+	}
+
+	/* A graph that does not take hardware frames gets them in memory, which the next graph remembers */
+	if (frame->hw_frames_ctx && player->cpu_filter)
+	{
+		if (av_hwframe_transfer_data(transfer, frame, 0) < 0 || av_frame_copy_props(transfer, frame) < 0)
+		{
+			av_frame_unref(transfer);
+			av_frame_unref(frame);
+			return -1;
+		}
+
+		av_frame_unref(frame);
+		av_frame_move_ref(frame, transfer);
+	}
+
+	if (!player->video_graph || frame->width != player->video_graph_width || frame->height != player->video_graph_height
+		|| frame->format != player->video_graph_format)
+	{
+		int result = build_video_graph(player, frame->width, frame->height, frame->format, frame->sample_aspect_ratio, frame->hw_frames_ctx);
+
+		if (result < 0 && frame->hw_frames_ctx)
+		{
+			player->cpu_filter = 1;
+			return filter_video(player, frame, transfer, serial);
+		}
+
+		if (result < 0)
+		{
+			char reason[AV_ERROR_MAX_STRING_SIZE];
+			av_strerror(result, reason, sizeof(reason));
+			av_log(NULL, AV_LOG_ERROR, "hxffmpeg: video filter \"%s\" failed: %s\n", player->video_filter, reason);
+			pthread_mutex_lock(&player->lock);
+			fail(player, "Can not filter the video", result);
+			pthread_mutex_unlock(&player->lock);
+			player->video_filter_failed = 1;
+			av_frame_unref(frame);
+			return 0;
+		}
+	}
+
+	frame->pts = frame->best_effort_timestamp;
+
+	if (av_buffersrc_add_frame(player->video_source, frame) < 0)
+		av_frame_unref(frame);
+
+	const AVRational base = av_buffersink_get_time_base(player->video_sink);
+
+	while (av_buffersink_get_frame(player->video_sink, player->filtered) >= 0)
+	{
+		const int64_t pts = player->filtered->pts != AV_NOPTS_VALUE ? av_rescale_q(player->filtered->pts, base, AV_TIME_BASE_Q) : 0;
+
+		if (deliver_video(player, player->filtered, transfer, serial, pts, 1) < 0)
+			av_frame_unref(player->filtered);
+	}
+
+	return 0;
+}
+#endif
+
+static void *video_worker_main(void *opaque)
+{
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)opaque;
+	AVFrame *frame = av_frame_alloc();
+	AVFrame *transfer = av_frame_alloc();
+	Gop gop = {NULL, 0, 0, 0, 0};
+	int serial = -1;
+	int replay = -1;
+	int wait_key = 0;
+	int since_frame = 0;
+	int64_t last_pts = AV_NOPTS_VALUE;
+	int64_t skip_through = AV_NOPTS_VALUE;
+
+	pthread_mutex_lock(&player->lock);
+
+	while (!player->quit && player->video_codec)
+	{
+		Packet packet;
+		int replayed = 0;
+
+		if (replay >= 0 && replay < gop.count && serial == player->serial)
+		{
+			packet.packet = av_packet_clone(gop.packets[replay++]);
+			packet.serial = serial;
+			packet.pts = packet.packet ? packet.packet->pts : 0;
+			replayed = 1;
+		}
+		else if (!queue_pop(&player->video_queue, &packet))
+		{
+			replay = -1;
+
+			if (player->eof && serial == player->serial)
+			{
+				/* Drains the decoder once at the end */
+				pthread_mutex_unlock(&player->lock);
+				avcodec_send_packet(player->video_codec, NULL);
+				pthread_mutex_lock(&player->lock);
+				packet.packet = NULL;
+				packet.serial = serial;
+				packet.pts = 0;
+			}
+			else
+			{
+				timed_wait(player, 10000);
+				continue;
+			}
+		}
+		else
+			replay = -1;
+
+		if (packet.serial != serial)
+		{
+			serial = packet.serial;
+			pthread_mutex_unlock(&player->lock);
+			avcodec_flush_buffers(player->video_codec);
+#ifdef HXFFMPEG_FILTERS
+			free_video_graph(player);
+#endif
+			gop_clear(&gop);
+			wait_key = 0;
+			since_frame = 0;
+			last_pts = AV_NOPTS_VALUE;
+			skip_through = AV_NOPTS_VALUE;
+			pthread_mutex_lock(&player->lock);
+		}
+
+		pthread_mutex_unlock(&player->lock);
+
+		int failed = 0;
+
+		if (packet.packet)
+		{
+			if (!replayed)
+			{
+				/* The packet's own times, so the decoder's best_effort_timestamp lines up with them */
+				packet.packet->pts = packet.pts;
+				packet.packet->dts = AV_NOPTS_VALUE;
+				packet.packet->time_base = AV_TIME_BASE_Q;
+				gop_add(&gop, packet.packet);
+			}
+
+			if (wait_key && (packet.packet->flags & AV_PKT_FLAG_KEY))
+				wait_key = 0;
+
+			if (!wait_key)
+			{
+				const int sent = avcodec_send_packet(player->video_codec, packet.packet);
+				failed = sent < 0 && sent != AVERROR(EAGAIN) && sent != AVERROR_EOF;
+				since_frame++;
+			}
+
+			av_packet_free(&packet.packet);
+		}
+
+		int received = AVERROR(EAGAIN);
+
+		while (!failed && (received = avcodec_receive_frame(player->video_codec, frame)) >= 0)
+		{
+			const int64_t pts = frame->best_effort_timestamp != AV_NOPTS_VALUE ? frame->best_effort_timestamp : 0;
+			since_frame = 0;
+
+			/* A device that turned the stream down: the next decoder may take it */
+			if (IS_DEVICE_STAGE(player->video_stage) && !frame->hw_frames_ctx)
+			{
+				av_frame_unref(frame);
+				failed = 1;
+				break;
+			}
+
+			/* Shown already, by the decoder that failed */
+			if (skip_through != AV_NOPTS_VALUE && pts <= skip_through)
+			{
+				av_frame_unref(frame);
+				continue;
+			}
+
+			last_pts = pts;
+#ifdef HXFFMPEG_FILTERS
+			if (player->video_filter[0])
+			{
+				if (filter_video(player, frame, transfer, serial) < 0)
+				{
+					failed = 1;
+					break;
+				}
+
+				continue;
+			}
+#endif
+
+			if (deliver_video(player, frame, transfer, serial, pts, 0) < 0)
+			{
+				failed = 1;
+				break;
+			}
+		}
+
+		if (!failed && received != AVERROR(EAGAIN) && received != AVERROR_EOF)
+			failed = 1;
+
+		/* A hardware decoder that takes packets and gives nothing back */
+		if (player->video_stage < STAGE_SOFTWARE && since_frame > 64)
+			failed = 1;
+
+		if (failed && player->video_stage < STAGE_SOFTWARE)
+		{
+			if (fall_back(player))
+			{
+				skip_through = last_pts;
+				since_frame = 0;
+				replay = gop.overflow ? -1 : 0;
+				wait_key = gop.overflow;
+			}
+		}
+
+		pthread_mutex_lock(&player->lock);
+
+		if (!packet.packet && replay < 0 && player->eof && player->video_codec)
+		{
+			/* Drained; waits for a seek or the end */
+			while (!player->quit && player->eof && player->video_queue.count == 0 && serial == player->serial)
+				timed_wait(player, 10000);
+		}
+	}
+
+	pthread_mutex_unlock(&player->lock);
+	gop_clear(&gop);
+	av_freep(&gop.packets);
+	av_frame_free(&transfer);
+	av_frame_free(&frame);
+	return NULL;
+}
+
+/* Main thread, with the lock held */
+static int start_software_video(HxFFmpegPlayer *player)
+{
+	player->hardware_frames = 0;
+
+	const int result = open_video_from(player, 0);
+
+	if (result < 0)
+		return result;
+
+	const int size = av_image_get_buffer_size(AV_PIX_FMT_RGBA, player->width, player->height, 1);
+
+	for (int i = 0; i < FRAME_SLOTS; i++)
+	{
+		player->slots[i].pixels = (uint8_t *)av_malloc((size_t)size);
+		player->slots[i].hw = av_frame_alloc();
+		player->slots[i].ready = 0;
+
+		if (!player->slots[i].pixels || !player->slots[i].hw)
+			return AVERROR(ENOMEM);
+	}
+
+	player->shown_slot = -1;
+
+	if (pthread_create(&player->video_worker, NULL, video_worker_main, player) != 0)
+		return AVERROR(EAGAIN);
+
+	player->video_worker_running = 1;
+	return 0;
+}
+
+#include "hardware.h"
+
+/* Main thread: with the renderer's GL context current, hardware frames are kept on the GPU and drawn into its textures */
+void hxffmpeg_player_set_zero_copy(HxFFmpegPlayer *player, int on)
+{
+	pthread_mutex_lock(&player->lock);
+	player->zero_copy = on;
+	pthread_mutex_unlock(&player->lock);
+
+	if (!on)
+		free_interop(player);
+}
+
+/* Main thread: 1 drawn into `target` (a GL texture name), 2 nothing new, 3 the planes are in hxffmpeg_player_hardware_plane's
+   textures, as hxffmpeg_player_hardware_layout says, 0 failed, and hardware frames come as pixels from now on */
+int hxffmpeg_player_present_hardware(HxFFmpegPlayer *player, int target)
+{
+	pthread_mutex_lock(&player->lock);
+	const int slot = player->backend == HXFFMPEG_BACKEND_SOFTWARE ? player->shown_slot : -1;
+	const AVFrame *frame = slot >= 0 && (player->slots[slot].layout & FRAME_HARDWARE) ? player->slots[slot].hw : NULL;
+	const int changed = player->frame_changed;
+	player->frame_changed = 0;
+	pthread_mutex_unlock(&player->lock);
+
+	if (!frame || !frame->buf[0])
+		return 0;
+
+#ifdef __ANDROID__
+	/* A frame rendered earlier whose image had not come */
+	const int pending = player->interop && ((AndroidInterop *)player->interop)->pending;
+#else
+	const int pending = 0;
+#endif
+
+	if (!changed && !pending)
+		return 2;
+
+	int result = 0;
+#ifdef _WIN32
+	switch (frame->format)
+	{
+	case AV_PIX_FMT_D3D11: result = d3d_present(player, frame, (unsigned int)target); break;
+	case AV_PIX_FMT_D3D12: result = d3d12_present(player, frame, (unsigned int)target); break;
+	case AV_PIX_FMT_DXVA2_VLD: result = dxva2_present(player, frame, (unsigned int)target); break;
+	case AV_PIX_FMT_QSV: result = qsv_present(player, frame, (unsigned int)target); break;
+	case AV_PIX_FMT_VAAPI: result = vaapi_present(player, frame, (unsigned int)target); break;
+	case AV_PIX_FMT_CUDA: result = cuda_present(player, frame); break;
+	default: break;
+	}
+#elif defined(__linux__) && !defined(__ANDROID__)
+	if (frame->format == AV_PIX_FMT_CUDA)
+		result = cuda_present(player, frame);
+	else if (frame->format == AV_PIX_FMT_VDPAU)
+		result = vdpau_present(player, frame, (unsigned int)target);
+	else
+		result = va_present(player, frame);
+#elif defined(__APPLE__)
+	result = apple_present(player, frame);
+	(void)target;
+#elif defined(__ANDROID__)
+	result = android_present(player, frame, changed);
+	(void)target;
+
+	if (result == 2)
+		return 2;
+#else
+	(void)target;
+#endif
+
+	if (result)
+	{
+		int sampling = 0;
+#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__))
+		sampling = FRAME_CHROMA_RG;
+#elif defined(__APPLE__)
+		sampling = ((AppleInterop *)player->interop)->sampling;
+#endif
+		player->hardware_layout = FRAME_NV12 | colour_flags(frame, player->height, 0) | (result == 3 ? sampling : 0);
+#ifdef __ANDROID__
+		player->hardware_layout = FRAME_EXTERNAL;
+#endif
+		return result;
+	}
+
+	hxffmpeg_player_set_zero_copy(player, 0);
+	return 0;
+}
+
+/* Main thread: the GL texture of plane 0 (Y) or 1 (UV) of the frame present_hardware gave 3 for */
+int hxffmpeg_player_hardware_plane(HxFFmpegPlayer *player, int plane)
+{
+#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__))
+	if (player->aux_interop && player->aux_free == cuda_free)
+		return plane >= 0 && plane < 2 ? (int)((const CudaInterop *)player->aux_interop)->textures[plane] : 0;
+#endif
+#if defined(__linux__) && !defined(__ANDROID__)
+	const VaInterop *interop = (const VaInterop *)player->interop;
+	return interop && plane >= 0 && plane < 2 ? (int)interop->textures[plane] : 0;
+#elif defined(__APPLE__)
+	const AppleInterop *interop = (const AppleInterop *)player->interop;
+	return interop && plane >= 0 && plane < 2 ? (int)interop->textures[plane] : 0;
+#elif defined(__ANDROID__)
+	const AndroidInterop *interop = (const AndroidInterop *)player->interop;
+	return interop && plane == 0 ? (int)interop->texture : 0;
+#else
+	(void)player;
+	(void)plane;
+	return 0;
+#endif
+}
+
+int hxffmpeg_player_hardware_layout(HxFFmpegPlayer *player)
+{
+	return player->hardware_layout;
+}
+
+/* Main thread: the share of the planes' width (axis 0) or height (1) that is picture */
+double hxffmpeg_player_hardware_scale(HxFFmpegPlayer *player, int axis)
+{
+#ifdef __ANDROID__
+	const AndroidInterop *interop = (const AndroidInterop *)player->interop;
+	return interop && axis >= 0 && axis < 2 ? interop->scale[axis] : 1;
+#else
+	(void)player;
+	(void)axis;
+	return 1;
+#endif
+}
+
+/* Lifetime */
+
+static pthread_once_t log_once = PTHREAD_ONCE_INIT;
+
+/* FFmpeg's warnings (protocol hints, skipped samples) are noise for a game; errors still reach the log */
+static void init_log(void)
+{
+	av_log_set_level(AV_LOG_ERROR);
+#ifndef __EMSCRIPTEN__
+	avformat_network_init();
+#endif
+#ifdef HXFFMPEG_DEVICES
+	avdevice_register_all();
+#endif
+}
+
+HxFFmpegPlayer *hxffmpeg_player_create(void)
+{
+	pthread_once(&log_once, init_log);
+
+	HxFFmpegPlayer *player = (HxFFmpegPlayer *)av_mallocz(sizeof(HxFFmpegPlayer));
+
+	if (!player)
+		return NULL;
+
+	pthread_mutex_init(&player->lock, NULL);
+	pthread_mutex_init(&player->ass_lock, NULL);
+	pthread_cond_init(&player->cond, NULL);
+	player->video_stream = -1;
+	player->audio_track = -1;
+	player->subtitle_track = -1;
+	player->shown_slot = -1;
+	player->length = -1;
+	player->audio_fifo_pts = -1;
+	player->url_size = -1;
+	player->audio_mode = AUDIO_MODE_SOFTWARE;
+	player->audio_main_serial = -1;
+	player->rate = 1.0f;
+	player->gpu_codec = -1;
+	return player;
+}
+
+static void close_media(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	player->quit = 1;
+	pthread_cond_broadcast(&player->cond);
+	pthread_mutex_unlock(&player->lock);
+
+	if (player->video_worker_running)
+	{
+		pthread_join(player->video_worker, NULL);
+		player->video_worker_running = 0;
+	}
+
+	if (player->worker_running)
+	{
+		pthread_join(player->worker, NULL);
+		player->worker_running = 0;
+	}
+
+	if (player->web_configured)
+	{
+		web_video_dispose((uintptr_t)player);
+		player->web_configured = 0;
+	}
+
+	avcodec_free_context(&player->video_codec);
+#ifdef HXFFMPEG_FILTERS
+	free_video_graph(player);
+	av_frame_free(&player->filtered);
+	av_frame_free(&player->audio_filtered);
+	av_buffer_unref(&player->filter_device_ref);
+	player->video_filter_failed = 0;
+	av_channel_layout_uninit(&player->audio_graph_layout);
+#endif
+	sws_freeContext(player->scaler);
+	player->scaler = NULL;
+
+	for (int i = 0; i < FRAME_SLOTS; i++)
+	{
+		av_freep(&player->slots[i].pixels);
+		av_frame_free(&player->slots[i].hw);
+		player->slots[i].ready = 0;
+	}
+
+#ifdef __ANDROID__
+	/* The image on screen is the reader's */
+	if (player->interop)
+		android_release_image((AndroidInterop *)player->interop);
+
+	free_reader(player);
+#endif
+
+	close_audio(player);
+	close_subtitles(player);
+	close_ass(player);
+
+	if (player->format)
+	{
+		AVIOContext *avio = player->avio;
+		avformat_close_input(&player->format);
+
+		if (avio && player->avio_opened)
+			avio_closep(&avio);
+		else if (avio)
+		{
+			av_freep(&avio->buffer);
+			avio_context_free(&avio);
+		}
+
+		player->avio = NULL;
+		player->avio_opened = 0;
+	}
+
+	if (player->file)
+	{
+		fclose(player->file);
+		player->file = NULL;
+	}
+
+	queue_free(&player->video_queue);
+	queue_free(&player->audio_queue);
+
+	if (player->web_audio_configured)
+	{
+		web_audio_dispose((uintptr_t)player);
+		player->web_audio_configured = 0;
+	}
+
+	swr_free(&player->web_resampler);
+	av_freep(&player->web_audio_buffer);
+	player->web_audio_buffer_frames = 0;
+	player->web_resampler_rate = 0;
+	player->web_resampler_channels = 0;
+	av_freep(&player->web_audio_description);
+	player->web_audio_description_size = 0;
+	player->web_audio_codec[0] = '\0';
+	player->audio_mode = AUDIO_MODE_SOFTWARE;
+	player->audio_config = 0;
+	player->audio_main_config = 0;
+	player->audio_main_serial = -1;
+	player->web_audio_flushed = 0;
+
+	if (player->audio_fifo)
+	{
+		av_audio_fifo_free(player->audio_fifo);
+		player->audio_fifo = NULL;
+	}
+
+	clear_cues(player);
+	av_freep(&player->cues);
+	player->cue_capacity = 0;
+	av_freep(&player->bitmaps);
+	player->bitmap_capacity = 0;
+	player->bitmaps_shown = 0;
+	player->bitmap_signature = 0;
+	av_freep(&player->subtitle_shown);
+	av_freep(&player->path);
+	av_freep(&player->data);
+	av_freep(&player->url_block);
+	player->url_block_start = 0;
+	player->url_block_size = 0;
+	player->url_size = -1;
+	player->url_position = 0;
+	av_freep(&player->web_description);
+	player->web_description_size = 0;
+	player->web_codec[0] = '\0';
+	gpu_free(player);
+
+	player->source = SOURCE_NONE;
+	player->size = 0;
+	player->position = 0;
+	player->quit = 0;
+	player->seek_request = 0;
+	player->track_request = 0;
+	player->eof = 0;
+	player->serial = 0;
+	player->main_serial = 0;
+	player->video_serial = 0;
+	player->loop_offset = 0;
+	player->last_end = 0;
+	player->audio_stream_count = 0;
+	player->subtitle_stream_count = 0;
+	player->video_stream = -1;
+	player->audio_track = -1;
+	player->subtitle_track = -1;
+	player->shown_slot = -1;
+	player->state = STATE_IDLE;
+	player->width = 0;
+	player->height = 0;
+	player->audio_rate = 0;
+	player->audio_channels = 0;
+	player->length = -1;
+	player->seekable = 0;
+	player->backend = HXFFMPEG_BACKEND_NONE;
+	player->web_flushed = 0;
+	player->want_play = 0;
+	player->playing = 0;
+	player->started = 0;
+	player->ended = 0;
+	player->not_before = 0;
+	player->frame_changed = 0;
+	player->audio_fifo_pts = -1;
+}
+
+void hxffmpeg_player_destroy(HxFFmpegPlayer *player)
+{
+	if (!player)
+		return;
+
+	close_media(player);
+	free_interop(player);
+	pthread_cond_destroy(&player->cond);
+	pthread_mutex_destroy(&player->ass_lock);
+	pthread_mutex_destroy(&player->lock);
+	av_free(player->web_pixels);
+	av_free(player);
+}
+
+/* Settings */
+
+void hxffmpeg_player_set_repeat(HxFFmpegPlayer *player, int repeat)
+{
+	pthread_mutex_lock(&player->lock);
+	player->repeat = repeat;
+	player->repeats_left = repeat;
+	pthread_mutex_unlock(&player->lock);
+}
+
+void hxffmpeg_player_set_audio_language(HxFFmpegPlayer *player, const char *language)
+{
+	av_strlcpy(player->audio_language, language ? language : "", sizeof(player->audio_language));
+}
+
+void hxffmpeg_player_set_subtitle_language(HxFFmpegPlayer *player, const char *language)
+{
+	av_strlcpy(player->subtitle_language, language ? language : "", sizeof(player->subtitle_language));
+}
+
+void hxffmpeg_player_set_subtitle_font(HxFFmpegPlayer *player, const char *path)
+{
+	av_strlcpy(player->subtitle_font, path ? path : "", sizeof(player->subtitle_font));
+}
+
+void hxffmpeg_player_set_video_filter(HxFFmpegPlayer *player, const char *filter)
+{
+	av_strlcpy(player->video_filter, filter ? filter : "", sizeof(player->video_filter));
+}
+
+void hxffmpeg_player_set_device_options(HxFFmpegPlayer *player, const char *options)
+{
+	av_strlcpy(player->device_options, options ? options : "", sizeof(player->device_options));
+}
+
+void hxffmpeg_player_set_filter_device(HxFFmpegPlayer *player, const char *device)
+{
+	av_strlcpy(player->filter_device, device ? device : "", sizeof(player->filter_device));
+}
+
+void hxffmpeg_player_set_audio_filter(HxFFmpegPlayer *player, const char *filter)
+{
+	av_strlcpy(player->audio_filter, filter ? filter : "", sizeof(player->audio_filter));
+#ifndef HXFFMPEG_FILTERS
+	if (filter && *filter)
+		av_log(NULL, AV_LOG_WARNING, "hxffmpeg: built without HXFFMPEG_FILTERS, the audio filter is left out\n");
+#endif
+}
+
+/* Sources */
+
+static int start_worker(HxFFmpegPlayer *player)
+{
+	player->state = STATE_OPENING;
+	player->repeats_left = player->repeat;
+	push_event(player, HXFFMPEG_EVENT_OPENING);
+
+	if (pthread_create(&player->worker, NULL, worker_main, player) != 0)
+	{
+		fail(player, "Can not start the player's thread", AVERROR(EAGAIN));
+		return AVERROR(EAGAIN);
+	}
+
+	player->worker_running = 1;
+	return 0;
+}
+
+int hxffmpeg_player_open_file(HxFFmpegPlayer *player, const char *path)
+{
+	close_media(player);
+
+	if (!path || !path[0])
+		return AVERROR(EINVAL);
+
+	player->path = av_strdup(path);
+	player->source = SOURCE_FILE;
+	return start_worker(player);
+}
+
+#ifdef __EMSCRIPTEN__
+EM_JS_DEPS(hxffmpeg_player, "$stringToNewUTF8");
+
+/* Relative to the page, as the worker would read it relative to its own script */
+EM_JS(char *, hxffmpeg_resolve_url, (const char *url), {
+	var text = UTF8ToString(url);
+	try
+	{
+		text = new URL(text, typeof document != "undefined" ? document.baseURI : location.href).href;
+	}
+	catch (error) {}
+	return stringToNewUTF8(text);
+});
+#endif
+
+void hxffmpeg_set_ca_file(const char *path)
+{
+#ifndef __EMSCRIPTEN__
+	av_freep(&ca_file);
+	if (path && path[0])
+		ca_file = av_strdup(path);
+#else
+	(void)path;
+#endif
+}
+
+int hxffmpeg_player_open_url(HxFFmpegPlayer *player, const char *url)
+{
+	close_media(player);
+
+	if (!url || !url[0])
+		return AVERROR(EINVAL);
+
+#ifdef __EMSCRIPTEN__
+	char *resolved = hxffmpeg_resolve_url(url);
+	player->path = av_strdup(resolved);
+	free(resolved);
+	player->url_size = -1;
+	player->source = SOURCE_URL;
+	return start_worker(player);
+#else
+#ifdef HXFFMPEG_DEVICES
+	/* <device>://<what it opens>: v4l2:///dev/video0, x11grab://:0.0, dshow://video=Camera, avfoundation://0:0... */
+	const char *rest = strstr(url, "://");
+	char name[32];
+
+	if (rest && rest - url < (int)sizeof(name))
+	{
+		av_strlcpy(name, url, rest - url + 1);
+
+		const AVInputFormat *device = NULL;
+
+		while ((device = av_input_video_device_next(device)) && !av_match_name(name, device->name)) {}
+
+		if (!device)
+			while ((device = av_input_audio_device_next(device)) && !av_match_name(name, device->name)) {}
+
+		if (device)
+		{
+			player->path = av_strdup(rest + 3);
+			player->device = device;
+			player->source = SOURCE_DEVICE;
+			return start_worker(player);
+		}
+	}
+#endif
+	player->path = av_strdup(url);
+	player->source = SOURCE_URL;
+	return start_worker(player);
+#endif
+}
+
+int hxffmpeg_player_open_memory(HxFFmpegPlayer *player, const uint8_t *data, size_t size)
+{
+	close_media(player);
+
+	if (!data || size == 0)
+		return AVERROR(EINVAL);
+
+	player->data = (uint8_t *)av_memdup(data, size);
+
+	if (!player->data)
+		return AVERROR(ENOMEM);
+
+	player->size = size;
+	player->source = SOURCE_MEMORY;
+	return start_worker(player);
+}
+
+/* Clock, with the lock held */
+
+static int64_t clock_now(HxFFmpegPlayer *player)
+{
+	if (!player->playing)
+		return player->clock_media;
+
+	return player->clock_media + (int64_t)((double)(av_gettime_relative() - player->clock_wall) * player->rate);
+}
+
+static void clock_set(HxFFmpegPlayer *player, int64_t media)
+{
+	player->clock_media = media;
+	player->clock_wall = av_gettime_relative();
+}
+
+/* Seeks, with the lock held */
+static void request_seek(HxFFmpegPlayer *player, int64_t target)
+{
+	player->seek_request = 1;
+	player->seek_target = target;
+	player->serial++;
+	player->repeats_left = player->repeat;
+	player->not_before = target;
+	player->started = 0;
+	player->ended = 0;
+	queue_clear(&player->video_queue);
+	queue_clear(&player->audio_queue);
+
+	if (player->audio_fifo)
+		av_audio_fifo_reset(player->audio_fifo);
+
+	player->audio_fifo_pts = -1;
+
+	for (int i = 0; i < FRAME_SLOTS; i++)
+		player->slots[i].ready = 0;
+
+	player->shown_slot = -1;
+	clock_set(player, target);
+	pthread_cond_broadcast(&player->cond);
+}
+
+/* Playback */
+
+void hxffmpeg_player_play(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (player->ended && player->seekable)
+		request_seek(player, 0);
+
+	player->want_play = 1;
+	pthread_mutex_unlock(&player->lock);
+}
+
+void hxffmpeg_player_pause(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (player->want_play)
+	{
+		if (player->playing)
+			clock_set(player, clock_now(player));
+
+		player->playing = 0;
+		player->want_play = 0;
+		push_event(player, HXFFMPEG_EVENT_PAUSED);
+	}
+
+	pthread_mutex_unlock(&player->lock);
+}
+
+void hxffmpeg_player_resume(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (!player->want_play && player->started && !player->ended)
+	{
+		player->want_play = 1;
+		player->playing = 1;
+		clock_set(player, player->clock_media);
+		push_event(player, HXFFMPEG_EVENT_PLAYING);
+	}
+	else if (!player->want_play && !player->started && player->state != STATE_IDLE && player->state != STATE_ERROR)
+	{
+		/* Loaded but never played: resuming starts it, as with VLC */
+		player->want_play = 1;
+	}
+
+	pthread_mutex_unlock(&player->lock);
+}
+
+void hxffmpeg_player_stop(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (player->state == STATE_READY)
+	{
+		player->want_play = 0;
+		player->playing = 0;
+
+		if (player->seekable)
+			request_seek(player, 0);
+
+		player->ended = 1;
+		push_event(player, HXFFMPEG_EVENT_STOPPED);
+	}
+
+	pthread_mutex_unlock(&player->lock);
+}
+
+int hxffmpeg_player_is_playing(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int playing = player->playing;
+	pthread_mutex_unlock(&player->lock);
+	return playing;
+}
+
+/* Time */
+
+int64_t hxffmpeg_player_get_time(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	int64_t time = clock_now(player) / 1000;
+
+	/* After the last repeat the clock is past every loop; the time is then the end, not the start of another loop */
+	if (player->length > 0 && player->repeat != 0)
+		time = player->ended && time >= player->length ? player->length : time % player->length;
+
+	pthread_mutex_unlock(&player->lock);
+	return time < 0 ? 0 : time;
+}
+
+/* A seek to where the clock is, the loops left as they are */
+static void reread(HxFFmpegPlayer *player)
+{
+	int64_t clock = clock_now(player);
+
+	if (player->length > 0 && player->repeat != 0)
+		clock %= player->length * 1000;
+	const int repeats = player->repeats_left;
+	const int wanted = player->want_play;
+	request_seek(player, clock < 0 ? 0 : clock);
+	player->repeats_left = repeats;
+	player->playing = 0;
+	player->want_play = wanted;
+}
+
+void hxffmpeg_player_set_time(HxFFmpegPlayer *player, int64_t time)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (player->state == STATE_READY && player->seekable)
+	{
+		const int wanted = player->want_play;
+		request_seek(player, time < 0 ? 0 : time * 1000);
+		player->playing = 0;
+		player->want_play = wanted;
+	}
+
+	pthread_mutex_unlock(&player->lock);
+}
+
+int64_t hxffmpeg_player_get_length(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int64_t length = player->length;
+	pthread_mutex_unlock(&player->lock);
+	return length;
+}
+
+int hxffmpeg_player_is_seekable(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int seekable = player->seekable;
+	pthread_mutex_unlock(&player->lock);
+	return seekable;
+}
+
+float hxffmpeg_player_get_rate(HxFFmpegPlayer *player)
+{
+	return player->rate;
+}
+
+void hxffmpeg_player_set_rate(HxFFmpegPlayer *player, float rate)
+{
+	if (rate <= 0.0f)
+		return;
+
+	pthread_mutex_lock(&player->lock);
+	clock_set(player, clock_now(player));
+	player->rate = rate;
+	pthread_mutex_unlock(&player->lock);
+}
+
+/* Events and format */
+
+int hxffmpeg_player_poll_event(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	int event = HXFFMPEG_EVENT_NONE;
+
+	if (player->event_count > 0)
+	{
+		event = player->events[player->event_head];
+		player->event_head = (player->event_head + 1) % EVENT_QUEUE_SIZE;
+		player->event_count--;
+	}
+
+	pthread_mutex_unlock(&player->lock);
+	return event;
+}
+
+int hxffmpeg_player_get_error(HxFFmpegPlayer *player, char *buffer, int size)
+{
+	pthread_mutex_lock(&player->lock);
+	const int length = player->error[0] ? copy_string(player->error, buffer, size) : -1;
+	pthread_mutex_unlock(&player->lock);
+	return length;
+}
+
+int hxffmpeg_player_get_video_width(HxFFmpegPlayer *player)
+{
+	return player->width;
+}
+
+int hxffmpeg_player_get_video_height(HxFFmpegPlayer *player)
+{
+	return player->height;
+}
+
+int hxffmpeg_player_get_audio_rate(HxFFmpegPlayer *player)
+{
+	return player->audio_rate;
+}
+
+int hxffmpeg_player_get_audio_channels(HxFFmpegPlayer *player)
+{
+	return player->audio_channels;
+}
+
+int hxffmpeg_player_get_video_backend(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int backend = player->backend == HXFFMPEG_BACKEND_SOFTWARE && player->hardware_frames ? HXFFMPEG_BACKEND_HARDWARE : player->backend;
+	pthread_mutex_unlock(&player->lock);
+	return backend;
+}
+
+/* Tracks */
+
+int hxffmpeg_player_get_audio_track_count(HxFFmpegPlayer *player)
+{
+	return player->audio_stream_count;
+}
+
+int hxffmpeg_player_get_audio_track(HxFFmpegPlayer *player)
+{
+	return player->audio_track;
+}
+
+void hxffmpeg_player_set_audio_track(HxFFmpegPlayer *player, int track)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (player->state == STATE_READY && track >= -1 && track < player->audio_stream_count && track != player->audio_track)
+	{
+		player->audio_track = track;
+		player->track_request = 1;
+
+		if (player->audio_fifo)
+			av_audio_fifo_reset(player->audio_fifo);
+
+		player->audio_fifo_pts = -1;
+		pthread_cond_broadcast(&player->cond);
+	}
+
+	pthread_mutex_unlock(&player->lock);
+}
+
+int hxffmpeg_player_get_subtitle_track_count(HxFFmpegPlayer *player)
+{
+	return player->subtitle_stream_count;
+}
+
+int hxffmpeg_player_get_subtitle_track(HxFFmpegPlayer *player)
+{
+	return player->subtitle_track;
+}
+
+void hxffmpeg_player_set_subtitle_track(HxFFmpegPlayer *player, int track)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (player->state == STATE_READY && track >= -1 && track < player->subtitle_stream_count && track != player->subtitle_track)
+	{
+		player->subtitle_track = track;
+		player->track_request = 1;
+
+		/* Reads again from here, so the cue on screen now shows too */
+		if (track >= 0 && player->seekable && !player->ended)
+			reread(player);
+
+		pthread_cond_broadcast(&player->cond);
+	}
+
+	pthread_mutex_unlock(&player->lock);
+}
+
+int hxffmpeg_player_get_track_name(HxFFmpegPlayer *player, int kind, int track, char *buffer, int size)
+{
+	pthread_mutex_lock(&player->lock);
+
+	const int *streams = kind == 0 ? player->audio_streams : player->subtitle_streams;
+	const int count = kind == 0 ? player->audio_stream_count : player->subtitle_stream_count;
+	int length = -1;
+
+	if (player->format && track >= 0 && track < count)
+	{
+		AVStream *stream = player->format->streams[streams[track]];
+		const AVDictionaryEntry *entry = av_dict_get(stream->metadata, "title", NULL, 0);
+
+		if (!entry)
+			entry = av_dict_get(stream->metadata, "language", NULL, 0);
+
+		if (entry)
+			length = copy_string(entry->value, buffer, size);
+	}
+
+	pthread_mutex_unlock(&player->lock);
+	return length;
+}
+
+int hxffmpeg_player_get_subtitle(HxFFmpegPlayer *player, char *buffer, int size)
+{
+	pthread_mutex_lock(&player->lock);
+	const int length = copy_string(player->subtitle_shown, buffer, size);
+	pthread_mutex_unlock(&player->lock);
+	return length;
+}
+
+/* Main thread */
+
+static void update_subtitle(HxFFmpegPlayer *player, int64_t clock)
+{
+	const char *text = NULL;
+
+	for (int i = 0; i < player->cue_count; i++)
+	{
+		if (player->cues[i].start <= clock && clock < player->cues[i].end)
+			text = player->cues[i].text;
+	}
+
+	const char *shown = player->subtitle_shown;
+
+	if ((text == NULL) != (shown == NULL) || (text && strcmp(text, shown) != 0))
+	{
+		av_freep(&player->subtitle_shown);
+
+		if (text)
+			player->subtitle_shown = av_strdup(text);
+
+		push_event(player, HXFFMPEG_EVENT_SUBTITLE_CHANGED);
+	}
+
+	/* Cues that ended a while ago are not needed any more */
+	int kept = 0;
+
+	for (int i = 0; i < player->cue_count; i++)
+	{
+		if (player->cues[i].end + 1000000 < clock)
+			av_free(player->cues[i].text);
+		else
+			player->cues[kept++] = player->cues[i];
+	}
+
+	player->cue_count = kept;
+}
+
+/* Draws the subtitles due at clock; 1 when they look different from before */
+static int render_ass(HxFFmpegPlayer *player, int64_t clock)
+{
+	int changed = 0;
+
+	pthread_mutex_lock(&player->ass_lock);
+
+	if (player->ass_renderer && player->ass_track && player->width > 0 && player->height > 0)
+	{
+		if (player->ass_width != player->width || player->ass_height != player->height)
+		{
+			ass_set_frame_size(player->ass_renderer, player->width, player->height);
+			ass_set_storage_size(player->ass_renderer, player->width, player->height);
+			player->ass_width = player->width;
+			player->ass_height = player->height;
+		}
+
+		player->ass_images = ass_render_frame(player->ass_renderer, player->ass_track, clock / 1000, &changed);
+	}
+	else if (player->ass_images)
+	{
+		player->ass_images = NULL;
+		changed = 1;
+	}
+
+	pthread_mutex_unlock(&player->ass_lock);
+	return changed != 0;
+}
+
+/* The subtitles over an RGBA frame */
+static void blend_ass(HxFFmpegPlayer *player, uint8_t *pixels, int width, int height)
+{
+	for (const ASS_Image *image = player->ass_images; image; image = image->next)
+	{
+		const unsigned opacity = 255 - (image->color & 0xFF);
+		const unsigned red = image->color >> 24, green = (image->color >> 16) & 0xFF, blue = (image->color >> 8) & 0xFF;
+		const int w = image->dst_x + image->w <= width ? image->w : width - image->dst_x;
+		const int h = image->dst_y + image->h <= height ? image->h : height - image->dst_y;
+
+		if (opacity == 0 || image->dst_x < 0 || image->dst_y < 0)
+			continue;
+
+		for (int y = 0; y < h; y++)
+		{
+			const uint8_t *source = image->bitmap + (size_t)y * image->stride;
+			uint8_t *target = pixels + ((size_t)(image->dst_y + y) * width + image->dst_x) * 4;
+
+			for (int x = 0; x < w; x++, target += 4)
+			{
+				const unsigned k = (source[x] * opacity + 127) / 255;
+
+				if (k == 0)
+					continue;
+
+				target[0] = (uint8_t)((red * k + target[0] * (255 - k) + 127) / 255);
+				target[1] = (uint8_t)((green * k + target[1] * (255 - k) + 127) / 255);
+				target[2] = (uint8_t)((blue * k + target[2] * (255 - k) + 127) / 255);
+				target[3] = (uint8_t)(k + (target[3] * (255 - k) + 127) / 255);
+			}
+		}
+	}
+}
+
+/* Main thread: which pictures show at the clock, the ones long past dropped */
+static int render_bitmaps(HxFFmpegPlayer *player, int64_t clock)
+{
+	uint64_t signature = 1469598103934665603ULL;
+	int shown = 0, kept = 0;
+
+	pthread_mutex_lock(&player->ass_lock);
+
+	for (int i = 0; i < player->bitmap_count; i++)
+	{
+		Bitmap *bitmap = &player->bitmaps[i];
+
+		if (bitmap->end + 1000000 < clock)
+		{
+			av_free(bitmap->rgba);
+			continue;
+		}
+
+		if (bitmap->start <= clock && clock < bitmap->end)
+		{
+			signature = (signature ^ (uint64_t)(uintptr_t)bitmap->rgba) * 1099511628211ULL;
+			shown++;
+		}
+
+		player->bitmaps[kept++] = *bitmap;
+	}
+
+	player->bitmap_count = kept;
+	player->bitmap_clock = clock;
+	player->bitmaps_shown = shown;
+	pthread_mutex_unlock(&player->ass_lock);
+
+	const int changed = signature != player->bitmap_signature;
+	player->bitmap_signature = signature;
+	return changed;
+}
+
+/* The pictures over an RGBA frame, scaled from their canvas to it */
+static void blend_bitmaps(HxFFmpegPlayer *player, uint8_t *pixels, int width, int height)
+{
+	pthread_mutex_lock(&player->ass_lock);
+
+	for (int i = 0; i < player->bitmap_count && player->bitmaps_shown > 0; i++)
+	{
+		const Bitmap *bitmap = &player->bitmaps[i];
+
+		if (bitmap->start > player->bitmap_clock || player->bitmap_clock >= bitmap->end)
+			continue;
+
+		const int64_t left = (int64_t)bitmap->x * width / bitmap->reference_width;
+		const int64_t top = (int64_t)bitmap->y * height / bitmap->reference_height;
+		const int64_t right = (int64_t)(bitmap->x + bitmap->w) * width / bitmap->reference_width;
+		const int64_t bottom = (int64_t)(bitmap->y + bitmap->h) * height / bitmap->reference_height;
+
+		if (right <= left || bottom <= top)
+			continue;
+
+		for (int64_t y = top < 0 ? 0 : top; y < bottom && y < height; y++)
+		{
+			const int sy = (int)((y - top) * bitmap->h / (bottom - top));
+			const uint8_t *row = bitmap->rgba + (size_t)sy * bitmap->w * 4;
+			uint8_t *target = pixels + ((size_t)y * width + (left < 0 ? 0 : left)) * 4;
+
+			for (int64_t x = left < 0 ? 0 : left; x < right && x < width; x++, target += 4)
+			{
+				const uint8_t *source = row + (size_t)((x - left) * bitmap->w / (right - left)) * 4;
+				const unsigned k = source[3];
+
+				if (k == 0)
+					continue;
+
+				target[0] = (uint8_t)((source[0] * k + target[0] * (255 - k) + 127) / 255);
+				target[1] = (uint8_t)((source[1] * k + target[1] * (255 - k) + 127) / 255);
+				target[2] = (uint8_t)((source[2] * k + target[2] * (255 - k) + 127) / 255);
+				target[3] = (uint8_t)(k + (target[3] * (255 - k) + 127) / 255);
+			}
+		}
+	}
+
+	pthread_mutex_unlock(&player->ass_lock);
+}
+
+static void choose_backend(HxFFmpegPlayer *player)
+{
+	const uintptr_t key = (uintptr_t)player;
+
+	/* The Haxe side is yet to offer bgfx's decoder a texture */
+	if (player->gpu_wanted && player->gpu_state == GPU_UNTRIED)
+		return;
+
+	if (!player->web_configured && player->web_codec[0] && web_video_available())
+	{
+		web_video_configure(key, player->web_codec, player->web_description, player->web_description_size, player->width, player->height);
+		player->web_configured = 1;
+	}
+
+	if (player->web_configured)
+	{
+		switch (web_video_state(key))
+		{
+			case WEB_VIDEO_PENDING:
+				return;
+			case WEB_VIDEO_HARDWARE:
+				player->backend = HXFFMPEG_BACKEND_WEBCODECS_HARDWARE;
+				return;
+			case WEB_VIDEO_SOFTWARE:
+				player->backend = HXFFMPEG_BACKEND_WEBCODECS;
+				return;
+			default:
+				web_video_dispose(key);
+				player->web_configured = 0;
+				break;
+		}
+	}
+
+	const int result = start_software_video(player);
+
+	if (result < 0)
+		fail(player, "Can not decode the video", result);
+	else
+		player->backend = HXFFMPEG_BACKEND_SOFTWARE;
+}
+
+static int feed_web(HxFFmpegPlayer *player)
+{
+	const uintptr_t key = (uintptr_t)player;
+	int fed = 0;
+
+	if (player->main_serial != player->serial)
+	{
+		web_video_reset(key);
+		player->main_serial = player->serial;
+		player->web_flushed = 0;
+	}
+
+	while (web_video_pending(key) < WEB_PENDING_MAX)
+	{
+		Packet packet;
+
+		if (!queue_pop(&player->video_queue, &packet))
+			break;
+
+		if (packet.serial == player->serial)
+		{
+			web_video_decode(key, packet.packet->data, packet.packet->size, (double)packet.pts, (packet.packet->flags & AV_PKT_FLAG_KEY) != 0);
+			fed = 1;
+		}
+
+		av_packet_free(&packet.packet);
+	}
+
+	/* At the end the decoder is asked for the frames it still holds back, once */
+	if (player->eof && player->video_queue.count == 0 && !player->web_flushed)
+	{
+		web_video_flush(key);
+		player->web_flushed = 1;
+	}
+
+	return fed;
+}
+
+/* Audio through WebCodecs, on the main thread with the lock held */
+
+/* Decoded audio, as planar floats at any rate, into the fifo as the player's format */
+static void web_audio_store(HxFFmpegPlayer *player, int frames, int channels, int rate, int64_t pts)
+{
+	if (!player->audio_fifo || channels <= 0 || rate <= 0)
+		return;
+
+	if (!player->web_resampler || player->web_resampler_rate != rate || player->web_resampler_channels != channels)
+	{
+		swr_free(&player->web_resampler);
+
+		AVChannelLayout in, out;
+		av_channel_layout_default(&in, channels);
+		av_channel_layout_default(&out, player->audio_channels);
+
+		if (swr_alloc_set_opts2(&player->web_resampler, &out, AV_SAMPLE_FMT_S16, player->audio_rate, &in, AV_SAMPLE_FMT_FLTP, rate, 0, NULL) < 0
+			|| swr_init(player->web_resampler) < 0)
+		{
+			swr_free(&player->web_resampler);
+			return;
+		}
+
+		player->web_resampler_rate = rate;
+		player->web_resampler_channels = channels;
+	}
+
+	const uint8_t *planes[16];
+
+	for (int c = 0; c < channels && c < 16; c++)
+		planes[c] = (const uint8_t *)(player->web_audio_buffer + (size_t)c * frames);
+
+	const int capacity = swr_get_out_samples(player->web_resampler, frames);
+	uint8_t *samples = NULL;
+
+	if (capacity <= 0 || av_samples_alloc(&samples, NULL, player->audio_channels, capacity, AV_SAMPLE_FMT_S16, 0) < 0)
+		return;
+
+	const int converted = swr_convert(player->web_resampler, &samples, capacity, planes, frames);
+
+	if (converted > 0)
+	{
+		if (av_audio_fifo_size(player->audio_fifo) == 0)
+			player->audio_fifo_pts = pts >= 0 ? pts : 0;
+
+		av_audio_fifo_write(player->audio_fifo, (void **)&samples, converted);
+	}
+
+	av_freep(&samples);
+}
+
+/* Gives up on WebCodecs for the audio; the worker decodes what is queued and what comes */
+static void web_audio_give_up(HxFFmpegPlayer *player)
+{
+	if (player->web_audio_configured)
+	{
+		web_audio_dispose((uintptr_t)player);
+		player->web_audio_configured = 0;
+	}
+
+	player->audio_mode = AUDIO_MODE_SOFTWARE;
+	pthread_cond_broadcast(&player->cond);
+}
+
+static void update_web_audio(HxFFmpegPlayer *player)
+{
+	const uintptr_t key = (uintptr_t)player;
+
+	if (player->audio_main_config != player->audio_config)
+	{
+		if (player->web_audio_configured)
+		{
+			web_audio_dispose(key);
+			player->web_audio_configured = 0;
+		}
+
+		swr_free(&player->web_resampler);
+		player->audio_main_config = player->audio_config;
+		player->audio_main_serial = -1;
+	}
+
+	if (player->audio_mode == AUDIO_MODE_PENDING)
+	{
+		if (!player->web_audio_configured)
+		{
+			if (!web_audio_available())
+			{
+				web_audio_give_up(player);
+				return;
+			}
+
+			web_audio_configure(key, player->web_audio_codec, player->web_audio_description, player->web_audio_description_size,
+				player->web_audio_rate, player->web_audio_channels);
+			player->web_audio_configured = 1;
+		}
+
+		switch (web_audio_state(key))
+		{
+			case WEB_VIDEO_PENDING:
+				return;
+			case WEB_VIDEO_HARDWARE:
+			case WEB_VIDEO_SOFTWARE:
+				player->audio_mode = AUDIO_MODE_WEB;
+				break;
+			default:
+				web_audio_give_up(player);
+				return;
+		}
+	}
+
+	if (player->audio_mode != AUDIO_MODE_WEB)
+		return;
+
+	if (web_audio_state(key) == WEB_VIDEO_ERROR)
+	{
+		web_audio_give_up(player);
+		return;
+	}
+
+	if (player->audio_main_serial != player->serial)
+	{
+		web_audio_reset(key);
+		player->audio_main_serial = player->serial;
+		player->web_audio_flushed = 0;
+	}
+
+	while (web_audio_pending(key) < WEB_AUDIO_PENDING_MAX)
+	{
+		Packet packet;
+
+		if (!queue_pop(&player->audio_queue, &packet))
+			break;
+
+		if (packet.serial == player->serial)
+			web_audio_decode(key, packet.packet->data, packet.packet->size, (double)packet.pts);
+
+		av_packet_free(&packet.packet);
+		pthread_cond_broadcast(&player->cond);
+	}
+
+	if (player->eof && player->audio_queue.count == 0 && !player->web_audio_flushed)
+	{
+		web_audio_flush(key);
+		player->web_audio_flushed = 1;
+	}
+
+	int frames, channels, rate;
+	double timestamp;
+
+	while (web_audio_peek(key, &frames, &channels, &rate, &timestamp))
+	{
+		if (frames * channels > player->web_audio_buffer_frames)
+		{
+			av_freep(&player->web_audio_buffer);
+			player->web_audio_buffer = (float *)av_malloc_array((size_t)frames * channels, sizeof(float));
+			player->web_audio_buffer_frames = player->web_audio_buffer ? frames * channels : 0;
+		}
+
+		if (!player->web_audio_buffer)
+		{
+			web_audio_take(key, NULL);
+			continue;
+		}
+
+		web_audio_take(key, player->web_audio_buffer);
+		web_audio_store(player, frames, channels, rate, (int64_t)timestamp);
+	}
+}
+
+/* The earliest frame ready to show in the software path, or -1 */
+static int first_slot(HxFFmpegPlayer *player)
+{
+	int best = -1;
+
+	for (int i = 0; i < FRAME_SLOTS; i++)
+	{
+		if (player->slots[i].ready && player->slots[i].serial == player->serial && (best < 0 || player->slots[i].pts < player->slots[best].pts))
+			best = i;
+	}
+
+	return best;
+}
+
+static int select_slot(HxFFmpegPlayer *player, int64_t clock)
+{
+	int best = -1;
+
+	for (int i = 0; i < FRAME_SLOTS; i++)
+	{
+		FrameSlot *slot = &player->slots[i];
+
+		if (!slot->ready)
+			continue;
+
+		if (slot->serial != player->serial)
+		{
+			slot->ready = 0;
+			continue;
+		}
+
+		if (slot->pts <= clock && (best < 0 || slot->pts > player->slots[best].pts))
+			best = i;
+	}
+
+	if (best < 0 || best == player->shown_slot)
+		return 0;
+
+	/* Frames before the one to show are not needed any more */
+	for (int i = 0; i < FRAME_SLOTS; i++)
+	{
+		if (i != best && player->slots[i].ready && player->slots[i].pts < player->slots[best].pts)
+			player->slots[i].ready = 0;
+	}
+
+	if (player->shown_slot >= 0 && player->shown_slot != best)
+		player->slots[player->shown_slot].ready = 0;
+
+	player->shown_slot = best;
+	pthread_cond_broadcast(&player->cond);
+	return 1;
+}
+
+/* bgfx's decoder, on the main thread. The texture lives on the Haxe side: these fill the memory bgfx gives it */
+
+int hxffmpeg_player_gpu_codec(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	int codec = -1;
+
+	if (player->state == STATE_READY && player->video_stream >= 0 && player->backend == HXFFMPEG_BACKEND_NONE && player->gpu_state == GPU_UNTRIED)
+	{
+		/* Subtitles are drawn on the CPU, over a frame this decoder never hands out */
+		if (player->gpu_wanted && player->gpu_codec >= 0 && hxffmpeg_hardware && !getenv("HXFFMPEG_NO_HARDWARE") && player->subtitle_track < 0)
+			codec = player->gpu_codec;
+		else
+			player->gpu_state = GPU_OFF;
+	}
+
+	pthread_mutex_unlock(&player->lock);
+	return codec;
+}
+
+void hxffmpeg_player_set_gpu_wanted(HxFFmpegPlayer *player, int wanted)
+{
+	pthread_mutex_lock(&player->lock);
+	player->gpu_wanted = wanted;
+	pthread_mutex_unlock(&player->lock);
+}
+
+int hxffmpeg_player_gpu_init_size(HxFFmpegPlayer *player)
+{
+	return (int)sizeof(GpuInit) + player->gpu_params_size;
+}
+
+int hxffmpeg_player_gpu_fill_init(HxFFmpegPlayer *player, double memory)
+{
+	GpuMemory *target = (GpuMemory *)(uintptr_t)memory;
+
+	if (!target || player->gpu_codec < 0 || target->size < sizeof(GpuInit) + (uint32_t)player->gpu_params_size)
+		return 0;
+
+	GpuInit init;
+	memset(&init, 0, sizeof(init));
+	init.magic = GPU_INIT_MAGIC;
+	init.codec = player->gpu_codec;
+	init.parameter_sets = target->data + sizeof(GpuInit);
+	init.parameter_sets_size = (uint32_t)player->gpu_params_size;
+	memcpy(target->data, &init, sizeof(init));
+	memcpy(target->data + sizeof(GpuInit), player->gpu_params, (size_t)player->gpu_params_size);
+	return 1;
+}
+
+/* Whether the texture took the stream. Turned off later, FFmpeg decodes again from where the clock is */
+void hxffmpeg_player_set_gpu(HxFFmpegPlayer *player, int on)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (on && player->gpu_state == GPU_UNTRIED)
+	{
+		player->gpu_state = GPU_ON;
+		player->backend = HXFFMPEG_BACKEND_GPU;
+		player->gpu_reset = 1;
+		player->gpu_serial = player->serial;
+		player->gpu_first = -1;
+		player->gpu_last = -1;
+		player->gpu_submitted = 0;
+		player->gpu_tick_clock = -1;
+		player->gpu_tick_submitted = 0;
+		gpu_clear(player);
+	}
+	else if (!on)
+	{
+		player->gpu_state = GPU_OFF;
+		gpu_clear(player);
+
+		if (player->backend == HXFFMPEG_BACKEND_GPU)
+		{
+			player->backend = HXFFMPEG_BACKEND_NONE;
+			request_seek(player, player->started ? clock_now(player) : player->not_before);
+		}
+	}
+
+	pthread_mutex_unlock(&player->lock);
+}
+
+/* Takes the packets due soon as access units; returns the memory they need, 0 for none */
+int hxffmpeg_player_gpu_prepare(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (player->backend != HXFFMPEG_BACKEND_GPU)
+	{
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+
+	if (player->gpu_serial != player->serial)
+	{
+		gpu_clear(player);
+		player->gpu_serial = player->serial;
+		player->gpu_reset = 1;
+		player->gpu_first = -1;
+		player->gpu_last = -1;
+	}
+
+	while (player->gpu_au_count < GPU_MAX_AUS && player->video_queue.count > 0)
+	{
+		const Packet *next = &player->video_queue.items[player->video_queue.head];
+		const int64_t base = player->started ? clock_now(player) : player->gpu_first;
+
+		if (next->serial == player->serial && player->gpu_first >= 0 && next->pts > base + GPU_LEAD)
+			break;
+
+		Packet packet;
+		queue_pop(&player->video_queue, &packet);
+
+		/* After a reset the decoder starts at a key frame */
+		const int usable = packet.serial == player->serial && (!player->gpu_reset || player->gpu_au_count > 0 || (packet.packet->flags & AV_PKT_FLAG_KEY));
+
+		if (usable && gpu_stage(player, packet.packet, packet.pts))
+		{
+			if (player->gpu_first < 0 || packet.pts < player->gpu_first)
+				player->gpu_first = packet.pts;
+
+			player->gpu_last = packet.pts;
+		}
+
+		av_packet_free(&packet.packet);
+	}
+
+	pthread_cond_broadcast(&player->cond);
+
+	const int size = player->gpu_au_count > 0 ? (int)(sizeof(GpuFrame) + sizeof(GpuAu) * (size_t)player->gpu_au_count) + player->gpu_bits_size : 0;
+	pthread_mutex_unlock(&player->lock);
+	return size;
+}
+
+int hxffmpeg_player_gpu_fill_frame(HxFFmpegPlayer *player, double memory)
+{
+	GpuMemory *target = (GpuMemory *)(uintptr_t)memory;
+
+	pthread_mutex_lock(&player->lock);
+
+	const size_t aus = sizeof(GpuAu) * (size_t)player->gpu_au_count;
+
+	if (!target || player->gpu_au_count == 0 || target->size < sizeof(GpuFrame) + aus + (size_t)player->gpu_bits_size)
+	{
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+
+	GpuFrame frame;
+	memset(&frame, 0, sizeof(frame));
+	frame.magic = GPU_FRAME_MAGIC;
+	frame.aus = (const GpuAu *)(target->data + sizeof(GpuFrame));
+	frame.bitstream = target->data + sizeof(GpuFrame) + aus;
+	frame.num_aus = (uint32_t)player->gpu_au_count;
+	frame.presentation_time = player->started ? clock_now(player) : player->not_before;
+	frame.flags = player->gpu_reset ? GPU_FRAME_SET : 0;
+	memcpy(target->data, &frame, sizeof(frame));
+	memcpy(target->data + sizeof(GpuFrame), player->gpu_aus, aus);
+	memcpy(target->data + sizeof(GpuFrame) + aus, player->gpu_bits, (size_t)player->gpu_bits_size);
+
+	player->gpu_submitted += player->gpu_au_count;
+	player->gpu_reset = 0;
+	gpu_clear(player);
+	pthread_mutex_unlock(&player->lock);
+	return 1;
+}
+
+int hxffmpeg_player_gpu_tick_size(void)
+{
+	return (int)sizeof(GpuFrame);
+}
+
+/* Whether the picture to show may have changed since the last tick */
+int hxffmpeg_player_gpu_tick_due(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int due = player->backend == HXFFMPEG_BACKEND_GPU && player->started
+		&& (clock_now(player) != player->gpu_tick_clock || player->gpu_submitted != player->gpu_tick_submitted);
+	pthread_mutex_unlock(&player->lock);
+	return due;
+}
+
+/* The time to show: the decoder writes the picture due by then into the texture */
+int hxffmpeg_player_gpu_fill_tick(HxFFmpegPlayer *player, double memory)
+{
+	GpuMemory *target = (GpuMemory *)(uintptr_t)memory;
+
+	pthread_mutex_lock(&player->lock);
+
+	if (!target || target->size < sizeof(GpuFrame) || player->backend != HXFFMPEG_BACKEND_GPU || !player->started)
+	{
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+
+	GpuFrame frame;
+	memset(&frame, 0, sizeof(frame));
+	frame.magic = GPU_FRAME_MAGIC;
+	frame.presentation_time = clock_now(player);
+	memcpy(target->data, &frame, sizeof(frame));
+	player->gpu_tick_clock = frame.presentation_time;
+	player->gpu_tick_submitted = player->gpu_submitted;
+	pthread_mutex_unlock(&player->lock);
+	return 1;
+}
+
+int hxffmpeg_player_gpu_submitted(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int submitted = player->gpu_submitted;
+	pthread_mutex_unlock(&player->lock);
+	return submitted;
+}
+
+int hxffmpeg_player_update(HxFFmpegPlayer *player)
+{
+	const uintptr_t key = (uintptr_t)player;
+
+	pthread_mutex_lock(&player->lock);
+
+	if (player->state != STATE_READY)
+	{
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+
+	if (player->video_stream >= 0 && player->backend == HXFFMPEG_BACKEND_NONE)
+		choose_backend(player);
+
+	const int web = player->backend == HXFFMPEG_BACKEND_WEBCODECS_HARDWARE || player->backend == HXFFMPEG_BACKEND_WEBCODECS;
+
+	if (web)
+		feed_web(player);
+
+	if (player->audio_mode != AUDIO_MODE_SOFTWARE)
+		update_web_audio(player);
+
+	/* Starts the clock at the first frame, once asked to play */
+	if (player->want_play && !player->started)
+	{
+		int64_t first = -1;
+
+		if (player->video_stream < 0)
+			first = player->audio_fifo_pts;
+		else if (web)
+		{
+			const double timestamp = web_video_first_timestamp(key, (double)player->not_before);
+
+			if (timestamp >= 0)
+				first = (int64_t)timestamp;
+		}
+		else if (player->backend == HXFFMPEG_BACKEND_SOFTWARE)
+		{
+			const int slot = first_slot(player);
+
+			if (slot >= 0)
+				first = player->slots[slot].pts;
+		}
+		else if (player->backend == HXFFMPEG_BACKEND_GPU && player->gpu_submitted > 0)
+			first = player->gpu_first;
+
+		if (first >= 0 || (player->eof && player->video_queue.count == 0))
+		{
+			clock_set(player, first > player->not_before ? first : player->not_before);
+			player->started = 1;
+			player->playing = 1;
+			push_event(player, HXFFMPEG_EVENT_PLAYING);
+		}
+	}
+
+	int changed = 0;
+	const int64_t clock = clock_now(player);
+
+	if (player->started)
+	{
+		if (web)
+			changed = web_video_select(key, (double)clock, (double)player->not_before);
+		else if (player->backend == HXFFMPEG_BACKEND_SOFTWARE)
+			changed = select_slot(player, clock);
+
+		update_subtitle(player, clock);
+
+		if (render_ass(player, clock) | render_bitmaps(player, clock))
+			player->frame_changed = 1;
+	}
+
+	/* The end: nothing left to read, decode or show */
+	if (player->playing && player->eof && player->video_queue.count == 0 && !player->ended)
+	{
+		int done = 1;
+
+		if (player->video_stream >= 0)
+		{
+			if (web)
+				done = web_video_pending(key) == 0;
+			else if (player->backend == HXFFMPEG_BACKEND_SOFTWARE)
+			{
+				for (int i = 0; i < FRAME_SLOTS; i++)
+				{
+					if (player->slots[i].ready && i != player->shown_slot)
+						done = 0;
+				}
+			}
+
+			if (player->last_end > 0 && clock < player->last_end - 50000)
+				done = 0;
+		}
+
+		if (player->audio_fifo && av_audio_fifo_size(player->audio_fifo) > 0)
+			done = 0;
+
+		if (player->audio_queue.count > 0 || (player->audio_mode == AUDIO_MODE_WEB && web_audio_pending((uintptr_t)player) > 0))
+			done = 0;
+
+		if (done)
+		{
+			player->playing = 0;
+			player->want_play = 0;
+			player->ended = 1;
+			player->clock_media = clock;
+			push_event(player, HXFFMPEG_EVENT_END_REACHED);
+		}
+	}
+
+	if (changed)
+		player->frame_changed = 1;
+
+	pthread_mutex_unlock(&player->lock);
+	return changed;
+}
+
+int hxffmpeg_player_upload(HxFFmpegPlayer *player, int renderer, double texture)
+{
+	pthread_mutex_lock(&player->lock);
+	const int backend = player->backend;
+	const int changed = player->frame_changed;
+	pthread_mutex_unlock(&player->lock);
+
+	/* Subtitles are drawn over the frame on the CPU */
+	if (backend == HXFFMPEG_BACKEND_SOFTWARE || player->ass_images || player->bitmaps_shown)
+		return -1;
+
+	if (!changed)
+		return 0;
+
+	/* 2: copied, but an older frame than the one to show, so frame_changed stays */
+	const int result = web_video_upload((uintptr_t)player, renderer, texture, player->width, player->height);
+
+	if (result == 1)
+	{
+		pthread_mutex_lock(&player->lock);
+		player->frame_changed = 0;
+		pthread_mutex_unlock(&player->lock);
+	}
+
+	return result;
+}
+
+static const uint8_t *get_frame_pixels(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int backend = player->backend;
+	const uint8_t *pixels = backend == HXFFMPEG_BACKEND_SOFTWARE && player->shown_slot >= 0 ? player->slots[player->shown_slot].pixels : NULL;
+	player->frame_changed = 0;
+	pthread_mutex_unlock(&player->lock);
+
+	if (backend == HXFFMPEG_BACKEND_SOFTWARE || backend == HXFFMPEG_BACKEND_NONE || player->width <= 0 || player->height <= 0)
+		return pixels;
+
+	/* WebCodecs, and the GPU could not take the frame: read it back instead */
+	const int size = player->width * player->height * 4;
+
+	if (player->web_pixels_size != size)
+	{
+		av_freep(&player->web_pixels);
+		player->web_pixels = (uint8_t *)av_malloc(size);
+		player->web_pixels_size = player->web_pixels ? size : 0;
+	}
+
+	if (!player->web_pixels || !web_video_read((uintptr_t)player, player->web_pixels, player->width, player->height))
+		return NULL;
+
+	return player->web_pixels;
+}
+
+/* Main thread: FRAME_* of the frame copy_frame gives next */
+int hxffmpeg_player_frame_layout(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int layout = player->backend == HXFFMPEG_BACKEND_SOFTWARE && player->shown_slot >= 0 ? player->slots[player->shown_slot].layout : FRAME_RGBA;
+	pthread_mutex_unlock(&player->lock);
+	return layout;
+}
+
+void hxffmpeg_player_set_planar(HxFFmpegPlayer *player, int on)
+{
+	pthread_mutex_lock(&player->lock);
+	player->planar = on;
+	pthread_mutex_unlock(&player->lock);
+}
+
+int hxffmpeg_player_copy_frame(HxFFmpegPlayer *player, uint8_t *pixels, int size)
+{
+	const int layout = hxffmpeg_player_frame_layout(player);
+	const uint8_t *source = get_frame_pixels(player);
+	const int width = player->width, height = player->height;
+	const int needed = layout & FRAME_NV12 ? width * height + (width + 1) / 2 * 2 * ((height + 1) / 2) : width * height * 4;
+
+	if (!source || size < needed || (layout & FRAME_HARDWARE))
+		return 0;
+
+	memcpy(pixels, source, (size_t)needed);
+
+	if (layout & FRAME_RGBA)
+	{
+		blend_ass(player, pixels, width, height);
+		blend_bitmaps(player, pixels, width, height);
+	}
+
+	return 1;
+}
+
+int hxffmpeg_player_read_audio(HxFFmpegPlayer *player, int16_t *out, int max_frames)
+{
+	pthread_mutex_lock(&player->lock);
+
+	if (!player->playing || !player->audio_fifo || player->audio_rate <= 0 || player->audio_fifo_pts < 0)
+	{
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+
+	const int64_t clock = clock_now(player);
+	const int rate = player->audio_rate;
+
+	/* Audio that should have played a while ago is dropped */
+	if (player->audio_fifo_pts < clock - AUDIO_LATE_US)
+	{
+		const int64_t late = (clock - player->audio_fifo_pts) * rate / 1000000;
+		const int size = av_audio_fifo_size(player->audio_fifo);
+		const int drop = late < size ? (int)late : size;
+		av_audio_fifo_drain(player->audio_fifo, drop);
+		player->audio_fifo_pts += (int64_t)drop * 1000000 / rate;
+	}
+
+	/* Up to the clock plus the output's lead; nothing yet when the fifo starts in the future */
+	const int64_t until = clock + AUDIO_LEAD_US;
+	int frames = 0;
+
+	if (player->audio_fifo_pts < until)
+	{
+		const int64_t wanted = (until - player->audio_fifo_pts) * rate / 1000000;
+		const int size = av_audio_fifo_size(player->audio_fifo);
+		frames = (int)(wanted < size ? wanted : size);
+
+		if (frames > max_frames)
+			frames = max_frames;
+
+		if (frames > 0)
+		{
+			void *planes[1] = {out};
+			frames = av_audio_fifo_read(player->audio_fifo, planes, frames);
+			player->audio_fifo_pts += (int64_t)frames * 1000000 / rate;
+		}
+	}
+
+	if (av_audio_fifo_size(player->audio_fifo) == 0)
+		player->audio_fifo_pts = -1;
+
+	pthread_cond_broadcast(&player->cond);
+	pthread_mutex_unlock(&player->lock);
+	return frames > 0 ? frames : 0;
+}

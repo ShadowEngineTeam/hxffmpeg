@@ -21,7 +21,7 @@ class Texture extends TextureBase
 
 	/**
 	 * Initializes a Texture object.
-	 * 
+	 *
 	 * @param context The context to use for texture operations.
 	 * @param width The width dimension to allocate for the texture.
 	 * @param height The height dimension to allocate for the texture.
@@ -42,7 +42,7 @@ class Texture extends TextureBase
 
 	/**
 	 * Updates the texture content with new data from a typed array.
-	 * 
+	 *
 	 * @param data The new pixel data.
 	 */
 	public function uploadFromTypedArray(data:UInt8Array):Void
@@ -112,7 +112,7 @@ class Texture extends TextureBase
 
 	/**
 	 * Initializes a Texture object.
-	 * 
+	 *
 	 * @param context The context to use for texture operations.
 	 * @param width The width dimension to allocate for the texture.
 	 * @param height The height dimension to allocate for the texture.
@@ -140,7 +140,7 @@ class Texture extends TextureBase
 
 	/**
 	 * Updates the texture content with new data from a typed array.
-	 * 
+	 *
 	 * @param data The new pixel data.
 	 */
 	public function uploadFromTypedArray(data:UInt8Array):Void

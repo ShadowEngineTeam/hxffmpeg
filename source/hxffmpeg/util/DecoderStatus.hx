@@ -5,7 +5,7 @@ import haxe.macro.Context;
 import haxe.macro.Expr;
 #end
 
-/** bgfx's video decoder status, where the lime in use has it (SE's lime); other limes give `null`. */
+/** bgfx's video decoder status, where the lime in use reports it, as ShadowEngineTeam's fork does; others give `null`. */
 class DecoderStatus
 {
 	/** Whether the lime in use reports the status. */

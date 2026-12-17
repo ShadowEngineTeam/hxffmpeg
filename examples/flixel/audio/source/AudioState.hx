@@ -5,6 +5,7 @@ import flixel.FlxSprite;
 import flixel.FlxState;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import flixel.util.FlxStringUtil;
 import flixel.util.FlxTimer;
 
 import hxffmpeg.flixel.FlxVideo;
@@ -73,20 +74,13 @@ class AudioState extends FlxState
 		}
 
 		final time:Int = haxe.Int64.toInt(audio.time);
-		final length:Int = haxe.Int64.toInt(audio.length);
+		final length:Int = Std.int(Math.max(haxe.Int64.toInt(audio.length), 0));
 
 		bar.scale.x = length > 0 ? FlxG.width * 0.8 * Math.min(time / length, 1) : 0;
 
-		final line:String = '${seconds(time)} / ${seconds(length)}${audio.isPlaying ? '' : ' | paused'}';
+		final line:String = '${FlxStringUtil.formatTime(time / 1000)} / ${FlxStringUtil.formatTime(length / 1000)}${audio.isPlaying ? '' : ' | paused'}';
 
 		if (status.text != line && !StringTools.startsWith(status.text, 'Error'))
 			status.text = line;
-	}
-
-	function seconds(ms:Int):String
-	{
-		final total:Int = Std.int(ms / 1000);
-
-		return total < 0 ? '--' : '${Std.int(total / 60)}:${StringTools.lpad(Std.string(total % 60), '0', 2)}';
 	}
 }

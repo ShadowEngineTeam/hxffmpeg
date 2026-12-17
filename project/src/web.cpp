@@ -1,18 +1,4 @@
-package hxffmpeg.impl;
-
-/**
- * The browser's side of `Player`: WebCodecs decoders, and the copies of their frames into WebGPU or WebGL textures,
- * keyed by the player's address and kept on the main thread. Where there is no browser it says there is no WebCodecs,
- * and the player decodes with FFmpeg.
- */
-@:cppFileCode("
-#include <stdint.h>
-
-#define WEB_VIDEO_PENDING 0
-#define WEB_VIDEO_HARDWARE 1
-#define WEB_VIDEO_SOFTWARE 2
-#define WEB_VIDEO_UNSUPPORTED 3
-#define WEB_VIDEO_ERROR 4
+#include "web.h"
 
 #ifdef __EMSCRIPTEN__
 
@@ -29,10 +15,10 @@ package hxffmpeg.impl;
  */
 
 /* $WebGPU only exists when the app links emdawnwebgpu (lime's bgfx does), so it is looked up at run time */
-EM_JS_DEPS(hxffmpeg_web, \"$GL\");
+EM_JS_DEPS(hxffmpeg_web, "$GL");
 
 EM_JS(int, web_video_available, (void), {
-	return typeof VideoDecoder != \"undefined\" && typeof EncodedVideoChunk != \"undefined\" ? 1 : 0;
+	return typeof VideoDecoder != "undefined" && typeof EncodedVideoChunk != "undefined" ? 1 : 0;
 });
 
 EM_JS(void, web_video_configure, (uintptr_t key, const char *codec, const uint8_t *description, int description_size, int width, int height), {
@@ -52,9 +38,9 @@ EM_JS(void, web_video_configure, (uintptr_t key, const char *codec, const uint8_
 		});
 	};
 
-	tryConfig(\"prefer-hardware\").then(function(hardware) {
+	tryConfig("prefer-hardware").then(function(hardware) {
 		if (hardware) return { config: hardware, state: 1 };
-		return tryConfig(\"no-preference\").then(function(software) {
+		return tryConfig("no-preference").then(function(software) {
 			return software ? { config: software, state: 2 } : null;
 		});
 	}).then(function(chosen) {
@@ -72,7 +58,7 @@ EM_JS(void, web_video_configure, (uintptr_t key, const char *codec, const uint8_
 					entry.frames.push(frame);
 				},
 				error: function(error) {
-					console.error(\"hxffmpeg: \" + error);
+					console.error("hxffmpeg: " + error);
 					entry.state = 4;
 				}
 			});
@@ -82,7 +68,7 @@ EM_JS(void, web_video_configure, (uintptr_t key, const char *codec, const uint8_
 		}
 		catch (error)
 		{
-			console.error(\"hxffmpeg: \" + error);
+			console.error("hxffmpeg: " + error);
 			entry.state = 3;
 		}
 	});
@@ -95,24 +81,24 @@ EM_JS(int, web_video_state, (uintptr_t key), {
 
 EM_JS(int, web_video_pending, (uintptr_t key), {
 	var entry = Module.hxffmpeg && Module.hxffmpeg[key];
-	if (!entry || !entry.decoder || entry.decoder.state == \"closed\") return 0;
+	if (!entry || !entry.decoder || entry.decoder.state == "closed") return 0;
 	return entry.decoder.decodeQueueSize + entry.frames.length;
 });
 
 EM_JS(void, web_video_decode, (uintptr_t key, const uint8_t *data, int size, double timestamp, int keyframe), {
 	var entry = Module.hxffmpeg && Module.hxffmpeg[key];
-	if (!entry || !entry.decoder || entry.decoder.state != \"configured\") return;
+	if (!entry || !entry.decoder || entry.decoder.state != "configured") return;
 	/* After a reset the decoder needs a keyframe first */
 	if (entry.needsKey && !keyframe) return;
 	entry.needsKey = false;
 	try
 	{
 		/* A copy: the wasm memory is shared between threads, which a chunk does not take everywhere */
-		entry.decoder.decode(new EncodedVideoChunk({ type: keyframe ? \"key\" : \"delta\", timestamp: timestamp, data: HEAPU8.slice(data, data + size) }));
+		entry.decoder.decode(new EncodedVideoChunk({ type: keyframe ? "key" : "delta", timestamp: timestamp, data: HEAPU8.slice(data, data + size) }));
 	}
 	catch (error)
 	{
-		console.error(\"hxffmpeg: \" + error);
+		console.error("hxffmpeg: " + error);
 		entry.state = 4;
 	}
 });
@@ -123,7 +109,7 @@ EM_JS(void, web_video_reset, (uintptr_t key), {
 	entry.frames.forEach(function(frame) { frame.close(); });
 	entry.frames = [];
 	if (entry.shown) { entry.shown.close(); entry.shown = null; }
-	if (entry.decoder && entry.decoder.state != \"closed\")
+	if (entry.decoder && entry.decoder.state != "closed")
 	{
 		entry.decoder.reset();
 		entry.decoder.configure(entry.config);
@@ -133,7 +119,7 @@ EM_JS(void, web_video_reset, (uintptr_t key), {
 
 EM_JS(void, web_video_flush, (uintptr_t key), {
 	var entry = Module.hxffmpeg && Module.hxffmpeg[key];
-	if (entry && entry.decoder && entry.decoder.state == \"configured\")
+	if (entry && entry.decoder && entry.decoder.state == "configured")
 	{
 		entry.decoder.flush().catch(function() {});
 		/* After a flush the next chunk has to be a keyframe, as after a reset */
@@ -201,7 +187,7 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 	if (renderer == 1)
 	{
 		var device = Module.preinitializedWebGPUDevice;
-		if (!device || typeof WebGPU == \"undefined\") return -1;
+		if (!device || typeof WebGPU == "undefined") return -1;
 		var target;
 		try
 		{
@@ -232,7 +218,7 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 					entry.bitmapShown = false;
 				}, function(error) {
 					entry.bitmapPending = false;
-					console.error(\"hxffmpeg: \" + error);
+					console.error("hxffmpeg: " + error);
 					entry.gpu = false;
 				});
 			}
@@ -245,7 +231,7 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 		var staging = entry.staging;
 		/* The first copies of each kind are checked for validation errors; after that a promise a frame is not worth it */
 		var checking = (entry.gpuChecks || 0) < 4;
-		if (checking) device.pushErrorScope(\"validation\");
+		if (checking) device.pushErrorScope("validation");
 		var failed = null;
 		try
 		{
@@ -270,7 +256,7 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 		var mode = entry.gpuMode || 0;
 		var fail = function(error) {
 			if ((entry.gpuMode || 0) != mode) return;
-			console.warn(\"hxffmpeg: \" + (mode == 0 ? \"no VideoFrame copies, trying ImageBitmap: \" : \"no GPU copies: \") + (error.message || error));
+			console.warn("hxffmpeg: " + (mode == 0 ? "no VideoFrame copies, trying ImageBitmap: " : "no GPU copies: ") + (error.message || error));
 			if (mode == 0)
 			{
 				entry.gpuMode = 1;
@@ -322,7 +308,7 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 		}
 		catch (error)
 		{
-			console.error(\"hxffmpeg: \" + error);
+			console.error("hxffmpeg: " + error);
 			ok = false;
 		}
 		gl.bindTexture(gl.TEXTURE_2D, bound);
@@ -348,7 +334,7 @@ EM_JS(void, web_video_dispose, (uintptr_t key), {
 	if (entry.shown) entry.shown.close();
 	if (entry.staging) entry.staging.destroy();
 	if (entry.bitmap) entry.bitmap.close();
-	if (entry.decoder && entry.decoder.state != \"closed\") entry.decoder.close();
+	if (entry.decoder && entry.decoder.state != "closed") entry.decoder.close();
 });
 
 /* The frame on screen as RGBA, for when the GPU could not take it; 0 when there is none */
@@ -360,7 +346,7 @@ EM_JS(int, web_video_read, (uintptr_t key, uint8_t *out, int width, int height),
 		if (!entry.canvas || entry.canvas.width != width || entry.canvas.height != height)
 		{
 			entry.canvas = new OffscreenCanvas(width, height);
-			entry.context = entry.canvas.getContext(\"2d\", { willReadFrequently: true });
+			entry.context = entry.canvas.getContext("2d", { willReadFrequently: true });
 		}
 		entry.context.drawImage(entry.shown, 0, 0, width, height);
 		HEAPU8.set(entry.context.getImageData(0, 0, width, height).data, out);
@@ -378,7 +364,7 @@ EM_JS(int, web_video_read, (uintptr_t key, uint8_t *out, int width, int height),
  */
 
 EM_JS(int, web_audio_available, (void), {
-	return typeof AudioDecoder != \"undefined\" && typeof EncodedAudioChunk != \"undefined\" ? 1 : 0;
+	return typeof AudioDecoder != "undefined" && typeof EncodedAudioChunk != "undefined" ? 1 : 0;
 });
 
 EM_JS(void, web_audio_configure, (uintptr_t key, const char *codec, const uint8_t *description, int description_size, int rate, int channels), {
@@ -410,7 +396,7 @@ EM_JS(void, web_audio_configure, (uintptr_t key, const char *codec, const uint8_
 					entry.data.push(data);
 				},
 				error: function(error) {
-					console.error(\"hxffmpeg: \" + error);
+					console.error("hxffmpeg: " + error);
 					entry.state = 4;
 				}
 			});
@@ -421,7 +407,7 @@ EM_JS(void, web_audio_configure, (uintptr_t key, const char *codec, const uint8_
 		}
 		catch (error)
 		{
-			console.error(\"hxffmpeg: \" + error);
+			console.error("hxffmpeg: " + error);
 			entry.state = 3;
 		}
 	});
@@ -440,14 +426,14 @@ EM_JS(int, web_audio_pending, (uintptr_t key), {
 
 EM_JS(void, web_audio_decode, (uintptr_t key, const uint8_t *data, int size, double timestamp), {
 	var entry = Module.hxffmpegAudio && Module.hxffmpegAudio[key];
-	if (!entry || !entry.decoder || entry.decoder.state != \"configured\" || entry.state > 2) return;
+	if (!entry || !entry.decoder || entry.decoder.state != "configured" || entry.state > 2) return;
 	try
 	{
-		entry.decoder.decode(new EncodedAudioChunk({ type: \"key\", timestamp: timestamp, data: HEAPU8.slice(data, data + size) }));
+		entry.decoder.decode(new EncodedAudioChunk({ type: "key", timestamp: timestamp, data: HEAPU8.slice(data, data + size) }));
 	}
 	catch (error)
 	{
-		console.error(\"hxffmpeg: \" + error);
+		console.error("hxffmpeg: " + error);
 		entry.state = 4;
 	}
 });
@@ -457,7 +443,7 @@ EM_JS(void, web_audio_reset, (uintptr_t key), {
 	if (!entry) return;
 	entry.data.forEach(function(data) { data.close(); });
 	entry.data = [];
-	if (!entry.decoder || entry.decoder.state == \"closed\") return;
+	if (!entry.decoder || entry.decoder.state == "closed") return;
 	/* reset() forgets the configuration, so it is given again */
 	try
 	{
@@ -466,14 +452,14 @@ EM_JS(void, web_audio_reset, (uintptr_t key), {
 	}
 	catch (error)
 	{
-		console.error(\"hxffmpeg: \" + error);
+		console.error("hxffmpeg: " + error);
 		entry.state = 4;
 	}
 });
 
 EM_JS(void, web_audio_flush, (uintptr_t key), {
 	var entry = Module.hxffmpegAudio && Module.hxffmpegAudio[key];
-	if (!entry || !entry.decoder || entry.decoder.state != \"configured\") return;
+	if (!entry || !entry.decoder || entry.decoder.state != "configured") return;
 	entry.decoder.flush().catch(function() {});
 });
 
@@ -502,20 +488,20 @@ EM_JS(void, web_audio_take, (uintptr_t key, float *out), {
 		{
 			try
 			{
-				data.copyTo(plane, { planeIndex: c, format: \"f32-planar\" });
+				data.copyTo(plane, { planeIndex: c, format: "f32-planar" });
 			}
 			catch (error)
 			{
 				/* Browsers that can not convert: read the native format and convert here */
 				var format = data.format;
-				var interleaved = format.indexOf(\"-planar\") < 0;
-				var base = format.replace(\"-planar\", \"\");
+				var interleaved = format.indexOf("-planar") < 0;
+				var base = format.replace("-planar", "");
 				var options = { planeIndex: interleaved ? 0 : c };
 				var bytes = new ArrayBuffer(data.allocationSize(options));
 				data.copyTo(bytes, options);
-				var source = base == \"f32\" ? new Float32Array(bytes) : base == \"s16\" ? new Int16Array(bytes) : base == \"s32\" ? new Int32Array(bytes) : new Uint8Array(bytes);
-				var scale = base == \"f32\" ? 1 : base == \"s16\" ? 1 / 32768 : base == \"s32\" ? 1 / 2147483648 : 1 / 128;
-				var bias = base == \"u8\" ? 128 : 0;
+				var source = base == "f32" ? new Float32Array(bytes) : base == "s16" ? new Int16Array(bytes) : base == "s32" ? new Int32Array(bytes) : new Uint8Array(bytes);
+				var scale = base == "f32" ? 1 : base == "s16" ? 1 / 32768 : base == "s32" ? 1 / 2147483648 : 1 / 128;
+				var bias = base == "u8" ? 128 : 0;
 				for (var i = 0; i < frames; i++) plane[i] = (source[interleaved ? i * channels + c : i] - bias) * scale;
 			}
 			HEAPF32.set(plane, (out >> 2) + c * frames);
@@ -530,14 +516,14 @@ EM_JS(void, web_audio_dispose, (uintptr_t key), {
 	if (!entry) return;
 	delete Module.hxffmpegAudio[key];
 	entry.data.forEach(function(data) { data.close(); });
-	if (entry.decoder && entry.decoder.state != \"closed\") entry.decoder.close();
+	if (entry.decoder && entry.decoder.state != "closed") entry.decoder.close();
 });
 
 #else
 
 /* No WebCodecs here: every video is decoded by FFmpeg */
 
-extern \"C\"
+extern "C"
 {
 
 int web_video_available(void)
@@ -646,11 +632,3 @@ void web_audio_dispose(uintptr_t key)
 }
 
 #endif
-")
-@:keep
-@:noCompletion
-class Web
-{
-	/** Keeps this class, and its C++, in the build. */
-	public static function init():Void {}
-}

@@ -19,7 +19,7 @@ import openfl.display.BitmapData;
  * 	if (video.bitmap != null && video.bitmap.bitmapData != null)
  * 	{
  * 		final scale:Float = Math.min(FlxG.width / video.bitmap.bitmapData.width, FlxG.height / video.bitmap.bitmapData.height);
- * 
+ *
  * 		video.setGraphicSize(video.bitmap.bitmapData.width * scale, video.bitmap.bitmapData.height * scale);
  * 		video.updateHitbox();
  * 		video.screenCenter();
@@ -27,7 +27,7 @@ import openfl.display.BitmapData;
  * });
  * video.bitmap.onEndReached.add(video.destroy);
  * add(video);
- * 
+ *
  * if (video.load('assets/videos/video.mp4'))
  * 	FlxTimer.wait(0.001, () -> video.play());
  * ```
@@ -39,7 +39,7 @@ class FlxVideoSprite extends FlxSprite
 
 	/**
 	 * Creates a `FlxVideoSprite` at a specified position.
-	 * 
+	 *
 	 * @param x The initial X position of the sprite.
 	 * @param y The initial Y position of the sprite.
 	 */

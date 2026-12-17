@@ -16,10 +16,9 @@ import openfl.text.TextFormat;
 import openfl.text.TextFormatAlign;
 
 /**
- * Plays assets/video.mp4, the asset named by `?video=` on the web, or the path or URL given as the first argument.
+ * Plays assets/video.mp4, or the path or URL given as the first argument.
  * Tap the middle to pause and resume, the left or right third to seek 5 seconds.
  */
-@:cppFileCode("#ifdef __EMSCRIPTEN__\n#include <emscripten.h>\n#endif")
 @:access(openfl.display3D.Context3D)
 class Main extends Sprite
 {
@@ -80,29 +79,17 @@ class Main extends Sprite
 
 		resize();
 
-		final location:String = requestedVideo();
+		var location:String = 'assets/video.mp4';
+
+		#if sys
+		if (Sys.args().length > 0)
+			location = Sys.args()[0];
+		#end
 
 		if (video.load(location, [':sub-language=eng']))
 			video.play();
 		else
 			status.text = 'Could not load $location';
-	}
-
-	function requestedVideo():String
-	{
-		#if emscripten
-		final search:String = untyped __cpp__('::String(emscripten_run_script_string("new URLSearchParams(location.search).get(\'video\') || \'\'"))');
-
-		if (search != null && search.length > 0 && search.indexOf('/') < 0)
-			return 'assets/$search';
-		#elseif sys
-		final args:Array<String> = Sys.args();
-
-		if (args.length > 0)
-			return args[0];
-		#end
-
-		return 'assets/video.mp4';
 	}
 
 	function onTap(event:MouseEvent):Void
@@ -158,14 +145,7 @@ class Main extends Sprite
 		final text:String = '$renderer | $backend $size | ${seconds(video.time)} / ${seconds(video.length)} | $fps fps${video.isPlaying ? '' : ' | paused'}';
 
 		if (status.text != text)
-		{
 			status.text = text;
-
-			#if emscripten
-			// For automated tests of the page
-			untyped __cpp__('EM_ASM({ window.hxffmpegStatus = UTF8ToString($0); window.hxffmpegSubtitle = UTF8ToString($1); }, {0}.utf8_str(), {1}.utf8_str())', text, subtitle.text);
-			#end
-		}
 	}
 
 	function seconds(ms:haxe.Int64):String

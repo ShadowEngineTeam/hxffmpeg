@@ -41,12 +41,20 @@
 	<error value="hxffmpeg: ${HXFFMPEG_ARCHIVE}ffmpeg_devices${HXFFMPEG_EXT} is not built, run: ${HXFFMPEG_REBUILD}" if="HXFFMPEG_DEVICES" unless="HXFFMPEG_HAVE_DEVICES" />
 
 	<files id="haxe">
+		<compilerflag value="-I${this_dir}/include" />
+	</files>
+
+	<files id="hxffmpeg-src">
+		<depend name="${this_dir}/include/hxffmpeg.h" />
+		<depend name="${this_dir}/src/hardware.h" />
+		<depend name="${this_dir}/src/threads.h" />
+		<depend name="${this_dir}/src/web.h" />
+		<compilerflag value="-I${this_dir}/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
 		<compilerflag value="-DHXFFMPEG_LIBASS" if="HXFFMPEG_LIBASS" />
-		<compilerflag value="-DHXFFMPEG_ENCODE" if="HXFFMPEG_ENCODE" />
 		<compilerflag value="-DHXFFMPEG_FILTERS" if="HXFFMPEG_FILTERS" />
 		<compilerflag value="-DHXFFMPEG_DEVICES" if="HXFFMPEG_DEVICES" />
 		<section if="linux || windows" unless="android">
@@ -57,9 +65,14 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/vdpau/include" if="linux" unless="android" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/directx" if="mingw" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/directx-headers/include/directx" if="mingw" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<file name="${this_dir}/src/player.cpp" />
+		<file name="${this_dir}/src/recorder.cpp" if="HXFFMPEG_ENCODE" />
+		<file name="${this_dir}/src/web.cpp" />
 	</files>
 
 	<target id="haxe">
+		<files id="hxffmpeg-src" />
 		<!-- The set and the core refer to each other -->
 		<lib name="-Wl,--start-group" if="linux || mingw" unless="android" />
 		<lib name="${HXFFMPEG_ARCHIVE}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENCODE_TAG}${HXFFMPEG_EXT}" />

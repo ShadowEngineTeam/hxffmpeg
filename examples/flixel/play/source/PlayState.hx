@@ -4,16 +4,16 @@ import flixel.FlxG;
 import flixel.FlxState;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import flixel.util.FlxStringUtil;
 import flixel.util.FlxTimer;
 
 import hxffmpeg.flixel.FlxVideoSprite;
 import hxffmpeg.impl.VideoBackend;
 
 /**
- * Plays assets/video.mp4, the asset named by `?video=` on the web, or the path or URL given as the first argument,
+ * Plays assets/video.mp4, or the path or URL given as the first argument,
  * in an `FlxVideoSprite`. Click the middle to pause and resume, the left or right third to seek 5 seconds.
  */
-@:cppFileCode("#ifdef __EMSCRIPTEN__\n#include <emscripten.h>\n#endif")
 class PlayState extends FlxState
 {
 	var video:FlxVideoSprite;
@@ -57,7 +57,12 @@ class PlayState extends FlxState
 		subtitle.bold = true;
 		add(subtitle);
 
-		final location:String = requestedVideo();
+		var location:String = 'assets/video.mp4';
+
+		#if sys
+		if (Sys.args().length > 0)
+			location = Sys.args()[0];
+		#end
 
 		if (video.load(location, [':sub-language=eng']))
 			FlxTimer.wait(0.001, () -> video.play());
@@ -65,31 +70,11 @@ class PlayState extends FlxState
 			status.text = 'Could not load $location';
 	}
 
-	function requestedVideo():String
-	{
-		#if emscripten
-		final search:String = untyped __cpp__('::String(emscripten_run_script_string("new URLSearchParams(location.search).get(\'video\') || \'\'"))');
-
-		if (search != null && search.length > 0 && search.indexOf('/') < 0)
-			return 'assets/$search';
-		#elseif sys
-		final args:Array<String> = Sys.args();
-
-		if (args.length > 0)
-			return args[0];
-		#end
-
-		return 'assets/video.mp4';
-	}
-
 	function fit():Void
 	{
-		if (video.bitmap == null || video.bitmap.bitmapData == null)
-			return;
+		final scale:Float = Math.min(FlxG.width / video.frameWidth, FlxG.height / video.frameHeight);
 
-		final scale:Float = Math.min(FlxG.width / video.bitmap.bitmapData.width, FlxG.height / video.bitmap.bitmapData.height);
-
-		video.setGraphicSize(video.bitmap.bitmapData.width * scale, video.bitmap.bitmapData.height * scale);
+		video.scale.set(scale, scale);
 		video.updateHitbox();
 		video.screenCenter();
 	}
@@ -131,25 +116,12 @@ class PlayState extends FlxState
 			default: '...';
 		}
 
-		final bitmap:Null<hxffmpeg.flixel.FlxInternalVideo> = video.bitmap;
-		final size:String = bitmap?.bitmapData != null ? '${bitmap.bitmapData.width}x${bitmap.bitmapData.height}' : '';
-		final text:String = bitmap == null ? '' : '$backend $size | ${seconds(bitmap.time)} / ${seconds(bitmap.length)} | $fps fps${bitmap.isPlaying ? '' : ' | paused'}';
+		if (video.bitmap == null || video.frameWidth <= 1)
+			return;
 
-		if (status.text != text)
-		{
-			status.text = text;
+		final time:String = FlxStringUtil.formatTime(haxe.Int64.toInt(video.bitmap.time) / 1000);
+		final length:String = FlxStringUtil.formatTime(haxe.Int64.toInt(video.bitmap.length) / 1000);
 
-			#if emscripten
-			// For automated tests of the page
-			untyped __cpp__('EM_ASM({ window.hxffmpegStatus = UTF8ToString($0); window.hxffmpegSubtitle = UTF8ToString($1); }, {0}.utf8_str(), {1}.utf8_str())', text, subtitle.text);
-			#end
-		}
-	}
-
-	function seconds(ms:haxe.Int64):String
-	{
-		final total:Int = Std.int(haxe.Int64.toInt(ms) / 1000);
-
-		return total < 0 ? '--' : '${Std.int(total / 60)}:${StringTools.lpad(Std.string(total % 60), '0', 2)}';
+		status.text = '$backend ${video.frameWidth}x${video.frameHeight} | $time / $length | $fps fps${video.bitmap.isPlaying ? '' : ' | paused'}';
 	}
 }
