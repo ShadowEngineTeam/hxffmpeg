@@ -1,4 +1,4 @@
-/* hxffmpeg: libX11.so.6, opened at run time; a call fails as the library would when it is missing */
+/* libX11.so.6, opened at run time */
 #include <dlfcn.h>
 #include <stddef.h>
 #include "hxffmpeg_hwload.h"

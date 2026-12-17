@@ -1,4 +1,4 @@
-/* hxffmpeg: chromaprint under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* chromaprint under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_CHROMAPRINT_RENAME_H
 #define HXFFMPEG_CHROMAPRINT_RENAME_H
 #define DW.ref.__gxx_personality_v0 hxffmpeg_DW.ref.__gxx_personality_v0

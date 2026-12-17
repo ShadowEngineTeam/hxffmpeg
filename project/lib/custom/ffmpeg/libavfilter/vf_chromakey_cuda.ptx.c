@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vf_chromakey_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
+/* libavfilter/vf_chromakey_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
 const unsigned char ff_vf_chromakey_cuda_ptx_data[] = {
  31,139,8,0,0,0,0,0,2,255,237,91,221,143,27,185,13,127,94,255,21,83,160,1,
  90,32,113,70,212,231,236,38,193,33,189,92,91,32,45,242,112,56,20,56,4,11,111,60,

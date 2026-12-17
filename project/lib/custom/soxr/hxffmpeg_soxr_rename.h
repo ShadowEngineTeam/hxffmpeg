@@ -1,4 +1,4 @@
-/* hxffmpeg: SoX Resampler under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* SoX Resampler under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_SOXR_RENAME_H
 #define HXFFMPEG_SOXR_RENAME_H
 #define _soxr_bessel_I_0 hxffmpeg__soxr_bessel_I_0

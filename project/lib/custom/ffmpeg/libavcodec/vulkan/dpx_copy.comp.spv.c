@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/dpx_copy.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/dpx_copy.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_dpx_copy_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,149,89,11,148,85,85,25,62,231,190,102,152,129,1,
  116,144,71,8,194,184,4,43,30,3,51,215,49,156,194,7,107,6,135,105,82,116,169,107,

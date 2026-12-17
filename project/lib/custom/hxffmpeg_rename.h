@@ -1,4 +1,4 @@
-/* hxffmpeg: libass, FreeType, HarfBuzz, FriBidi and libxml2 under names of their own, so that they link next
+/* libass, FreeType, HarfBuzz, FriBidi and libxml2 under names of their own, so that they link next
    to other copies of the same libraries. Generated from the objects' symbols. */
 
 #ifndef HXFFMPEG_RENAME_H

@@ -1,4 +1,4 @@
-/* hxffmpeg: libpulse.so.0, opened at run time; a call fails as the library would when it is missing */
+/* libpulse.so.0, opened at run time */
 #include <dlfcn.h>
 #include <errno.h>
 #include <stddef.h>

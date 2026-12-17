@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/interlace.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/interlace.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_interlace_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,117,86,235,91,20,85,24,159,93,110,11,42,20,114,
  83,204,80,188,37,68,176,162,64,8,11,222,144,64,51,203,36,51,151,129,29,150,133,97,

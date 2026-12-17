@@ -1,4 +1,4 @@
-/* hxffmpeg: libmmal_core.so, libmmal_util.so, libmmal_vc_client.so, libbcm_host.so, opened at run time; a call fails as the library would when it is missing */
+/* libmmal_core.so, libmmal_util.so, libmmal_vc_client.so, libbcm_host.so, opened at run time */
 #include <dlfcn.h>
 #include <stddef.h>
 #include "hxffmpeg_hwload.h"

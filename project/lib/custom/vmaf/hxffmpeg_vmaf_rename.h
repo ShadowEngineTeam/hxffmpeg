@@ -1,4 +1,4 @@
-/* hxffmpeg: libvmaf under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
+/* libvmaf under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_VMAF_RENAME_H
 #define HXFFMPEG_VMAF_RENAME_H
 #define KBND_CONSTANT hxffmpeg_KBND_CONSTANT

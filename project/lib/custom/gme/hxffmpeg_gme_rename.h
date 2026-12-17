@@ -1,4 +1,4 @@
-/* hxffmpeg: Game_Music_Emu under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
+/* Game_Music_Emu under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_GME_RENAME_H
 #define HXFFMPEG_GME_RENAME_H
 #define OPLL_RateConv_delete hxffmpeg_OPLL_RateConv_delete

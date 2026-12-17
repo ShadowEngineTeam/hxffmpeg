@@ -1,4 +1,4 @@
-/* hxffmpeg: OpenH264 under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* OpenH264 under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_OPENH264_RENAME_H
 #define HXFFMPEG_OPENH264_RENAME_H
 #define CavlcParamCal_c hxffmpeg_CavlcParamCal_c

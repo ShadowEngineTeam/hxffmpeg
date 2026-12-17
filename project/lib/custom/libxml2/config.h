@@ -1,6 +1,6 @@
 #ifndef HXFFMPEG_LIBXML2_CONFIG_H
 #define HXFFMPEG_LIBXML2_CONFIG_H
-/* libxml2's configuration for hxffmpeg, the same file for every target: only its parser and tree, for FFmpeg's DASH
+/* libxml2's configuration, the same for every target: only its parser and tree, for FFmpeg's DASH
    demuxer. Whatever differs between targets is decided here from the compiler's own macros. */
 
 /* Seeds its hash tables from getentropy where the C library surely has it, else from the time */

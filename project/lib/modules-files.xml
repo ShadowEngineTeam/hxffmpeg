@@ -232,7 +232,7 @@
 		<compilerflag value="-fwrapv" unless="isMsvc" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 
-		<!-- Not Ym2612_MAME.cpp, which is GPL -->
+		<!-- Ym2612_MAME.cpp is GPL -->
 		<file name="${HXFFMPEG_LIB}/gme/gme/Ay_Apu.cpp" />
 		<file name="${HXFFMPEG_LIB}/gme/gme/Ay_Cpu.cpp" />
 		<file name="${HXFFMPEG_LIB}/gme/gme/Ay_Emu.cpp" />

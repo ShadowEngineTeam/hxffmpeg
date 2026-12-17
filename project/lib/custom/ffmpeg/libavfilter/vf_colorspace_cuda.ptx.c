@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vf_colorspace_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
+/* libavfilter/vf_colorspace_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
 const unsigned char ff_vf_colorspace_cuda_ptx_data[] = {
  31,139,8,0,0,0,0,0,2,255,173,87,219,110,227,54,16,125,182,190,130,15,53,176,
  193,38,140,72,234,154,164,197,34,64,209,151,180,216,135,98,81,192,8,4,217,82,93,181,

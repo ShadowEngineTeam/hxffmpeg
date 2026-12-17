@@ -1,4 +1,4 @@
-; hxffmpeg: FFmpeg's libavcodec/x86/h264_idct_10bit.asm, with its shared
+; Modified copy of FFmpeg's libavcodec/x86/h264_idct_10bit.asm, with its shared
 ; subroutines marked for x86inc.asm's 32-bit PIC mode (PIC32_HELPER, PIC32_WITH,
 ; PIC32_PUSH_BASE and PIC32_BASE, which change nothing elsewhere).
 ;

@@ -1,4 +1,4 @@
-; hxffmpeg: FFmpeg's libavcodec/x86/v210.asm, with its shift constant renamed v210_shift: 32-bit position-independent code
+; Modified copy of FFmpeg's libavcodec/x86/v210.asm, with its shift constant renamed v210_shift: 32-bit position-independent code
 ; turns every constant's name into an address, and other files name arguments shift
 ;******************************************************************************
 ;* V210 SIMD unpack

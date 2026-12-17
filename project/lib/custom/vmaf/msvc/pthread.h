@@ -1,4 +1,4 @@
-/* hxffmpeg: the pthread calls libvmaf makes, on Windows' own threads, for MSVC */
+/* The pthread calls libvmaf makes, on Windows' own threads, for MSVC */
 #ifndef HXFFMPEG_VMAF_PTHREAD_H
 #define HXFFMPEG_VMAF_PTHREAD_H
 

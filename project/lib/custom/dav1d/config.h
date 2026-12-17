@@ -1,7 +1,7 @@
 #ifndef HXFFMPEG_DAV1D_CONFIG_H
 #define HXFFMPEG_DAV1D_CONFIG_H
 /*
- * dav1d's configuration for hxffmpeg, the same file for every target, written by hand from its meson.build: whatever
+ * dav1d's configuration, the same for every target, written by hand from its meson.build: whatever
  * differs between targets is decided here from the compiler's own macros.
  */
 
@@ -35,7 +35,7 @@
 #define ARCH_RV64 0
 #define ENDIANNESS_BIG 0
 
-/* x86 uses its NASM assembly (dav1d-files.xml assembles it; HXFFMPEG_NO_NASM goes without), ARMv7 and AArch64 theirs
+/* x86 uses its NASM assembly (dav1d.xml assembles it; HXFFMPEG_NO_NASM goes without), ARMv7 and AArch64 theirs
    (GNU as syntax, so never on Windows) */
 #if ARCH_X86
 #if defined(HXFFMPEG_NO_NASM)

@@ -1,4 +1,4 @@
-/* hxffmpeg: what CMake writes for libaribcaption 1.1.2, drawn with hxffmpeg's FreeType; fonts come from GDI, CoreText or Android's fonts.xml */
+/* What CMake writes for libaribcaption 1.1.2, drawn with hxffmpeg's FreeType; fonts come from GDI, CoreText or Android's fonts.xml */
 #ifndef ARIBCAPTION_ARIBCC_CONFIG_H
 #define ARIBCAPTION_ARIBCC_CONFIG_H
 

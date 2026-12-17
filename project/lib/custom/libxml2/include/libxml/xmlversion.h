@@ -1,4 +1,4 @@
-/* hxffmpeg: libxml2's meson.build output with -Dminimum=true -Dthreads=enabled, the same for every target. Every libxml2
+/* libxml2's meson.build output with -Dminimum=true -Dthreads=enabled, the same for every target. Every libxml2
    header includes it first: libxml2 is static and under hxffmpeg's names wherever it is used. */
 
 /**

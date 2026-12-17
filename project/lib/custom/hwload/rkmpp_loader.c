@@ -1,4 +1,4 @@
-/* hxffmpeg: librockchip_mpp.so.1, librockchip_mpp.so.0, librockchip_mpp.so, opened at run time; a call fails as the library would when it is missing */
+/* librockchip_mpp.so.1, librockchip_mpp.so.0, librockchip_mpp.so, opened at run time */
 #include <dlfcn.h>
 #include <stddef.h>
 #include "hxffmpeg_hwload.h"

@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/blackdetect.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/blackdetect.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_blackdetect_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,133,86,91,87,19,87,20,62,147,152,33,8,94,176,
  32,13,18,180,98,197,138,162,136,168,21,163,212,91,64,66,17,80,136,160,140,51,153,73,

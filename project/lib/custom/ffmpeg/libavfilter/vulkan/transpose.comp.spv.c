@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/transpose.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/transpose.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_transpose_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,109,85,91,87,19,73,16,238,92,8,33,172,23,148,
  8,24,80,4,239,122,2,226,13,21,86,20,217,136,162,160,120,23,25,135,36,132,145,201,

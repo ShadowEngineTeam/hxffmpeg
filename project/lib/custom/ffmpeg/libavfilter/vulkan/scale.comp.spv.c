@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/scale.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/scale.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_scale_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,117,89,9,124,148,197,21,255,38,155,77,194,25,16,
  34,135,220,103,36,24,32,4,4,17,2,200,145,200,17,52,137,68,192,46,155,236,38,89,

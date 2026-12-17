@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/prores_ks_trellis_node.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/prores_ks_trellis_node.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_prores_ks_trellis_node_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,117,89,9,120,92,85,21,126,119,182,164,233,146,116,
  95,146,46,105,104,232,150,238,77,151,144,52,1,186,68,74,85,18,74,17,229,57,73,38,

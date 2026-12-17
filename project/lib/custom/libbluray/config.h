@@ -1,4 +1,4 @@
-/* hxffmpeg: libbluray's config.h, for every platform, without fonts, libxml2 or fontconfig */
+/* libbluray's config.h, for every platform, without fonts, libxml2 or fontconfig */
 #define VERSION "1.5.2"
 #define JDK_HOME ""
 #if defined(__x86_64__) || defined(_M_X64)

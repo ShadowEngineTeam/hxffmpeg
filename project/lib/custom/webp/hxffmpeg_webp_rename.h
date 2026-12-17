@@ -1,4 +1,4 @@
-/* hxffmpeg: libwebp and libsharpyuv under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* libwebp and libsharpyuv under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_WEBP_RENAME_H
 #define HXFFMPEG_WEBP_RENAME_H
 #define ChunkAppend hxffmpeg_ChunkAppend

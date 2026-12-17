@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/ffv1_dec_golomb.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/ffv1_dec_golomb.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_ffv1_dec_golomb_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,180,91,11,152,84,197,149,174,190,125,111,207,12,51,
  200,67,94,70,130,34,162,35,15,101,128,32,102,132,93,124,44,131,140,15,196,168,73,118,

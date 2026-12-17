@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/prores_vld.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/prores_vld.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_prores_vld_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,164,90,9,152,84,197,181,174,158,190,167,102,96,144,
  29,20,23,20,81,65,17,116,6,68,116,20,217,23,65,71,65,197,37,218,246,244,244,48,

@@ -1,4 +1,4 @@
-/* hxffmpeg: libraries libavdevice calls that are opened at run time, by custom/devload/*_loader.c, under names of their own */
+/* libraries libavdevice calls that are opened at run time, by custom/devload/*_loader.c, under names of their own */
 #ifndef HXFFMPEG_DEVLOAD_H
 #define HXFFMPEG_DEVLOAD_H
 #define jack_activate hxffmpeg_jack_activate

@@ -1,4 +1,4 @@
-/* hxffmpeg: OpenCL.dll or libOpenCL.so, opened at run time; a call fails as the library would without a platform */
+/* OpenCL.dll or libOpenCL.so, opened at run time; a call fails as the library would without a platform */
 #define CL_TARGET_OPENCL_VERSION 300
 #define CL_USE_DEPRECATED_OPENCL_1_2_APIS
 /* The real names here */

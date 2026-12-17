@@ -1,4 +1,4 @@
-/* hxffmpeg: libilbc under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* libilbc under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_ILBC_RENAME_H
 #define HXFFMPEG_ILBC_RENAME_H
 #define WebRtcIlbcfix_AbsQuant hxffmpeg_ilbc_WebRtcIlbcfix_AbsQuant

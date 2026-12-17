@@ -1,5 +1,5 @@
-; hxffmpeg: FFmpeg's libavutil/x86/x86inc.asm, with a position-independent mode for
-; 32-bit ELF (see VENDORED_FROM.txt): its changes all name hxffmpeg or pic32.
+; Modified copy of FFmpeg's libavutil/x86/x86inc.asm, with a position-independent mode for
+; 32-bit ELF: its changes all name hxffmpeg or pic32.
 ;*****************************************************************************
 ;* x86inc.asm: x86 abstraction layer
 ;*****************************************************************************
@@ -119,7 +119,7 @@
     %define PIC 0
 %endif
 
-; hxffmpeg: 32-bit ELF (Linux, Android) is position-independent. x86-32 has no
+; 32-bit ELF (Linux, Android) is position-independent. x86-32 has no
 ; RIP-relative addressing, so each function's prologue loads the address of
 ; hxffmpeg_pic32_anchor (the start of .text) into r6, pic32_reg, and every
 ; constant the file names becomes (pic32_reg + name - anchor): the linker

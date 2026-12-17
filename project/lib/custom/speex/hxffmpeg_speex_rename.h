@@ -1,4 +1,4 @@
-/* hxffmpeg: Speex under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* Speex under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_SPEEX_RENAME_H
 #define HXFFMPEG_SPEEX_RENAME_H
 #define _spx_autocorr hxffmpeg_speex__spx_autocorr

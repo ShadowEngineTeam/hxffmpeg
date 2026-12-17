@@ -1,4 +1,4 @@
-/* hxffmpeg: what libjxl's CMake writes from lib/jxl/version.h.in */
+/* Written by CMake from lib/jxl/version.h.in */
 #ifndef JXL_VERSION_H_
 #define JXL_VERSION_H_
 

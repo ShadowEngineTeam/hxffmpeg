@@ -1,6 +1,6 @@
 <xml>
 
-	<!-- libavfilter: every LGPL filter, linked when the app sets HXFFMPEG_FILTERS -->
+	<!-- libavfilter: every LGPL filter (HXFFMPEG_FILTERS) -->
 	<files id="hxffmpeg-ffmpeg-filters" c_standard="17" cxx_standard="17">
 		<objprefix value="filters_" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
@@ -454,7 +454,7 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_vqe_amf.c" />
 		</section>
 
-		<!-- gfxcapture: WinRT headers from the Windows SDK, its functions loaded at run time -->
+		<!-- gfxcapture: WinRT, whose functions are loaded at run time -->
 		<section if="isMsvc">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_gfxcapture.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_gfxcapture_winrt.cpp" />
@@ -480,7 +480,7 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_transpose_vt.c" />
 		</section>
 
-		<!-- yadif_videotoolbox: empty until the Build and Push workflow has made its Metal library -->
+		<!-- yadif_videotoolbox: empty without its Metal library, which needs macOS to build -->
 		<section if="macos">
 			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/metal/yadif_videotoolbox.m" />
 			<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/metal/utils.m" />
@@ -538,7 +538,7 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_hwupload_cuda.c" />
 		</section>
 
-		<!-- CUDA filters: FFmpeg's kernels as clang's PTX, by custom/ffmpeg/libavfilter/*.ptx.c -->
+		<!-- CUDA filters, with their kernels as PTX -->
 		<section if="linux HXFFMPEG_X86_64 || windows HXFFMPEG_X86_64 || linux HXCPP_ARM64 || windows HXCPP_ARM64" unless="android">
 			<compilerflag value="-I${HXFFMPEG_LIB}/nv-codec-headers/include" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/cuda/load_helper.c" />
@@ -610,7 +610,7 @@
 		</section>
 	</files>
 
-	<!-- drawtext, showcqt's text, ass and subtitles, with the FreeType, HarfBuzz, FriBidi and libass that libass-files.xml builds -->
+	<!-- drawtext, showcqt's text, ass and subtitles -->
 	<files id="hxffmpeg-ffmpeg-filters-text" c_standard="17">
 		<objprefix value="filters_" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
@@ -637,7 +637,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_zscale.c" />
 	</files>
 
-	<!-- The qrencode, qrencodesrc and quirc filters, kept apart with libqrencode's and quirc's names -->
+	<!-- qrencode, qrencodesrc and quirc, apart for their libraries' renamed symbols -->
 	<files id="hxffmpeg-ffmpeg-filters-qr" c_standard="17">
 		<objprefix value="filters_" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
@@ -655,7 +655,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_quirc.c" />
 	</files>
 
-	<!-- The bs2b and sofalizer filters, kept apart with libbs2b's and libmysofa's names -->
+	<!-- bs2b and sofalizer, apart for their libraries' renamed symbols -->
 	<files id="hxffmpeg-ffmpeg-filters-audio" c_standard="17">
 		<objprefix value="filters_" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
@@ -674,7 +674,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/af_sofalizer.c" />
 	</files>
 
-	<!-- The libvmaf filter, kept apart with libvmaf's names -->
+	<!-- libvmaf, apart for its library's renamed symbols -->
 	<files id="hxffmpeg-ffmpeg-filters-vmaf" c_standard="17">
 		<objprefix value="filters_" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />

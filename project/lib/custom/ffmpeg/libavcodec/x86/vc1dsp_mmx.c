@@ -1,4 +1,4 @@
-/* hxffmpeg: FFmpeg's libavcodec/x86/vc1dsp_mmx.c, except in 32-bit position-independent code, where its inline
+/* Wraps FFmpeg's libavcodec/x86/vc1dsp_mmx.c, except in 32-bit position-independent code, where its inline
    assembly needs a register more than is left (FFmpeg reaches its constants there through the compiler, not by
    absolute address): VC-1 then uses its NASM and C functions */
 #include "config.h"

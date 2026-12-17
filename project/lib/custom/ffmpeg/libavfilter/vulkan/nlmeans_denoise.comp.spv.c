@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/nlmeans_denoise.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/nlmeans_denoise.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_nlmeans_denoise_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,109,86,249,119,20,69,16,158,61,19,146,0,1,33,
  33,74,194,165,40,40,121,225,6,67,56,12,33,92,17,36,32,225,114,156,236,206,38,35,

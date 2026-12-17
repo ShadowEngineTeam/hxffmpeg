@@ -1,4 +1,4 @@
-/* hxffmpeg: libvpx's C names under names of their own, so that they link next to other copies; the assembly's names stay. Generated from the objects' symbols. */
+/* libvpx's C names under names of their own, so that they link next to other copies; the assembly's names stay. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_VPX_RENAME_H
 #define HXFFMPEG_VPX_RENAME_H
 #define VP8_UVSSE hxffmpeg_VP8_UVSSE

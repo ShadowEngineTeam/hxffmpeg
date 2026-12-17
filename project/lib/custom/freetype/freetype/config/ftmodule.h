@@ -1,4 +1,4 @@
-/* hxffmpeg: the font formats libass loads */
+/* The font formats libass loads */
 
 FT_USE_MODULE( FT_Module_Class, autofit_module_class )
 FT_USE_MODULE( FT_Driver_ClassRec, tt_driver_class )

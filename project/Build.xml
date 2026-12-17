@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xml>
 
-	<!-- `haxelib run lime rebuild hxffmpeg <target>` builds these static libraries into ndll/<platform>/, which
-	     Link.xml links into the app. The same HXFFMPEG_* defines pick what is built: the component set they name
-	     besides the four plain ones, and with HXFFMPEG_ENCODE the Recorder's core, sets and encoders too -->
+	<!-- Builds the static libraries in ndll/, with: haxelib run lime rebuild hxffmpeg <target> -->
 
-	<!-- Code for any CPU of the architecture: an app built for another level links the same libraries; FFmpeg picks
-	     its SIMD at run time -->
+	<!-- FFmpeg picks its SIMD at run time, so the libraries suit every CPU of an architecture -->
 	<set name="HXCPP_NO_ARCH_LEVEL" value="1" />
 
 	<include name="${HXCPP}/build-tool/BuildCommon.xml" />
@@ -14,13 +11,13 @@
 	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_DEBUG_TAG}" if="debug" />
 
 	<include name="${HXCPP}/project/thirdparty/mbedtls-files.xml" if="HXFFMPEG_MBEDTLS" />
-	<!-- hxcpp's mbedTLS files, under hxffmpeg's names, so that hxcpp's own copy can link next to them -->
+	<!-- hxcpp's mbedTLS, renamed so that it links next to hxcpp's own copy -->
 	<files id="mbedtls" if="HXFFMPEG_MBEDTLS">
 		<depend name="${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
 		<compilerflag value="${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" unless="isMsvc" />
 		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/mbedtls/hxffmpeg_mbedtls_rename.h" if="isMsvc" />
-		<!-- DTLS-SRTP for WHIP; FFmpeg is built with it too, as it changes mbedTLS's structures -->
+		<!-- DTLS-SRTP, for WHIP. It changes mbedTLS's structures, so FFmpeg is built with it too -->
 		<compilerflag value="-DMBEDTLS_SSL_DTLS_SRTP" />
 	</files>
 	<include name="${HXFFMPEG_LIB}/ffmpeg-files.xml" />
@@ -68,7 +65,7 @@
 	<include name="${HXFFMPEG_LIB}/srt-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/librist-files.xml" if="HXFFMPEG_ENCODE" />
 
-	<!-- Component sets: the lists of codecs, formats, parsers, filters and protocols that are reached -->
+	<!-- Component sets: the codecs, formats, parsers, filters and protocols an app links -->
 	<files id="hxffmpeg-set-video" c_standard="17">
 		<objprefix value="video_" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
@@ -164,7 +161,7 @@
 		<include name="${HXFFMPEG_LIB}/ffmpeg-tables.xml" />
 	</files>
 
-	<!-- FFmpeg: every codec, format and protocol, reached through a set -->
+	<!-- FFmpeg -->
 	<target id="ffmpeg_core" output="${HXFFMPEG_PREFIX}ffmpeg_core${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg" />
@@ -247,8 +244,7 @@
 		<files id="hxffmpeg-set-asked-encode" />
 	</target>
 
-	<!-- What FFmpeg uses: dav1d for AV1, libass with its own FreeType, HarfBuzz and FriBidi, libxml2 for DASH, libbluray,
-	     zlib with its names prefixed, and mbedTLS where the system has no TLS -->
+	<!-- Libraries FFmpeg uses -->
 	<target id="ffmpeg_filters" output="${HXFFMPEG_PREFIX}ffmpeg_filters${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg-filters" />
@@ -441,7 +437,7 @@
 		<files id="mbedtls" />
 	</target>
 
-	<!-- The Recorder's encoders and what they use -->
+	<!-- Libraries FFmpeg's encoders use -->
 	<target id="openh264" output="${HXFFMPEG_PREFIX}openh264${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-openh264" />

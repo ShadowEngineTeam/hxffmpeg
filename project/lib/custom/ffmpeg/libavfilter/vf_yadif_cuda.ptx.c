@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vf_yadif_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
+/* libavfilter/vf_yadif_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
 const unsigned char ff_vf_yadif_cuda_ptx_data[] = {
  31,139,8,0,0,0,0,0,2,255,237,93,81,111,220,56,146,126,142,127,69,31,112,3,
  220,2,147,30,177,72,81,162,19,44,6,3,44,238,101,118,113,15,139,197,2,139,32,176,

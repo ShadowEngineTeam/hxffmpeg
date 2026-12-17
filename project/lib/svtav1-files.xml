@@ -1,7 +1,6 @@
 <xml>
 
-	<!-- SVT-AV1, for FFmpeg's libsvtav1 AV1 encoder. 64-bit only, as upstream. x86-64 without NASM and MSVC ARM64
-	     build the C code alone. File lists are from its CMake build -->
+	<!-- SVT-AV1, for FFmpeg's libsvtav1 encoder. 64-bit only, as upstream; x86-64 without NASM and MSVC ARM64 build only the C code -->
 
 	<files id="hxffmpeg-svtav1" if="HXFFMPEG_X86_64 || HXCPP_ARM64">
 

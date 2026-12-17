@@ -1,4 +1,4 @@
-/* hxffmpeg: opencore-amr's AMR-NB under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* Opencore-amr's AMR-NB under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_AMRNB_RENAME_H
 #define HXFFMPEG_AMRNB_RENAME_H
 #define AMRDecode hxffmpeg_AMRDecode

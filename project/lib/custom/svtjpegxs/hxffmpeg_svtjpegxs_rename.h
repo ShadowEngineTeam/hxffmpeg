@@ -1,4 +1,4 @@
-/* hxffmpeg: SVT-JPEG-XS's and its cpuinfo's own names, under names of their own; its svt_jpeg_xs_ API and the assembly's names stay */
+/* SVT-JPEG-XS's and its cpuinfo's own names, under names of their own; its svt_jpeg_xs_ API and the assembly's names stay */
 #ifndef HXFFMPEG_SVTJPEGXS_RENAME_H
 #define HXFFMPEG_SVTJPEGXS_RENAME_H
 #define align_bitstream_reader_to_next_byte hxffmpeg_jxs_align_bitstream_reader_to_next_byte

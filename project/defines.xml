@@ -2,15 +2,14 @@
 <xml>
 	<pragma once="true" />
 
-	<!-- Read by Build.xml, which `haxelib run lime rebuild hxffmpeg <target>` builds, and by Link.xml, which links
-	     what it built into the app: both name the archives the same way -->
+	<!-- Shared by Build.xml and Link.xml -->
 
 	<set name="HXFFMPEG_LIB" value="${this_dir}/lib" />
 	<set name="HXFFMPEG_OUT" value="${this_dir}/../ndll/${BINDIR}" />
 	<set name="HXFFMPEG_PREFIX" value="lib" unless="isMsvc" />
 	<set name="HXFFMPEG_PREFIX" value="" if="isMsvc" />
 
-	<!-- Video by default, HXFFMPEG_MINIMAL the common formats, HXFFMPEG_HXVLC what hxvlc's VLC opens; these add more, HXFFMPEG_FULL all of them -->
+	<!-- Component sets -->
 	<set name="HXFFMPEG_AUDIO" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_SUBTITLES" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_IMAGES" value="1" if="HXFFMPEG_FULL" />
@@ -20,11 +19,10 @@
 	<set name="HXFFMPEG_LIBXML2" value="1" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
 	<set name="HXFFMPEG_MODULES" value="1" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
 	<set name="HXFFMPEG_SPEECH" value="1" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" />
-	<!-- HXFFMPEG_ENCODE adds the Recorder: OpenH264, Kvazaar, FFmpeg's own encoders and the hardware ones -->
 	<unset name="HXFFMPEG_ENCODE" if="emscripten" />
 	<set name="HXFFMPEG_LIBBLURAY" value="1" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" unless="emscripten" />
 
-	<!-- The set's archive: ffmpeg_video, ffmpeg_minimal_audio_dash, ffmpeg_full_encode... -->
+	<!-- ffmpeg_video, ffmpeg_minimal_audio_dash, ffmpeg_full... -->
 	<set name="HXFFMPEG_SET" value="video" />
 	<set name="HXFFMPEG_SET" value="minimal" if="HXFFMPEG_MINIMAL" />
 	<set name="HXFFMPEG_SET" value="hxvlc" if="HXFFMPEG_HXVLC" />
@@ -38,7 +36,7 @@
 	</section>
 	<set name="HXFFMPEG_SET" value="full" if="HXFFMPEG_FULL" />
 
-	<!-- After the name and the architecture: wasm built without threads links only with the same -->
+	<!-- WebAssembly built without threads only links with the same -->
 	<set name="HXFFMPEG_TAG" value="" />
 	<set name="HXFFMPEG_TAG" value="-nopthreads" if="emscripten HXCPP_NO_WASM_PTHREADS" />
 	<set name="HXFFMPEG_DEBUG_TAG" value="${HXFFMPEG_TAG}-debug" />
@@ -55,6 +53,6 @@
 	<set name="HXFFMPEG_SVTJPEGXS" value="1" if="HXFFMPEG_X86_64 || HXCPP_ARM64" unless="emscripten" />
 	<set name="HXFFMPEG_LIBJXL" value="1" unless="emscripten" />
 	<set name="HXFFMPEG_LIBVPL" value="1" if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android" />
-	<!-- mbedTLS: TLS on Linux and Android; everywhere the RTMPE key exchange, and on Apple DTLS, which SecureTransport has none of -->
+	<!-- TLS on Linux and Android, DTLS on Apple, RTMPE everywhere -->
 	<set name="HXFFMPEG_MBEDTLS" value="1" unless="emscripten" />
 </xml>

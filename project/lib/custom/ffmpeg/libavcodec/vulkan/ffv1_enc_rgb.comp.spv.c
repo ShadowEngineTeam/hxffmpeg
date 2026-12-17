@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/ffv1_enc_rgb.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/ffv1_enc_rgb.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_ffv1_enc_rgb_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,188,91,123,152,84,197,149,175,238,251,232,151,40,32,
  2,226,136,14,172,113,52,162,12,51,192,232,40,226,43,60,28,148,0,145,135,98,123,167,

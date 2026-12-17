@@ -1,4 +1,4 @@
-; hxffmpeg: FFmpeg's libavcodec/x86/rv40dsp.asm, whose LOAD adds a filter table's address with lea in 32-bit
+; Modified copy of FFmpeg's libavcodec/x86/rv40dsp.asm, whose LOAD adds a filter table's address with lea in 32-bit
 ; position-independent code, where x86inc.asm makes the table's name an address off a register
 ;******************************************************************************
 ;* ASM-optimized functions for the RV40 decoder

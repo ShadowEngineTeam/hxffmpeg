@@ -1,4 +1,4 @@
-/* hxffmpeg: libmodplug under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
+/* libmodplug under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_MODPLUG_RENAME_H
 #define HXFFMPEG_MODPLUG_RENAME_H
 #define MixFloatBuffer hxffmpeg_MixFloatBuffer

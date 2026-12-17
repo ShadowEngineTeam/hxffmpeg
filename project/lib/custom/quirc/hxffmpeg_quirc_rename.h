@@ -1,4 +1,4 @@
-/* hxffmpeg: quirc under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* quirc under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_QUIRC_RENAME_H
 #define HXFFMPEG_QUIRC_RENAME_H
 #define quirc_begin hxffmpeg_quirc_begin

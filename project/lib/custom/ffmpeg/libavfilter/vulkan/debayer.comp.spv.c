@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/debayer.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/debayer.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_debayer_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,109,155,9,156,206,213,247,199,159,115,190,99,198,82,
  246,61,100,167,44,217,201,22,69,132,138,180,104,51,134,25,76,49,163,153,33,90,209,38,

@@ -1,4 +1,4 @@
-/* hxffmpeg: what CMake's generate_export_header writes for a static library */
+/* Written by CMake for a static library */
 #ifndef JXL_EXPORT_H_
 #define JXL_EXPORT_H_
 

@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/prores_raw_decode.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/prores_raw_decode.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_prores_raw_decode_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,220,91,119,152,84,85,178,191,167,239,153,33,73,20,
  20,214,136,174,10,10,200,12,65,20,103,36,7,65,65,162,152,218,158,153,30,166,97,166,

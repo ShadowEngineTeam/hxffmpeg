@@ -1,4 +1,4 @@
-/* hxffmpeg: libvpx's configuration (encoders only, run-time CPU detection), the same file for every target. The
+/* libvpx's configuration (encoders only, run-time CPU detection), the same file for every target. The
    architecture lines come from libvpx's configure for each architecture, the rest from the compiler */
 #ifndef VPX_CONFIG_H
 #define VPX_CONFIG_H

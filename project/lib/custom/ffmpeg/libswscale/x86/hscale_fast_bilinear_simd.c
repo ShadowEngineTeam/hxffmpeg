@@ -1,5 +1,5 @@
 /*
- * hxffmpeg: FFmpeg's libswscale/x86/hscale_fast_bilinear_simd.c, whose code generator takes the addresses of its
+ * Modified copy of FFmpeg's libswscale/x86/hscale_fast_bilinear_simd.c, whose code generator takes the addresses of its
  * code fragments with absolute lea, a text relocation in 32-bit position-independent code. There they are found
  * from the program counter instead (FRAGMENT_START, FRAGMENT_LABEL); the rest is FFmpeg's, but for the first
  * include, which names its folder as it is no longer beside it.

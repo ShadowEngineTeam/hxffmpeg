@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/apv_idct.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/apv_idct.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_apv_idct_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,149,90,7,120,148,85,214,254,238,77,8,37,8,34,
  40,138,8,8,82,20,193,208,193,104,0,5,169,74,21,84,196,113,146,76,200,200,100,38,

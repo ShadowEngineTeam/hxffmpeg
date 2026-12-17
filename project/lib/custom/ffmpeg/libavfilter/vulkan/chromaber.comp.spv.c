@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/chromaber.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/chromaber.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_chromaber_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,117,152,123,152,212,101,21,199,127,179,179,59,44,151,
  4,101,193,200,27,2,17,72,162,130,128,70,11,34,174,43,73,34,97,129,105,140,63,118,

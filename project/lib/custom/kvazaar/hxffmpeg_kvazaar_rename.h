@@ -1,4 +1,4 @@
-/* hxffmpeg: Kvazaar under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* Kvazaar under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_KVAZAAR_RENAME_H
 #define HXFFMPEG_KVAZAAR_RENAME_H
 #define kvz_angular_pred hxffmpeg_kvz_angular_pred

@@ -86,7 +86,7 @@
 
 #endif /* VA_VERSION_H */
 
-/* hxffmpeg: libva is opened at run time, by custom/libva/loader.c */
+/* libva is opened at run time, by custom/libva/loader.c */
 #define vaAcquireBufferHandle hxffmpeg_vaAcquireBufferHandle
 #define vaBeginPicture hxffmpeg_vaBeginPicture
 #define vaCreateBuffer hxffmpeg_vaCreateBuffer

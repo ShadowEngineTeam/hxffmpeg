@@ -1,4 +1,4 @@
-; hxffmpeg: FFmpeg's libavcodec/x86/snowdsp.asm, with the C function it jumps to declared as code: in 32-bit
+; Modified copy of FFmpeg's libavcodec/x86/snowdsp.asm, with the C function it jumps to declared as code: in 32-bit
 ; position-independent code, x86inc.asm makes a cextern's name an address off a register
 ;*
 ;* ASM optimized Snow DSP functions

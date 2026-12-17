@@ -1,5 +1,5 @@
-; FFmpeg's assembler configuration for hxffmpeg, written by hand from configure's: only the keys that FFmpeg's x86
-; assembly reads, the same for every x86 target. The object format NASM was given (-f, see ffmpeg-files.xml) says
+; FFmpeg's assembler configuration, written by hand from configure's: only the keys that FFmpeg's x86
+; assembly reads, the same for every x86 target. The object format NASM was given (-f, see ffmpeg.xml) says
 ; which x86 it is; HXFFMPEG_AVX is set when the C code is built for AVX, as config.h's HAVE_X86_SSE2AVX is
 %define ARCH_X86 1
 %ifidn __OUTPUT_FORMAT__,elf32

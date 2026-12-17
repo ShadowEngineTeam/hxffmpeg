@@ -1,7 +1,6 @@
 <xml>
 
-	<!-- libavdevice: capture and output devices, linked when the app sets HXFFMPEG_DEVICES. The system libraries
-	     the Linux ones call are opened at run time, by custom/devload/*_loader.c -->
+	<!-- libavdevice (HXFFMPEG_DEVICES). custom/devload opens the Linux system libraries at run time -->
 	<files id="hxffmpeg-ffmpeg-devices" c_standard="17">
 		<objprefix value="devices_" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />

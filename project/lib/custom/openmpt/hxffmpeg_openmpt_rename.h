@@ -1,4 +1,4 @@
-/* hxffmpeg: libopenmpt under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
+/* libopenmpt under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_OPENMPT_RENAME_H
 #define HXFFMPEG_OPENMPT_RENAME_H
 #define mp3dec_decode_frame hxffmpeg_mp3dec_decode_frame

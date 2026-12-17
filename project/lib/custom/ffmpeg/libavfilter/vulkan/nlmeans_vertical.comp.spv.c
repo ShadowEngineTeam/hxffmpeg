@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/nlmeans_vertical.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/nlmeans_vertical.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_nlmeans_vertical_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,117,152,15,124,85,101,25,199,207,238,221,238,54,102,
  66,49,117,192,152,32,165,166,57,81,65,52,218,4,68,55,100,36,32,50,192,244,120,182,

@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/seg_gather.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/seg_gather.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_seg_gather_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,149,90,9,120,84,213,21,126,39,203,16,8,10,106,
  84,20,17,17,217,21,33,97,71,2,8,24,20,148,197,5,165,234,56,153,76,146,129,201,

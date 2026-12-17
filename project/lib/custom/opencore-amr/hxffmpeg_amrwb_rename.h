@@ -1,4 +1,4 @@
-/* hxffmpeg: opencore-amr's AMR-WB under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* Opencore-amr's AMR-WB under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_AMRWB_RENAME_H
 #define HXFFMPEG_AMRWB_RENAME_H
 #define AmrWbInterpol hxffmpeg_AmrWbInterpol

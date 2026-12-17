@@ -1,7 +1,6 @@
 <xml>
 
-	<!-- libvpx, for FFmpeg's VP8 and VP9 encoders (FFmpeg decodes them itself); SIMD is chosen at run time. Its
-	     configuration and run-time CPU dispatch are in custom/libvpx, from its configure for each architecture -->
+	<!-- libvpx, for FFmpeg's VP8 and VP9 encoders; SIMD is chosen at run time -->
 
 	<files id="hxffmpeg-libvpx" c_standard="11">
 

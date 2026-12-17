@@ -1,4 +1,4 @@
-; hxffmpeg: FFmpeg's libavcodec/x86/vc1dsp_mc.asm, without SETUP_COEFFS' check that its constants are 16 bytes
+; Modified copy of FFmpeg's libavcodec/x86/vc1dsp_mc.asm, without SETUP_COEFFS' check that its constants are 16 bytes
 ; apart in 32-bit position-independent code, where they are addresses off a register (they still are)
 ;******************************************************************************
 ;* VC1 motion compensation optimizations

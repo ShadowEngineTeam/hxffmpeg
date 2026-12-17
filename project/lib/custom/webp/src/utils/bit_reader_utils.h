@@ -1,4 +1,4 @@
-/* hxffmpeg: libwebp's header, with the reader's two calls pointed at their renamed names (its macros drop a label) */
+/* libwebp's header, with the reader's two calls pointed at their renamed names (its macros drop a label) */
 #include "../../../../libwebp/src/utils/bit_reader_utils.h"
 
 #ifndef HXFFMPEG_WEBP_BIT_READER_UTILS_H

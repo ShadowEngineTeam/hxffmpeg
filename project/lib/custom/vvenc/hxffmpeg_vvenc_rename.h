@@ -1,4 +1,4 @@
-/* hxffmpeg: VVenC under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* VVenC under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_VVENC_RENAME_H
 #define HXFFMPEG_VVENC_RENAME_H
 #define vvenc_ChromaQpMappingTableParams_default hxffmpeg_vvenc_ChromaQpMappingTableParams_default

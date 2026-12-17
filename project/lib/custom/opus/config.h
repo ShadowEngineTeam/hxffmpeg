@@ -1,7 +1,7 @@
 #ifndef OPUS_CONFIG_H
 #define OPUS_CONFIG_H
 
-/* hxffmpeg: Opus's configuration, the same file for every target, decided from the compiler's own macros. Floating
+/* Opus's configuration, the same file for every target, decided from the compiler's own macros. Floating
    point; the DNN features (deep PLC, DRED, OSCE) are off, as by default */
 
 #define OPUS_BUILD 1

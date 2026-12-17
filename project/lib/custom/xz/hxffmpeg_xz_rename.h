@@ -1,4 +1,4 @@
-/* hxffmpeg: liblzma under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* liblzma under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_XZ_RENAME_H
 #define HXFFMPEG_XZ_RENAME_H
 #define lzma_alloc hxffmpeg_lzma_alloc

@@ -1,4 +1,4 @@
-/* hxffmpeg: Snappy under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* Snappy under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_SNAPPY_RENAME_H
 #define HXFFMPEG_SNAPPY_RENAME_H
 #define snappy_compress hxffmpeg_snappy_compress

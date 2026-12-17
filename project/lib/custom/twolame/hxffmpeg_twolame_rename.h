@@ -1,4 +1,4 @@
-/* hxffmpeg: twolame under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* twolame under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_TWOLAME_RENAME_H
 #define HXFFMPEG_TWOLAME_RENAME_H
 #define get_twolame_url hxffmpeg_get_twolame_url

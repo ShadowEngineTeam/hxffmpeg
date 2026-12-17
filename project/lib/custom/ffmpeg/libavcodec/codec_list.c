@@ -864,7 +864,7 @@ static const FFCodec * const codec_list[] = {
     &ff_libcodec2_decoder,
 #endif
 #endif
-/* Encoders, for hxffmpeg's Recorder (HXFFMPEG_ENCODE) */
+/* Encoders, for HXFFMPEG_ENCODE */
 #if CONFIG_LIBOPENH264_ENCODER
     &ff_libopenh264_encoder,
 #endif

@@ -1,15 +1,13 @@
 <xml>
 
-	<!-- FFmpeg: the core (every codec, format and protocol compiled), and one small group a set of components, with
-	     the lists that reach them; a core and a set are linked together. c_standard is read from hxcpp 5, the
-	     unlessApi="500" flags stand in for it before -->
+	<!-- FFmpeg: a core with every component compiled, and one small group for each component set, whose lists reach into it. c_standard needs hxcpp 5; the unlessApi="500" flags stand in for it before -->
 
 	<files id="hxffmpeg-ffmpeg" c_standard="17">
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-core.xml" />
 	</files>
 
-	<!-- The bluray: protocol, kept apart so that libbluray's headers stay out of the rest -->
+	<!-- The bluray: protocol, apart so that libbluray's headers stay out of the rest -->
 	<files id="hxffmpeg-ffmpeg-bluray" c_standard="17">
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<depend name="${HXFFMPEG_LIB}/custom/libbluray/hxffmpeg_bluray_rename.h" />
@@ -21,7 +19,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/bluray.c" />
 	</files>
 
-	<!-- The tracker and game music demuxers, kept apart with the names of their libraries -->
+	<!-- Tracker and game music demuxers, apart for their libraries' renamed symbols -->
 	<files id="hxffmpeg-ffmpeg-modules" c_standard="17">
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<depend name="${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" />
@@ -44,7 +42,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libopenmpt.c" />
 	</files>
 
-	<!-- Speech codecs, each kept apart with its library's names -->
+	<!-- Speech codecs, each apart for its library's renamed symbols -->
 	<files id="hxffmpeg-ffmpeg-lc3" c_standard="17">
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<depend name="${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" />
@@ -88,7 +86,7 @@
 
 	<section if="HXFFMPEG_ENCODE">
 		<set name="HXFFMPEG_CORE_ENCODE" value="1" />
-		<!-- The EVC encoder, kept apart with xeve's names -->
+		<!-- EVC encoder, apart for xeve's renamed symbols -->
 		<files id="hxffmpeg-ffmpeg-xeve" c_standard="17">
 			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 			<depend name="${HXFFMPEG_LIB}/custom/xeve/hxffmpeg_xeve_rename.h" />
@@ -99,7 +97,7 @@
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/xeve/include" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libxeve.c" />
 		</files>
-		<!-- The APV encoder, kept apart with openapv's names -->
+		<!-- APV encoder, apart for openapv's renamed symbols -->
 		<files id="hxffmpeg-ffmpeg-oapv" c_standard="17">
 			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 			<depend name="${HXFFMPEG_LIB}/custom/openapv/hxffmpeg_oapv_rename.h" />
@@ -191,7 +189,7 @@
 		<unset name="HXFFMPEG_CORE_ENCODE" />
 	</section>
 
-	<!-- The Recorder's core: also the encoders, muxers and libraries they use -->
+	<!-- The core with encoders and muxers (HXFFMPEG_ENCODE) -->
 	<section if="HXFFMPEG_ENCODE">
 		<set name="HXFFMPEG_CORE_ENCODE" value="1" />
 		<files id="hxffmpeg-ffmpeg-encode" c_standard="17">
@@ -327,7 +325,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/pixelutils.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/cpuid.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/crc.asm" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/emms.asm" /><!-- where the compiler has no _mm_empty -->
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/emms.asm" /><!-- For compilers without _mm_empty -->
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/fixed_dsp.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/float_dsp.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/x86/imgutils.asm" />
@@ -347,7 +345,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv2yuvX.asm" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswscale/x86/yuv_2_rgb.asm" />
 
-		<!-- Not x86/flac_dsp_gpl.asm: GPL, and only used by FFmpeg's GPL builds -->
+		<!-- x86/flac_dsp_gpl.asm is GPL -->
 		<section if="HXFFMPEG_ENCODE">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/aacencdsp.asm" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/cfhdencdsp.asm" />

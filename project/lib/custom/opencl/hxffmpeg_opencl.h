@@ -1,4 +1,4 @@
-/* hxffmpeg: OpenCL is opened at run time by opencl_loader.c, so FFmpeg calls it under names of its own */
+/* OpenCL is opened at run time by opencl_loader.c, so FFmpeg calls it under names of its own */
 #ifndef HXFFMPEG_OPENCL_H
 #define HXFFMPEG_OPENCL_H
 #define clBuildProgram hxffmpeg_clBuildProgram

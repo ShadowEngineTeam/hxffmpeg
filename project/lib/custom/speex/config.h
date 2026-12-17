@@ -1,4 +1,4 @@
-/* hxffmpeg's Speex config: floating point, no Vorbis psychoacoustics */
+/* Speex configuration: floating point, no Vorbis psychoacoustics */
 #define FLOATING_POINT
 #define EXPORT
 #ifndef _MSC_VER

@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/blend.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/blend.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_blend_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,124,155,9,124,83,197,246,199,239,52,73,41,5,217,
  119,144,165,32,187,21,10,66,161,88,86,129,2,143,253,33,139,82,210,54,109,163,105,2,

@@ -1,6 +1,6 @@
 <xml>
 
-	<!-- Flags of every FFmpeg group: the core and the component tables -->
+	<!-- Flags of every FFmpeg group -->
 
 	<compilerflag value="-ffunction-sections" unless="isMsvc" />
 	<compilerflag value="-fdata-sections" unless="isMsvc" />
@@ -61,7 +61,7 @@
 	<compilerflag value="-DHXFFMPEG_NO_X86_INLINE" if="HXFFMPEG_X86_32 debug" unless="isMsvc" />
 	<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 	<compilerflag value="-marm" if="HXCPP_ARMV7" unless="isMsvc" />
-	<!-- DirectX-Headers give MinGW the D3D12 video API; their MIDL headers accept MinGW's rpcndr.h, as in Mesa -->
+	<!-- MinGW's headers lack the D3D12 video API; DirectX-Headers accept MinGW's rpcndr.h -->
 	<compilerflag value="-I${HXFFMPEG_LIB}/custom/directx" if="mingw" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/directx-headers/include/directx" if="mingw" />
 	<compilerflag value="-D__REQUIRED_RPCNDR_H_VERSION__=475" if="mingw" />

@@ -1,4 +1,4 @@
-/* hxffmpeg: the C11 atomics libvmaf uses, on Windows' Interlocked calls, for MSVC.
+/* The C11 atomics libvmaf uses, on Windows' Interlocked calls, for MSVC.
    In place of libvmaf's own compat/msvc/stdatomic.h, which includes a header libvmaf no longer has */
 #ifndef HXFFMPEG_VMAF_STDATOMIC_H
 #define HXFFMPEG_VMAF_STDATOMIC_H

@@ -1,4 +1,4 @@
-/* hxffmpeg: libmysofa under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* libmysofa under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_MYSOFA_RENAME_H
 #define HXFFMPEG_MYSOFA_RENAME_H
 #define addArrayWeighted hxffmpeg_addArrayWeighted

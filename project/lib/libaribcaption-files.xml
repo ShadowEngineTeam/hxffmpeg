@@ -1,6 +1,6 @@
 <xml>
 
-	<!-- libaribcaption, for FFmpeg's ARIB STD-B24 caption decoder that draws bitmaps: drawn with hxffmpeg's FreeType, fonts from GDI, CoreText or Android; elsewhere it would need Fontconfig -->
+	<!-- libaribcaption, for FFmpeg's ARIB STD-B24 caption decoder that draws bitmaps. Fonts come from GDI, CoreText or Android; elsewhere it would need Fontconfig -->
 	<files id="hxffmpeg-aribcaption" cxx_standard="17" if="windows || macos || iphoneos || iphonesim || android">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libaribcaption/hxffmpeg_aribcaption_rename.h" />

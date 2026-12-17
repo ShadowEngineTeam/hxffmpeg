@@ -1,4 +1,4 @@
-/* hxffmpeg: libxcb.so.1, libxcb-shm.so.0, libxcb-xfixes.so.0, libxcb-shape.so.0, opened at run time; a call fails as the library would when it is missing */
+/* libxcb.so.1, libxcb-shm.so.0, libxcb-xfixes.so.0, libxcb-shape.so.0, opened at run time */
 #include <dlfcn.h>
 #include <errno.h>
 #include <stddef.h>

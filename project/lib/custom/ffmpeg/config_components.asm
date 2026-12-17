@@ -1,4 +1,4 @@
-; FFmpeg's component switches for hxffmpeg's assembly, from configure; the same as config_components.h on every x86 target
+; FFmpeg's component switches for the assembly, from configure; the same as config_components.h on every x86 target
 %define CONFIG_AAC_ADTSTOASC_BSF 1
 %define CONFIG_AHX_TO_MP2_BSF 0
 %define CONFIG_APV_METADATA_BSF 1

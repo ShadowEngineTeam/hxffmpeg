@@ -1,7 +1,7 @@
 #include "config.h"
 #include "config_components.h"
 static const FFOutputFormat * const muxer_list[] = {
-/* Muxers, for hxffmpeg's Recorder (HXFFMPEG_ENCODE) */
+/* Muxers, for HXFFMPEG_ENCODE */
 #if CONFIG_MOV_MUXER
     &ff_mov_muxer,
 #endif

@@ -1,7 +1,7 @@
 #ifndef LAME_CONFIG_H
 #define LAME_CONFIG_H
 
-/* hxffmpeg: LAME's configuration, the same file for every target, decided from the compiler's own macros */
+/* LAME's configuration, the same file for every target, decided from the compiler's own macros */
 
 #define STDC_HEADERS 1
 #define HAVE_ERRNO_H 1

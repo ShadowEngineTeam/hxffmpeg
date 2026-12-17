@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/fruc_grayscale.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/fruc_grayscale.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_fruc_grayscale_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,117,150,107,87,148,85,20,199,159,153,129,225,230,13,
  67,136,139,130,160,100,55,2,9,82,1,145,155,64,160,18,160,217,205,241,1,7,24,25,

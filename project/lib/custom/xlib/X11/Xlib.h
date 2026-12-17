@@ -1,5 +1,5 @@
 #include "hxffmpeg_hwload.h" /* hxffmpeg */
-/* hxffmpeg: the part of Xlib FFmpeg's VDPAU code uses; libX11 is opened at run time, by custom/hwload/vdpau.c */
+/* The part of Xlib FFmpeg's VDPAU code uses; libX11 is opened at run time, by custom/hwload/vdpau_loader.c */
 #ifndef _X11_XLIB_H_
 #define _X11_XLIB_H_
 

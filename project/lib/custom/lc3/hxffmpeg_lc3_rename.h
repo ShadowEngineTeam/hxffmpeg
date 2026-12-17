@@ -1,4 +1,4 @@
-/* hxffmpeg: liblc3 under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* liblc3 under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_LC3_RENAME_H
 #define HXFFMPEG_LC3_RENAME_H
 #define lc3_ac_read_renorm hxffmpeg_lc3_ac_read_renorm

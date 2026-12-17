@@ -1,4 +1,4 @@
-; hxffmpeg: FFmpeg's libavcodec/x86/vp9intrapred.asm, with LOWPASS defined before the cexterns (see there)
+; Modified copy of FFmpeg's libavcodec/x86/vp9intrapred.asm, with LOWPASS defined before the cexterns (see there)
 ;******************************************************************************
 ;* VP9 Intra prediction SIMD optimizations
 ;*
@@ -31,7 +31,7 @@
 
 %include "libavutil/x86/x86util.asm"
 
-; hxffmpeg: defined before the cexterns, where FFmpeg defines it further down, as NASM expands a macro's default
+; Defined before the cexterns, where FFmpeg defines it further down, as NASM expands a macro's default
 ; arguments where it is defined: [pb_1] is then still pb_1, which 32-bit position-independent code needs to see
 ; when the macro is used (x86inc.asm sets what it stands for function by function)
 %macro LOWPASS 4-5 [pb_1] ; left [dst], center, right, tmp, pb_1

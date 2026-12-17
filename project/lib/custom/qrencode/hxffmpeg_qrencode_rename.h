@@ -1,4 +1,4 @@
-/* hxffmpeg: libqrencode under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* libqrencode under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_QRENCODE_RENAME_H
 #define HXFFMPEG_QRENCODE_RENAME_H
 #define BitStream_append hxffmpeg_qrencode_BitStream_append

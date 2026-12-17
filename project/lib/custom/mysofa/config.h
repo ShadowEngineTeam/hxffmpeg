@@ -1,4 +1,4 @@
-/* hxffmpeg: what CMake writes into libmysofa's config.h */
+/* Written by CMake */
 #ifndef _CONFIG_H
 #define _CONFIG_H
 #define CMAKE_INSTALL_PREFIX ""

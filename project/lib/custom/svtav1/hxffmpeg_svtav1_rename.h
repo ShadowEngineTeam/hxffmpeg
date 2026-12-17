@@ -1,4 +1,4 @@
-/* hxffmpeg: SVT-AV1's C names under names of their own, so that they link next to other copies; the assembly's names stay. Generated from the objects' symbols. */
+/* SVT-AV1's C names under names of their own, so that they link next to other copies; the assembly's names stay. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_SVTAV1_RENAME_H
 #define HXFFMPEG_SVTAV1_RENAME_H
 #define _vector_adjust_capacity hxffmpeg__vector_adjust_capacity

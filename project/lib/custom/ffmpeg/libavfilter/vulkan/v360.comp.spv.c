@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/v360.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/v360.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_v360_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,116,91,7,156,84,69,210,127,245,230,205,46,81,65,
  73,18,148,160,128,10,200,174,1,17,65,81,249,48,157,241,206,211,79,207,113,216,157,101,

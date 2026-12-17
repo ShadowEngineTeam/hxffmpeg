@@ -1,4 +1,4 @@
-/* hxffmpeg: libtheora under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* libtheora under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_THEORA_RENAME_H
 #define HXFFMPEG_THEORA_RENAME_H
 #define OC_BLOCK_RUN_CODE_NBITS hxffmpeg_OC_BLOCK_RUN_CODE_NBITS

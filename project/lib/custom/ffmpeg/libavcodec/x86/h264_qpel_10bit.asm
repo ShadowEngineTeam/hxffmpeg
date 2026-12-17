@@ -1,4 +1,4 @@
-; hxffmpeg: FFmpeg's libavcodec/x86/h264_qpel_10bit.asm, adapted for x86inc.asm's
+; Modified copy of FFmpeg's libavcodec/x86/h264_qpel_10bit.asm, adapted for x86inc.asm's
 ; 32-bit PIC mode where marked; elsewhere it assembles to the same code.
 ;
 ;*****************************************************************************
@@ -50,7 +50,7 @@ tap3: times 4 dw -5,  1
 SECTION .text
 
 
-; hxffmpeg: in x86inc.asm's 32-bit PIC mode the functions that realign the
+; In x86inc.asm's 32-bit PIC mode the functions that realign the
 ; stack keep the old stack pointer in it rather than in r6, which holds the
 ; base register: below the aligned top, the saved pointer, then padding down to
 ; the deepest buffers of any path into mc12's tail, which restores it.

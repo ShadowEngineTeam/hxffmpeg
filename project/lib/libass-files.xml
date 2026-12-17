@@ -1,6 +1,6 @@
 <xml>
 
-	<!-- libass and what it needs (FriBidi, FreeType, HarfBuzz), under names of their own: hxffmpeg_rename.h -->
+	<!-- libass with FriBidi, FreeType and HarfBuzz, renamed by hxffmpeg_rename.h -->
 
 	<files id="hxffmpeg-fribidi" c_standard="11">
 

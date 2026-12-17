@@ -1,4 +1,4 @@
-/* hxffmpeg: every LGPL filter, from configure (--enable-avfilter --enable-version3) */
+/* Every LGPL filter, from configure (--enable-avfilter --enable-version3) */
 #include "config_components.h"
 
 static const FFFilter * const filter_list[] = {

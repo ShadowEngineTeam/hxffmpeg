@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vf_overlay_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
+/* libavfilter/vf_overlay_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
 const unsigned char ff_vf_overlay_cuda_ptx_data[] = {
  31,139,8,0,0,0,0,0,2,255,165,86,77,143,155,48,16,61,135,95,225,67,35,181,
  82,214,1,155,240,177,137,170,213,86,109,47,219,143,67,181,170,84,85,17,4,19,161,18,

@@ -1,4 +1,4 @@
-/* hxffmpeg: Little-CMS under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
+/* Little-CMS under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_LCMS2_RENAME_H
 #define HXFFMPEG_LCMS2_RENAME_H
 #define IsIdentity hxffmpeg_IsIdentity

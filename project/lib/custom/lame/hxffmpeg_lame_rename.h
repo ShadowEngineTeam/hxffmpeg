@@ -1,4 +1,4 @@
-/* hxffmpeg: LAME under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* LAME under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_LAME_RENAME_H
 #define HXFFMPEG_LAME_RENAME_H
 #define ABR_iteration_loop hxffmpeg_ABR_iteration_loop

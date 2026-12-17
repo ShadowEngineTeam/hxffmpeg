@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vf_bilateral_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
+/* libavfilter/vf_bilateral_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
 const unsigned char ff_vf_bilateral_cuda_ptx_data[] = {
  31,139,8,0,0,0,0,0,2,255,197,90,109,111,27,185,17,254,108,253,138,45,80,3,
  45,96,111,150,239,92,57,9,114,190,151,246,128,180,200,135,195,161,192,193,48,100,107,229,

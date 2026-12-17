@@ -1,4 +1,4 @@
-/* hxffmpeg: FreeType's options, less what libass does not load: LZW, Mac resource fork and SVG fonts. WOFF and gzip
+/* FreeType's options, less what libass does not load: LZW, Mac resource fork and SVG fonts. WOFF and gzip
    fonts inflate with FFmpeg's zlib */
 
 #include "../../../../freetype/include/freetype/config/ftoption.h"

@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/dpx_unpack.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/dpx_unpack.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_dpx_unpack_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,149,88,9,152,85,101,25,62,103,238,204,48,11,59,
  195,190,205,128,12,32,235,204,224,48,200,162,147,16,32,16,230,82,166,213,241,206,189,103,

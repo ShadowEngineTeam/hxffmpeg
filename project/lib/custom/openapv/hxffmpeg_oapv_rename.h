@@ -1,4 +1,4 @@
-/* hxffmpeg: openapv's symbols under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* Openapv's symbols under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_OAPV_RENAME_H
 #define HXFFMPEG_OAPV_RENAME_H
 #define add_coef_list hxffmpeg_add_coef_list

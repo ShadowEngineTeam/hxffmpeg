@@ -1,4 +1,4 @@
-/* hxffmpeg: what CMake writes into rabbitmq-c's config.h */
+/* Written by CMake */
 #ifndef CONFIG_H
 #define CONFIG_H
 #ifdef _WIN32

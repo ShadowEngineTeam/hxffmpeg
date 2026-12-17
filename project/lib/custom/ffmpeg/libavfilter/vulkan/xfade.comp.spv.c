@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/xfade.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/xfade.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_xfade_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,116,91,7,152,84,85,210,125,247,206,27,146,1,21,
  12,128,138,160,2,2,130,160,36,145,33,136,34,138,130,18,4,211,56,76,96,90,39,49,

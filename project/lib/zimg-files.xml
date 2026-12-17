@@ -1,6 +1,6 @@
 <xml>
 
-	<!-- zimg, for FFmpeg's zscale filter. File lists are from its Makefile.am; SIMD is chosen at run time -->
+	<!-- zimg, for FFmpeg's zscale filter; SIMD is chosen at run time -->
 
 	<files id="hxffmpeg-zimg" cxx_standard="14">
 

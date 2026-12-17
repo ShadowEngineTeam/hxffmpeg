@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vf_bwdif_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
+/* libavfilter/vf_bwdif_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
 const unsigned char ff_vf_bwdif_cuda_ptx_data[] = {
  31,139,8,0,0,0,0,0,2,255,237,93,109,111,28,183,17,254,108,253,138,43,80,3,
  13,98,157,151,51,251,70,201,40,2,3,65,191,164,69,63,20,65,129,64,48,36,223,217,

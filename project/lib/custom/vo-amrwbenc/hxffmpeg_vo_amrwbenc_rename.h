@@ -1,4 +1,4 @@
-/* hxffmpeg: vo-amrwbenc under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* vo-amrwbenc under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_VO_AMRWBENC_RENAME_H
 #define HXFFMPEG_VO_AMRWBENC_RENAME_H
 #define ACELP_2t64_fx hxffmpeg_ACELP_2t64_fx

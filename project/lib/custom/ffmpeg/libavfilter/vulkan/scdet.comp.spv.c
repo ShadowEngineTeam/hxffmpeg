@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/scdet.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/scdet.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_scdet_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,117,86,233,86,28,85,16,238,158,97,22,18,12,232,
  144,16,136,32,139,100,17,33,6,179,24,144,1,148,48,16,136,49,9,49,24,209,182,103,

@@ -1,4 +1,4 @@
-; hxffmpeg: FFmpeg's libswresample/x86/resample.asm, with its 1.0 constants named inside
+; Modified copy of FFmpeg's libswresample/x86/resample.asm, with its 1.0 constants named inside
 ; RESAMPLE_FNS rather than passed to it, for x86inc.asm's 32-bit PIC mode.
 ;
 ;******************************************************************************

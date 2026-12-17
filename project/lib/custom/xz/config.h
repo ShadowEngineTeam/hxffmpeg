@@ -1,4 +1,4 @@
-/* hxffmpeg: liblzma's configuration, for decoding only (FFmpeg's TIFF decoder) */
+/* liblzma's configuration, for decoding only (FFmpeg's TIFF decoder) */
 #define HAVE_CHECK_CRC32 1
 #define HAVE_CHECK_CRC64 1
 #define HAVE_CHECK_SHA256 1

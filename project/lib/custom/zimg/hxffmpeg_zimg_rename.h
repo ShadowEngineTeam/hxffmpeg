@@ -1,4 +1,4 @@
-/* hxffmpeg: zimg under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
+/* zimg under names of its own, so that it links next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_ZIMG_RENAME_H
 #define HXFFMPEG_ZIMG_RENAME_H
 #define zimg_clear_last_error hxffmpeg_zimg_clear_last_error

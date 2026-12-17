@@ -1,6 +1,6 @@
 <xml>
 
-	<!-- libxml2's parser and tree, for FFmpeg's DASH and IMF demuxers, under names of its own: hxffmpeg_rename.h -->
+	<!-- libxml2's parser and tree, for FFmpeg's DASH and IMF demuxers, renamed by hxffmpeg_rename.h -->
 
 	<files id="hxffmpeg-libxml2" c_standard="11">
 

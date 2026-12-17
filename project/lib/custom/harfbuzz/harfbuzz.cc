@@ -1,4 +1,4 @@
-/* hxffmpeg: HarfBuzz's single-file build, after asm labels for what hxffmpeg_rename.h cannot rename with a #define */
+/* HarfBuzz's single-file build, after asm labels for what hxffmpeg_rename.h cannot rename with a #define */
 
 #include "hb.hh"
 

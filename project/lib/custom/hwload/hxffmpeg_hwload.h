@@ -1,4 +1,4 @@
-/* hxffmpeg: libraries FFmpeg calls that are opened at run time, by custom/hwload/*_loader.c, under names of their own */
+/* libraries FFmpeg calls that are opened at run time, by custom/hwload/*_loader.c, under names of their own */
 #ifndef HXFFMPEG_HWLOAD_H
 #define HXFFMPEG_HWLOAD_H
 #define XCloseDisplay hxffmpeg_XCloseDisplay

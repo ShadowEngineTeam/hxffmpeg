@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/apv_decode.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/apv_decode.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_apv_decode_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,164,91,7,152,84,85,178,190,125,207,204,16,6,9,
  138,25,3,138,4,21,100,0,145,224,12,32,42,32,40,32,98,88,67,219,211,221,195,180,

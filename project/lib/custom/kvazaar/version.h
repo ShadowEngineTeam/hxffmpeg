@@ -1,5 +1,5 @@
 #pragma once
-/* hxffmpeg: what Kvazaar's CMake writes from version.h.in */
+/* Written by CMake from version.h.in */
 
 #ifndef KVZ_VERSION
 #define KVZ_VERSION 2.3.2

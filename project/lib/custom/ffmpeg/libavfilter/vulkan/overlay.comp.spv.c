@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/overlay.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/overlay.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_overlay_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,109,151,11,152,85,85,21,199,207,204,48,195,192,80,
  138,60,124,49,42,146,4,98,40,160,60,154,80,80,116,64,17,8,48,173,172,235,97,230,

@@ -1,7 +1,6 @@
 <xml>
 
-	<!-- VVenC, for FFmpeg's libvvenc H.266 encoder. 64-bit only; x86 SIMD goes through SIMDe on ARM64 as upstream.
-	     File lists are from its CMake build. HXFFMPEG_VVENC is set in ffmpeg-files.xml -->
+	<!-- VVenC, for FFmpeg's libvvenc H.266 encoder. 64-bit only; ARM64 runs the x86 SIMD through SIMDe, as upstream -->
 
 	<files id="hxffmpeg-vvenc" if="HXFFMPEG_VVENC" cxx_standard="14">
 

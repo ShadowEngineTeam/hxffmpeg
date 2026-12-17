@@ -1,7 +1,7 @@
 #ifndef HXFFMPEG_LIBASS_CONFIG_H
 #define HXFFMPEG_LIBASS_CONFIG_H
 /*
- * libass's configuration for hxffmpeg, the same file for every target, written by hand from its meson.build: whatever
+ * libass's configuration, the same for every target, written by hand from its meson.build: whatever
  * differs between targets is decided here from the compiler's own macros.
  */
 

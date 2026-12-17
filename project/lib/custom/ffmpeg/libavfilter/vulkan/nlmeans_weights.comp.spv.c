@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/nlmeans_weights.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/nlmeans_weights.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_nlmeans_weights_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,117,89,9,152,20,213,17,238,183,199,236,178,187,40,
  232,114,195,194,178,28,138,8,200,173,184,43,167,203,114,31,42,135,226,48,51,59,179,59,

@@ -1,4 +1,4 @@
-/* hxffmpeg: libvmaf's x86/cpuid.asm in C, so that it builds without NASM */
+/* libvmaf's x86/cpuid.asm in C, so that it builds without NASM */
 #include <stdint.h>
 
 typedef struct {

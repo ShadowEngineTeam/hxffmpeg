@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/bwdif.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/bwdif.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_bwdif_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,125,91,7,152,85,197,21,190,51,187,44,139,160,128,
  32,40,69,154,116,5,89,1,65,138,40,40,162,40,34,160,72,241,249,96,223,194,202,238,

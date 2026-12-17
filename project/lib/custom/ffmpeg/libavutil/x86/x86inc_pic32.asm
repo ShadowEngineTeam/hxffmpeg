@@ -1,4 +1,4 @@
-; hxffmpeg: generated for x86inc.asm's 32-bit position-independent mode from
+; Generated for x86inc.asm's 32-bit position-independent mode from
 ; FFmpeg's x86 assembly. Do not edit by hand.
 
 ; The names FFmpeg's x86 assembly gives its own read-only data. A name that is

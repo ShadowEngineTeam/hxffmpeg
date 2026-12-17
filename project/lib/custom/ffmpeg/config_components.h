@@ -1,4 +1,4 @@
-/* FFmpeg's component switches for hxffmpeg, from configure (see config.h); the same for every target */
+/* FFmpeg's component switches, from configure (see config.h); the same for every target */
 #ifndef FFMPEG_CONFIG_COMPONENTS_H
 #define FFMPEG_CONFIG_COMPONENTS_H
 #include "config.h"

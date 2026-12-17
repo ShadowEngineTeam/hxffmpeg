@@ -2,21 +2,21 @@
 <xml>
 	<pragma once="true" />
 
-	<!-- Links the static libraries `haxelib run lime rebuild hxffmpeg <target>` built into ndll/<platform>/ -->
+	<!-- Links the static libraries in ndll/ into the app -->
 
 	<include name="${this_dir}/defines.xml" />
 
-	<!-- The lavfi device reads a filter graph, so the devices bring the filters -->
+	<!-- The lavfi device reads a filtergraph -->
 	<set name="HXFFMPEG_FILTERS" value="1" if="HXFFMPEG_DEVICES" />
 
 	<set name="HXFFMPEG_A" value="${HXFFMPEG_OUT}/${HXFFMPEG_PREFIX}" />
 	<set name="HXFFMPEG_ENC" value="" />
 	<set name="HXFFMPEG_ENC" value="_encode" if="HXFFMPEG_ENCODE" />
-	<!-- A debug build links debug libraries where they were built (rebuild with -debug), else the release ones -->
+	<!-- A debug build links the debug libraries where they are built, else the release ones -->
 	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_DEBUG_TAG}" if="debug" ifExists="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_DEBUG_TAG}${LIBEXTRA}${LIBEXT}" />
 	<set name="HXFFMPEG_Z" value="${HXFFMPEG_TAG}${LIBEXTRA}${LIBEXT}" />
 
-	<!-- What to pass the rebuild for this app's libraries -->
+	<!-- The command that builds this app's libraries, for the errors below -->
 	<set name="HXFFMPEG_REBUILD" value="haxelib run lime rebuild hxffmpeg ${BINDIR}" />
 	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -debug" if="debug" ifExists="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_DEBUG_TAG}${LIBEXTRA}${LIBEXT}" />
 	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_MINIMAL" if="HXFFMPEG_MINIMAL" unless="HXFFMPEG_HXVLC || HXFFMPEG_FULL" />
@@ -60,7 +60,7 @@
 	</files>
 
 	<target id="haxe">
-		<!-- The set and the core reach each other: GNU ld reads them as one group -->
+		<!-- The set and the core refer to each other -->
 		<lib name="-Wl,--start-group" if="linux || mingw" unless="android" />
 		<lib name="${HXFFMPEG_A}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
@@ -149,7 +149,7 @@
 			<flag name="-framework" value="CoreAudio" if="macos" />
 		</section>
 
-		<!-- Set by Player unless Haxe's dce is off: what no list or call reaches is left out of the link -->
+		<!-- Set by Player unless Haxe's dead code elimination is off -->
 		<flag value="-Wl,--gc-sections" if="HXFFMPEG_DCE linux" />
 		<flag value="-Wl,-dead_strip" if="HXFFMPEG_DCE macos || HXFFMPEG_DCE iphoneos || HXFFMPEG_DCE iphonesim" />
 

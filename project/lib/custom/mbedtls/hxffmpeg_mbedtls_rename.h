@@ -1,4 +1,4 @@
-/* hxffmpeg: mbedTLS, built from hxcpp's copy, under names of its own, so that it links next to hxcpp's (any version) and other copies. Generated from the objects' symbols. */
+/* MbedTLS, built from hxcpp's copy, under names of its own, so that it links next to hxcpp's (any version) and other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_MBEDTLS_RENAME_H
 #define HXFFMPEG_MBEDTLS_RENAME_H
 #define hxcpp_mbedtls_calloc hxffmpeg_hxcpp_mbedtls_calloc

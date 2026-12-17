@@ -1,4 +1,4 @@
-/* hxffmpeg: the renamed names of the libraries FFmpeg's wrappers call */
+/* The renamed names of the libraries FFmpeg's wrappers call */
 #ifndef HXFFMPEG_LIBS_RENAME_H
 #define HXFFMPEG_LIBS_RENAME_H
 #include "ogg/hxffmpeg_vorbis_rename.h"

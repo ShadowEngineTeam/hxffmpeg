@@ -1,4 +1,4 @@
-/* hxffmpeg: libudfread's config.h */
+/* libudfread's config.h */
 #define HAVE_UDFREAD_VERSION_H 1
 #define HAVE_FCNTL_H 1
 #ifndef _WIN32

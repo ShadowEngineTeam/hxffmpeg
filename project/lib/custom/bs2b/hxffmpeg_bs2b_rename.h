@@ -1,4 +1,4 @@
-/* hxffmpeg: libbs2b under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* libbs2b under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_BS2B_RENAME_H
 #define HXFFMPEG_BS2B_RENAME_H
 #define bs2b_clear hxffmpeg_bs2b_clear

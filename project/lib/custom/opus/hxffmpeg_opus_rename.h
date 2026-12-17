@@ -1,4 +1,4 @@
-/* hxffmpeg: Opus under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* Opus under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_OPUS_RENAME_H
 #define HXFFMPEG_OPUS_RENAME_H
 #define PITCH_XCORR_IMPL hxffmpeg_PITCH_XCORR_IMPL

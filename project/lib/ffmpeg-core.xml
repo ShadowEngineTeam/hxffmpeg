@@ -1953,8 +1953,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/neon/mpegvideo.c" />
 	</section>
 
-	<!-- Encoders and muxers for the Recorder: OpenH264 and Kvazaar, FFmpeg's own LGPL encoders and each system's
-	     hardware encoders -->
+	<!-- Encoders and muxers (HXFFMPEG_ENCODE) -->
 	<section if="HXFFMPEG_CORE_ENCODE">
 		<compilerflag value="-DHXFFMPEG_ENCODE" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/api" />
@@ -2034,7 +2033,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/webpenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libswresample/soxr_resample.c" />
 
-		<!-- The rest of FFmpeg's own encoders and muxers -->
+		<!-- FFmpeg's other encoders and muxers -->
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/a64multienc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ac3enc_fixed.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/adpcmenc.c" />

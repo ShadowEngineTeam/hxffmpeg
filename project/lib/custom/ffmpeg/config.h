@@ -1,7 +1,7 @@
 #ifndef FFMPEG_CONFIG_H
 #define FFMPEG_CONFIG_H
 /*
- * FFmpeg's configuration for hxffmpeg, the same file for every target.
+ * FFmpeg's configuration, the same for every target.
  *
  * configure was run once per target; whatever differed between those runs is
  * decided here from the compiler's own macros, so nothing has to be generated.
@@ -85,7 +85,7 @@
 #define HXFFMPEG_ARM 0
 #endif
 
-/* x86 uses FFmpeg's NASM assembly (ffmpeg-files.xml assembles it; HXFFMPEG_NO_NASM goes without) and, with GCC or
+/* x86 uses FFmpeg's NASM assembly (ffmpeg.xml assembles it; HXFFMPEG_NO_NASM goes without) and, with GCC or
    clang, its inline assembly, with a few files from custom/ffmpeg whose x86inc.asm makes 32-bit ELF
    position-independent, as Android needs (FFmpeg's addresses its constants absolutely there: text relocations).
    ARMv7 and AArch64 use their assembly (GNU as syntax, so never on Windows) */
@@ -132,7 +132,7 @@
 #define HXFFMPEG_MM_EMPTY 0
 #endif
 #define HXFFMPEG_MSVC_X86 (HXFFMPEG_MSVC && (HXFFMPEG_X86_32 || HXFFMPEG_X86_64))
-/* Encoders and muxers, for hxffmpeg's Recorder (HXFFMPEG_ENCODE) */
+/* Encoders and muxers, for HXFFMPEG_ENCODE */
 #if defined(HXFFMPEG_ENCODE) && !HXFFMPEG_WEB
 #define HXFFMPEG_ENC 1
 #else
@@ -146,7 +146,7 @@
 #define HXFFMPEG_X86_DESKTOP (HXFFMPEG_X86 && (HXFFMPEG_WINDOWS || HXFFMPEG_LINUX))
 #define HXFFMPEG_VAAPI (HXFFMPEG_LINUX || HXFFMPEG_WINDOWS)
 #define HXFFMPEG_VULKAN (HXFFMPEG_LINUX || HXFFMPEG_WINDOWS || HXFFMPEG_ANDROID)
-/* yadif_videotoolbox's Metal library comes from the Build and Push workflow */
+/* yadif_videotoolbox needs a Metal library, which only macOS can build */
 #define HXFFMPEG_METAL 0
 #if HXFFMPEG_MACOS && defined(__has_include)
 #if __has_include("libavfilter/metal/vf_yadif_videotoolbox.metallib.c")

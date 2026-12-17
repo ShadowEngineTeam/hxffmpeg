@@ -1,4 +1,4 @@
-/* hxffmpeg: libgsm under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* libgsm under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_GSM_RENAME_H
 #define HXFFMPEG_GSM_RENAME_H
 #define Gsm_Coder hxffmpeg_Gsm_Coder

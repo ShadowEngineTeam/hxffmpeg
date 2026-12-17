@@ -1,4 +1,4 @@
-/* hxffmpeg: libaribcaption's symbols under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* libaribcaption's symbols under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_ARIBCAPTION_RENAME_H
 #define HXFFMPEG_ARIBCAPTION_RENAME_H
 #define aribcc_caption_char_get_section_height hxffmpeg_aribcc_caption_char_get_section_height

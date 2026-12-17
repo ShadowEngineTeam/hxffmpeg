@@ -1,4 +1,4 @@
-/* hxffmpeg: SRT under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* SRT under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_SRT_RENAME_H
 #define HXFFMPEG_SRT_RENAME_H
 #define SRTCompat_gettimeofday hxffmpeg_SRTCompat_gettimeofday

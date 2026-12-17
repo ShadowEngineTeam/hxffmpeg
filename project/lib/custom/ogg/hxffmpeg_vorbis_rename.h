@@ -1,4 +1,4 @@
-/* hxffmpeg: libogg and libvorbis under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* libogg and libvorbis under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_VORBIS_RENAME_H
 #define HXFFMPEG_VORBIS_RENAME_H
 #define _book_maptype1_quantvals hxffmpeg__book_maptype1_quantvals

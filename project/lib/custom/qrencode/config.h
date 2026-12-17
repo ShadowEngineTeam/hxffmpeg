@@ -1,4 +1,3 @@
-/* hxffmpeg's libqrencode config */
 #define MAJOR_VERSION 4
 #define MINOR_VERSION 1
 #define MICRO_VERSION 1

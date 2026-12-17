@@ -1,4 +1,4 @@
-/* hxffmpeg: rabbitmq-c under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* rabbitmq-c under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_RABBITMQ_RENAME_H
 #define HXFFMPEG_RABBITMQ_RENAME_H
 #define amqp_abort hxffmpeg_amqp_abort

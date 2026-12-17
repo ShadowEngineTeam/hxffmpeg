@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/flip.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/flip.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_flip_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,109,85,233,82,19,65,16,158,36,16,66,226,133,18,
  1,1,65,240,214,138,138,114,137,128,7,138,40,10,22,120,85,41,235,230,32,172,108,118,

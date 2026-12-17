@@ -1,4 +1,4 @@
-/* hxffmpeg: GCC has __fp16 on 32-bit ARM only with -mfp16-format=ieee, which clang rejects.
+/* GCC has __fp16 on 32-bit ARM only with -mfp16-format=ieee, which clang rejects.
    Without it, zimg's NEON takes half floats as uint16_t, as it does on MSVC ARM64,
    and the conversions are NEON's vcvt.f16 instructions */
 #ifndef HXFFMPEG_ZIMG_FP16_H

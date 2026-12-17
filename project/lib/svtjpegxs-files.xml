@@ -1,7 +1,6 @@
 <xml>
 
-	<!-- SVT-JPEG-XS, for FFmpeg's libsvtjpegxs JPEG XS decoder and encoder. 64-bit only, as upstream; x86-64 without NASM
-	     and MSVC ARM64 build the C code alone. File lists are from its CMake build; its own names are renamed -->
+	<!-- SVT-JPEG-XS, for FFmpeg's libsvtjpegxs decoder and encoder. 64-bit only, as upstream; x86-64 without NASM and MSVC ARM64 build only the C code -->
 
 	<files id="hxffmpeg-svtjpegxs" if="HXFFMPEG_SVTJPEGXS">
 

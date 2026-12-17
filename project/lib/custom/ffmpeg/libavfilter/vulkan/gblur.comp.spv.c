@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/gblur.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/gblur.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_gblur_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,109,86,233,83,92,69,16,127,123,0,27,72,136,225,
  144,160,228,64,12,137,92,81,142,4,99,160,8,129,44,167,33,146,0,26,201,243,193,238,

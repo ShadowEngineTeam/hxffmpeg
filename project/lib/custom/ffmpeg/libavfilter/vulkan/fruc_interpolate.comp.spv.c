@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/fruc_interpolate.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/fruc_interpolate.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_fruc_interpolate_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,125,89,9,120,84,213,21,126,119,38,27,73,148,45,
  172,9,251,190,133,36,16,182,44,16,22,33,236,200,174,226,240,50,51,73,6,38,153,152,

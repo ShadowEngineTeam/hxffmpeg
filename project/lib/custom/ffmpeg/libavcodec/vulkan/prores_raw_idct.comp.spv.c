@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/prores_raw_idct.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/prores_raw_idct.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_prores_raw_idct_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,149,90,7,120,84,85,22,126,239,166,80,69,17,66,
  137,20,197,18,68,90,18,8,32,38,116,131,130,130,20,187,12,147,201,4,70,146,73,153,

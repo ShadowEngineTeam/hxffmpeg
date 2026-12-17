@@ -1,4 +1,4 @@
-/* hxffmpeg: librist under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* librist under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_RIST_RENAME_H
 #define HXFFMPEG_RIST_RENAME_H
 #define AddRoundKey hxffmpeg_AddRoundKey

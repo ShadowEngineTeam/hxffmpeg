@@ -1,4 +1,4 @@
-/* hxffmpeg: libvdpau.so.1, opened at run time; a call fails as the library would when it is missing */
+/* libvdpau.so.1, opened at run time */
 #include <dlfcn.h>
 #include <stddef.h>
 #include "hxffmpeg_hwload.h"

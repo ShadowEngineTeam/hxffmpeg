@@ -1,4 +1,4 @@
-/* hxffmpeg: libbluray and libudfread under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* libbluray and libudfread under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_BLURAY_RENAME_H
 #define HXFFMPEG_BLURAY_RENAME_H
 #define Java_java_awt_BDFontMetrics_methods hxffmpeg_Java_java_awt_BDFontMetrics_methods

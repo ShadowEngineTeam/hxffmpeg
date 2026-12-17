@@ -1,4 +1,4 @@
-/* hxffmpeg: libavcodec/vulkan/apv_encode_tiles.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavcodec/vulkan/apv_encode_tiles.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_apv_encode_tiles_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,172,91,9,188,148,197,145,255,190,215,253,30,151,183,
  40,160,8,34,42,40,114,35,130,40,34,136,92,15,65,16,80,84,198,121,243,230,193,248,

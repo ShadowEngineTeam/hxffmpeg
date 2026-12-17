@@ -20,7 +20,7 @@ package hxffmpeg.impl;
 
 /*
  * WebCodecs for the player keyed by its address. Everything here runs on the main browser thread, which owns
- * WebCodecs and the GPU device; player.c only calls it from hxffmpeg_player_update and _upload.
+ * WebCodecs and the GPU device; the player only calls it from hxffmpeg_player_update and _upload.
  *
  * Module.hxffmpeg[key] = {
  *   decoder, config, state (WEB_VIDEO_*), frames: decoded VideoFrames not shown yet, oldest first,

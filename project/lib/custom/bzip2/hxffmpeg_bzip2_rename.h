@@ -1,4 +1,4 @@
-/* hxffmpeg: bzip2 under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* bzip2 under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_BZIP2_RENAME_H
 #define HXFFMPEG_BZIP2_RENAME_H
 #define BZ2_blockSort hxffmpeg_BZ2_blockSort

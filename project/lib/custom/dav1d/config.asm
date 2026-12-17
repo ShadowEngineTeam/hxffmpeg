@@ -1,5 +1,5 @@
-; dav1d's assembler configuration for hxffmpeg, written by hand from its meson.build: the object format NASM was given
-; (-f, see dav1d-files.xml) says which x86 it is
+; dav1d's assembler configuration, written by hand from its meson.build: the object format NASM was given
+; (-f, see dav1d.xml) says which x86 it is
 %define private_prefix dav1d
 %ifidn __OUTPUT_FORMAT__,elf32
     %define ARCH_X86_32 1

@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vulkan/color.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
+/* libavfilter/vulkan/color.comp.glsl, compiled by glslang 15.1.0 (-V --target-env spirv1.6 --glsl-version 460), gzip -9 */
 const unsigned char ff_color_comp_spv_data[] = {
  31,139,8,0,0,0,0,0,2,3,109,84,89,79,19,81,20,190,221,166,45,149,213,22,
  40,139,108,10,10,164,64,89,44,91,181,20,40,40,137,15,152,232,219,100,104,11,52,76,

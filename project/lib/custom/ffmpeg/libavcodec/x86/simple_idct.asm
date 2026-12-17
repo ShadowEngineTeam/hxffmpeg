@@ -1,4 +1,4 @@
-; hxffmpeg: FFmpeg's libavcodec/x86/simple_idct.asm, with its coeffs table renamed
+; Modified copy of FFmpeg's libavcodec/x86/simple_idct.asm, with its coeffs table renamed
 ; idct_coeffs, apart from the coeffs argument other files declare, for
 ; x86inc.asm's 32-bit PIC mode.
 ;

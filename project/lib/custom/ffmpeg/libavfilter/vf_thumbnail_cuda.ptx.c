@@ -1,4 +1,4 @@
-/* hxffmpeg: libavfilter/vf_thumbnail_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
+/* libavfilter/vf_thumbnail_cuda.cu, compiled by clang 18.1.3 (--cuda-gpu-arch=sm_30 -O2 -std=c++11 -m64, as FFmpeg's configure has it for clang), gzip -9 */
 const unsigned char ff_vf_thumbnail_cuda_ptx_data[] = {
  31,139,8,0,0,0,0,0,2,255,237,151,109,139,218,64,16,199,95,39,159,98,11,21,
  90,240,214,100,18,159,170,148,67,40,125,115,45,125,113,28,133,114,132,196,172,26,154,68,

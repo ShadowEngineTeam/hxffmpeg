@@ -1,4 +1,4 @@
-/* hxffmpeg: rabbitmq-c is linked statically, so nothing is exported */
+/* rabbitmq-c is linked statically, so nothing is exported */
 #ifndef AMQP_EXPORT_H
 #define AMQP_EXPORT_H
 #define AMQP_EXPORT

@@ -2,7 +2,7 @@
 
 	<files id="hxffmpeg-dav1d" c_standard="11">
 
-		<!-- c_standard is read from hxcpp 5; the unlessApi="500" flags stand in for it before -->
+		<!-- c_standard needs hxcpp 5; the unlessApi="500" flags stand in for it before -->
 
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />

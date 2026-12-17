@@ -1,4 +1,4 @@
-/* hxffmpeg: shine under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* Shine under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_SHINE_RENAME_H
 #define HXFFMPEG_SHINE_RENAME_H
 #define shine_ResvAdjust hxffmpeg_shine_ResvAdjust

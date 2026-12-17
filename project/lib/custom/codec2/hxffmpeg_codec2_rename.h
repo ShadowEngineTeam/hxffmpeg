@@ -1,4 +1,4 @@
-/* hxffmpeg: Codec 2 under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+/* Codec 2 under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
 #ifndef HXFFMPEG_CODEC2_RENAME_H
 #define HXFFMPEG_CODEC2_RENAME_H
 #define aks_to_M2 hxffmpeg_codec2_aks_to_M2
