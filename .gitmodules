@@ -130,3 +130,7 @@
 [submodule "project/lib/libmodplug"]
 	path = project/lib/libmodplug
 	url = https://github.com/Konstanty/libmodplug
+[submodule "project/lib/vmaf"]
+	path = project/lib/vmaf
+	url = https://github.com/Netflix/vmaf
+	shallow = true

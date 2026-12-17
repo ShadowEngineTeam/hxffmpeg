@@ -270,6 +270,7 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_latency,
     &ff_vf_latticepal,
     &ff_vf_lenscorrection,
+    &ff_vf_libvmaf,
     &ff_vf_limitdiff,
     &ff_vf_limiter,
     &ff_vf_loop,

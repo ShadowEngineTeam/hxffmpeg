@@ -628,6 +628,19 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_zscale.c" />
 	</files>
 
+	<!-- The libvmaf filter, kept apart with libvmaf's names -->
+	<files id="hxffmpeg-ffmpeg-filters-vmaf" c_standard="17">
+		<objprefix value="filters_" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/include/libvmaf" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_libvmaf.c" />
+	</files>
+
 	<files id="hxffmpeg-ffmpeg-filters-nasm" if="HXFFMPEG_NASM">
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config.asm" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config_components.asm" />

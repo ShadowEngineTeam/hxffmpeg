@@ -1,0 +1,1 @@
+#define VMAF_VERSION "v3.2.1"
