@@ -655,6 +655,25 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_quirc.c" />
 	</files>
 
+	<!-- The bs2b and sofalizer filters, kept apart with libbs2b's and libmysofa's names -->
+	<files id="hxffmpeg-ffmpeg-filters-audio" c_standard="17">
+		<objprefix value="filters_" />
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/bs2b/hxffmpeg_bs2b_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/bs2b/hxffmpeg_bs2b_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/bs2b/hxffmpeg_bs2b_rename.h" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/mysofa/hxffmpeg_mysofa_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/mysofa/hxffmpeg_mysofa_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/mysofa/hxffmpeg_mysofa_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/bs2b/src" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/mysofa" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/mysofa/src/hrtf" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/af_bs2b.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/af_sofalizer.c" />
+	</files>
+
 	<!-- The libvmaf filter, kept apart with libvmaf's names -->
 	<files id="hxffmpeg-ffmpeg-filters-vmaf" c_standard="17">
 		<objprefix value="filters_" />

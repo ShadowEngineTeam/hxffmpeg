@@ -161,3 +161,11 @@
 	path = project/lib/quirc
 	url = https://github.com/dlbeer/quirc
 	shallow = true
+[submodule "project/lib/bs2b"]
+	path = project/lib/bs2b
+	url = https://github.com/alexmarsev/libbs2b
+	shallow = true
+[submodule "project/lib/mysofa"]
+	path = project/lib/mysofa
+	url = https://github.com/hoene/libmysofa
+	shallow = true

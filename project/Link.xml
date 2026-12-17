@@ -83,6 +83,8 @@
 		<lib name="${HXFFMPEG_A}vmaf${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}qrencode${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}quirc${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_A}bs2b${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_A}mysofa${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
 		<section if="HXFFMPEG_ENCODE">
 			<lib name="${HXFFMPEG_A}openh264${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}kvazaar${HXFFMPEG_Z}" />

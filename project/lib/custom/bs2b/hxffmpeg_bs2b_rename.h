@@ -1,0 +1,45 @@
+/* hxffmpeg: libbs2b under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+#ifndef HXFFMPEG_BS2B_RENAME_H
+#define HXFFMPEG_BS2B_RENAME_H
+#define bs2b_clear hxffmpeg_bs2b_clear
+#define bs2b_close hxffmpeg_bs2b_close
+#define bs2b_cross_feed_d hxffmpeg_bs2b_cross_feed_d
+#define bs2b_cross_feed_dbe hxffmpeg_bs2b_cross_feed_dbe
+#define bs2b_cross_feed_dle hxffmpeg_bs2b_cross_feed_dle
+#define bs2b_cross_feed_f hxffmpeg_bs2b_cross_feed_f
+#define bs2b_cross_feed_fbe hxffmpeg_bs2b_cross_feed_fbe
+#define bs2b_cross_feed_fle hxffmpeg_bs2b_cross_feed_fle
+#define bs2b_cross_feed_s16 hxffmpeg_bs2b_cross_feed_s16
+#define bs2b_cross_feed_s16be hxffmpeg_bs2b_cross_feed_s16be
+#define bs2b_cross_feed_s16le hxffmpeg_bs2b_cross_feed_s16le
+#define bs2b_cross_feed_s24 hxffmpeg_bs2b_cross_feed_s24
+#define bs2b_cross_feed_s24be hxffmpeg_bs2b_cross_feed_s24be
+#define bs2b_cross_feed_s24le hxffmpeg_bs2b_cross_feed_s24le
+#define bs2b_cross_feed_s32 hxffmpeg_bs2b_cross_feed_s32
+#define bs2b_cross_feed_s32be hxffmpeg_bs2b_cross_feed_s32be
+#define bs2b_cross_feed_s32le hxffmpeg_bs2b_cross_feed_s32le
+#define bs2b_cross_feed_s8 hxffmpeg_bs2b_cross_feed_s8
+#define bs2b_cross_feed_u16 hxffmpeg_bs2b_cross_feed_u16
+#define bs2b_cross_feed_u16be hxffmpeg_bs2b_cross_feed_u16be
+#define bs2b_cross_feed_u16le hxffmpeg_bs2b_cross_feed_u16le
+#define bs2b_cross_feed_u24 hxffmpeg_bs2b_cross_feed_u24
+#define bs2b_cross_feed_u24be hxffmpeg_bs2b_cross_feed_u24be
+#define bs2b_cross_feed_u24le hxffmpeg_bs2b_cross_feed_u24le
+#define bs2b_cross_feed_u32 hxffmpeg_bs2b_cross_feed_u32
+#define bs2b_cross_feed_u32be hxffmpeg_bs2b_cross_feed_u32be
+#define bs2b_cross_feed_u32le hxffmpeg_bs2b_cross_feed_u32le
+#define bs2b_cross_feed_u8 hxffmpeg_bs2b_cross_feed_u8
+#define bs2b_get_level hxffmpeg_bs2b_get_level
+#define bs2b_get_level_delay hxffmpeg_bs2b_get_level_delay
+#define bs2b_get_level_fcut hxffmpeg_bs2b_get_level_fcut
+#define bs2b_get_level_feed hxffmpeg_bs2b_get_level_feed
+#define bs2b_get_srate hxffmpeg_bs2b_get_srate
+#define bs2b_is_clear hxffmpeg_bs2b_is_clear
+#define bs2b_open hxffmpeg_bs2b_open
+#define bs2b_runtime_version hxffmpeg_bs2b_runtime_version
+#define bs2b_runtime_version_int hxffmpeg_bs2b_runtime_version_int
+#define bs2b_set_level hxffmpeg_bs2b_set_level
+#define bs2b_set_level_fcut hxffmpeg_bs2b_set_level_fcut
+#define bs2b_set_level_feed hxffmpeg_bs2b_set_level_feed
+#define bs2b_set_srate hxffmpeg_bs2b_set_srate
+#endif

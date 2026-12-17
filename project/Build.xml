@@ -39,6 +39,7 @@
 	<include name="${HXFFMPEG_LIB}/vmaf-files.xml" />
 	<include name="${HXFFMPEG_LIB}/speech-files.xml" />
 	<include name="${HXFFMPEG_LIB}/qr-files.xml" />
+	<include name="${HXFFMPEG_LIB}/audiofilter-files.xml" />
 	<include name="${HXFFMPEG_LIB}/xeve-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/kvazaar-files.xml" if="HXFFMPEG_ENCODE" />
@@ -235,6 +236,7 @@
 		<files id="hxffmpeg-ffmpeg-filters-text" />
 		<files id="hxffmpeg-ffmpeg-filters-vmaf" />
 		<files id="hxffmpeg-ffmpeg-filters-qr" />
+		<files id="hxffmpeg-ffmpeg-filters-audio" />
 		<files id="hxffmpeg-ffmpeg-filters-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -308,6 +310,16 @@
 	<target id="quirc" output="${HXFFMPEG_PREFIX}quirc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-quirc" />
+	</target>
+
+	<target id="bs2b" output="${HXFFMPEG_PREFIX}bs2b${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-bs2b" />
+	</target>
+
+	<target id="mysofa" output="${HXFFMPEG_PREFIX}mysofa${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-mysofa" />
 	</target>
 
 	<target id="lc3" output="${HXFFMPEG_PREFIX}lc3${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
@@ -524,6 +536,8 @@
 		<target id="vmaf" />
 		<target id="qrencode" />
 		<target id="quirc" />
+		<target id="bs2b" />
+		<target id="mysofa" />
 		<target id="bluray" unless="emscripten" />
 		<target id="openmpt" />
 		<target id="gme" />
