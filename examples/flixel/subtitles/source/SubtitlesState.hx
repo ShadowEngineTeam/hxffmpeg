@@ -34,7 +34,7 @@ class SubtitlesState extends FlxState
 		// The cue as text too, for a game that draws its own
 		video.bitmap.onSubtitleChanged.add(function(cue:Null<String>):Void
 		{
-			text.text = cue ?? '';
+			text.text = cue != null ? 'Cue: $cue' : '';
 		});
 		add(video);
 
@@ -42,8 +42,8 @@ class SubtitlesState extends FlxState
 		status.setBorderStyle(OUTLINE, FlxColor.BLACK, 2);
 		add(status);
 
-		text = new FlxText(0, FlxG.height - 40, FlxG.width, '', 16);
-		text.setFormat(null, 16, FlxColor.GRAY, CENTER);
+		text = new FlxText(0, 28, 0, '', 20);
+		text.setBorderStyle(OUTLINE, FlxColor.BLACK, 2);
 		add(text);
 
 		var location:String = 'assets/subtitles.mkv';
