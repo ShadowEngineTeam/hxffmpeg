@@ -89,6 +89,7 @@
 			<lib name="${HXFFMPEG_A}webp${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}vorbis${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}ilbc${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}gsm${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}speex${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}soxr${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}snappy${HXFFMPEG_Z}" />

@@ -29,7 +29,7 @@ typedef RecorderOptions =
 
 	/**
 	 * The audio encoder: `aac`, `opus`, `vorbis`, `mp3`, `flac`, `alac`, `ac3`, `lc3`, `codec2`, `speex`, `ilbc`,
-	 * `pcm_s16le`, `none`, or any FFmpeg encoder's name. Defaults by the file's extension.
+	 * `gsm`, `pcm_s16le`, `none`, or any FFmpeg encoder's name. Defaults by the file's extension.
 	 */
 	?audioCodec:String,
 
@@ -217,6 +217,7 @@ static const char *const hxffmpeg_vorbis_encoders[] = {\"libvorbis\", NULL};
 static const char *const hxffmpeg_lc3_encoders[] = {\"liblc3\", NULL};
 static const char *const hxffmpeg_codec2_encoders[] = {\"libcodec2\", NULL};
 static const char *const hxffmpeg_speex_encoders[] = {\"libspeex\", NULL};
+static const char *const hxffmpeg_gsm_encoders[] = {\"libgsm\", NULL};
 static const char *const hxffmpeg_ilbc_encoders[] = {\"ilbc_at\", \"libilbc\", NULL};
 static const char *const hxffmpeg_webp_encoders[] = {\"libwebp_anim\", \"libwebp\", NULL};
 static const char *const hxffmpeg_vvc_encoders[] = {\"libvvenc\", NULL};
@@ -259,6 +260,8 @@ static const char *const *hxffmpeg_recorder_aliases(const char *name)
 		return hxffmpeg_speex_encoders;
 	if (!av_strcasecmp(name, \"ilbc\"))
 		return hxffmpeg_ilbc_encoders;
+	if (!av_strcasecmp(name, \"gsm\"))
+		return hxffmpeg_gsm_encoders;
 	if (!av_strcasecmp(name, \"webp\"))
 		return hxffmpeg_webp_encoders;
 	if (!av_strcasecmp(name, \"vvc\") || !av_strcasecmp(name, \"h266\"))
@@ -465,9 +468,9 @@ static int hxffmpeg_recorder_open_audio(HxFFmpegRecorder *rec, const AVCodec *co
 		av_channel_layout_uninit(&ctx->ch_layout);
 		av_channel_layout_copy(&ctx->ch_layout, &layouts[best]);
 	}
-	if (codec->id == AV_CODEC_ID_ILBC && !rates)
+	if ((codec->id == AV_CODEC_ID_ILBC || codec->id == AV_CODEC_ID_GSM || codec->id == AV_CODEC_ID_GSM_MS) && !rates)
 	{
-		/* libilbc takes only 8 kHz mono, without listing them */
+		/* libilbc and libgsm take only 8 kHz mono, without listing it */
 		ctx->sample_rate = 8000;
 		av_channel_layout_uninit(&ctx->ch_layout);
 		ctx->ch_layout = (AVChannelLayout)AV_CHANNEL_LAYOUT_MONO;

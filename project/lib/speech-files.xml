@@ -1,6 +1,6 @@
 <xml>
 
-	<!-- Speech codecs: LC3 and Codec 2 (decoders and encoders), iLBC and Speex (encoders; FFmpeg decodes them itself) -->
+	<!-- Speech codecs: LC3 and Codec 2 (decoders and encoders), iLBC, GSM and Speex (encoders; FFmpeg decodes them itself) -->
 
 	<files id="hxffmpeg-lc3">
 		<depend name="${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" />
@@ -187,6 +187,42 @@
 		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/cross_correlation_neon.c" if="HXCPP_ARM64" />
 		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/downsample_fast_neon.c" if="HXCPP_ARM64" />
 		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/min_max_operations_neon.c" if="HXCPP_ARM64" />
+	</files>
+
+	<!-- libgsm 1.0.24 from www.quut.com/gsm, which has no repository -->
+	<files id="hxffmpeg-gsm">
+		<depend name="${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" if="isMsvc" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DSASR" />
+		<compilerflag value="-DWAV49" />
+		<compilerflag value="-DNeedFunctionPrototypes=1" />
+		<compilerflag value="-DNDEBUG" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/gsm/inc" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/add.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/code.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/debug.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/decode.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/long_term.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/lpc.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/preprocess.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/rpe.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_destroy.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_decode.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_encode.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_explode.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_implode.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_create.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_print.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/gsm_option.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/short_term.c" />
+		<file name="${HXFFMPEG_LIB}/gsm/src/table.c" />
 	</files>
 
 	<files id="hxffmpeg-speex">

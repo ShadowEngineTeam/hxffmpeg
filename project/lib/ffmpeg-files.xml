@@ -80,7 +80,7 @@
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/xeve/include" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libxeve.c" />
 		</files>
-		<!-- iLBC and Speex encoders -->
+		<!-- iLBC, GSM and Speex encoders -->
 		<files id="hxffmpeg-ffmpeg-ilbc" c_standard="17">
 			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 			<depend name="${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc_rename.h" />
@@ -90,6 +90,16 @@
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/ilbc" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/ilbc" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libilbc.c" />
+		</files>
+		<files id="hxffmpeg-ffmpeg-gsm" c_standard="17">
+			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/gsm/hxffmpeg_gsm_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/gsm" />
+			<compilerflag value="-DHXFFMPEG_ENCODE" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libgsmenc.c" />
 		</files>
 		<files id="hxffmpeg-ffmpeg-speex" c_standard="17">
 			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />

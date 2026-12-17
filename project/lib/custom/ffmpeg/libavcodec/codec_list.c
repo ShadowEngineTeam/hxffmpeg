@@ -1037,6 +1037,10 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_LIBILBC_ENCODER
     &ff_libilbc_encoder,
 #endif
+#if CONFIG_LIBGSM_ENCODER
+    &ff_libgsm_encoder,
+    &ff_libgsm_ms_encoder,
+#endif
 #if CONFIG_LIBSPEEX_ENCODER
     &ff_libspeex_encoder,
 #endif

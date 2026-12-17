@@ -162,6 +162,7 @@
 		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-xeve" />
 		<files id="hxffmpeg-ffmpeg-ilbc" />
+		<files id="hxffmpeg-ffmpeg-gsm" />
 		<files id="hxffmpeg-ffmpeg-speex" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
@@ -301,6 +302,11 @@
 	<target id="ilbc" output="${HXFFMPEG_PREFIX}ilbc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ilbc" />
+	</target>
+
+	<target id="gsm" output="${HXFFMPEG_PREFIX}gsm${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-gsm" />
 	</target>
 
 	<target id="speex" output="${HXFFMPEG_PREFIX}speex${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
@@ -523,6 +529,7 @@
 			<target id="webp" />
 			<target id="vorbis" />
 			<target id="ilbc" />
+			<target id="gsm" />
 			<target id="speex" />
 			<target id="soxr" />
 			<target id="snappy" />
