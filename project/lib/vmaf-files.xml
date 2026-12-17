@@ -178,7 +178,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-vmaf-avx512" c_standard="11" if="HXFFMPEG_X86_64">
+	<files id="hxffmpeg-vmaf-avx512" c_standard="11" if="HXFFMPEG_X86_64" unless="isMsvc">
 
 		<depend name="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />

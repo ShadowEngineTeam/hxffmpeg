@@ -412,7 +412,7 @@
 		<files id="hxffmpeg-vmaf" />
 		<files id="hxffmpeg-vmaf-svm" />
 		<files id="hxffmpeg-vmaf-avx2" if="HXFFMPEG_X86" />
-		<files id="hxffmpeg-vmaf-avx512" if="HXFFMPEG_X86_64" />
+		<files id="hxffmpeg-vmaf-avx512" if="HXFFMPEG_X86_64" unless="isMsvc" />
 		<files id="hxffmpeg-vmaf-neon" if="HXCPP_ARM64" />
 	</target>
 
