@@ -193,3 +193,7 @@
 	path = project/lib/rabbitmq
 	url = https://github.com/alanxz/rabbitmq-c
 	shallow = true
+[submodule "project/lib/aribb24"]
+	path = project/lib/aribb24
+	url = https://github.com/nkoriyama/aribb24
+	shallow = true

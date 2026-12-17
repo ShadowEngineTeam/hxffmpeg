@@ -55,6 +55,7 @@
 	<include name="${HXFFMPEG_LIB}/vorbis-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/theora-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/rabbitmq-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/aribb24-files.xml" />
 	<include name="${HXFFMPEG_LIB}/soxr-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/snappy-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/openjpeg-files.xml" if="HXFFMPEG_ENCODE" />
@@ -166,6 +167,7 @@
 		<files id="hxffmpeg-ffmpeg-modules" />
 		<files id="hxffmpeg-ffmpeg-lc3" />
 		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
+		<files id="hxffmpeg-ffmpeg-aribb24" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -176,6 +178,7 @@
 		<files id="hxffmpeg-ffmpeg-modules" />
 		<files id="hxffmpeg-ffmpeg-lc3" />
 		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
+		<files id="hxffmpeg-ffmpeg-aribb24" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-xeve" />
 		<files id="hxffmpeg-ffmpeg-ilbc" />
 		<files id="hxffmpeg-ffmpeg-gsm" />
@@ -326,6 +329,11 @@
 	<target id="mysofa" output="${HXFFMPEG_PREFIX}mysofa${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-mysofa" />
+	</target>
+
+	<target id="aribb24" output="${HXFFMPEG_PREFIX}aribb24${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-aribb24" />
 	</target>
 
 	<target id="lc3" output="${HXFFMPEG_PREFIX}lc3${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
@@ -579,6 +587,7 @@
 		<target id="gme" />
 		<target id="modplug" />
 		<target id="lc3" />
+		<target id="aribb24" unless="isMsvc" />
 		<target id="codec2" unless="isMsvc" />
 		<target id="xml2" />
 		<target id="xz" />

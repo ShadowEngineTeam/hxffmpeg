@@ -683,6 +683,9 @@ static const FFCodec * const codec_list[] = {
     &ff_vplayer_decoder,
     &ff_webvtt_decoder,
     &ff_xsub_decoder,
+#if CONFIG_LIBARIBB24_DECODER
+    &ff_libaribb24_decoder,
+#endif
 #endif
 #if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_bintext_decoder,

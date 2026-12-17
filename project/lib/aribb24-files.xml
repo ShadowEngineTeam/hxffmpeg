@@ -1,0 +1,22 @@
+<xml>
+
+	<!-- aribb24, for FFmpeg's ARIB STD-B24 caption decoder; it needs unistd.h, which MSVC lacks -->
+
+	<files id="hxffmpeg-aribb24" unless="isMsvc">
+		<depend name="${HXFFMPEG_LIB}/custom/aribb24/hxffmpeg_aribb24_rename.h" />
+		<compilerflag value="-include" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/aribb24/hxffmpeg_aribb24_rename.h" />
+		<compilerflag value="-ffunction-sections" />
+		<compilerflag value="-fdata-sections" />
+		<compilerflag value="-w" />
+		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
+		<compilerflag value="-DHAVE_VASPRINTF" unless="windows" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/aribb24/src" />
+		<file name="${HXFFMPEG_LIB}/aribb24/src/aribb24.c" />
+		<file name="${HXFFMPEG_LIB}/aribb24/src/decoder.c" />
+		<file name="${HXFFMPEG_LIB}/aribb24/src/drcs.c" />
+		<file name="${HXFFMPEG_LIB}/aribb24/src/md5.c" />
+		<file name="${HXFFMPEG_LIB}/aribb24/src/parser.c" />
+	</files>
+
+</xml>

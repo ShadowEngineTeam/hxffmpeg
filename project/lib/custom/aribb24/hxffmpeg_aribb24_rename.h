@@ -1,0 +1,30 @@
+/* hxffmpeg: aribb24 under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+#ifndef HXFFMPEG_ARIBB24_RENAME_H
+#define HXFFMPEG_ARIBB24_RENAME_H
+#define AddMD5 hxffmpeg_AddMD5
+#define EndMD5 hxffmpeg_EndMD5
+#define InitMD5 hxffmpeg_InitMD5
+#define apply_drcs_conversion_table hxffmpeg_apply_drcs_conversion_table
+#define arib_decode_buffer hxffmpeg_arib_decode_buffer
+#define arib_decoder_free hxffmpeg_arib_decoder_free
+#define arib_decoder_get_regions hxffmpeg_arib_decoder_get_regions
+#define arib_decoder_get_time hxffmpeg_arib_decoder_get_time
+#define arib_decoder_new hxffmpeg_arib_decoder_new
+#define arib_finalize_decoder hxffmpeg_arib_finalize_decoder
+#define arib_get_decoder hxffmpeg_arib_get_decoder
+#define arib_get_parser hxffmpeg_arib_get_parser
+#define arib_initialize_decoder hxffmpeg_arib_initialize_decoder
+#define arib_initialize_decoder_a_profile hxffmpeg_arib_initialize_decoder_a_profile
+#define arib_initialize_decoder_c_profile hxffmpeg_arib_initialize_decoder_c_profile
+#define arib_instance_destroy hxffmpeg_arib_instance_destroy
+#define arib_instance_new hxffmpeg_arib_instance_new
+#define arib_log hxffmpeg_arib_log
+#define arib_parse_pes hxffmpeg_arib_parse_pes
+#define arib_parser_free hxffmpeg_arib_parser_free
+#define arib_parser_get_data hxffmpeg_arib_parser_get_data
+#define arib_parser_new hxffmpeg_arib_parser_new
+#define arib_register_messages_callback hxffmpeg_arib_register_messages_callback
+#define arib_set_base_path hxffmpeg_arib_set_base_path
+#define load_drcs_conversion_table hxffmpeg_load_drcs_conversion_table
+#define save_drcs_pattern hxffmpeg_save_drcs_pattern
+#endif

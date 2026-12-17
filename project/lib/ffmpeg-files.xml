@@ -56,6 +56,15 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/liblc3enc.c" />
 	</files>
 
+	<files id="hxffmpeg-ffmpeg-aribb24" c_standard="17" unless="isMsvc">
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/aribb24/hxffmpeg_aribb24_rename.h" />
+		<compilerflag value="-include" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/aribb24/hxffmpeg_aribb24_rename.h" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/aribb24/src" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libaribb24.c" />
+	</files>
+
 	<files id="hxffmpeg-ffmpeg-codec2" c_standard="17" unless="isMsvc">
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<depend name="${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" />
