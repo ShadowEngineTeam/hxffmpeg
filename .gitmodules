@@ -8,7 +8,7 @@
 	shallow = true
 [submodule "project/lib/dav1d"]
 	path = project/lib/dav1d
-	url = https://code.videolan.org/videolan/dav1d
+	url = https://code.videolan.org/videolan/dav1d.git
 	shallow = true
 [submodule "project/lib/libass"]
 	path = project/lib/libass
