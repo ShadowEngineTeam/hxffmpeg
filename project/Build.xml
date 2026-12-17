@@ -25,10 +25,10 @@
 	<include name="${HXFFMPEG_FILES}/libaribcaption.xml" />
 	<include name="${HXFFMPEG_FILES}/libass.xml" />
 	<include name="${HXFFMPEG_FILES}/libbluray.xml" />
-	<include name="${HXFFMPEG_FILES}/libjxl.xml" if="HXFFMPEG_LIBJXL" />
+	<include name="${HXFFMPEG_FILES}/libjxl.xml" unless="emscripten" />
 	<include name="${HXFFMPEG_FILES}/libvpl.xml" if="HXFFMPEG_LIBVPL" />
 	<include name="${HXFFMPEG_FILES}/libxml2.xml" />
-	<include name="${HXFFMPEG_FILES}/mbedtls.xml" if="HXFFMPEG_MBEDTLS" />
+	<include name="${HXFFMPEG_FILES}/mbedtls.xml" unless="emscripten" />
 	<include name="${HXFFMPEG_FILES}/modplug.xml" />
 	<include name="${HXFFMPEG_FILES}/mysofa.xml" />
 	<include name="${HXFFMPEG_FILES}/openmpt.xml" />
@@ -80,7 +80,7 @@
 		<target id="ffmpeg_devices" unless="emscripten" />
 		<target id="dav1d" />
 		<target id="svtjpegxs" if="HXFFMPEG_SVTJPEGXS" />
-		<target id="jxl" if="HXFFMPEG_LIBJXL" />
+		<target id="jxl" unless="emscripten" />
 		<target id="ass" />
 		<target id="zimg" />
 		<target id="lcms2" />
@@ -95,13 +95,13 @@
 		<target id="modplug" />
 		<target id="lc3" />
 		<target id="aribb24" unless="isMsvc" />
-		<target id="aribcaption" if="windows || macos || iphoneos || iphonesim || android" />
+		<target id="aribcaption" if="HXFFMPEG_ARIBCAPTION" />
 		<target id="codec2" unless="isMsvc" />
 		<target id="xml2" />
 		<target id="xz" />
 		<target id="bzip2" />
 		<target id="zlib" />
-		<target id="mbedtls" if="HXFFMPEG_MBEDTLS" />
+		<target id="mbedtls" unless="emscripten" />
 		<target id="vpl" if="HXFFMPEG_LIBVPL" />
 		<section if="HXFFMPEG_ENCODE">
 			<target id="ffmpeg_core_encode" />
@@ -118,7 +118,7 @@
 			<target id="mp3lame" />
 			<target id="vpx" />
 			<target id="svtav1" if="HXFFMPEG_SVTAV1" />
-			<target id="jxl_enc" if="HXFFMPEG_LIBJXL" />
+			<target id="jxl_enc" unless="emscripten" />
 			<target id="webp" />
 			<target id="vorbis" />
 			<target id="theora" />

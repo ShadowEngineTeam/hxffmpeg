@@ -17,8 +17,8 @@
 		<compilerflag value="-std=c++17" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-DMFX_DEPRECATED_OFF" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
-		<compilerflag value="-DMFX_MODULES_DIR=&quot;/usr/lib/x86_64-linux-gnu&quot;" if="HXFFMPEG_X86_64" unless="windows" />
-		<compilerflag value="-DMFX_MODULES_DIR=&quot;/usr/lib/i386-linux-gnu&quot;" if="HXFFMPEG_X86_32" unless="windows" />
+		<compilerflag value="-DMFX_MODULES_DIR=&quot;/usr/lib/x86_64-linux-gnu&quot;" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="windows" />
+		<compilerflag value="-DMFX_MODULES_DIR=&quot;/usr/lib/i386-linux-gnu&quot;" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" unless="windows" />
 
 		<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/mfx_dispatcher_vpl.cpp" />
 		<file name="${HXFFMPEG_LIB}/libvpl/libvpl/src/mfx_dispatcher_vpl_loader.cpp" />

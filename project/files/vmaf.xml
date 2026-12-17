@@ -170,7 +170,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-vmaf-avx512" c_standard="11" if="HXFFMPEG_X86_64" unless="isMsvc">
+	<files id="hxffmpeg-vmaf-avx512" c_standard="11" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc">
 
 		<depend name="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -247,7 +247,7 @@
 		<files id="hxffmpeg-vmaf" />
 		<files id="hxffmpeg-vmaf-svm" />
 		<files id="hxffmpeg-vmaf-avx2" if="HXFFMPEG_X86" />
-		<files id="hxffmpeg-vmaf-avx512" if="HXFFMPEG_X86_64" unless="isMsvc" />
+		<files id="hxffmpeg-vmaf-avx512" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc" />
 		<files id="hxffmpeg-vmaf-neon" if="HXCPP_ARM64" />
 	</target>
 

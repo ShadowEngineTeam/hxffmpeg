@@ -17,11 +17,7 @@
 	<set name="HXFFMPEG_DASH" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_BLURAY" value="1" if="HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_LIBASS" value="1" if="HXFFMPEG_SUBTITLES || HXFFMPEG_HXVLC" />
-	<set name="HXFFMPEG_LIBXML2" value="1" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
-	<set name="HXFFMPEG_MODULES" value="1" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
-	<set name="HXFFMPEG_SPEECH" value="1" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" />
 	<unset name="HXFFMPEG_ENCODE" if="emscripten" />
-	<set name="HXFFMPEG_LIBBLURAY" value="1" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" unless="emscripten" />
 
 	<!-- ffmpeg_video, ffmpeg_minimal_audio_dash, ffmpeg_full... -->
 	<set name="HXFFMPEG_SET" value="video" />
@@ -42,18 +38,15 @@
 	<set name="HXFFMPEG_TAG" value="-nopthreads" if="emscripten HXCPP_NO_WASM_PTHREADS" />
 	<set name="HXFFMPEG_DEBUG_TAG" value="${HXFFMPEG_TAG}-debug" />
 
+	<!-- No HXCPP define means x86: HXCPP_M64 and HXCPP_M32 are also set on ARM64 hosts and on the web -->
 	<set name="HXFFMPEG_X86" value="1" if="HXCPP_M64 || HXCPP_M32 || HXCPP_X86 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || HXCPP_ARMV7S || HXCPP_ARMV6 || emscripten" />
-	<set name="HXFFMPEG_X86_64" value="1" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
-	<set name="HXFFMPEG_X86_32" value="1" if="HXFFMPEG_X86" unless="HXFFMPEG_X86_64" />
-	<set name="HXFFMPEG_X86_ASM" value="1" if="HXFFMPEG_X86" />
-	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86_ASM" unless="HXFFMPEG_NO_NASM" />
-	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86_ASM" unless="isMsvc || HXFFMPEG_X86_32 debug" />
-	<set name="HXFFMPEG_VVENC" value="1" if="HXFFMPEG_ENCODE HXFFMPEG_X86_64" />
-	<set name="HXFFMPEG_VVENC" value="1" if="HXFFMPEG_ENCODE HXCPP_ARM64" unless="isMsvc" />
-	<set name="HXFFMPEG_SVTAV1" value="1" if="HXFFMPEG_ENCODE HXFFMPEG_X86_64 || HXFFMPEG_ENCODE HXCPP_ARM64" />
-	<set name="HXFFMPEG_SVTJPEGXS" value="1" if="HXFFMPEG_X86_64 || HXCPP_ARM64" unless="emscripten" />
-	<set name="HXFFMPEG_LIBJXL" value="1" unless="emscripten" />
+	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86" unless="HXFFMPEG_NO_NASM" />
+	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86" unless="isMsvc || HXCPP_M32 debug || HXCPP_X86 debug" />
+
+	<!-- Libraries that only some targets have -->
+	<set name="HXFFMPEG_SVTJPEGXS" value="1" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64 || HXCPP_ARM64" unless="emscripten" />
+	<set name="HXFFMPEG_SVTAV1" value="1" if="HXFFMPEG_ENCODE HXFFMPEG_SVTJPEGXS" />
+	<set name="HXFFMPEG_VVENC" value="1" if="HXFFMPEG_SVTAV1" unless="isMsvc HXCPP_ARM64" />
 	<set name="HXFFMPEG_LIBVPL" value="1" if="windows HXFFMPEG_X86 || linux HXFFMPEG_X86" unless="android" />
-	<!-- TLS on Linux and Android, DTLS on Apple, RTMPE everywhere -->
-	<set name="HXFFMPEG_MBEDTLS" value="1" unless="emscripten" />
+	<set name="HXFFMPEG_ARIBCAPTION" value="1" if="windows || macos || iphoneos || iphonesim || android" />
 </xml>

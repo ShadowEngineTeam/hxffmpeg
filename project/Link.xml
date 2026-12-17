@@ -9,16 +9,16 @@
 	<!-- The lavfi device reads a filtergraph -->
 	<set name="HXFFMPEG_FILTERS" value="1" if="HXFFMPEG_DEVICES" />
 
-	<set name="HXFFMPEG_A" value="${HXFFMPEG_OUT}/${HXFFMPEG_PREFIX}" />
-	<set name="HXFFMPEG_ENC" value="" />
-	<set name="HXFFMPEG_ENC" value="_encode" if="HXFFMPEG_ENCODE" />
+	<set name="HXFFMPEG_ARCHIVE" value="${HXFFMPEG_OUT}/${HXFFMPEG_PREFIX}" />
+	<set name="HXFFMPEG_ENCODE_TAG" value="" />
+	<set name="HXFFMPEG_ENCODE_TAG" value="_encode" if="HXFFMPEG_ENCODE" />
 	<!-- A debug build links the debug libraries where they are built, else the release ones -->
-	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_DEBUG_TAG}" if="debug" ifExists="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_DEBUG_TAG}${LIBEXTRA}${LIBEXT}" />
-	<set name="HXFFMPEG_Z" value="${HXFFMPEG_TAG}${LIBEXTRA}${LIBEXT}" />
+	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_DEBUG_TAG}" if="debug" ifExists="${HXFFMPEG_ARCHIVE}ffmpeg_core${HXFFMPEG_ENCODE_TAG}${HXFFMPEG_DEBUG_TAG}${LIBEXTRA}${LIBEXT}" />
+	<set name="HXFFMPEG_EXT" value="${HXFFMPEG_TAG}${LIBEXTRA}${LIBEXT}" />
 
 	<!-- The command that builds this app's libraries, for the errors below -->
 	<set name="HXFFMPEG_REBUILD" value="haxelib run lime rebuild hxffmpeg ${BINDIR}" />
-	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -debug" if="debug" ifExists="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_DEBUG_TAG}${LIBEXTRA}${LIBEXT}" />
+	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -debug" if="debug" ifExists="${HXFFMPEG_ARCHIVE}ffmpeg_core${HXFFMPEG_DEBUG_TAG}${LIBEXTRA}${LIBEXT}" />
 	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_MINIMAL" if="HXFFMPEG_MINIMAL" unless="HXFFMPEG_HXVLC || HXFFMPEG_FULL" />
 	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_HXVLC" if="HXFFMPEG_HXVLC" unless="HXFFMPEG_FULL" />
 	<section unless="HXFFMPEG_FULL">
@@ -31,14 +31,14 @@
 	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXFFMPEG_ENCODE" if="HXFFMPEG_ENCODE" />
 	<set name="HXFFMPEG_REBUILD" value="${HXFFMPEG_REBUILD} -DHXCPP_NO_WASM_PTHREADS" if="emscripten HXCPP_NO_WASM_PTHREADS" />
 
-	<set name="HXFFMPEG_HAVE_SET" value="1" ifExists="${HXFFMPEG_A}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
-	<set name="HXFFMPEG_HAVE_CORE" value="1" ifExists="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
-	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENC}${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" unless="HXFFMPEG_HAVE_SET" />
-	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" unless="HXFFMPEG_HAVE_CORE" />
-	<set name="HXFFMPEG_HAVE_FILTERS" value="1" ifExists="${HXFFMPEG_A}ffmpeg_filters${HXFFMPEG_Z}" />
-	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_filters${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" if="HXFFMPEG_FILTERS" unless="HXFFMPEG_HAVE_FILTERS" />
-	<set name="HXFFMPEG_HAVE_DEVICES" value="1" ifExists="${HXFFMPEG_A}ffmpeg_devices${HXFFMPEG_Z}" />
-	<error value="hxffmpeg: ${HXFFMPEG_A}ffmpeg_devices${HXFFMPEG_Z} is not built, run: ${HXFFMPEG_REBUILD}" if="HXFFMPEG_DEVICES" unless="HXFFMPEG_HAVE_DEVICES" />
+	<set name="HXFFMPEG_HAVE_SET" value="1" ifExists="${HXFFMPEG_ARCHIVE}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENCODE_TAG}${HXFFMPEG_EXT}" />
+	<set name="HXFFMPEG_HAVE_CORE" value="1" ifExists="${HXFFMPEG_ARCHIVE}ffmpeg_core${HXFFMPEG_ENCODE_TAG}${HXFFMPEG_EXT}" />
+	<error value="hxffmpeg: ${HXFFMPEG_ARCHIVE}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENCODE_TAG}${HXFFMPEG_EXT} is not built, run: ${HXFFMPEG_REBUILD}" unless="HXFFMPEG_HAVE_SET" />
+	<error value="hxffmpeg: ${HXFFMPEG_ARCHIVE}ffmpeg_core${HXFFMPEG_ENCODE_TAG}${HXFFMPEG_EXT} is not built, run: ${HXFFMPEG_REBUILD}" unless="HXFFMPEG_HAVE_CORE" />
+	<set name="HXFFMPEG_HAVE_FILTERS" value="1" ifExists="${HXFFMPEG_ARCHIVE}ffmpeg_filters${HXFFMPEG_EXT}" />
+	<error value="hxffmpeg: ${HXFFMPEG_ARCHIVE}ffmpeg_filters${HXFFMPEG_EXT} is not built, run: ${HXFFMPEG_REBUILD}" if="HXFFMPEG_FILTERS" unless="HXFFMPEG_HAVE_FILTERS" />
+	<set name="HXFFMPEG_HAVE_DEVICES" value="1" ifExists="${HXFFMPEG_ARCHIVE}ffmpeg_devices${HXFFMPEG_EXT}" />
+	<error value="hxffmpeg: ${HXFFMPEG_ARCHIVE}ffmpeg_devices${HXFFMPEG_EXT} is not built, run: ${HXFFMPEG_REBUILD}" if="HXFFMPEG_DEVICES" unless="HXFFMPEG_HAVE_DEVICES" />
 
 	<files id="haxe">
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
@@ -62,65 +62,65 @@
 	<target id="haxe">
 		<!-- The set and the core refer to each other -->
 		<lib name="-Wl,--start-group" if="linux || mingw" unless="android" />
-		<lib name="${HXFFMPEG_A}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
-		<lib name="${HXFFMPEG_A}ffmpeg_core${HXFFMPEG_ENC}${HXFFMPEG_Z}" />
-		<lib name="${HXFFMPEG_A}ffmpeg_devices${HXFFMPEG_Z}" if="HXFFMPEG_DEVICES" />
-		<lib name="${HXFFMPEG_A}ffmpeg_filters${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
-		<lib name="${HXFFMPEG_A}dav1d${HXFFMPEG_Z}" />
-		<lib name="${HXFFMPEG_A}svtjpegxs${HXFFMPEG_Z}" if="HXFFMPEG_SVTJPEGXS" />
-		<lib name="${HXFFMPEG_A}jxl_enc${HXFFMPEG_Z}" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE" />
-		<lib name="${HXFFMPEG_A}jxl${HXFFMPEG_Z}" if="HXFFMPEG_LIBJXL HXFFMPEG_ENCODE || HXFFMPEG_LIBJXL HXFFMPEG_IMAGES" />
-		<lib name="${HXFFMPEG_A}xml2${HXFFMPEG_Z}" if="HXFFMPEG_LIBXML2" />
-		<lib name="${HXFFMPEG_A}bluray${HXFFMPEG_Z}" if="HXFFMPEG_LIBBLURAY" />
-		<lib name="${HXFFMPEG_A}openmpt${HXFFMPEG_Z}" if="HXFFMPEG_MODULES" />
-		<lib name="${HXFFMPEG_A}gme${HXFFMPEG_Z}" if="HXFFMPEG_MODULES" />
-		<lib name="${HXFFMPEG_A}modplug${HXFFMPEG_Z}" if="HXFFMPEG_MODULES" />
-		<lib name="${HXFFMPEG_A}lc3${HXFFMPEG_Z}" if="HXFFMPEG_SPEECH" />
-		<lib name="${HXFFMPEG_A}codec2${HXFFMPEG_Z}" if="HXFFMPEG_SPEECH" unless="isMsvc" />
-		<lib name="${HXFFMPEG_A}aribcaption${HXFFMPEG_Z}" if="windows || macos || iphoneos || iphonesim || android" />
-		<lib name="${HXFFMPEG_A}ass${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
-		<lib name="${HXFFMPEG_A}aribb24${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS" unless="isMsvc" />
-		<lib name="${HXFFMPEG_A}zimg${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
-		<lib name="${HXFFMPEG_A}lcms2${HXFFMPEG_Z}" />
-		<lib name="${HXFFMPEG_A}vmaf${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
-		<lib name="${HXFFMPEG_A}qrencode${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
-		<lib name="${HXFFMPEG_A}quirc${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
-		<lib name="${HXFFMPEG_A}bs2b${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
-		<lib name="${HXFFMPEG_A}mysofa${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENCODE_TAG}${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}ffmpeg_core${HXFFMPEG_ENCODE_TAG}${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}ffmpeg_devices${HXFFMPEG_EXT}" if="HXFFMPEG_DEVICES" />
+		<lib name="${HXFFMPEG_ARCHIVE}ffmpeg_filters${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}dav1d${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}svtjpegxs${HXFFMPEG_EXT}" if="HXFFMPEG_SVTJPEGXS" />
+		<lib name="${HXFFMPEG_ARCHIVE}jxl_enc${HXFFMPEG_EXT}" if="HXFFMPEG_ENCODE" />
+		<lib name="${HXFFMPEG_ARCHIVE}jxl${HXFFMPEG_EXT}" if="HXFFMPEG_ENCODE || HXFFMPEG_IMAGES" unless="emscripten" />
+		<lib name="${HXFFMPEG_ARCHIVE}xml2${HXFFMPEG_EXT}" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
+		<lib name="${HXFFMPEG_ARCHIVE}bluray${HXFFMPEG_EXT}" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" unless="emscripten" />
+		<lib name="${HXFFMPEG_ARCHIVE}openmpt${HXFFMPEG_EXT}" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<lib name="${HXFFMPEG_ARCHIVE}gme${HXFFMPEG_EXT}" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<lib name="${HXFFMPEG_ARCHIVE}modplug${HXFFMPEG_EXT}" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<lib name="${HXFFMPEG_ARCHIVE}lc3${HXFFMPEG_EXT}" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" />
+		<lib name="${HXFFMPEG_ARCHIVE}codec2${HXFFMPEG_EXT}" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" unless="isMsvc" />
+		<lib name="${HXFFMPEG_ARCHIVE}aribcaption${HXFFMPEG_EXT}" if="HXFFMPEG_ARIBCAPTION" />
+		<lib name="${HXFFMPEG_ARCHIVE}ass${HXFFMPEG_EXT}" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}aribb24${HXFFMPEG_EXT}" if="HXFFMPEG_LIBASS" unless="isMsvc" />
+		<lib name="${HXFFMPEG_ARCHIVE}zimg${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}lcms2${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}vmaf${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}qrencode${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}quirc${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}bs2b${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}mysofa${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
 		<section if="HXFFMPEG_ENCODE">
-			<lib name="${HXFFMPEG_A}openh264${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}kvazaar${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}xeve${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}oapv${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}opus${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}mp3lame${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}vpx${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}svtav1${HXFFMPEG_Z}" if="HXFFMPEG_SVTAV1" />
-			<lib name="${HXFFMPEG_A}webp${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}theora${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}vorbis${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}ilbc${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}gsm${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}speex${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}twolame${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}shine${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}opencore-amrnb${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}opencore-amrwb${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}vo-amrwbenc${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}chromaprint${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}soxr${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}snappy${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}openjpeg${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}vvenc${HXFFMPEG_Z}" if="HXFFMPEG_VVENC" />
-			<lib name="${HXFFMPEG_A}srt${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}rist${HXFFMPEG_Z}" />
-			<lib name="${HXFFMPEG_A}rabbitmq${HXFFMPEG_Z}" unless="isMsvc || emscripten" />
+			<lib name="${HXFFMPEG_ARCHIVE}openh264${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}kvazaar${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}xeve${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}oapv${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}opus${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}mp3lame${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}vpx${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}svtav1${HXFFMPEG_EXT}" if="HXFFMPEG_SVTAV1" />
+			<lib name="${HXFFMPEG_ARCHIVE}webp${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}theora${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}vorbis${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}ilbc${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}gsm${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}speex${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}twolame${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}shine${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}opencore-amrnb${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}opencore-amrwb${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}vo-amrwbenc${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}chromaprint${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}soxr${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}snappy${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}openjpeg${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}vvenc${HXFFMPEG_EXT}" if="HXFFMPEG_VVENC" />
+			<lib name="${HXFFMPEG_ARCHIVE}srt${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}rist${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}rabbitmq${HXFFMPEG_EXT}" unless="isMsvc || emscripten" />
 		</section>
-		<lib name="${HXFFMPEG_A}lzma${HXFFMPEG_Z}" />
-		<lib name="${HXFFMPEG_A}bz2${HXFFMPEG_Z}" />
-		<lib name="${HXFFMPEG_A}z${HXFFMPEG_Z}" />
-		<lib name="${HXFFMPEG_A}mbedtls${HXFFMPEG_Z}" if="HXFFMPEG_MBEDTLS" />
-		<lib name="${HXFFMPEG_A}vpl${HXFFMPEG_Z}" if="HXFFMPEG_LIBVPL" />
+		<lib name="${HXFFMPEG_ARCHIVE}lzma${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}bz2${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}z${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}mbedtls${HXFFMPEG_EXT}" unless="emscripten" />
+		<lib name="${HXFFMPEG_ARCHIVE}vpl${HXFFMPEG_EXT}" if="HXFFMPEG_LIBVPL" />
 		<lib name="-Wl,--end-group" if="linux || mingw" unless="android" />
 
 		<section if="HXFFMPEG_ENCODE">
@@ -204,7 +204,7 @@
 			<flag name="-framework" value="CoreVideo" />
 			<flag name="-framework" value="CoreMedia" />
 			<flag name="-framework" value="CoreText" />
-			<flag name="-framework" value="DiskArbitration" if="HXFFMPEG_LIBBLURAY" />
+			<flag name="-framework" value="DiskArbitration" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" />
 			<flag name="-framework" value="VideoToolbox" />
 			<flag name="-framework" value="OpenCL" />
 			<flag name="-framework" value="Metal" />

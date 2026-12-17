@@ -1,6 +1,6 @@
 ; FFmpeg's assembler configuration, written by hand from configure's: only the keys that FFmpeg's x86
 ; assembly reads, the same for every x86 target. The object format NASM was given (-f, see ffmpeg.xml) says
-; which x86 it is; HXFFMPEG_AVX is set when the C code is built for AVX, as config.h's HAVE_X86_SSE2AVX is
+; which x86 it is
 %define ARCH_X86 1
 %ifidn __OUTPUT_FORMAT__,elf32
     %define HXFFMPEG_X86_32 1
@@ -35,9 +35,5 @@
 %define HAVE_AVX512ICL_EXTERNAL ARCH_X86_64
 ; Only builds the MMX functions that C's inline assembly calls; where C has none, nothing calls them
 %define HAVE_MMX_INLINE 1
-%ifdef HXFFMPEG_AVX
-    %define HAVE_X86_SSE2AVX 1
-%else
-    %define HAVE_X86_SSE2AVX 0
-%endif
+%define HAVE_X86_SSE2AVX 0
 %define CONFIG_VC1DSP 1

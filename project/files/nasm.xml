@@ -1,0 +1,12 @@
+<xml>
+
+	<!-- NASM and its object format -->
+	<assembler name="nasm" />
+	<compilerflag value="-f" />
+	<compilerflag value="win64" if="windows HXCPP_M64" />
+	<compilerflag value="win32" if="windows HXCPP_M32" />
+	<compilerflag value="macho64" if="macos || iphonesim" />
+	<compilerflag value="elf64" if="linux HXCPP_M64 || android HXCPP_X86_64" />
+	<compilerflag value="elf32" if="linux HXCPP_M32 || android HXCPP_X86" />
+
+</xml>

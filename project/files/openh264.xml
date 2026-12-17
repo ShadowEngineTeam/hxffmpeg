@@ -23,8 +23,8 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/processing/src/vaacalc" />
 		<compilerflag value="-DHAVE_AVX2" if="HXFFMPEG_NASM" />
 		<compilerflag value="-DX86_ASM" if="HXFFMPEG_NASM" />
-		<compilerflag value="-DX86_32_ASM" if="HXFFMPEG_NASM HXFFMPEG_X86_32" />
-		<compilerflag value="-DX86_32_PICASM" if="HXFFMPEG_NASM HXFFMPEG_X86_32" unless="windows" />
+		<compilerflag value="-DX86_32_ASM" if="HXFFMPEG_NASM HXCPP_M32 || HXFFMPEG_NASM HXCPP_X86" />
+		<compilerflag value="-DX86_32_PICASM" if="HXFFMPEG_NASM HXCPP_M32 || HXFFMPEG_NASM HXCPP_X86" unless="windows" />
 		<compilerflag value="-DHAVE_NEON" if="HXCPP_ARMV7" unless="windows" />
 		<compilerflag value="-DHAVE_NEON_AARCH64" if="HXCPP_ARM64" unless="windows" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/common/arm" if="HXCPP_ARMV7" unless="windows" />
@@ -140,20 +140,12 @@
 
 	<files id="hxffmpeg-openh264-nasm" if="HXFFMPEG_NASM">
 
-		<assembler name="nasm" />
-
-		<compilerflag value="-f" />
-		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
-		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="macho64" if="macos || iphonesim" />
-		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
-		<compilerflag value="elf32" if="HXFFMPEG_X86_32" unless="windows" />
-		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
-		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="-DWIN64" if="windows HXFFMPEG_X86_64" />
-		<compilerflag value="-DUNIX64" if="HXFFMPEG_X86_64" unless="windows" />
-		<compilerflag value="-DX86_32" if="HXFFMPEG_X86_32" />
-		<compilerflag value="-DX86_32_PICASM" if="HXFFMPEG_X86_32" unless="windows" />
+		<include name="${HXFFMPEG_FILES}/nasm.xml" />
+		<compilerflag value="-DPREFIX" if="macos || iphonesim || windows HXCPP_M32" />
+		<compilerflag value="-DWIN64" if="windows HXCPP_M64" />
+		<compilerflag value="-DUNIX64" if="HXCPP_M64 || HXCPP_X86_64" unless="windows" />
+		<compilerflag value="-DX86_32" if="HXCPP_M32 || HXCPP_X86" />
+		<compilerflag value="-DX86_32_PICASM" if="HXCPP_M32 || HXCPP_X86" unless="windows" />
 		<compilerflag value="-DHAVE_AVX2" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/common/x86/" />
 

@@ -25,9 +25,9 @@
 	<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/stdbit" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/svtjpegxs/Source/API" if="HXFFMPEG_SVTJPEGXS" />
-	<compilerflag value="-I${HXFFMPEG_LIB}/custom/libjxl" if="HXFFMPEG_LIBJXL" />
-	<compilerflag value="-I${HXFFMPEG_LIB}/libjxl/lib/include" if="HXFFMPEG_LIBJXL" />
-	<compilerflag value="-DJXL_STATIC_DEFINE" if="HXFFMPEG_LIBJXL" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/custom/libjxl" unless="emscripten" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/libjxl/lib/include" unless="emscripten" />
+	<compilerflag value="-DJXL_STATIC_DEFINE" unless="emscripten" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/custom/libxml2/include" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/libxml2/include" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
@@ -47,7 +47,7 @@
 	<compilerflag value="-D_LARGEFILE_SOURCE" />
 	<compilerflag value="-DZLIB_CONST" />
 	<compilerflag value="-DPIC" unless="windows || emscripten" />
-	<compilerflag value="-DPIC" if="mingw HXFFMPEG_X86_64" /> <!-- RIP-relative inline assembly, as configure has it -->
+	<compilerflag value="-DPIC" if="mingw HXFFMPEG_X86 HXCPP_M64" /> <!-- RIP-relative inline assembly, as configure has it -->
 	<compilerflag value="-D_POSIX_C_SOURCE=200112" if="linux || emscripten" />
 	<compilerflag value="-D_XOPEN_SOURCE=600" if="linux || emscripten" />
 	<compilerflag value="-Dstrtod=avpriv_strtod" if="android" />
@@ -55,7 +55,7 @@
 	<compilerflag value="-fno-common" if="macos || iphoneos || iphonesim" />
 	<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 	<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
-	<compilerflag value="-DHXFFMPEG_NO_X86_INLINE" if="HXFFMPEG_X86_32 debug" unless="isMsvc" />
+	<compilerflag value="-DHXFFMPEG_NO_X86_INLINE" if="HXFFMPEG_X86 HXCPP_M32 debug || HXFFMPEG_X86 HXCPP_X86 debug" unless="isMsvc" />
 	<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 	<compilerflag value="-marm" if="HXCPP_ARMV7" unless="isMsvc" />
 	<!-- MinGW's headers lack the D3D12 video API; DirectX-Headers accept MinGW's rpcndr.h -->

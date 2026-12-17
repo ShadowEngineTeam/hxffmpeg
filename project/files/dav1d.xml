@@ -29,8 +29,8 @@
 			<compilerflag value="-Wno-maybe-uninitialized" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
-			<compilerflag value="-msse2" if="HXFFMPEG_X86_32" />
-			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86_32" />
+			<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
+			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
 			<compilerflag value="-fomit-frame-pointer" unless="debug" />
 			<compilerflag value="-ffast-math" unless="debug" />
 		</section>
@@ -65,7 +65,7 @@
 			<file name="${HXFFMPEG_LIB}/dav1d/src/win32/thread.c" />
 		</section>
 
-		<section if="HXFFMPEG_X86_ASM">
+		<section if="HXFFMPEG_X86">
 			<file name="${HXFFMPEG_LIB}/dav1d/src/x86/cpu.c" />
 		</section>
 
@@ -146,8 +146,8 @@
 			<compilerflag value="-Wno-maybe-uninitialized" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
-			<compilerflag value="-msse2" if="HXFFMPEG_X86_32" />
-			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86_32" />
+			<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
+			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
 			<compilerflag value="-fomit-frame-pointer" unless="debug" />
 			<compilerflag value="-ffast-math" unless="debug" />
 		</section>
@@ -197,8 +197,8 @@
 			<compilerflag value="-Wno-maybe-uninitialized" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
-			<compilerflag value="-msse2" if="HXFFMPEG_X86_32" />
-			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86_32" />
+			<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
+			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
 			<compilerflag value="-fomit-frame-pointer" unless="debug" />
 			<compilerflag value="-ffast-math" unless="debug" />
 		</section>
@@ -224,18 +224,9 @@
 	<files id="hxffmpeg-dav1d-nasm" if="HXFFMPEG_NASM">
 
 		<depend name="${HXFFMPEG_LIB}/custom/dav1d/config.asm" />
-		<assembler name="nasm" />
-
-		<compilerflag value="-f" />
-		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
-		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="macho64" if="macos || iphonesim" />
-		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
-		<compilerflag value="elf32" if="HXFFMPEG_X86_32" unless="windows" />
-		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
-		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="-DSTACK_ALIGNMENT=16" if="linux HXFFMPEG_X86_32" />
-		<compilerflag value="-DFORCE_VEX_ENCODING=1" unless="HXCPP_NO_ARCH_LEVEL || iphonesim" />
+		<include name="${HXFFMPEG_FILES}/nasm.xml" />
+		<compilerflag value="-DPREFIX" if="macos || iphonesim || windows HXCPP_M32" />
+		<compilerflag value="-DSTACK_ALIGNMENT=16" if="linux HXCPP_M32 || linux HXCPP_X86" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/dav1d/" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/src/" />
 

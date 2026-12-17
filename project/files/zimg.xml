@@ -17,7 +17,7 @@
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
-		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
+		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
 		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
@@ -79,7 +79,7 @@
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
-		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
+		<compilerflag value="-DZIMG_X86_AVX512" if="HXCPP_M64 || HXCPP_X86_64" />
 		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
@@ -100,13 +100,13 @@
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
-		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
+		<compilerflag value="-DZIMG_X86_AVX512" if="HXCPP_M64 || HXCPP_X86_64" />
 		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />
 		<compilerflag value="-msse2" unless="isMsvc" />
-		<compilerflag value="/arch:SSE2" if="isMsvc HXFFMPEG_X86_32" />
+		<compilerflag value="/arch:SSE2" if="isMsvc HXCPP_M32" />
 
 		<file name="${HXFFMPEG_LIB}/zimg/src/zimg/colorspace/x86/operation_impl_sse2.cpp" />
 		<file name="${HXFFMPEG_LIB}/zimg/src/zimg/depth/x86/depth_convert_sse2.cpp" />
@@ -126,7 +126,7 @@
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
-		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
+		<compilerflag value="-DZIMG_X86_AVX512" if="HXCPP_M64 || HXCPP_X86_64" />
 		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
@@ -148,7 +148,7 @@
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
-		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
+		<compilerflag value="-DZIMG_X86_AVX512" if="HXCPP_M64 || HXCPP_X86_64" />
 		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
@@ -170,7 +170,7 @@
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
-		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
+		<compilerflag value="-DZIMG_X86_AVX512" if="HXCPP_M64 || HXCPP_X86_64" />
 		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
@@ -188,7 +188,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-zimg-avx512" if="HXFFMPEG_X86_64" cxx_standard="14">
+	<files id="hxffmpeg-zimg-avx512" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" cxx_standard="14">
 
 		<depend name="${HXFFMPEG_LIB}/custom/zimg/hxffmpeg_zimg_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -197,7 +197,7 @@
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
-		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
+		<compilerflag value="-DZIMG_X86_AVX512" if="HXCPP_M64 || HXCPP_X86_64" />
 		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
@@ -217,7 +217,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-zimg-avx512-vnni" if="HXFFMPEG_X86_64" cxx_standard="14">
+	<files id="hxffmpeg-zimg-avx512-vnni" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" cxx_standard="14">
 
 		<depend name="${HXFFMPEG_LIB}/custom/zimg/hxffmpeg_zimg_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -226,7 +226,7 @@
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
-		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
+		<compilerflag value="-DZIMG_X86_AVX512" if="HXCPP_M64 || HXCPP_X86_64" />
 		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
@@ -255,7 +255,7 @@
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
-		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
+		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
 		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
@@ -278,8 +278,8 @@
 		<files id="hxffmpeg-zimg-avx" if="HXFFMPEG_X86" />
 		<files id="hxffmpeg-zimg-f16c" if="HXFFMPEG_X86" />
 		<files id="hxffmpeg-zimg-avx2" if="HXFFMPEG_X86" />
-		<files id="hxffmpeg-zimg-avx512" if="HXFFMPEG_X86_64" />
-		<files id="hxffmpeg-zimg-avx512-vnni" if="HXFFMPEG_X86_64" />
+		<files id="hxffmpeg-zimg-avx512" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
+		<files id="hxffmpeg-zimg-avx512-vnni" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
 		<files id="hxffmpeg-zimg-neon" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 	</target>
 

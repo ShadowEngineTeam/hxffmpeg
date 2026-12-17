@@ -225,7 +225,7 @@
 			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_scaled_convolve8_neon.c" />
 		</section>
 
-		<section if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
+		<section if="HXFFMPEG_NASM">
 			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/mfqe.c" />
 			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/postproc.c" />
 			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/x86/loopfilter_x86.c" />
@@ -269,7 +269,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-libvpx-mmx" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
+	<files id="hxffmpeg-libvpx-mmx" c_standard="11" if="HXFFMPEG_NASM">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libvpx/hxffmpeg_vpx_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -293,13 +293,13 @@
 
 		<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/x86/idct_blk_mmx.c" />
 
-		<section if="HXFFMPEG_X86_32 HXFFMPEG_NASM">
+		<section if="HXCPP_M32 HXFFMPEG_NASM || HXCPP_X86 HXFFMPEG_NASM">
 			<file name="${HXFFMPEG_LIB}/libvpx/vpx_ports/emms_mmx.c" />
 		</section>
 
 	</files>
 
-	<files id="hxffmpeg-libvpx-sse2" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
+	<files id="hxffmpeg-libvpx-sse2" c_standard="11" if="HXFFMPEG_NASM">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libvpx/hxffmpeg_vpx_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -342,7 +342,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-libvpx-ssse3" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
+	<files id="hxffmpeg-libvpx-ssse3" c_standard="11" if="HXFFMPEG_NASM">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libvpx/hxffmpeg_vpx_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -374,7 +374,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-libvpx-sse41" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
+	<files id="hxffmpeg-libvpx-sse41" c_standard="11" if="HXFFMPEG_NASM">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libvpx/hxffmpeg_vpx_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -402,7 +402,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-libvpx-avx" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
+	<files id="hxffmpeg-libvpx-avx" c_standard="11" if="HXFFMPEG_NASM">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libvpx/hxffmpeg_vpx_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -429,7 +429,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-libvpx-avx2" c_standard="11" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM">
+	<files id="hxffmpeg-libvpx-avx2" c_standard="11" if="HXFFMPEG_NASM">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libvpx/hxffmpeg_vpx_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -531,16 +531,9 @@
 
 	<files id="hxffmpeg-libvpx-nasm" if="HXFFMPEG_NASM">
 
-		<assembler name="nasm" />
-
-		<compilerflag value="-f" />
-		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
-		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="macho64" if="macos || iphonesim" />
-		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
-		<compilerflag value="elf32" if="HXFFMPEG_X86_32" unless="windows" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libvpx/x86_64/" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libvpx/x86/" if="HXFFMPEG_X86_32" />
+		<include name="${HXFFMPEG_FILES}/nasm.xml" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libvpx/x86_64/" if="HXCPP_M64 || HXCPP_X86_64" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libvpx/x86/" if="HXCPP_M32 || HXCPP_X86" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libvpx/" />
 
 		<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/x86/dequantize_mmx.asm" />
@@ -578,7 +571,7 @@
 		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/x86/vpx_subpixel_bilinear_ssse3.asm" />
 		<file name="${HXFFMPEG_LIB}/libvpx/vpx_ports/x86_abi_support.asm" />
 
-		<section if="HXFFMPEG_X86_64 HXFFMPEG_NASM">
+		<section if="HXCPP_M64 HXFFMPEG_NASM || HXCPP_X86_64 HXFFMPEG_NASM">
 			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/x86/loopfilter_block_sse2_x86_64.asm" />
 			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/x86/avg_ssse3_x86_64.asm" />
 			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/x86/fwd_txfm_ssse3_x86_64.asm" />
@@ -591,12 +584,12 @@
 	<target id="vpx" output="${HXFFMPEG_PREFIX}vpx${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-libvpx" />
-		<files id="hxffmpeg-libvpx-mmx" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-		<files id="hxffmpeg-libvpx-sse2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-		<files id="hxffmpeg-libvpx-ssse3" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-		<files id="hxffmpeg-libvpx-sse41" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-		<files id="hxffmpeg-libvpx-avx" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
-		<files id="hxffmpeg-libvpx-avx2" if="HXFFMPEG_X86_64 HXFFMPEG_NASM || HXFFMPEG_X86_32 HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-mmx" if="HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-sse2" if="HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-ssse3" if="HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-sse41" if="HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-avx" if="HXFFMPEG_NASM" />
+		<files id="hxffmpeg-libvpx-avx2" if="HXFFMPEG_NASM" />
 		<files id="hxffmpeg-libvpx-dotprod" if="HXCPP_ARM64" />
 		<files id="hxffmpeg-libvpx-i8mm" if="HXCPP_ARM64" />
 		<files id="hxffmpeg-libvpx-nasm" if="HXFFMPEG_NASM" />

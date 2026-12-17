@@ -175,22 +175,13 @@
 
 	<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM">
 
-		<assembler name="nasm" />
-
-		<compilerflag value="-f" />
-		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
-		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="macho64" if="macos || iphonesim" />
-		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
-		<compilerflag value="elf32" if="HXFFMPEG_X86_32" unless="windows" />
-		<compilerflag value="-DARCH_X86_64=1" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-DARCH_X86_64=0" unless="HXFFMPEG_X86_64" />
+		<include name="${HXFFMPEG_FILES}/nasm.xml" />
+		<compilerflag value="-DARCH_X86_64=1" if="HXCPP_M64 || HXCPP_X86_64" />
+		<compilerflag value="-DARCH_X86_64=0" unless="HXCPP_M64 || HXCPP_X86_64" />
 		<compilerflag value="-DPIC=1" />
 		<compilerflag value="-Dprivate_prefix=hxffmpeg_ass" />
-		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
-		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DPREFIX" if="macos || iphonesim || windows HXCPP_M32" />
 		<compilerflag value="-DSTACK_ALIGNMENT=16" unless="windows" />
-		<compilerflag value="-DFORCE_VEX_ENCODING=1" unless="HXCPP_NO_ARCH_LEVEL || iphonesim" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass/" />
 
 		<file name="${HXFFMPEG_LIB}/libass/libass/x86/be_blur.asm" />

@@ -539,7 +539,7 @@
 		</section>
 
 		<!-- CUDA filters, with their kernels as PTX -->
-		<section if="linux HXFFMPEG_X86_64 || windows HXFFMPEG_X86_64 || linux HXCPP_ARM64 || windows HXCPP_ARM64" unless="android">
+		<section if="linux HXFFMPEG_X86 HXCPP_M64 || windows HXFFMPEG_X86 HXCPP_M64 || linux HXCPP_ARM64 || windows HXCPP_ARM64" unless="android">
 			<compilerflag value="-I${HXFFMPEG_LIB}/nv-codec-headers/include" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/cuda/load_helper.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/scale_filters.c" />
@@ -692,18 +692,9 @@
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config_components.asm" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavutil/x86/x86inc.asm" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavutil/x86/x86inc_pic32.asm" />
-		<assembler name="nasm" />
+		<include name="${HXFFMPEG_FILES}/nasm.xml" />
 		<objprefix value="filters_" />
-
-		<compilerflag value="-f" />
-		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
-		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="macho64" if="macos || iphonesim" />
-		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
-		<compilerflag value="elf32" if="HXFFMPEG_X86_32" unless="windows" />
-		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
-		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="-DHXFFMPEG_AVX" unless="HXCPP_NO_ARCH_LEVEL || iphonesim" />
+		<compilerflag value="-DPREFIX" if="macos || iphonesim || windows HXCPP_M32" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg/" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/libavfilter/x86/" />

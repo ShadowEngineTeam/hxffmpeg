@@ -25,7 +25,7 @@
 		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
-		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />
+		<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" unless="isMsvc" />
 
 		<file name="${HXFFMPEG_LIB}/kvazaar/src/bitstream.c" />
 		<file name="${HXFFMPEG_LIB}/kvazaar/src/cabac.c" />
@@ -112,7 +112,7 @@
 		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
-		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />
+		<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" unless="isMsvc" />
 		<compilerflag value="-msse4.1" if="HXFFMPEG_X86" unless="isMsvc" />
 
 		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/sse41/picture-sse41.c" />
@@ -141,13 +141,13 @@
 		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
-		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />
-		<compilerflag value="-mavx2" if="HXFFMPEG_X86_64" unless="isMsvc" />
-		<compilerflag value="-mbmi" if="HXFFMPEG_X86_64" unless="isMsvc" />
-		<compilerflag value="-mbmi2" if="HXFFMPEG_X86_64" unless="isMsvc" />
-		<compilerflag value="-mpopcnt" if="HXFFMPEG_X86_64" unless="isMsvc" />
-		<compilerflag value="-mlzcnt" if="HXFFMPEG_X86_64" unless="isMsvc" />
-		<compilerflag value="/arch:AVX2" if="isMsvc HXFFMPEG_X86_64" />
+		<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" unless="isMsvc" />
+		<compilerflag value="-mavx2" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc" />
+		<compilerflag value="-mbmi" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc" />
+		<compilerflag value="-mbmi2" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc" />
+		<compilerflag value="-mpopcnt" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc" />
+		<compilerflag value="-mlzcnt" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc" />
+		<compilerflag value="/arch:AVX2" if="isMsvc HXFFMPEG_X86 HXCPP_M64" />
 
 		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/avx2/dct-avx2.c" />
 		<file name="${HXFFMPEG_LIB}/kvazaar/src/strategies/avx2/encode_coding_tree-avx2.c" />

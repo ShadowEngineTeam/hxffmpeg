@@ -21,8 +21,8 @@
 		<compilerflag value="-DJPEGXL_ENABLE_SKCMS=1" />
 		<compilerflag value="-DHWY_STATIC_DEFINE" />
 		<compilerflag value="-DNDEBUG" />
-		<compilerflag value="-DSKCMS_DISABLE_HSW" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="-DSKCMS_DISABLE_SKX" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DSKCMS_DISABLE_HSW" unless="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
+		<compilerflag value="-DSKCMS_DISABLE_SKX" unless="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
 		<compilerflag value="-DSKCMS_DISABLE_HSW" if="isMsvc" />
 		<compilerflag value="-DSKCMS_DISABLE_SKX" if="isMsvc" />
 		<compilerflag value="-DSKCMS_HAS_MUSTTAIL=0" if="mingw" />
@@ -163,8 +163,8 @@
 		<compilerflag value="-DJPEGXL_ENABLE_SKCMS=1" />
 		<compilerflag value="-DHWY_STATIC_DEFINE" />
 		<compilerflag value="-DNDEBUG" />
-		<compilerflag value="-DSKCMS_DISABLE_HSW" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="-DSKCMS_DISABLE_SKX" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DSKCMS_DISABLE_HSW" unless="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
+		<compilerflag value="-DSKCMS_DISABLE_SKX" unless="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" />
 		<compilerflag value="-DSKCMS_DISABLE_HSW" if="isMsvc" />
 		<compilerflag value="-DSKCMS_DISABLE_SKX" if="isMsvc" />
 		<compilerflag value="-DSKCMS_HAS_MUSTTAIL=0" if="mingw" />
@@ -268,7 +268,7 @@
 		<file name="${HXFFMPEG_LIB}/brotli/c/enc/utf8_util.c" />
 	</files>
 
-	<files id="hxffmpeg-libjxl-hsw" cxx_standard="17" if="HXFFMPEG_ENCODE HXFFMPEG_X86_64" unless="isMsvc">
+	<files id="hxffmpeg-libjxl-hsw" cxx_standard="17" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -287,8 +287,8 @@
 		<compilerflag value="-DJPEGXL_ENABLE_SKCMS=1" />
 		<compilerflag value="-DHWY_STATIC_DEFINE" />
 		<compilerflag value="-DNDEBUG" />
-		<compilerflag value="-DSKCMS_DISABLE_HSW" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="-DSKCMS_DISABLE_SKX" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DSKCMS_DISABLE_HSW" unless="HXCPP_M64 || HXCPP_X86_64" />
+		<compilerflag value="-DSKCMS_DISABLE_SKX" unless="HXCPP_M64 || HXCPP_X86_64" />
 		<compilerflag value="-DSKCMS_DISABLE_HSW" if="isMsvc" />
 		<compilerflag value="-DSKCMS_DISABLE_SKX" if="isMsvc" />
 		<compilerflag value="-DSKCMS_HAS_MUSTTAIL=0" if="mingw" />
@@ -303,7 +303,7 @@
 		<file name="${HXFFMPEG_LIB}/skcms/src/skcms_TransformHsw.cc" />
 	</files>
 
-	<files id="hxffmpeg-libjxl-skx" cxx_standard="17" if="HXFFMPEG_ENCODE HXFFMPEG_X86_64" unless="isMsvc">
+	<files id="hxffmpeg-libjxl-skx" cxx_standard="17" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libjxl/hxffmpeg_jxl_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -322,8 +322,8 @@
 		<compilerflag value="-DJPEGXL_ENABLE_SKCMS=1" />
 		<compilerflag value="-DHWY_STATIC_DEFINE" />
 		<compilerflag value="-DNDEBUG" />
-		<compilerflag value="-DSKCMS_DISABLE_HSW" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="-DSKCMS_DISABLE_SKX" unless="HXFFMPEG_X86_64" />
+		<compilerflag value="-DSKCMS_DISABLE_HSW" unless="HXCPP_M64 || HXCPP_X86_64" />
+		<compilerflag value="-DSKCMS_DISABLE_SKX" unless="HXCPP_M64 || HXCPP_X86_64" />
 		<compilerflag value="-DSKCMS_DISABLE_HSW" if="isMsvc" />
 		<compilerflag value="-DSKCMS_DISABLE_SKX" if="isMsvc" />
 		<compilerflag value="-DSKCMS_HAS_MUSTTAIL=0" if="mingw" />
@@ -351,8 +351,8 @@
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-libjxl-enc" />
 		<files id="hxffmpeg-libjxl-brotli-enc" />
-		<files id="hxffmpeg-libjxl-hsw" if="HXFFMPEG_X86_64" unless="isMsvc" />
-		<files id="hxffmpeg-libjxl-skx" if="HXFFMPEG_X86_64" unless="isMsvc" />
+		<files id="hxffmpeg-libjxl-hsw" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc" />
+		<files id="hxffmpeg-libjxl-skx" if="HXFFMPEG_X86 HXCPP_M64 || HXFFMPEG_X86 HXCPP_X86_64" unless="isMsvc" />
 	</target>
 
 </xml>

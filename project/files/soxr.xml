@@ -21,7 +21,7 @@
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DSOXR_LIB" />
 		<!-- soxr checks i386 for 32-bit x86, which GCC defines only in its GNU modes -->
-		<compilerflag value="-Di386=1" if="HXFFMPEG_X86_32" unless="isMsvc" />
+		<compilerflag value="-Di386=1" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" unless="isMsvc" />
 
 		<file name="${HXFFMPEG_LIB}/soxr/src/soxr.c" />
 		<file name="${HXFFMPEG_LIB}/soxr/src/data-io.c" />
@@ -51,10 +51,10 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="-DSOXR_LIB" />
-		<compilerflag value="-Di386=1" if="HXFFMPEG_X86_32" unless="isMsvc" />
-		<compilerflag value="-msse" if="HXFFMPEG_X86_32" unless="isMsvc" />
-		<compilerflag value="-msse2" if="HXFFMPEG_X86_32" unless="isMsvc" />
-		<compilerflag value="-mincoming-stack-boundary=2" if="windows HXFFMPEG_X86_32" unless="isMsvc" />
+		<compilerflag value="-Di386=1" if="HXCPP_M32 || HXCPP_X86" unless="isMsvc" />
+		<compilerflag value="-msse" if="HXCPP_M32 || HXCPP_X86" unless="isMsvc" />
+		<compilerflag value="-msse2" if="HXCPP_M32 || HXCPP_X86" unless="isMsvc" />
+		<compilerflag value="-mincoming-stack-boundary=2" if="windows HXCPP_M32" unless="isMsvc" />
 
 		<file name="${HXFFMPEG_LIB}/soxr/src/cr32s.c" />
 		<file name="${HXFFMPEG_LIB}/soxr/src/pffft32s.c" />
@@ -77,7 +77,7 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="-DSOXR_LIB" />
-		<compilerflag value="-Di386=1" if="HXFFMPEG_X86_32" unless="isMsvc" />
+		<compilerflag value="-Di386=1" if="HXCPP_M32 || HXCPP_X86" unless="isMsvc" />
 		<compilerflag value="-mavx" unless="isMsvc" />
 		<compilerflag value="/arch:AVX" if="isMsvc" />
 

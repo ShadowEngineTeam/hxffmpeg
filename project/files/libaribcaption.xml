@@ -2,7 +2,7 @@
 
 	<!-- libaribcaption, for FFmpeg's ARIB STD-B24 caption decoder that draws bitmaps. Fonts come from GDI, CoreText or Android; elsewhere it would need Fontconfig -->
 
-	<files id="hxffmpeg-aribcaption" cxx_standard="17" if="windows || macos || iphoneos || iphonesim || android">
+	<files id="hxffmpeg-aribcaption" cxx_standard="17" if="HXFFMPEG_ARIBCAPTION">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libaribcaption/hxffmpeg_aribcaption_rename.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
@@ -58,7 +58,7 @@
 
 	</files>
 
-	<files id="hxffmpeg-aribcaption-c" if="windows || macos || iphoneos || iphonesim || android">
+	<files id="hxffmpeg-aribcaption-c" if="HXFFMPEG_ARIBCAPTION">
 
 		<depend name="${HXFFMPEG_LIB}/custom/libaribcaption/hxffmpeg_aribcaption_rename.h" />
 		<depend name="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" />
@@ -86,7 +86,7 @@
 
 	</files>
 
-	<target id="aribcaption" output="${HXFFMPEG_PREFIX}aribcaption${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="windows || macos || iphoneos || iphonesim || android">
+	<target id="aribcaption" output="${HXFFMPEG_PREFIX}aribcaption${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ARIBCAPTION">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-aribcaption" />
 		<files id="hxffmpeg-aribcaption-c" />

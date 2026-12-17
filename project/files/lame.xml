@@ -63,7 +63,7 @@
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-w" unless="isMsvc" />
-		<compilerflag value="-msse" if="HXFFMPEG_X86_32" unless="isMsvc" />
+		<compilerflag value="-msse" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" unless="isMsvc" />
 
 		<file name="${HXFFMPEG_LIB}/lame/libmp3lame/vector/xmm_quantize_sub.c" />
 

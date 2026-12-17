@@ -63,7 +63,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libaribb24.c" />
 	</files>
 
-	<files id="hxffmpeg-ffmpeg-aribcaption" c_standard="17" if="windows || macos || iphoneos || iphonesim || android">
+	<files id="hxffmpeg-ffmpeg-aribcaption" c_standard="17" if="HXFFMPEG_ARIBCAPTION">
 		<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
 		<depend name="${HXFFMPEG_LIB}/custom/libaribcaption/hxffmpeg_aribcaption_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -85,7 +85,6 @@
 	</files>
 
 	<section if="HXFFMPEG_ENCODE">
-		<set name="HXFFMPEG_CORE_ENCODE" value="1" />
 		<!-- EVC encoder, apart for xeve's renamed symbols -->
 		<files id="hxffmpeg-ffmpeg-xeve" c_standard="17">
 			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
@@ -186,18 +185,16 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libtwolame.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libshine.c" />
 		</files>
-		<unset name="HXFFMPEG_CORE_ENCODE" />
 	</section>
 
 	<!-- The core with encoders and muxers (HXFFMPEG_ENCODE) -->
 	<section if="HXFFMPEG_ENCODE">
-		<set name="HXFFMPEG_CORE_ENCODE" value="1" />
 		<files id="hxffmpeg-ffmpeg-encode" c_standard="17">
 			<objprefix value="encode_" />
 			<include name="${HXFFMPEG_FILES}/ffmpeg/flags.xml" />
 			<include name="${HXFFMPEG_FILES}/ffmpeg/core.xml" />
+			<include name="${HXFFMPEG_FILES}/ffmpeg/encoders.xml" />
 		</files>
-		<unset name="HXFFMPEG_CORE_ENCODE" />
 	</section>
 
 	<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM">
@@ -206,17 +203,8 @@
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/config_components.asm" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavutil/x86/x86inc.asm" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavutil/x86/x86inc_pic32.asm" />
-		<assembler name="nasm" />
-
-		<compilerflag value="-f" />
-		<compilerflag value="win64" if="windows HXFFMPEG_X86_64" />
-		<compilerflag value="win32" if="windows" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="macho64" if="macos || iphonesim" />
-		<compilerflag value="elf64" if="HXFFMPEG_X86_64" unless="windows || macos || iphonesim" />
-		<compilerflag value="elf32" if="HXFFMPEG_X86_32" unless="windows" />
-		<compilerflag value="-DPREFIX" if="macos || iphonesim" />
-		<compilerflag value="-DPREFIX" if="windows" unless="HXFFMPEG_X86_64" />
-		<compilerflag value="-DHXFFMPEG_AVX" unless="HXCPP_NO_ARCH_LEVEL || iphonesim" />
+		<include name="${HXFFMPEG_FILES}/nasm.xml" />
+		<compilerflag value="-DPREFIX" if="macos || iphonesim || windows HXCPP_M32" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg/" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/libavcodec/x86/" />
@@ -370,7 +358,7 @@
 		<files id="hxffmpeg-ffmpeg-lc3" />
 		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-aribb24" unless="isMsvc" />
-		<files id="hxffmpeg-ffmpeg-aribcaption" if="windows || macos || iphoneos || iphonesim || android" />
+		<files id="hxffmpeg-ffmpeg-aribcaption" if="HXFFMPEG_ARIBCAPTION" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -382,7 +370,7 @@
 		<files id="hxffmpeg-ffmpeg-lc3" />
 		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-aribb24" unless="isMsvc" />
-		<files id="hxffmpeg-ffmpeg-aribcaption" if="windows || macos || iphoneos || iphonesim || android" />
+		<files id="hxffmpeg-ffmpeg-aribcaption" if="HXFFMPEG_ARIBCAPTION" />
 		<files id="hxffmpeg-ffmpeg-xeve" />
 		<files id="hxffmpeg-ffmpeg-oapv" />
 		<files id="hxffmpeg-ffmpeg-ilbc" />
