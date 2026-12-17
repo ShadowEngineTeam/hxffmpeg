@@ -30,8 +30,8 @@
 		<compilerflag value="-Werror=implicit-function-declaration" unless="isMsvc" />
 
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/cpu.c" />
-		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/libvmaf.c" />
-		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/predict.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/src/libvmaf.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/src/predict.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/model.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/picture.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/mem.c" />
@@ -41,7 +41,7 @@
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/dict.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/opt.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/ref.c" />
-		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/read_json_model.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/src/read_json_model.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/pdjson.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/log.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/framesync.c" />

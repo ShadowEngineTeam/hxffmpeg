@@ -53,12 +53,13 @@
 #else
 #define SNAPPY_HAVE_BMI2 0
 #endif
-#if defined(__ARM_NEON) || defined(_M_ARM64)
+/* snappy's NEON code uses AArch64-only intrinsics (vminvq_u8, vqtbl1q_u8), so not 32-bit ARM */
+#if (defined(__ARM_NEON) && defined(__aarch64__)) || defined(_M_ARM64)
 #define SNAPPY_HAVE_NEON 1
 #else
 #define SNAPPY_HAVE_NEON 0
 #endif
-#if defined(__ARM_FEATURE_CRC32) && defined(__ARM_NEON)
+#if defined(__ARM_FEATURE_CRC32) && defined(__ARM_NEON) && defined(__aarch64__)
 #define SNAPPY_HAVE_NEON_CRC32 1
 #else
 #define SNAPPY_HAVE_NEON_CRC32 0
