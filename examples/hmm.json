@@ -39,7 +39,7 @@
     {
       "name": "hxffmpeg",
       "type": "dev",
-      "path": "../.."
+      "path": ".."
     }
   ]
 }

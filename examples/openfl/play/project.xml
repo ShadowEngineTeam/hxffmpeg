@@ -7,7 +7,7 @@
 	<window width="0" height="0" resizable="true" if="webassembly" />
 
 	<source path="source" />
-	<assets path="../assets" rename="assets" exclude="CREDITS.txt" />
+	<assets path="../../assets" rename="assets" exclude="CREDITS.txt" />
 
 	<haxelib name="openfl" />
 	<haxelib name="hxffmpeg" />

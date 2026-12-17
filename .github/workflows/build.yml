@@ -78,9 +78,9 @@ jobs:
       - name: Install Libraries
         run: |
           haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet
-          for example in openfl flixel; do
-            (cd $example && haxelib run hmm install --quiet)
-          done
+          haxelib run hmm install --quiet
+          # lime rebuild runs hxcpp from the hxffmpeg folder, which can't see this local repository
+          echo "HAXELIB_PATH=${{ github.workspace }}/examples/.haxelib" >> "$GITHUB_ENV"
 
       - name: Setup Emscripten
         if: ${{ matrix.name == 'Emscripten' }}
@@ -94,7 +94,7 @@ jobs:
 
       - name: Setup Android
         if: ${{ matrix.name == 'Android' }}
-        working-directory: examples/openfl
+        working-directory: examples/openfl/play
         run: |
           case "$(uname -s)-$(uname -m)" in
             Darwin-arm64) HOST=arm64-apple-darwin ;;
@@ -130,21 +130,26 @@ jobs:
                 ;;
             esac
           }
-          (cd openfl && lime rebuild hxffmpeg ${{ matrix.args }} ${{ inputs.debug && '-debug' || '' }})
-          for example in openfl flixel; do
+          for example in openfl/play flixel/play flixel/encode flixel/filters flixel/subtitles flixel/audio flixel/devices; do
+            case "$example" in
+              flixel/encode) flags="-D HXFFMPEG_ENCODE" ;;
+              flixel/subtitles) flags="-D HXFFMPEG_SUBTITLES" ;;
+              flixel/audio) flags="-D HXFFMPEG_AUDIO" ;;
+              *) flags="" ;;
+            esac
+            # The web has no encoders or capture devices.
+            if [ "${{ matrix.name }}" = "Emscripten" ] && { [ "$example" = flixel/encode ] || [ "$example" = flixel/devices ]; }; then
+              continue
+            fi
+            lime rebuild hxffmpeg ${{ matrix.args }} $flags ${{ inputs.debug && '-debug' || '' }}
             (cd $example && lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }})
+            mkdir -p "../out/${example/\//-}"
+            cp -R $example/${{ matrix.path }} "../out/${example/\//-}/"
           done
 
-      - name: Upload (OpenFL)
+      - name: Upload
         uses: actions/upload-artifact@main
         with:
-          name: hxffmpeg-openfl-${{ matrix.name }}
-          path: examples/openfl/${{ matrix.path }}
-          if-no-files-found: error
-
-      - name: Upload (Flixel)
-        uses: actions/upload-artifact@main
-        with:
-          name: hxffmpeg-flixel-${{ matrix.name }}
-          path: examples/flixel/${{ matrix.path }}
+          name: hxffmpeg-examples-${{ matrix.name }}
+          path: out
           if-no-files-found: error

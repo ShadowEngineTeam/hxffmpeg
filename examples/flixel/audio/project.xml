@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<meta title="hxffmpeg Flixel Audio" package="org.shadowengineteam.hxffmpeg.flixel.audio" version="1.0.0" company="ShadowEngineTeam" />
+	<app main="Main" path="export" file="Main" />
+
+	<window width="1280" height="720" fps="60" background="#000000" />
+	<window width="0" height="0" resizable="true" if="webassembly" />
+
+	<source path="source" />
+	<assets path="../../assets" rename="assets" exclude="CREDITS.txt" />
+
+	<haxelib name="flixel" />
+	<haxelib name="hxffmpeg" />
+
+	<define name="HXFFMPEG_AUDIO" />
+	<define name="HXCPP_NO_ARCH_LEVEL" />
+</project>

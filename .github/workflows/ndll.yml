@@ -71,9 +71,9 @@ jobs:
       - name: Install Libraries
         run: |
           haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet
-          for example in openfl flixel; do
-            (cd $example && haxelib run hmm install --quiet)
-          done
+          haxelib run hmm install --quiet
+          # lime rebuild runs hxcpp from the hxffmpeg folder, which can't see this local repository
+          echo "HAXELIB_PATH=${{ github.workspace }}/examples/.haxelib" >> "$GITHUB_ENV"
 
       - name: Setup Emscripten
         if: ${{ matrix.name == 'Emscripten' }}
@@ -87,7 +87,7 @@ jobs:
 
       - name: Setup Android
         if: ${{ matrix.name == 'Android' }}
-        working-directory: examples/openfl
+        working-directory: examples/openfl/play
         run: |
           case "$(uname -s)-$(uname -m)" in
             Darwin-arm64) HOST=arm64-apple-darwin ;;
@@ -124,7 +124,6 @@ jobs:
                 ;;
             esac
           }
-          cd openfl
           IFS=';' read -ra list <<< "$ARGS"
           for args in "${list[@]}"; do
             lime rebuild hxffmpeg $args -release
