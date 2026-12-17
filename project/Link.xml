@@ -77,6 +77,7 @@
 		<lib name="${HXFFMPEG_A}modplug${HXFFMPEG_Z}" if="HXFFMPEG_MODULES" />
 		<lib name="${HXFFMPEG_A}lc3${HXFFMPEG_Z}" if="HXFFMPEG_SPEECH" />
 		<lib name="${HXFFMPEG_A}codec2${HXFFMPEG_Z}" if="HXFFMPEG_SPEECH" unless="isMsvc" />
+		<lib name="${HXFFMPEG_A}aribcaption${HXFFMPEG_Z}" if="windows || macos || iphoneos || iphonesim || android" />
 		<lib name="${HXFFMPEG_A}ass${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}aribb24${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS" unless="isMsvc" />
 		<lib name="${HXFFMPEG_A}zimg${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />

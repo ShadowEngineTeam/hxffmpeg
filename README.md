@@ -25,7 +25,7 @@ x86 builds need [NASM](https://www.nasm.us) on the `PATH`, or `-DHXFFMPEG_NO_NAS
 
 The bundled libraries are built under names of their own (`hxffmpeg_`), so they link next to other copies of them, such as lime's Ogg, Vorbis, Opus, FreeType and WebP.
 
-Only video formats are built by default. `-D HXFFMPEG_AUDIO`, `HXFFMPEG_SUBTITLES`, `HXFFMPEG_IMAGES`, `HXFFMPEG_DASH` and `HXFFMPEG_BLURAY` add audio-only formats (tracker modules and game music too, with libopenmpt, Game_Music_Emu and libmodplug, and LC3 and Codec 2), subtitles (text ones drawn by libass, PGS, DVD and DVB pictures too, and ARIB captions with aribb24, not with MSVC), images, DASH and Blu-ray (`bluray:` with a disc folder or ISO; encrypted discs need libaacs installed); `-D HXFFMPEG_FULL` adds them all. `-D HXFFMPEG_MINIMAL` builds only the common formats (MP4, MKV/WebM, Ogg), `-D HXFFMPEG_HXVLC` only what hxvlc plays.
+Only video formats are built by default. `-D HXFFMPEG_AUDIO`, `HXFFMPEG_SUBTITLES`, `HXFFMPEG_IMAGES`, `HXFFMPEG_DASH` and `HXFFMPEG_BLURAY` add audio-only formats (tracker modules and game music too, with libopenmpt, Game_Music_Emu and libmodplug, and LC3 and Codec 2), subtitles (text ones drawn by libass, PGS, DVD and DVB pictures too, and ARIB captions with aribb24, not with MSVC, and libaribcaption on Windows, macOS, iOS and Android), images, DASH and Blu-ray (`bluray:` with a disc folder or ISO; encrypted discs need libaacs installed); `-D HXFFMPEG_FULL` adds them all. `-D HXFFMPEG_MINIMAL` builds only the common formats (MP4, MKV/WebM, Ogg), `-D HXFFMPEG_HXVLC` only what hxvlc plays.
 
 `-D HXFFMPEG_ENCODE` adds `hxffmpeg.Recorder`, which writes MP4, MOV, MKV, WebM, AVI, FLV, MPEG-TS, IVF, GIF, APNG, WebP, image sequences, WAV, MP3, Ogg, Opus, FLAC or AAC, or streams over SRT, RIST or AMQP (not with MSVC); `chromaprint` writes audio fingerprints. Only free encoders are built: OpenH264 (`h264`, `libx264`, `x264`), Kvazaar (`hevc`, `libx265`, `x265`), SVT-AV1 (`av1`), SVT-JPEG-XS (`jpegxs`), libjxl (`jpegxl`), VVenC (`vvc`), xeve (`evc`), openapv (`liboapv`), libvpx (`vp8`, `vp9`), libwebp, OpenJPEG, Opus, Vorbis, Theora (`libtheora`), LAME, twolame (`libtwolame`), shine (`libshine`), opencore-amr (`libopencore_amrnb`), vo-amrwbenc (`libvo_amrwbenc`), liblc3 (`lc3`), Codec 2 (`codec2`, not with MSVC), libilbc (`ilbc`), libgsm (`gsm`), Speex (`speex`), FFmpeg's own and the system's hardware encoders (NVENC, Quick Sync, AMF, VA-API, Vulkan, Media Foundation, D3D12, VideoToolbox, AudioToolbox, MediaCodec), which those names try first.
 
@@ -170,6 +170,8 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 **libqrencode** is made available under the **LGPL version 2.1 or later**. Check [libqrencode's license](https://github.com/fukuchi/libqrencode/blob/715e29fd4cd71b6e452ae0f4e36d917b43122ce8/COPYING) for more information.
 
 **aribb24** is made available under the **LGPL version 2.1 or later**. Check [aribb24's license](https://github.com/nkoriyama/aribb24/blob/5e9be272f96e00f15a2f3c5f8ba7e124862aec38/COPYING) for more information.
+
+**libaribcaption** is made available under the **MIT License**, with tinyxml2 under the **zlib License**. Check [libaribcaption's license](https://github.com/xqq/libaribcaption/blob/f1fb3be467dab1418a114439e2e74924d93bfbb0/LICENSE) for more information.
 
 **libbs2b** is made available under the **MIT License**. Check [libbs2b's license](https://github.com/alexmarsev/libbs2b/blob/5ca2d59888df047f1e4b028e3a2fd5be8b5a7277/COPYING) for more information.
 

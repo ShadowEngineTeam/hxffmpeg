@@ -60,6 +60,7 @@
 	<include name="${HXFFMPEG_LIB}/theora-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/rabbitmq-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/aribb24-files.xml" />
+	<include name="${HXFFMPEG_LIB}/libaribcaption-files.xml" />
 	<include name="${HXFFMPEG_LIB}/soxr-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/snappy-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/openjpeg-files.xml" if="HXFFMPEG_ENCODE" />
@@ -172,6 +173,7 @@
 		<files id="hxffmpeg-ffmpeg-lc3" />
 		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-aribb24" unless="isMsvc" />
+		<files id="hxffmpeg-ffmpeg-aribcaption" if="windows || macos || iphoneos || iphonesim || android" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -183,6 +185,7 @@
 		<files id="hxffmpeg-ffmpeg-lc3" />
 		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-aribb24" unless="isMsvc" />
+		<files id="hxffmpeg-ffmpeg-aribcaption" if="windows || macos || iphoneos || iphonesim || android" />
 		<files id="hxffmpeg-ffmpeg-xeve" />
 		<files id="hxffmpeg-ffmpeg-oapv" />
 		<files id="hxffmpeg-ffmpeg-ilbc" />
@@ -341,6 +344,12 @@
 	<target id="aribb24" output="${HXFFMPEG_PREFIX}aribb24${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-aribb24" />
+	</target>
+
+	<target id="aribcaption" output="${HXFFMPEG_PREFIX}aribcaption${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="windows || macos || iphoneos || iphonesim || android">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-aribcaption" />
+		<files id="hxffmpeg-aribcaption-c" />
 	</target>
 
 	<target id="lc3" output="${HXFFMPEG_PREFIX}lc3${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
@@ -623,6 +632,7 @@
 		<target id="modplug" />
 		<target id="lc3" />
 		<target id="aribb24" unless="isMsvc" />
+		<target id="aribcaption" if="windows || macos || iphoneos || iphonesim || android" />
 		<target id="codec2" unless="isMsvc" />
 		<target id="xml2" />
 		<target id="xz" />

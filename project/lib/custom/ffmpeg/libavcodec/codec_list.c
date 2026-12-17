@@ -686,6 +686,9 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_LIBARIBB24_DECODER
     &ff_libaribb24_decoder,
 #endif
+#if CONFIG_LIBARIBCAPTION_DECODER
+    &ff_libaribcaption_decoder,
+#endif
 #endif
 #if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_bintext_decoder,

@@ -65,6 +65,17 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libaribb24.c" />
 	</files>
 
+	<files id="hxffmpeg-ffmpeg-aribcaption" c_standard="17" if="windows || macos || iphoneos || iphonesim || android">
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/libaribcaption/hxffmpeg_aribcaption_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libaribcaption/hxffmpeg_aribcaption_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libaribcaption/hxffmpeg_aribcaption_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/libaribcaption" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libaribcaption/include" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libaribcaption.c" />
+	</files>
+
 	<files id="hxffmpeg-ffmpeg-codec2" c_standard="17" unless="isMsvc">
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<depend name="${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" />

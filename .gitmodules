@@ -213,3 +213,7 @@
 	path = project/lib/openapv
 	url = https://github.com/AcademySoftwareFoundation/openapv
 	shallow = true
+[submodule "project/lib/libaribcaption"]
+	path = project/lib/libaribcaption
+	url = https://github.com/xqq/libaribcaption.git
+	shallow = true

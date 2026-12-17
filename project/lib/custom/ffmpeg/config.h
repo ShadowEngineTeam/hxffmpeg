@@ -803,7 +803,8 @@
 #define CONFIG_LADSPA 0
 #define CONFIG_LCMS2 1
 #define CONFIG_LIBAOM 0
-#define CONFIG_LIBARIBCAPTION 0
+/* libaribcaption finds fonts through GDI, CoreText or Android's fonts.xml; elsewhere it would need Fontconfig */
+#define CONFIG_LIBARIBCAPTION (HXFFMPEG_WINDOWS || HXFFMPEG_APPLE || HXFFMPEG_ANDROID)
 #define CONFIG_LIBASS 1
 #define CONFIG_LIBBLURAY 1
 #define CONFIG_LIBBS2B 1
