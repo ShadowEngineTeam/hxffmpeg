@@ -1,0 +1,39 @@
+/* hxffmpeg: bzip2 under names of their own, so that they link next to other copies. Generated from the objects' symbols. */
+#ifndef HXFFMPEG_BZIP2_RENAME_H
+#define HXFFMPEG_BZIP2_RENAME_H
+#define BZ2_blockSort hxffmpeg_BZ2_blockSort
+#define BZ2_bsInitWrite hxffmpeg_BZ2_bsInitWrite
+#define BZ2_bzBuffToBuffCompress hxffmpeg_BZ2_bzBuffToBuffCompress
+#define BZ2_bzBuffToBuffDecompress hxffmpeg_BZ2_bzBuffToBuffDecompress
+#define BZ2_bzCompress hxffmpeg_BZ2_bzCompress
+#define BZ2_bzCompressEnd hxffmpeg_BZ2_bzCompressEnd
+#define BZ2_bzCompressInit hxffmpeg_BZ2_bzCompressInit
+#define BZ2_bzDecompress hxffmpeg_BZ2_bzDecompress
+#define BZ2_bzDecompressEnd hxffmpeg_BZ2_bzDecompressEnd
+#define BZ2_bzDecompressInit hxffmpeg_BZ2_bzDecompressInit
+#define BZ2_bzRead hxffmpeg_BZ2_bzRead
+#define BZ2_bzReadClose hxffmpeg_BZ2_bzReadClose
+#define BZ2_bzReadGetUnused hxffmpeg_BZ2_bzReadGetUnused
+#define BZ2_bzReadOpen hxffmpeg_BZ2_bzReadOpen
+#define BZ2_bzWrite hxffmpeg_BZ2_bzWrite
+#define BZ2_bzWriteClose hxffmpeg_BZ2_bzWriteClose
+#define BZ2_bzWriteClose64 hxffmpeg_BZ2_bzWriteClose64
+#define BZ2_bzWriteOpen hxffmpeg_BZ2_bzWriteOpen
+#define BZ2_bz__AssertH__fail hxffmpeg_BZ2_bz__AssertH__fail
+#define BZ2_bzclose hxffmpeg_BZ2_bzclose
+#define BZ2_bzdopen hxffmpeg_BZ2_bzdopen
+#define BZ2_bzerror hxffmpeg_BZ2_bzerror
+#define BZ2_bzflush hxffmpeg_BZ2_bzflush
+#define BZ2_bzlibVersion hxffmpeg_BZ2_bzlibVersion
+#define BZ2_bzopen hxffmpeg_BZ2_bzopen
+#define BZ2_bzread hxffmpeg_BZ2_bzread
+#define BZ2_bzwrite hxffmpeg_BZ2_bzwrite
+#define BZ2_compressBlock hxffmpeg_BZ2_compressBlock
+#define BZ2_crc32Table hxffmpeg_BZ2_crc32Table
+#define BZ2_decompress hxffmpeg_BZ2_decompress
+#define BZ2_hbAssignCodes hxffmpeg_BZ2_hbAssignCodes
+#define BZ2_hbCreateDecodeTables hxffmpeg_BZ2_hbCreateDecodeTables
+#define BZ2_hbMakeCodeLengths hxffmpeg_BZ2_hbMakeCodeLengths
+#define BZ2_indexIntoF hxffmpeg_BZ2_indexIntoF
+#define BZ2_rNums hxffmpeg_BZ2_rNums
+#endif

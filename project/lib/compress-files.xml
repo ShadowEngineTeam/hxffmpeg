@@ -1,0 +1,95 @@
+<xml>
+
+	<!-- liblzma (decoding only) for FFmpeg's TIFF decoder, bzip2 for Matroska -->
+
+	<files id="hxffmpeg-xz">
+		<depend name="${HXFFMPEG_LIB}/custom/xz/hxffmpeg_xz_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/xz/hxffmpeg_xz_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/xz/hxffmpeg_xz_rename.h" if="isMsvc" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-DNDEBUG" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-DLZMA_API_STATIC" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/xz" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/xz/src/liblzma/api" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/xz/src/liblzma/common" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/xz/src/liblzma/check" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/xz/src/liblzma/lz" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/xz/src/liblzma/rangecoder" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/xz/src/liblzma/lzma" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/xz/src/liblzma/delta" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/xz/src/liblzma/simple" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/xz/src/common" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/alone_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/auto_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/block_buffer_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/block_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/block_header_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/block_util.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/common.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/file_info.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/filter_buffer_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/filter_common.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/filter_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/filter_flags_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/index.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/index_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/index_hash.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/lzip_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/microlzma_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/stream_buffer_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/stream_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/stream_flags_common.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/stream_flags_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/vli_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/common/vli_size.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/check/check.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/check/crc32_fast.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/check/crc64_fast.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/check/sha256.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/lz/lz_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/lzma/lzma_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/lzma/lzma2_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/delta/delta_common.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/delta/delta_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/simple_coder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/simple_decoder.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/x86.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/arm.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/arm64.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/armthumb.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/ia64.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/powerpc.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/sparc.c" />
+		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/riscv.c" />
+	</files>
+
+	<files id="hxffmpeg-bzip2">
+		<depend name="${HXFFMPEG_LIB}/custom/bzip2/hxffmpeg_bzip2_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/bzip2/hxffmpeg_bzip2_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/bzip2/hxffmpeg_bzip2_rename.h" if="isMsvc" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/bzip2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/bzip2" />
+		<file name="${HXFFMPEG_LIB}/bzip2/blocksort.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/huffman.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/crctable.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/randtable.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/compress.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/decompress.c" />
+		<file name="${HXFFMPEG_LIB}/bzip2/bzlib.c" />
+	</files>
+
+</xml>

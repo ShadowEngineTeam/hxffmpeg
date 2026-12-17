@@ -181,3 +181,11 @@
 	path = project/lib/theora
 	url = https://github.com/xiph/theora
 	shallow = true
+[submodule "project/lib/xz"]
+	path = project/lib/xz
+	url = https://github.com/tukaani-project/xz
+	shallow = true
+[submodule "project/lib/bzip2"]
+	path = project/lib/bzip2
+	url = https://gitlab.com/bzip2/bzip2.git
+	shallow = true

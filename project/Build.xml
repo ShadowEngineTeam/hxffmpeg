@@ -27,6 +27,7 @@
 	<include name="${HXFFMPEG_LIB}/ffmpeg-filters.xml" />
 	<include name="${HXFFMPEG_LIB}/ffmpeg-devices.xml" />
 	<include name="${HXFFMPEG_LIB}/zlib-files.xml" />
+	<include name="${HXFFMPEG_LIB}/compress-files.xml" />
 	<include name="${HXFFMPEG_LIB}/dav1d-files.xml" />
 	<include name="${HXFFMPEG_LIB}/svtjpegxs-files.xml" if="HXFFMPEG_SVTJPEGXS" />
 	<include name="${HXFFMPEG_LIB}/libjxl-files.xml" if="HXFFMPEG_LIBJXL" />
@@ -374,6 +375,16 @@
 		<files id="hxffmpeg-libxml2" />
 	</target>
 
+	<target id="xz" output="${HXFFMPEG_PREFIX}lzma${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-xz" />
+	</target>
+
+	<target id="bzip2" output="${HXFFMPEG_PREFIX}bz2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-bzip2" />
+	</target>
+
 	<target id="zlib" output="${HXFFMPEG_PREFIX}z${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-zlib" />
@@ -563,6 +574,8 @@
 		<target id="lc3" />
 		<target id="codec2" unless="isMsvc" />
 		<target id="xml2" />
+		<target id="xz" />
+		<target id="bzip2" />
 		<target id="zlib" />
 		<target id="mbedtls" if="HXFFMPEG_MBEDTLS" />
 		<target id="vpl" if="HXFFMPEG_LIBVPL" />

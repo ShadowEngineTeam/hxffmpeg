@@ -108,6 +108,8 @@
 			<lib name="${HXFFMPEG_A}srt${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}rist${HXFFMPEG_Z}" />
 		</section>
+		<lib name="${HXFFMPEG_A}lzma${HXFFMPEG_Z}" />
+		<lib name="${HXFFMPEG_A}bz2${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}z${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}mbedtls${HXFFMPEG_Z}" if="HXFFMPEG_MBEDTLS" />
 		<lib name="${HXFFMPEG_A}vpl${HXFFMPEG_Z}" if="HXFFMPEG_LIBVPL" />

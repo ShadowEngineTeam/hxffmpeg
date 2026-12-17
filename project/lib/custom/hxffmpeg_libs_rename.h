@@ -21,4 +21,6 @@
 #include "zimg/hxffmpeg_zimg_rename.h"
 #include "mbedtls/hxffmpeg_mbedtls_rename.h"
 #include "lcms2/hxffmpeg_lcms2_rename.h"
+#include "xz/hxffmpeg_xz_rename.h"
+#include "bzip2/hxffmpeg_bzip2_rename.h"
 #endif

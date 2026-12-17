@@ -45,6 +45,10 @@ Check out the [Examples Folder](examples/) for examples on how to use this libra
 
 **zlib** is made available under the **zlib License**. Check [zlib's license](https://github.com/madler/zlib/blob/99623ef7097352da7993ba614161fd6a311e046e/LICENSE) for more information.
 
+**liblzma** is made available under the **BSD Zero Clause License**. Check [liblzma's license](https://github.com/tukaani-project/xz/blob/59fe283691c0d18793e3aad43cdf45ea700a3972/COPYING.0BSD) for more information.
+
+**bzip2** is made available under the **bzip2 License**. Check [bzip2's license](https://gitlab.com/bzip2/bzip2/-/blob/66c46b8c9436613fd81bc5d03f63a61933a4dcc3/COPYING) for more information.
+
 **dav1d** is made available under the **BSD 2-Clause License**. Check [dav1d's license](https://code.videolan.org/videolan/dav1d/-/blob/6c7bee685677fd997a431302be4fea8ea4017606/COPYING) for more information.
 
 **SVT-JPEG-XS** is made available under the **BSD 2-Clause Plus Patent License**. Check [SVT-JPEG-XS's license](https://github.com/OpenVisualCloud/SVT-JPEG-XS/blob/01bc7cc7123d2e4a3e330632fabec873f3cee62b/LICENSE.md) for more information.
