@@ -693,6 +693,9 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_LIBSVTJPEGXS_DECODER
     &ff_libsvtjpegxs_decoder,
 #endif
+#if CONFIG_LIBXEVD_DECODER && HXFFMPEG_WITH(0, 0, 1, 0)
+    &ff_libxevd_decoder,
+#endif
 #if CONFIG_LIBJXL_DECODER && HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_IMAGES)
     &ff_libjxl_decoder,
     &ff_libjxl_anim_decoder,
@@ -849,6 +852,9 @@ static const FFCodec * const codec_list[] = {
 #endif
 #if CONFIG_LIBKVAZAAR_ENCODER
     &ff_libkvazaar_encoder,
+#endif
+#if CONFIG_LIBXEVE_ENCODER
+    &ff_libxeve_encoder,
 #endif
 #if CONFIG_AAC_ENCODER
     &ff_aac_encoder,

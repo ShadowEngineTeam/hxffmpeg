@@ -15,7 +15,7 @@ typedef RecorderOptions =
 {
 	/**
 	 * The video encoder: `h264` (also `libx264`, `x264`, `avc`), `hevc` (also `libx265`, `x265`, `h265`), `av1`,
-	 * `vp8`, `vp9`, `vvc` (also `h266`), `webp`, `jpeg2000`, `prores`, `ffv1`, `mjpeg`, `png`, `gif`, or any FFmpeg
+	 * `vp8`, `vp9`, `vvc` (also `h266`), `evc`, `webp`, `jpeg2000`, `prores`, `ffv1`, `mjpeg`, `png`, `gif`, or any FFmpeg
 	 * encoder's name. The aliases try the device's hardware encoders first, then OpenH264, Kvazaar, SVT-AV1 or
 	 * libvpx. Defaults by the file's extension.
 	 */
@@ -216,6 +216,7 @@ static const char *const hxffmpeg_mp3_encoders[] = {\"libmp3lame\", NULL};
 static const char *const hxffmpeg_vorbis_encoders[] = {\"libvorbis\", NULL};
 static const char *const hxffmpeg_webp_encoders[] = {\"libwebp_anim\", \"libwebp\", NULL};
 static const char *const hxffmpeg_vvc_encoders[] = {\"libvvenc\", NULL};
+static const char *const hxffmpeg_evc_encoders[] = {\"libxeve\", NULL};
 static const char *const hxffmpeg_jpeg2000_encoders[] = {\"libopenjpeg\", NULL};
 static const char *const hxffmpeg_jpegxs_encoders[] = {\"libsvtjpegxs\", NULL};
 static const char *const hxffmpeg_jpegxl_encoders[] = {\"libjxl\", NULL};
@@ -250,6 +251,8 @@ static const char *const *hxffmpeg_recorder_aliases(const char *name)
 		return hxffmpeg_webp_encoders;
 	if (!av_strcasecmp(name, \"vvc\") || !av_strcasecmp(name, \"h266\"))
 		return hxffmpeg_vvc_encoders;
+	if (!av_strcasecmp(name, \"evc\"))
+		return hxffmpeg_evc_encoders;
 	if (!av_strcasecmp(name, \"jpeg2000\") || !av_strcasecmp(name, \"j2k\"))
 		return hxffmpeg_jpeg2000_encoders;
 	if (!av_strcasecmp(name, \"jpegxs\"))

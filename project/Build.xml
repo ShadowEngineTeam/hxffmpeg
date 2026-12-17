@@ -28,6 +28,8 @@
 	<include name="${HXFFMPEG_LIB}/libbluray-files.xml" />
 	<include name="${HXFFMPEG_LIB}/modules-files.xml" />
 	<include name="${HXFFMPEG_LIB}/vmaf-files.xml" />
+	<include name="${HXFFMPEG_LIB}/xevd-files.xml" />
+	<include name="${HXFFMPEG_LIB}/xeve-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/kvazaar-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/opus-files.xml" if="HXFFMPEG_ENCODE" />
@@ -146,6 +148,7 @@
 		<files id="hxffmpeg-ffmpeg" />
 		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
 		<files id="hxffmpeg-ffmpeg-modules" />
+		<files id="hxffmpeg-ffmpeg-xevd" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -154,6 +157,8 @@
 		<files id="hxffmpeg-ffmpeg-encode" />
 		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
 		<files id="hxffmpeg-ffmpeg-modules" />
+		<files id="hxffmpeg-ffmpeg-xevd" />
+		<files id="hxffmpeg-ffmpeg-xeve" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -310,6 +315,22 @@
 		<files id="hxffmpeg-openh264-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
+	<target id="xevd" output="${HXFFMPEG_PREFIX}xevd${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-xevd" />
+		<files id="hxffmpeg-xevd-sse" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-xevd-avx" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-xevd-neon" if="HXCPP_ARM64" />
+	</target>
+
+	<target id="xeve" output="${HXFFMPEG_PREFIX}xeve${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-xeve" />
+		<files id="hxffmpeg-xeve-sse" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-xeve-avx" if="HXFFMPEG_X86" />
+		<files id="hxffmpeg-xeve-neon" if="HXCPP_ARM64" />
+	</target>
+
 	<target id="kvazaar" output="${HXFFMPEG_PREFIX}kvazaar${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-kvazaar" />
@@ -458,6 +479,7 @@
 		<target id="zimg" />
 		<target id="lcms2" />
 		<target id="vmaf" />
+		<target id="xevd" />
 		<target id="bluray" unless="emscripten" />
 		<target id="openmpt" />
 		<target id="gme" />
@@ -475,6 +497,7 @@
 			<target id="ffmpeg_asked_encode" if="HXFFMPEG_SET_ADDS" />
 			<target id="openh264" />
 			<target id="kvazaar" />
+			<target id="xeve" />
 			<target id="opus" />
 			<target id="mp3lame" />
 			<target id="vpx" />

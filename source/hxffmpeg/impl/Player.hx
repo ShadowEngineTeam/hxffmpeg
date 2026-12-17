@@ -3427,9 +3427,13 @@ static void *video_worker_main(void *opaque)
 		{
 			if (!replayed)
 			{
-				/* The packet's own times, so the decoder's best_effort_timestamp lines up with them */
+				/* The packet's own times, so the decoder's best_effort_timestamp lines up with them; xevd times frames from the dts */
+				const AVPacket *timed = packet.packet;
+				const int64_t dts = player->video_codec->codec_id != AV_CODEC_ID_EVC || timed->dts == AV_NOPTS_VALUE ? AV_NOPTS_VALUE
+					: timed->pts == AV_NOPTS_VALUE ? packet.pts
+					: packet.pts - av_rescale_q(timed->pts - timed->dts, player->format->streams[player->video_stream]->time_base, AV_TIME_BASE_Q);
 				packet.packet->pts = packet.pts;
-				packet.packet->dts = AV_NOPTS_VALUE;
+				packet.packet->dts = dts;
 				packet.packet->time_base = AV_TIME_BASE_Q;
 				gop_add(&gop, packet.packet);
 			}

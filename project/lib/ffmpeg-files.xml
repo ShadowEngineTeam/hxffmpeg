@@ -45,6 +45,34 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libopenmpt.c" />
 	</files>
 
+	<!-- The EVC decoder, kept apart with xevd's names -->
+	<files id="hxffmpeg-ffmpeg-xevd" c_standard="17">
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/xevd/hxffmpeg_xevd_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/xevd/hxffmpeg_xevd_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/xevd/hxffmpeg_xevd_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/xevd/inc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/xevd/include" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libxevd.c" />
+	</files>
+
+	<section if="HXFFMPEG_ENCODE">
+		<set name="HXFFMPEG_CORE_ENCODE" value="1" />
+		<!-- The EVC encoder, kept apart with xeve's names -->
+		<files id="hxffmpeg-ffmpeg-xeve" c_standard="17">
+			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/xeve/hxffmpeg_xeve_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/xeve/hxffmpeg_xeve_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/xeve/hxffmpeg_xeve_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/xeve/inc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/xeve/include" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libxeve.c" />
+		</files>
+		<unset name="HXFFMPEG_CORE_ENCODE" />
+	</section>
+
 	<!-- The Recorder's core: also the encoders, muxers and libraries they use -->
 	<section if="HXFFMPEG_ENCODE">
 		<set name="HXFFMPEG_CORE_ENCODE" value="1" />
