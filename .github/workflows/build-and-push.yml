@@ -5,7 +5,7 @@ on:
 
 jobs:
   ndll:
-    uses: ./.github/workflows/ndll.yml
+    uses: ./.github/workflows/build-ndlls.yml
 
   publisher:
     needs: ndll
