@@ -11,7 +11,7 @@
 		"haxeflixel",
 		"video"
 	],
-	"description": "A Haxe/OpenFL library for video playback with FFmpeg.",
+	"description": "A Haxe/OpenFL library for video playback and recording with FFmpeg.",
 	"version": "0.1.0",
 	"releasenote": "",
 	"contributors": [
