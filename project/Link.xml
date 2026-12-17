@@ -102,6 +102,9 @@
 			<lib name="${HXFFMPEG_A}speex${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}twolame${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}shine${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}opencore-amrnb${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}opencore-amrwb${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}vo-amrwbenc${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}soxr${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}snappy${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}openjpeg${HXFFMPEG_Z}" />

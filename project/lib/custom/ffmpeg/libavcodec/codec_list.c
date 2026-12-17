@@ -1062,6 +1062,12 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_LIBSPEEX_ENCODER
     &ff_libspeex_encoder,
 #endif
+#if CONFIG_LIBOPENCORE_AMRNB_ENCODER
+    &ff_libopencore_amrnb_encoder,
+#endif
+#if CONFIG_LIBVO_AMRWBENC_ENCODER
+    &ff_libvo_amrwbenc_encoder,
+#endif
 /* After FFmpeg's own decoders, which stay the first pick */
 #if CONFIG_AAC_AT_DECODER
     &ff_aac_at_decoder,
@@ -1119,6 +1125,12 @@ static const FFCodec * const codec_list[] = {
 #endif
 #if CONFIG_LIBGSM_DECODER
     &ff_libgsm_decoder,
+#endif
+#if CONFIG_LIBOPENCORE_AMRNB_DECODER
+    &ff_libopencore_amrnb_decoder,
+#endif
+#if CONFIG_LIBOPENCORE_AMRWB_DECODER
+    &ff_libopencore_amrwb_decoder,
 #endif
 #if CONFIG_LIBGSM_MS_DECODER
     &ff_libgsm_ms_decoder,

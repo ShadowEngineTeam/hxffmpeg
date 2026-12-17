@@ -197,3 +197,11 @@
 	path = project/lib/aribb24
 	url = https://github.com/nkoriyama/aribb24
 	shallow = true
+[submodule "project/lib/opencore-amr"]
+	path = project/lib/opencore-amr
+	url = https://git.code.sf.net/p/opencore-amr/code
+	shallow = true
+[submodule "project/lib/vo-amrwbenc"]
+	path = project/lib/vo-amrwbenc
+	url = https://git.code.sf.net/p/opencore-amr/vo-amrwbenc
+	shallow = true

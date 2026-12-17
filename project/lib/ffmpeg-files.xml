@@ -121,6 +121,25 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libspeexdec.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libspeexenc.c" />
 		</files>
+		<files id="hxffmpeg-ffmpeg-amr" c_standard="17">
+			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrnb_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrnb_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrnb_rename.h" if="isMsvc" />
+			<depend name="${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrwb_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrwb_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/opencore-amr/hxffmpeg_amrwb_rename.h" if="isMsvc" />
+			<depend name="${HXFFMPEG_LIB}/custom/vo-amrwbenc/hxffmpeg_vo_amrwbenc_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/vo-amrwbenc/hxffmpeg_vo_amrwbenc_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vo-amrwbenc/hxffmpeg_vo_amrwbenc_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/opencore-amr/include" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/vo-amrwbenc/include" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopencore-amr.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvo-amrwbenc.c" />
+		</files>
 		<files id="hxffmpeg-ffmpeg-mpa" c_standard="17">
 			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 			<depend name="${HXFFMPEG_LIB}/custom/twolame/hxffmpeg_twolame_rename.h" />
