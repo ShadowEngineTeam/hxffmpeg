@@ -10,12 +10,20 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
 		<compilerflag value="-DZ_PREFIX" />
+		<compilerflag value="-DHAVE_UNISTD_H" unless="windows" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" if="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 
 		<file name="${HXFFMPEG_LIB}/zlib/adler32.c" />
 		<file name="${HXFFMPEG_LIB}/zlib/compress.c" />
 		<file name="${HXFFMPEG_LIB}/zlib/crc32.c" />
 		<file name="${HXFFMPEG_LIB}/zlib/deflate.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/gzclose.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/gzlib.c" />
+		<file name="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_gzread.c" />
+		<file name="${HXFFMPEG_LIB}/zlib/gzwrite.c" />
 		<file name="${HXFFMPEG_LIB}/zlib/infback.c" />
 		<file name="${HXFFMPEG_LIB}/zlib/inffast.c" />
 		<file name="${HXFFMPEG_LIB}/zlib/inflate.c" />

@@ -20,7 +20,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common" />
 		<compilerflag value="-DOC_NEW_STYLE_INCLUDES" />
-		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows" unless="isMsvc" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
 		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-wd4028" if="isMsvc" />
@@ -104,6 +104,9 @@
 		<compilerflag value="-include" unless="isMsvc" />
 		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" unless="isMsvc" />
 		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_svm.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_svm.h" unless="isMsvc" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -117,7 +120,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common" />
 		<compilerflag value="-DOC_NEW_STYLE_INCLUDES" />
-		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows" unless="isMsvc" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
 		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-wd4028" if="isMsvc" />
@@ -149,7 +152,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common" />
 		<compilerflag value="-DOC_NEW_STYLE_INCLUDES" />
-		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows" unless="isMsvc" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
 		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-wd4028" if="isMsvc" />
@@ -190,7 +193,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common" />
 		<compilerflag value="-DOC_NEW_STYLE_INCLUDES" />
-		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows" unless="isMsvc" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
 		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-wd4028" if="isMsvc" />
@@ -231,7 +234,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common" />
 		<compilerflag value="-DOC_NEW_STYLE_INCLUDES" />
-		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows" unless="isMsvc" />
+		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
 		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-wd4028" if="isMsvc" />

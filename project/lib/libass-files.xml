@@ -61,6 +61,9 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
 		<compilerflag value="-DZ_PREFIX" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" if="isMsvc" />
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
 

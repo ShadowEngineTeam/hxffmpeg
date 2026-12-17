@@ -8,6 +8,9 @@
 		<compilerflag value="-include" unless="isMsvc" />
 		<compilerflag value="${HXFFMPEG_LIB}/custom/zimg/hxffmpeg_zimg_rename.h" unless="isMsvc" />
 		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/zimg/hxffmpeg_zimg_rename.h" if="isMsvc" />
+		<!-- zimg.cpp uses std::exception_ptr without including <exception>, which newer libc++ (Emscripten) does not bring in -->
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="exception" unless="isMsvc" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
