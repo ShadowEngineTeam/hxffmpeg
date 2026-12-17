@@ -1,0 +1,239 @@
+<xml>
+
+	<!-- Speech codecs: LC3 and Codec 2 (decoders and encoders), iLBC and Speex (encoders; FFmpeg decodes them itself) -->
+
+	<files id="hxffmpeg-lc3">
+		<depend name="${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" if="isMsvc" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-ffast-math" unless="isMsvc" />
+		<compilerflag value="-fp:fast" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/lc3/include" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/attdet.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/bits.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/bwdet.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/energy.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/lc3.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/ltpf.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/mdct.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/plc.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/sns.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/spec.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/tables.c" />
+		<file name="${HXFFMPEG_LIB}/lc3/src/tns.c" />
+	</files>
+
+	<!-- Codec 2 needs C99 variable-length arrays, which MSVC lacks -->
+	<files id="hxffmpeg-codec2">
+		<depend name="${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" if="isMsvc" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/codec2" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/codec2/src" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/codec2.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/quantise.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/sine.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/codec2_fft.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/newamp1.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/interp.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/lsp.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/nlp.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/pack.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/phase.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/postfilter.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/lpc.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/kiss_fft.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/kiss_fftr.c" />
+		<file name="${HXFFMPEG_LIB}/codec2/src/mbest.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebook.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebookd.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebookjmv.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebookge.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebooknewamp1.c" />
+		<file name="${HXFFMPEG_LIB}/custom/codec2/codebooknewamp1_energy.c" />
+	</files>
+
+	<!-- libilbc in C: hxffmpeg_ilbc.c stands in for its two C++ files and Abseil -->
+	<files id="hxffmpeg-ilbc">
+		<depend name="${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc_rename.h" if="isMsvc" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ilbc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ilbc" />
+		<compilerflag value="-DWEBRTC_ARCH_ARM64" if="HXCPP_ARM64" />
+		<compilerflag value="-DWEBRTC_HAS_NEON" if="HXCPP_ARM64" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/auto_corr_to_refl_coef.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/auto_correlation.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/complex_bit_reverse.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/complex_fft.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/copy_set_operations.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/cross_correlation.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/division_operations.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/downsample_fast.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/energy.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/filter_ar.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/filter_ar_fast_q12.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/filter_ma_fast_q12.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/get_hanning_window.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/get_scaling_square.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/ilbc_specific_functions.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/levinson_durbin.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/lpc_to_refl_coef.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/min_max_operations.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/randomization_functions.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/real_fft.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/refl_coef_to_lpc.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/resample.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/resample_48khz.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/resample_by_2.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/resample_by_2_internal.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/resample_fractional.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/spl_init.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/spl_inl.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/spl_sqrt.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/splitting_filter.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/sqrt_of_one_minus_x_squared.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/vector_scaling_operations.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/third_party/spl_sqrt_floor/spl_sqrt_floor.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/abs_quant.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/abs_quant_loop.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/augmented_cb_corr.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/bw_expand.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/cb_construct.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/cb_mem_energy.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/cb_mem_energy_augmentation.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/cb_mem_energy_calc.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/cb_search.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/cb_search_core.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/cb_update_best_index.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/chebyshev.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/comp_corr.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/constants.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/create_augmented_vec.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/decode.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/decode_residual.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/decoder_interpolate_lsf.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/do_plc.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/encode.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/energy_inverse.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/enh_upsample.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/enhancer.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/enhancer_interface.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/filtered_cb_vecs.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/frame_classify.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/gain_dequant.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/gain_quant.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/get_cd_vec.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/get_lsp_poly.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/get_sync_seq.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/hp_input.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/hp_output.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/ilbc.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/index_conv_dec.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/index_conv_enc.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/init_decode.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/init_encode.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/interpolate.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/interpolate_samples.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/lpc_encode.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/lsf_check.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/lsf_interpolate_to_poly_dec.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/lsf_interpolate_to_poly_enc.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/lsf_to_lsp.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/lsf_to_poly.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/lsp_to_lsf.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/my_corr.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/nearest_neighbor.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/pack_bits.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/poly_to_lsf.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/poly_to_lsp.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/refiner.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/simple_interpolate_lsf.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/simple_lpc_analysis.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/simple_lsf_dequant.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/simple_lsf_quant.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/smooth.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/smooth_out_data.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/sort_sq.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/split_vq.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/state_construct.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/state_search.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/swap_bytes.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/unpack_bits.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/vq3.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/vq4.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/window32_w32.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/modules/audio_coding/codecs/ilbc/xcorr_coef.c" />
+		<file name="${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc.c" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/cross_correlation_neon.c" if="HXCPP_ARM64" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/downsample_fast_neon.c" if="HXCPP_ARM64" />
+		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/min_max_operations_neon.c" if="HXCPP_ARM64" />
+	</files>
+
+	<files id="hxffmpeg-speex">
+		<depend name="${HXFFMPEG_LIB}/custom/speex/config.h" />
+		<depend name="${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" if="isMsvc" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-DHAVE_CONFIG_H" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/speex" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/speex/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/speex/include/speex" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/bits.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/cb_search.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_10_16_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_10_32_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_20_32_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_5_256_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_5_64_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/exc_8_128_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/filters.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/gain_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/gain_table_lbr.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/hexc_10_32_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/hexc_table.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/high_lsp_tables.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/lpc.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/lsp.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/lsp_tables_nb.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/ltp.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/modes.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/modes_wb.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/nb_celp.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/quant_lsp.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/sb_celp.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/speex.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/speex_callbacks.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/speex_header.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/stereo.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/vbr.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/vq.c" />
+		<file name="${HXFFMPEG_LIB}/speex/libspeex/window.c" />
+	</files>
+
+</xml>

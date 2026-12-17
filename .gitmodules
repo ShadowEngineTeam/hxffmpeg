@@ -137,3 +137,19 @@
 [submodule "project/lib/xeve"]
 	path = project/lib/xeve
 	url = https://github.com/mpeg5/xeve
+[submodule "project/lib/lc3"]
+	path = project/lib/lc3
+	url = https://github.com/google/liblc3
+	shallow = true
+[submodule "project/lib/codec2"]
+	path = project/lib/codec2
+	url = https://github.com/drowe67/codec2
+	shallow = true
+[submodule "project/lib/ilbc"]
+	path = project/lib/ilbc
+	url = https://github.com/TimothyGu/libilbc
+	shallow = true
+[submodule "project/lib/speex"]
+	path = project/lib/speex
+	url = https://github.com/xiph/speex
+	shallow = true

@@ -72,6 +72,8 @@
 		<lib name="${HXFFMPEG_A}openmpt${HXFFMPEG_Z}" if="HXFFMPEG_MODULES" />
 		<lib name="${HXFFMPEG_A}gme${HXFFMPEG_Z}" if="HXFFMPEG_MODULES" />
 		<lib name="${HXFFMPEG_A}modplug${HXFFMPEG_Z}" if="HXFFMPEG_MODULES" />
+		<lib name="${HXFFMPEG_A}lc3${HXFFMPEG_Z}" if="HXFFMPEG_SPEECH" />
+		<lib name="${HXFFMPEG_A}codec2${HXFFMPEG_Z}" if="HXFFMPEG_SPEECH" unless="isMsvc" />
 		<lib name="${HXFFMPEG_A}ass${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}zimg${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}lcms2${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
@@ -86,6 +88,8 @@
 			<lib name="${HXFFMPEG_A}svtav1${HXFFMPEG_Z}" if="HXFFMPEG_SVTAV1" />
 			<lib name="${HXFFMPEG_A}webp${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}vorbis${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}ilbc${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}speex${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}soxr${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}snappy${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}openjpeg${HXFFMPEG_Z}" />

@@ -28,8 +28,8 @@ typedef RecorderOptions =
 	?hardware:Bool,
 
 	/**
-	 * The audio encoder: `aac`, `opus`, `vorbis`, `mp3`, `flac`, `alac`, `ac3`, `pcm_s16le`, `none`, or any FFmpeg
-	 * encoder's name. Defaults by the file's extension.
+	 * The audio encoder: `aac`, `opus`, `vorbis`, `mp3`, `flac`, `alac`, `ac3`, `lc3`, `codec2`, `speex`, `ilbc`,
+	 * `pcm_s16le`, `none`, or any FFmpeg encoder's name. Defaults by the file's extension.
 	 */
 	?audioCodec:String,
 
@@ -214,6 +214,10 @@ static const char *const hxffmpeg_aac_encoders[] = {\"aac_at\", \"aac\", NULL};
 static const char *const hxffmpeg_opus_encoders[] = {\"libopus\", NULL};
 static const char *const hxffmpeg_mp3_encoders[] = {\"libmp3lame\", NULL};
 static const char *const hxffmpeg_vorbis_encoders[] = {\"libvorbis\", NULL};
+static const char *const hxffmpeg_lc3_encoders[] = {\"liblc3\", NULL};
+static const char *const hxffmpeg_codec2_encoders[] = {\"libcodec2\", NULL};
+static const char *const hxffmpeg_speex_encoders[] = {\"libspeex\", NULL};
+static const char *const hxffmpeg_ilbc_encoders[] = {\"ilbc_at\", \"libilbc\", NULL};
 static const char *const hxffmpeg_webp_encoders[] = {\"libwebp_anim\", \"libwebp\", NULL};
 static const char *const hxffmpeg_vvc_encoders[] = {\"libvvenc\", NULL};
 static const char *const hxffmpeg_evc_encoders[] = {\"libxeve\", NULL};
@@ -247,6 +251,14 @@ static const char *const *hxffmpeg_recorder_aliases(const char *name)
 		return hxffmpeg_mp3_encoders;
 	if (!av_strcasecmp(name, \"vorbis\"))
 		return hxffmpeg_vorbis_encoders;
+	if (!av_strcasecmp(name, \"lc3\"))
+		return hxffmpeg_lc3_encoders;
+	if (!av_strcasecmp(name, \"codec2\"))
+		return hxffmpeg_codec2_encoders;
+	if (!av_strcasecmp(name, \"speex\"))
+		return hxffmpeg_speex_encoders;
+	if (!av_strcasecmp(name, \"ilbc\"))
+		return hxffmpeg_ilbc_encoders;
 	if (!av_strcasecmp(name, \"webp\"))
 		return hxffmpeg_webp_encoders;
 	if (!av_strcasecmp(name, \"vvc\") || !av_strcasecmp(name, \"h266\"))
@@ -412,21 +424,54 @@ static int hxffmpeg_recorder_open_audio(HxFFmpegRecorder *rec, const AVCodec *co
 
 	const AVSampleFormat *formats = NULL;
 	const int *rates = NULL;
-	int count = 0, rate_count = 0;
+	const AVChannelLayout *layouts = NULL;
+	int count = 0, rate_count = 0, layout_count = 0;
 	avcodec_get_supported_config(ctx, codec, AV_CODEC_CONFIG_SAMPLE_FORMAT, 0, (const void **)&formats, &count);
 	avcodec_get_supported_config(ctx, codec, AV_CODEC_CONFIG_SAMPLE_RATE, 0, (const void **)&rates, &rate_count);
+	avcodec_get_supported_config(ctx, codec, AV_CODEC_CONFIG_CHANNEL_LAYOUT, 0, (const void **)&layouts, &layout_count);
 
 	ctx->sample_fmt = formats && count > 0 ? formats[0] : AV_SAMPLE_FMT_S16;
 	ctx->sample_rate = rec->src_rate;
 	if (rates && rate_count > 0)
 	{
+		/* The source's rate, else the nearest, rather above than below */
 		int best = rates[0];
-		for (int i = 0; i < rate_count; i++)
-			if (rates[i] == rec->src_rate)
+		for (int i = 1; i < rate_count; i++)
+		{
+			const int64_t d = (int64_t)rates[i] - rec->src_rate, b = (int64_t)best - rec->src_rate;
+			if ((d >= 0) != (b >= 0) ? d >= 0 : llabs(d) < llabs(b))
 				best = rates[i];
+		}
 		ctx->sample_rate = best;
 	}
 	av_channel_layout_copy(&ctx->ch_layout, &rec->src_layout);
+	if (layouts && layout_count > 0)
+	{
+		/* The source's layout, else the one with the nearest channel count */
+		int best = -1;
+		for (int i = 0; i < layout_count && best < 0; i++)
+			if (!av_channel_layout_compare(&layouts[i], &rec->src_layout))
+				best = i;
+		for (int i = 0; i < layout_count && best < 0; i++)
+			if (layouts[i].nb_channels == rec->src_layout.nb_channels)
+				best = i;
+		if (best < 0)
+		{
+			best = 0;
+			for (int i = 1; i < layout_count; i++)
+				if (abs(layouts[i].nb_channels - rec->src_layout.nb_channels) < abs(layouts[best].nb_channels - rec->src_layout.nb_channels))
+					best = i;
+		}
+		av_channel_layout_uninit(&ctx->ch_layout);
+		av_channel_layout_copy(&ctx->ch_layout, &layouts[best]);
+	}
+	if (codec->id == AV_CODEC_ID_ILBC && !rates)
+	{
+		/* libilbc takes only 8 kHz mono, without listing them */
+		ctx->sample_rate = 8000;
+		av_channel_layout_uninit(&ctx->ch_layout);
+		ctx->ch_layout = (AVChannelLayout)AV_CHANNEL_LAYOUT_MONO;
+	}
 	ctx->time_base = av_make_q(1, ctx->sample_rate);
 	if (bitrate > 0)
 		ctx->bit_rate = bitrate;

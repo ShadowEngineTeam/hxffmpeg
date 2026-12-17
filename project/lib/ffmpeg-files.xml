@@ -45,6 +45,28 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libopenmpt.c" />
 	</files>
 
+	<!-- Speech codecs, each kept apart with its library's names -->
+	<files id="hxffmpeg-ffmpeg-lc3" c_standard="17">
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/lc3/hxffmpeg_lc3_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/lc3/include" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/liblc3dec.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/liblc3enc.c" />
+	</files>
+
+	<files id="hxffmpeg-ffmpeg-codec2" c_standard="17" unless="isMsvc">
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/codec2/hxffmpeg_codec2_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/codec2" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libcodec2.c" />
+	</files>
+
 	<section if="HXFFMPEG_ENCODE">
 		<set name="HXFFMPEG_CORE_ENCODE" value="1" />
 		<!-- The EVC encoder, kept apart with xeve's names -->
@@ -57,6 +79,27 @@
 			<compilerflag value="-I${HXFFMPEG_LIB}/xeve/inc" />
 			<compilerflag value="-I${HXFFMPEG_LIB}/custom/xeve/include" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libxeve.c" />
+		</files>
+		<!-- iLBC and Speex encoders -->
+		<files id="hxffmpeg-ffmpeg-ilbc" c_standard="17">
+			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/ilbc/hxffmpeg_ilbc_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/ilbc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/ilbc" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libilbc.c" />
+		</files>
+		<files id="hxffmpeg-ffmpeg-speex" c_standard="17">
+			<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+			<depend name="${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" />
+			<compilerflag value="-include" unless="isMsvc" />
+			<compilerflag value="${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" unless="isMsvc" />
+			<compilerflag value="-FI${HXFFMPEG_LIB}/custom/speex/hxffmpeg_speex_rename.h" if="isMsvc" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/speex" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/speex/include" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libspeexenc.c" />
 		</files>
 		<unset name="HXFFMPEG_CORE_ENCODE" />
 	</section>

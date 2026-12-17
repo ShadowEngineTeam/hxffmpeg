@@ -843,6 +843,12 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_VC1_MMAL_DECODER && HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_vc1_mmal_decoder,
 #endif
+#if HXFFMPEG_WITH(0, 0, 0, HXFFMPEG_AUDIO)
+    &ff_liblc3_decoder,
+#if CONFIG_LIBCODEC2_DECODER
+    &ff_libcodec2_decoder,
+#endif
+#endif
 /* Encoders, for hxffmpeg's Recorder (HXFFMPEG_ENCODE) */
 #if CONFIG_LIBOPENH264_ENCODER
     &ff_libopenh264_encoder,
@@ -1021,6 +1027,18 @@ static const FFCodec * const codec_list[] = {
 #endif
 #if CONFIG_LIBMP3LAME_ENCODER
     &ff_libmp3lame_encoder,
+#endif
+#if CONFIG_LIBLC3_ENCODER
+    &ff_liblc3_encoder,
+#endif
+#if CONFIG_LIBCODEC2_ENCODER
+    &ff_libcodec2_encoder,
+#endif
+#if CONFIG_LIBILBC_ENCODER
+    &ff_libilbc_encoder,
+#endif
+#if CONFIG_LIBSPEEX_ENCODER
+    &ff_libspeex_encoder,
 #endif
 #if CONFIG_AAC_AT_ENCODER
     &ff_aac_at_encoder,

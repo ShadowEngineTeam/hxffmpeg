@@ -28,6 +28,7 @@
 	<include name="${HXFFMPEG_LIB}/libbluray-files.xml" />
 	<include name="${HXFFMPEG_LIB}/modules-files.xml" />
 	<include name="${HXFFMPEG_LIB}/vmaf-files.xml" />
+	<include name="${HXFFMPEG_LIB}/speech-files.xml" />
 	<include name="${HXFFMPEG_LIB}/xeve-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/kvazaar-files.xml" if="HXFFMPEG_ENCODE" />
@@ -147,6 +148,8 @@
 		<files id="hxffmpeg-ffmpeg" />
 		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
 		<files id="hxffmpeg-ffmpeg-modules" />
+		<files id="hxffmpeg-ffmpeg-lc3" />
+		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -155,7 +158,11 @@
 		<files id="hxffmpeg-ffmpeg-encode" />
 		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
 		<files id="hxffmpeg-ffmpeg-modules" />
+		<files id="hxffmpeg-ffmpeg-lc3" />
+		<files id="hxffmpeg-ffmpeg-codec2" unless="isMsvc" />
 		<files id="hxffmpeg-ffmpeg-xeve" />
+		<files id="hxffmpeg-ffmpeg-ilbc" />
+		<files id="hxffmpeg-ffmpeg-speex" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -279,6 +286,26 @@
 	<target id="modplug" output="${HXFFMPEG_PREFIX}modplug${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-modplug" />
+	</target>
+
+	<target id="lc3" output="${HXFFMPEG_PREFIX}lc3${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-lc3" />
+	</target>
+
+	<target id="codec2" output="${HXFFMPEG_PREFIX}codec2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-codec2" />
+	</target>
+
+	<target id="ilbc" output="${HXFFMPEG_PREFIX}ilbc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-ilbc" />
+	</target>
+
+	<target id="speex" output="${HXFFMPEG_PREFIX}speex${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-speex" />
 	</target>
 
 	<target id="vmaf" output="${HXFFMPEG_PREFIX}vmaf${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
@@ -472,6 +499,8 @@
 		<target id="openmpt" />
 		<target id="gme" />
 		<target id="modplug" />
+		<target id="lc3" />
+		<target id="codec2" unless="isMsvc" />
 		<target id="xml2" />
 		<target id="zlib" />
 		<target id="mbedtls" if="HXFFMPEG_MBEDTLS" />
@@ -493,6 +522,8 @@
 			<target id="jxl_enc" if="HXFFMPEG_LIBJXL" />
 			<target id="webp" />
 			<target id="vorbis" />
+			<target id="ilbc" />
+			<target id="speex" />
 			<target id="soxr" />
 			<target id="snappy" />
 			<target id="openjpeg" />

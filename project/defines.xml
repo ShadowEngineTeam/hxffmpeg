@@ -19,6 +19,7 @@
 	<set name="HXFFMPEG_LIBASS" value="1" if="HXFFMPEG_SUBTITLES || HXFFMPEG_HXVLC" />
 	<set name="HXFFMPEG_LIBXML2" value="1" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
 	<set name="HXFFMPEG_MODULES" value="1" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+	<set name="HXFFMPEG_SPEECH" value="1" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" />
 	<!-- HXFFMPEG_ENCODE adds the Recorder: OpenH264, Kvazaar, FFmpeg's own encoders and the hardware ones -->
 	<unset name="HXFFMPEG_ENCODE" if="emscripten" />
 	<set name="HXFFMPEG_LIBBLURAY" value="1" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" unless="emscripten" />
