@@ -1,7 +1,8 @@
-name: Build and Push NDLLs
+name: NDLLs
 
 on:
   workflow_dispatch:
+  workflow_call:
 
 env:
   HAXE_VERSION: 4.3.7
@@ -142,36 +143,3 @@ jobs:
             ndll/${{ matrix.ndll }}/
             haxelib.json
           if-no-files-found: error
-
-  publisher:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@main
-        with:
-          ref: ${{ github.ref_name }}
-
-      - name: Clear
-        run: rm -rf ndll
-
-      - name: Download
-        uses: actions/download-artifact@main
-        with:
-          path: .
-          merge-multiple: true
-
-      - name: Push
-        env:
-          USERACTOR: ${{ github.actor }}
-        run: |
-          USERNAME=$(curl -s https://api.github.com/users/$USERACTOR | jq -r .name)
-          USERID=$(curl -s https://api.github.com/users/$USERACTOR | jq -r .id)
-          [ "$USERNAME" = "null" ] && USERNAME=$USERACTOR
-          git config --local user.email "actions@github.com"
-          git config --local user.name "GitHub Actions"
-          git add -f ndll
-          git commit --author="${USERNAME} <${USERID}+${USERACTOR}@users.noreply.github.com>" -m "Built and Pushed New NDLL's." || exit 0
-          git push
