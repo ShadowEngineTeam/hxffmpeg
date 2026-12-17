@@ -6,6 +6,7 @@ static const FFCodecParser * const parser_list[] = {
 #endif
 #if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_aac_latm_parser,
+    &ff_ahx_parser,
     &ff_ac3_parser,
     &ff_adx_parser,
     &ff_amr_parser,

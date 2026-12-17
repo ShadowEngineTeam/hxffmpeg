@@ -7,5 +7,6 @@
 	<dependency name="CoreMedia.framework" if="ios" />
 	<dependency name="CoreVideo.framework" if="ios" />
 	<dependency name="VideoToolbox.framework" if="ios" />
-	<dependency name="AudioToolbox.framework" if="ios HXFFMPEG_ENCODE" />
+	<dependency name="AudioToolbox.framework" if="ios" />
+	<dependency name="libiconv.tbd" if="ios" />
 </project>

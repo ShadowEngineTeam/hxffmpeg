@@ -534,6 +534,15 @@ static const FFFilter * const filter_list[] = {
 #if CONFIG_DDAGRAB_FILTER
     &ff_vsrc_ddagrab,
 #endif
+#if CONFIG_GFXCAPTURE_FILTER
+    &ff_vsrc_gfxcapture,
+#endif
+#if CONFIG_COREIMAGE_FILTER
+    &ff_vf_coreimage,
+#endif
+#if CONFIG_COREIMAGESRC_FILTER
+    &ff_vsrc_coreimagesrc,
+#endif
 #if CONFIG_SCALE_D3D12_FILTER
     &ff_vf_scale_d3d12,
 #endif

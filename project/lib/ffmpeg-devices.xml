@@ -8,6 +8,7 @@
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavdevice/indev_list.c" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavdevice/outdev_list.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/alldevices.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/lavfi.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/avdevice.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/timefilter.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavdevice/utils.c" />

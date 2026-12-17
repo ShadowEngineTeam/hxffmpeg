@@ -482,6 +482,7 @@ static const FFCodec * const codec_list[] = {
 #if HXFFMPEG_WITH(1, 1, 1, 0)
     &ff_mp3float_decoder,
     &ff_mp3_decoder,
+    &ff_ahx_decoder,
 #endif
 #if HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_mp3adufloat_decoder,
@@ -625,6 +626,14 @@ static const FFCodec * const codec_list[] = {
     &ff_adpcm_ima_ea_sead_decoder,
     &ff_adpcm_ima_iss_decoder,
     &ff_adpcm_ima_moflex_decoder,
+    &ff_adpcm_circus_decoder,
+    &ff_adpcm_ima_escape_decoder,
+    &ff_adpcm_ima_hvqm2_decoder,
+    &ff_adpcm_ima_hvqm4_decoder,
+    &ff_adpcm_ima_magix_decoder,
+    &ff_adpcm_ima_pda_decoder,
+    &ff_adpcm_n64_decoder,
+    &ff_adpcm_psxc_decoder,
     &ff_adpcm_ima_mtf_decoder,
     &ff_adpcm_ima_oki_decoder,
     &ff_adpcm_ima_qt_decoder,
@@ -1043,6 +1052,70 @@ static const FFCodec * const codec_list[] = {
 #endif
 #if CONFIG_LIBSPEEX_ENCODER
     &ff_libspeex_encoder,
+#endif
+/* After FFmpeg's own decoders, which stay the first pick */
+#if CONFIG_AAC_AT_DECODER
+    &ff_aac_at_decoder,
+#endif
+#if CONFIG_AC3_AT_DECODER
+    &ff_ac3_at_decoder,
+#endif
+#if CONFIG_ADPCM_IMA_QT_AT_DECODER
+    &ff_adpcm_ima_qt_at_decoder,
+#endif
+#if CONFIG_ALAC_AT_DECODER
+    &ff_alac_at_decoder,
+#endif
+#if CONFIG_AMR_NB_AT_DECODER
+    &ff_amr_nb_at_decoder,
+#endif
+#if CONFIG_EAC3_AT_DECODER
+    &ff_eac3_at_decoder,
+#endif
+#if CONFIG_GSM_MS_AT_DECODER
+    &ff_gsm_ms_at_decoder,
+#endif
+#if CONFIG_ILBC_AT_DECODER
+    &ff_ilbc_at_decoder,
+#endif
+#if CONFIG_MP1_AT_DECODER
+    &ff_mp1_at_decoder,
+#endif
+#if CONFIG_MP2_AT_DECODER
+    &ff_mp2_at_decoder,
+#endif
+#if CONFIG_MP3_AT_DECODER
+    &ff_mp3_at_decoder,
+#endif
+#if CONFIG_PCM_ALAW_AT_DECODER
+    &ff_pcm_alaw_at_decoder,
+#endif
+#if CONFIG_PCM_MULAW_AT_DECODER
+    &ff_pcm_mulaw_at_decoder,
+#endif
+#if CONFIG_QDMC_AT_DECODER
+    &ff_qdmc_at_decoder,
+#endif
+#if CONFIG_QDM2_AT_DECODER
+    &ff_qdm2_at_decoder,
+#endif
+#if CONFIG_LIBOPUS_DECODER
+    &ff_libopus_decoder,
+#endif
+#if CONFIG_LIBVORBIS_DECODER
+    &ff_libvorbis_decoder,
+#endif
+#if CONFIG_LIBSPEEX_DECODER
+    &ff_libspeex_decoder,
+#endif
+#if CONFIG_LIBGSM_DECODER
+    &ff_libgsm_decoder,
+#endif
+#if CONFIG_LIBGSM_MS_DECODER
+    &ff_libgsm_ms_decoder,
+#endif
+#if CONFIG_LIBILBC_DECODER
+    &ff_libilbc_decoder,
 #endif
 #if CONFIG_AAC_AT_ENCODER
     &ff_aac_at_encoder,

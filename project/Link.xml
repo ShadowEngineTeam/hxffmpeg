@@ -6,6 +6,9 @@
 
 	<include name="${this_dir}/defines.xml" />
 
+	<!-- The lavfi device reads a filter graph, so the devices bring the filters -->
+	<set name="HXFFMPEG_FILTERS" value="1" if="HXFFMPEG_DEVICES" />
+
 	<set name="HXFFMPEG_A" value="${HXFFMPEG_OUT}/${HXFFMPEG_PREFIX}" />
 	<set name="HXFFMPEG_ENC" value="" />
 	<set name="HXFFMPEG_ENC" value="_encode" if="HXFFMPEG_ENCODE" />
@@ -76,7 +79,7 @@
 		<lib name="${HXFFMPEG_A}codec2${HXFFMPEG_Z}" if="HXFFMPEG_SPEECH" unless="isMsvc" />
 		<lib name="${HXFFMPEG_A}ass${HXFFMPEG_Z}" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}zimg${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
-		<lib name="${HXFFMPEG_A}lcms2${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_A}lcms2${HXFFMPEG_Z}" />
 		<lib name="${HXFFMPEG_A}vmaf${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}qrencode${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
 		<lib name="${HXFFMPEG_A}quirc${HXFFMPEG_Z}" if="HXFFMPEG_FILTERS" />
@@ -108,7 +111,6 @@
 		<section if="HXFFMPEG_ENCODE">
 			<lib name="iphlpapi.lib" if="windows" unless="mingw" />
 			<lib name="-liphlpapi" if="mingw" />
-			<flag name="-framework" value="AudioToolbox" if="macos" />
 			<lib name="mfuuid.lib" if="windows" unless="mingw" />
 			<lib name="strmiids.lib" if="windows" unless="mingw" />
 			<lib name="-lmfuuid" if="mingw" />
@@ -130,7 +132,6 @@
 			<flag name="-framework" value="AVFoundation" if="macos" />
 			<flag name="-framework" value="CoreGraphics" if="macos" />
 			<flag name="-framework" value="CoreAudio" if="macos" />
-			<flag name="-framework" value="AudioToolbox" if="macos" unless="HXFFMPEG_ENCODE" />
 		</section>
 
 		<!-- Set by Player unless Haxe's dce is off: what no list or call reaches is left out of the link -->
@@ -193,6 +194,11 @@
 			<flag name="-framework" value="OpenCL" />
 			<flag name="-framework" value="Metal" />
 			<flag name="-framework" value="Foundation" />
+			<flag name="-framework" value="AudioToolbox" />
+			<lib name="-liconv" />
+			<flag name="-framework" value="CoreImage" if="HXFFMPEG_FILTERS" />
+			<flag name="-framework" value="AppKit" if="HXFFMPEG_FILTERS" />
+			<flag name="-framework" value="OpenGL" if="HXFFMPEG_FILTERS" />
 		</section>
 	</target>
 </xml>

@@ -1,6 +1,7 @@
 <xml>
 
 	<section if="macos || iphoneos || iphonesim">
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/audiotoolboxdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/videotoolbox.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/videotoolbox_av1.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/videotoolbox_vp9.c" />
@@ -193,6 +194,7 @@
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aac/aacdec_usac.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aac/aacdec_usac_mps212.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aac_ac3_parser.c" />
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ahx_parser.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aac_parser.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aacps_common.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/aacps_fixed.c" />
@@ -291,6 +293,7 @@
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/brenderpix.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/bsf.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/bsf/aac_adtstoasc.c" />
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/bsf/ahx_to_mp2.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/bsf/apv_metadata.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/bsf/av1_frame_merge.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/bsf/av1_frame_split.c" />
@@ -413,6 +416,7 @@
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dct32_float.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dds.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/decode.c" />
+	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/fflcms2.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dfa.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dfpwmdec.c" />
 	<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/dirac.c" />
@@ -1976,6 +1980,7 @@
 
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libmp3lame.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopus.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopusdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopusenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvpxenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/id3v2enc.c" />
@@ -1995,6 +2000,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/huffyuvencdsp.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/ituh263enc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopenjpegenc.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvorbisdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvorbisenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libwebpenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libwebpenc_animencoder.c" />

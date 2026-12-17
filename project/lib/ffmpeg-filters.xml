@@ -1,7 +1,7 @@
 <xml>
 
 	<!-- libavfilter: every LGPL filter, linked when the app sets HXFFMPEG_FILTERS -->
-	<files id="hxffmpeg-ffmpeg-filters" c_standard="17">
+	<files id="hxffmpeg-ffmpeg-filters" c_standard="17" cxx_standard="17">
 		<objprefix value="filters_" />
 		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
 		<depend name="${HXFFMPEG_LIB}/custom/ffmpeg/libavfilter/filter_list.c" />
@@ -454,6 +454,12 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_vqe_amf.c" />
 		</section>
 
+		<!-- gfxcapture: WinRT headers from the Windows SDK, its functions loaded at run time -->
+		<section if="isMsvc">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_gfxcapture.c" />
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_gfxcapture_winrt.cpp" />
+		</section>
+
 		<section if="windows">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_scale_d3d11.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_ddagrab.c" />
@@ -463,6 +469,10 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_deinterlace_d3d12.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_mestimate_d3d12.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_scale_d3d12.c" />
+		</section>
+
+		<section if="macos">
+			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_coreimage.m" />
 		</section>
 
 		<section if="macos || iphoneos || iphonesim">
@@ -619,7 +629,6 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg/api" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/lcms2/include" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/avf_showcqt.c" />
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/fflcms2.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/textutils.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_drawtext.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_iccdetect.c" />

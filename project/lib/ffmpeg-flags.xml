@@ -35,6 +35,7 @@
 	<compilerflag value="-I${HXFFMPEG_LIB}/libxml2/include" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
 	<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
+	<compilerflag value="-I${HXFFMPEG_LIB}/lcms2/include" />
 	<compilerflag value="-DZ_PREFIX" />
 	<compilerflag value="-include" unless="isMsvc" />
 	<compilerflag value="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" unless="isMsvc" />

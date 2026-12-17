@@ -19,6 +19,9 @@ static const FFInputFormat * const indev_list[] = {
 #if CONFIG_GDIGRAB_INDEV
     &ff_gdigrab_demuxer,
 #endif
+#if CONFIG_LAVFI_INDEV
+    &ff_lavfi_demuxer,
+#endif
 #if CONFIG_JACK_INDEV
     &ff_jack_demuxer,
 #endif
