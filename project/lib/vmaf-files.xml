@@ -23,6 +23,7 @@
 		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
 		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="-wd4028" if="isMsvc" />
 		<compilerflag value="-wd4996" if="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
@@ -123,6 +124,7 @@
 		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
 		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="-wd4028" if="isMsvc" />
 		<compilerflag value="-wd4996" if="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
@@ -155,6 +157,7 @@
 		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
 		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="-wd4028" if="isMsvc" />
 		<compilerflag value="-wd4996" if="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
@@ -196,6 +199,7 @@
 		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
 		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="-wd4028" if="isMsvc" />
 		<compilerflag value="-wd4996" if="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
@@ -237,6 +241,7 @@
 		<compilerflag value="-D_GNU_SOURCE" if="linux || android || windows || emscripten" unless="isMsvc" />
 		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-D_USE_MATH_DEFINES" if="windows" />
 		<compilerflag value="-wd4028" if="isMsvc" />
 		<compilerflag value="-wd4996" if="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
