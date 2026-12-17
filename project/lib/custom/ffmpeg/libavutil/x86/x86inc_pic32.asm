@@ -1784,6 +1784,210 @@
         %define yuv2yuvX_9_upper (pic32_reg + $yuv2yuvX_9_upper - hxffmpeg_pic32_anchor)
         %define pic32_on_yuv2yuvX_9_upper
     %endif
+    %ifndef abs_mask
+        %define abs_mask (pic32_reg + $abs_mask - hxffmpeg_pic32_anchor)
+        %define pic32_on_abs_mask
+    %endif
+    %ifndef data_n1
+        %define data_n1 (pic32_reg + $data_n1 - hxffmpeg_pic32_anchor)
+        %define pic32_on_data_n1
+    %endif
+    %ifndef data_n2
+        %define data_n2 (pic32_reg + $data_n2 - hxffmpeg_pic32_anchor)
+        %define pic32_on_data_n2
+    %endif
+    %ifndef data_p1
+        %define data_p1 (pic32_reg + $data_p1 - hxffmpeg_pic32_anchor)
+        %define pic32_on_data_p1
+    %endif
+    %ifndef data_p2
+        %define data_p2 (pic32_reg + $data_p2 - hxffmpeg_pic32_anchor)
+        %define pic32_on_data_p2
+    %endif
+    %ifndef half
+        %define half (pic32_reg + $half - hxffmpeg_pic32_anchor)
+        %define pic32_on_half
+    %endif
+    %ifndef pb_1
+        %define pb_1 (pic32_reg + $pb_1 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pb_1
+    %endif
+    %ifndef pb_127
+        %define pb_127 (pic32_reg + $pb_127 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pb_127
+    %endif
+    %ifndef pb_128
+        %define pb_128 (pic32_reg + $pb_128 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pb_128
+    %endif
+    %ifndef pb_255
+        %define pb_255 (pic32_reg + $pb_255 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pb_255
+    %endif
+    %ifndef pb_flip_byte
+        %define pb_flip_byte (pic32_reg + $pb_flip_byte - hxffmpeg_pic32_anchor)
+        %define pic32_on_pb_flip_byte
+    %endif
+    %ifndef pb_flip_short
+        %define pb_flip_short (pic32_reg + $pb_flip_short - hxffmpeg_pic32_anchor)
+        %define pic32_on_pb_flip_short
+    %endif
+    %ifndef pb_hi_pack_shuffle16
+        %define pb_hi_pack_shuffle16 (pic32_reg + $pb_hi_pack_shuffle16 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pb_hi_pack_shuffle16
+    %endif
+    %ifndef pb_lo_pack_shuffle16
+        %define pb_lo_pack_shuffle16 (pic32_reg + $pb_lo_pack_shuffle16 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pb_lo_pack_shuffle16
+    %endif
+    %ifndef pb_mask
+        %define pb_mask (pic32_reg + $pb_mask - hxffmpeg_pic32_anchor)
+        %define pic32_on_pb_mask
+    %endif
+    %ifndef pb_shuffle16
+        %define pb_shuffle16 (pic32_reg + $pb_shuffle16 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pb_shuffle16
+    %endif
+    %ifndef pd_131072
+        %define pd_131072 (pic32_reg + $pd_131072 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pd_131072
+    %endif
+    %ifndef pd_1_256
+        %define pd_1_256 (pic32_reg + $pd_1_256 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pd_1_256
+    %endif
+    %ifndef pd_1f
+        %define pd_1f (pic32_reg + $pd_1f - hxffmpeg_pic32_anchor)
+        %define pic32_on_pd_1f
+    %endif
+    %ifndef pd_32768
+        %define pd_32768 (pic32_reg + $pd_32768 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pd_32768
+    %endif
+    %ifndef pd_3f
+        %define pd_3f (pic32_reg + $pd_3f - hxffmpeg_pic32_anchor)
+        %define pic32_on_pd_3f
+    %endif
+    %ifndef pd_65535
+        %define pd_65535 (pic32_reg + $pd_65535 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pd_65535
+    %endif
+    %ifndef pd_8000
+        %define pd_8000 (pic32_reg + $pd_8000 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pd_8000
+    %endif
+    %ifndef pd_8192
+        %define pd_8192 (pic32_reg + $pd_8192 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pd_8192
+    %endif
+    %ifndef pd_int32_max
+        %define pd_int32_max (pic32_reg + $pd_int32_max - hxffmpeg_pic32_anchor)
+        %define pic32_on_pd_int32_max
+    %endif
+    %ifndef pq_128
+        %define pq_128 (pic32_reg + $pq_128 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pq_128
+    %endif
+    %ifndef ps_255
+        %define ps_255 (pic32_reg + $ps_255 - hxffmpeg_pic32_anchor)
+        %define pic32_on_ps_255
+    %endif
+    %ifndef pw_127
+        %define pw_127 (pic32_reg + $pw_127 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_127
+    %endif
+    %ifndef pw_128
+        %define pw_128 (pic32_reg + $pw_128 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_128
+    %endif
+    %ifndef pw_2
+        %define pw_2 (pic32_reg + $pw_2 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_2
+    %endif
+    %ifndef pw_2048
+        %define pw_2048 (pic32_reg + $pw_2048 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_2048
+    %endif
+    %ifndef pw_255
+        %define pw_255 (pic32_reg + $pw_255 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_255
+    %endif
+    %ifndef pw_256
+        %define pw_256 (pic32_reg + $pw_256 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_256
+    %endif
+    %ifndef pw_257
+        %define pw_257 (pic32_reg + $pw_257 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_257
+    %endif
+    %ifndef pw_32897
+        %define pw_32897 (pic32_reg + $pw_32897 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_32897
+    %endif
+    %ifndef pw_4
+        %define pw_4 (pic32_reg + $pw_4 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_4
+    %endif
+    %ifndef pw_64
+        %define pw_64 (pic32_reg + $pw_64 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_64
+    %endif
+    %ifndef pw_7f
+        %define pw_7f (pic32_reg + $pw_7f - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_7f
+    %endif
+    %ifndef pw_8
+        %define pw_8 (pic32_reg + $pw_8 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_8
+    %endif
+    %ifndef pw_8000
+        %define pw_8000 (pic32_reg + $pw_8000 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_8000
+    %endif
+    %ifndef pw_8192
+        %define pw_8192 (pic32_reg + $pw_8192 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_8192
+    %endif
+    %ifndef pw_coefhf
+        %define pw_coefhf (pic32_reg + $pw_coefhf - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_coefhf
+    %endif
+    %ifndef pw_coefhf1
+        %define pw_coefhf1 (pic32_reg + $pw_coefhf1 - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_coefhf1
+    %endif
+    %ifndef pw_coefsp
+        %define pw_coefsp (pic32_reg + $pw_coefsp - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_coefsp
+    %endif
+    %ifndef pw_ff
+        %define pw_ff (pic32_reg + $pw_ff - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_ff
+    %endif
+    %ifndef pw_splfdif
+        %define pw_splfdif (pic32_reg + $pw_splfdif - hxffmpeg_pic32_anchor)
+        %define pic32_on_pw_splfdif
+    %endif
+    %ifndef sobel_mulA
+        %define sobel_mulA (pic32_reg + $sobel_mulA - hxffmpeg_pic32_anchor)
+        %define pic32_on_sobel_mulA
+    %endif
+    %ifndef sobel_mulB
+        %define sobel_mulB (pic32_reg + $sobel_mulB - hxffmpeg_pic32_anchor)
+        %define pic32_on_sobel_mulB
+    %endif
+    %ifndef sobel_perm
+        %define sobel_perm (pic32_reg + $sobel_perm - hxffmpeg_pic32_anchor)
+        %define pic32_on_sobel_perm
+    %endif
+    %ifndef ssim_c1
+        %define ssim_c1 (pic32_reg + $ssim_c1 - hxffmpeg_pic32_anchor)
+        %define pic32_on_ssim_c1
+    %endif
+    %ifndef ssim_c2
+        %define ssim_c2 (pic32_reg + $ssim_c2 - hxffmpeg_pic32_anchor)
+        %define pic32_on_ssim_c2
+    %endif
 %endmacro
 
 %macro pic32_undef_all 0
@@ -3566,6 +3770,210 @@
     %ifdef pic32_on_yuv2yuvX_9_upper
         %undef yuv2yuvX_9_upper
         %undef pic32_on_yuv2yuvX_9_upper
+    %endif
+    %ifdef pic32_on_abs_mask
+        %undef abs_mask
+        %undef pic32_on_abs_mask
+    %endif
+    %ifdef pic32_on_data_n1
+        %undef data_n1
+        %undef pic32_on_data_n1
+    %endif
+    %ifdef pic32_on_data_n2
+        %undef data_n2
+        %undef pic32_on_data_n2
+    %endif
+    %ifdef pic32_on_data_p1
+        %undef data_p1
+        %undef pic32_on_data_p1
+    %endif
+    %ifdef pic32_on_data_p2
+        %undef data_p2
+        %undef pic32_on_data_p2
+    %endif
+    %ifdef pic32_on_half
+        %undef half
+        %undef pic32_on_half
+    %endif
+    %ifdef pic32_on_pb_1
+        %undef pb_1
+        %undef pic32_on_pb_1
+    %endif
+    %ifdef pic32_on_pb_127
+        %undef pb_127
+        %undef pic32_on_pb_127
+    %endif
+    %ifdef pic32_on_pb_128
+        %undef pb_128
+        %undef pic32_on_pb_128
+    %endif
+    %ifdef pic32_on_pb_255
+        %undef pb_255
+        %undef pic32_on_pb_255
+    %endif
+    %ifdef pic32_on_pb_flip_byte
+        %undef pb_flip_byte
+        %undef pic32_on_pb_flip_byte
+    %endif
+    %ifdef pic32_on_pb_flip_short
+        %undef pb_flip_short
+        %undef pic32_on_pb_flip_short
+    %endif
+    %ifdef pic32_on_pb_hi_pack_shuffle16
+        %undef pb_hi_pack_shuffle16
+        %undef pic32_on_pb_hi_pack_shuffle16
+    %endif
+    %ifdef pic32_on_pb_lo_pack_shuffle16
+        %undef pb_lo_pack_shuffle16
+        %undef pic32_on_pb_lo_pack_shuffle16
+    %endif
+    %ifdef pic32_on_pb_mask
+        %undef pb_mask
+        %undef pic32_on_pb_mask
+    %endif
+    %ifdef pic32_on_pb_shuffle16
+        %undef pb_shuffle16
+        %undef pic32_on_pb_shuffle16
+    %endif
+    %ifdef pic32_on_pd_131072
+        %undef pd_131072
+        %undef pic32_on_pd_131072
+    %endif
+    %ifdef pic32_on_pd_1_256
+        %undef pd_1_256
+        %undef pic32_on_pd_1_256
+    %endif
+    %ifdef pic32_on_pd_1f
+        %undef pd_1f
+        %undef pic32_on_pd_1f
+    %endif
+    %ifdef pic32_on_pd_32768
+        %undef pd_32768
+        %undef pic32_on_pd_32768
+    %endif
+    %ifdef pic32_on_pd_3f
+        %undef pd_3f
+        %undef pic32_on_pd_3f
+    %endif
+    %ifdef pic32_on_pd_65535
+        %undef pd_65535
+        %undef pic32_on_pd_65535
+    %endif
+    %ifdef pic32_on_pd_8000
+        %undef pd_8000
+        %undef pic32_on_pd_8000
+    %endif
+    %ifdef pic32_on_pd_8192
+        %undef pd_8192
+        %undef pic32_on_pd_8192
+    %endif
+    %ifdef pic32_on_pd_int32_max
+        %undef pd_int32_max
+        %undef pic32_on_pd_int32_max
+    %endif
+    %ifdef pic32_on_pq_128
+        %undef pq_128
+        %undef pic32_on_pq_128
+    %endif
+    %ifdef pic32_on_ps_255
+        %undef ps_255
+        %undef pic32_on_ps_255
+    %endif
+    %ifdef pic32_on_pw_127
+        %undef pw_127
+        %undef pic32_on_pw_127
+    %endif
+    %ifdef pic32_on_pw_128
+        %undef pw_128
+        %undef pic32_on_pw_128
+    %endif
+    %ifdef pic32_on_pw_2
+        %undef pw_2
+        %undef pic32_on_pw_2
+    %endif
+    %ifdef pic32_on_pw_2048
+        %undef pw_2048
+        %undef pic32_on_pw_2048
+    %endif
+    %ifdef pic32_on_pw_255
+        %undef pw_255
+        %undef pic32_on_pw_255
+    %endif
+    %ifdef pic32_on_pw_256
+        %undef pw_256
+        %undef pic32_on_pw_256
+    %endif
+    %ifdef pic32_on_pw_257
+        %undef pw_257
+        %undef pic32_on_pw_257
+    %endif
+    %ifdef pic32_on_pw_32897
+        %undef pw_32897
+        %undef pic32_on_pw_32897
+    %endif
+    %ifdef pic32_on_pw_4
+        %undef pw_4
+        %undef pic32_on_pw_4
+    %endif
+    %ifdef pic32_on_pw_64
+        %undef pw_64
+        %undef pic32_on_pw_64
+    %endif
+    %ifdef pic32_on_pw_7f
+        %undef pw_7f
+        %undef pic32_on_pw_7f
+    %endif
+    %ifdef pic32_on_pw_8
+        %undef pw_8
+        %undef pic32_on_pw_8
+    %endif
+    %ifdef pic32_on_pw_8000
+        %undef pw_8000
+        %undef pic32_on_pw_8000
+    %endif
+    %ifdef pic32_on_pw_8192
+        %undef pw_8192
+        %undef pic32_on_pw_8192
+    %endif
+    %ifdef pic32_on_pw_coefhf
+        %undef pw_coefhf
+        %undef pic32_on_pw_coefhf
+    %endif
+    %ifdef pic32_on_pw_coefhf1
+        %undef pw_coefhf1
+        %undef pic32_on_pw_coefhf1
+    %endif
+    %ifdef pic32_on_pw_coefsp
+        %undef pw_coefsp
+        %undef pic32_on_pw_coefsp
+    %endif
+    %ifdef pic32_on_pw_ff
+        %undef pw_ff
+        %undef pic32_on_pw_ff
+    %endif
+    %ifdef pic32_on_pw_splfdif
+        %undef pw_splfdif
+        %undef pic32_on_pw_splfdif
+    %endif
+    %ifdef pic32_on_sobel_mulA
+        %undef sobel_mulA
+        %undef pic32_on_sobel_mulA
+    %endif
+    %ifdef pic32_on_sobel_mulB
+        %undef sobel_mulB
+        %undef pic32_on_sobel_mulB
+    %endif
+    %ifdef pic32_on_sobel_perm
+        %undef sobel_perm
+        %undef pic32_on_sobel_perm
+    %endif
+    %ifdef pic32_on_ssim_c1
+        %undef ssim_c1
+        %undef pic32_on_ssim_c1
+    %endif
+    %ifdef pic32_on_ssim_c2
+        %undef ssim_c2
+        %undef pic32_on_ssim_c2
     %endif
 %endmacro
 
@@ -8713,6 +9121,501 @@
     %endif
 %endmacro
 
+%define pic32_stksize_ff_scene_sad16_avx2 64
+%macro pic32_stk_ff_scene_sad16_avx2 1
+    %if %1
+        %assign pic32_sb_ff_scene_sad16_avx2 pic32_stk_base
+        %assign pic32_so_ff_scene_sad16_avx2 pic32_so
+        PIC32_COPY $pw_1, 64, 0
+        %define pw_1 (rsp + pic32_sb_ff_scene_sad16_avx2 + 0 + stack_offset - pic32_so_ff_scene_sad16_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pw_1
+        %undef pic32_on_pw_1
+        %undef pic32_sb_ff_scene_sad16_avx2
+        %undef pic32_so_ff_scene_sad16_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_scene_sad16_avx512 64
+%macro pic32_stk_ff_scene_sad16_avx512 1
+    %if %1
+        %assign pic32_sb_ff_scene_sad16_avx512 pic32_stk_base
+        %assign pic32_so_ff_scene_sad16_avx512 pic32_so
+        PIC32_COPY $pw_1, 64, 0
+        %define pw_1 (rsp + pic32_sb_ff_scene_sad16_avx512 + 0 + stack_offset - pic32_so_ff_scene_sad16_avx512 + pic32_depth * gprsize)
+    %else
+        %undef pw_1
+        %undef pic32_on_pw_1
+        %undef pic32_sb_ff_scene_sad16_avx512
+        %undef pic32_so_ff_scene_sad16_avx512
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_grainextract_sse2 16
+%macro pic32_stk_ff_blend_grainextract_sse2 1
+    %if %1
+        %assign pic32_sb_ff_blend_grainextract_sse2 pic32_stk_base
+        %assign pic32_so_ff_blend_grainextract_sse2 pic32_so
+        PIC32_COPY $pw_128, 16, 0
+        %define pw_128 (rsp + pic32_sb_ff_blend_grainextract_sse2 + 0 + stack_offset - pic32_so_ff_blend_grainextract_sse2 + pic32_depth * gprsize)
+    %else
+        %undef pw_128
+        %undef pic32_on_pw_128
+        %undef pic32_sb_ff_blend_grainextract_sse2
+        %undef pic32_so_ff_blend_grainextract_sse2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_multiply_sse2 16
+%macro pic32_stk_ff_blend_multiply_sse2 1
+    %if %1
+        %assign pic32_sb_ff_blend_multiply_sse2 pic32_stk_base
+        %assign pic32_so_ff_blend_multiply_sse2 pic32_so
+        PIC32_COPY $pw_1, 16, 0
+        %define pw_1 (rsp + pic32_sb_ff_blend_multiply_sse2 + 0 + stack_offset - pic32_so_ff_blend_multiply_sse2 + pic32_depth * gprsize)
+    %else
+        %undef pw_1
+        %undef pic32_on_pw_1
+        %undef pic32_sb_ff_blend_multiply_sse2
+        %undef pic32_so_ff_blend_multiply_sse2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_screen_sse2 32
+%macro pic32_stk_ff_blend_screen_sse2 1
+    %if %1
+        %assign pic32_sb_ff_blend_screen_sse2 pic32_stk_base
+        %assign pic32_so_ff_blend_screen_sse2 pic32_so
+        PIC32_COPY $pw_1, 16, 0
+        %define pw_1 (rsp + pic32_sb_ff_blend_screen_sse2 + 0 + stack_offset - pic32_so_ff_blend_screen_sse2 + pic32_depth * gprsize)
+        PIC32_COPY $pw_255, 16, 16
+        %define pw_255 (rsp + pic32_sb_ff_blend_screen_sse2 + 16 + stack_offset - pic32_so_ff_blend_screen_sse2 + pic32_depth * gprsize)
+    %else
+        %undef pw_1
+        %undef pic32_on_pw_1
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pic32_sb_ff_blend_screen_sse2
+        %undef pic32_so_ff_blend_screen_sse2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_grainmerge_sse2 16
+%macro pic32_stk_ff_blend_grainmerge_sse2 1
+    %if %1
+        %assign pic32_sb_ff_blend_grainmerge_sse2 pic32_stk_base
+        %assign pic32_so_ff_blend_grainmerge_sse2 pic32_so
+        PIC32_COPY $pw_128, 16, 0
+        %define pw_128 (rsp + pic32_sb_ff_blend_grainmerge_sse2 + 0 + stack_offset - pic32_so_ff_blend_grainmerge_sse2 + pic32_depth * gprsize)
+    %else
+        %undef pw_128
+        %undef pic32_on_pw_128
+        %undef pic32_sb_ff_blend_grainmerge_sse2
+        %undef pic32_so_ff_blend_grainmerge_sse2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_hardmix_sse2 48
+%macro pic32_stk_ff_blend_hardmix_sse2 1
+    %if %1
+        %assign pic32_sb_ff_blend_hardmix_sse2 pic32_stk_base
+        %assign pic32_so_ff_blend_hardmix_sse2 pic32_so
+        PIC32_COPY $pb_255, 16, 0
+        %define pb_255 (rsp + pic32_sb_ff_blend_hardmix_sse2 + 0 + stack_offset - pic32_so_ff_blend_hardmix_sse2 + pic32_depth * gprsize)
+        PIC32_COPY $pb_128, 16, 16
+        %define pb_128 (rsp + pic32_sb_ff_blend_hardmix_sse2 + 16 + stack_offset - pic32_so_ff_blend_hardmix_sse2 + pic32_depth * gprsize)
+        PIC32_COPY $pb_127, 16, 32
+        %define pb_127 (rsp + pic32_sb_ff_blend_hardmix_sse2 + 32 + stack_offset - pic32_so_ff_blend_hardmix_sse2 + pic32_depth * gprsize)
+    %else
+        %undef pb_255
+        %undef pic32_on_pb_255
+        %undef pb_128
+        %undef pic32_on_pb_128
+        %undef pb_127
+        %undef pic32_on_pb_127
+        %undef pic32_sb_ff_blend_hardmix_sse2
+        %undef pic32_so_ff_blend_hardmix_sse2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_phoenix_sse2 16
+%macro pic32_stk_ff_blend_phoenix_sse2 1
+    %if %1
+        %assign pic32_sb_ff_blend_phoenix_sse2 pic32_stk_base
+        %assign pic32_so_ff_blend_phoenix_sse2 pic32_so
+        PIC32_COPY $pb_255, 16, 0
+        %define pb_255 (rsp + pic32_sb_ff_blend_phoenix_sse2 + 0 + stack_offset - pic32_so_ff_blend_phoenix_sse2 + pic32_depth * gprsize)
+    %else
+        %undef pb_255
+        %undef pic32_on_pb_255
+        %undef pic32_sb_ff_blend_phoenix_sse2
+        %undef pic32_so_ff_blend_phoenix_sse2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_divide_sse2 16
+%macro pic32_stk_ff_blend_divide_sse2 1
+    %if %1
+        %assign pic32_sb_ff_blend_divide_sse2 pic32_stk_base
+        %assign pic32_so_ff_blend_divide_sse2 pic32_so
+        PIC32_COPY $ps_255, 16, 0
+        %define ps_255 (rsp + pic32_sb_ff_blend_divide_sse2 + 0 + stack_offset - pic32_so_ff_blend_divide_sse2 + pic32_depth * gprsize)
+    %else
+        %undef ps_255
+        %undef pic32_on_ps_255
+        %undef pic32_sb_ff_blend_divide_sse2
+        %undef pic32_so_ff_blend_divide_sse2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_extremity_sse2 16
+%macro pic32_stk_ff_blend_extremity_sse2 1
+    %if %1
+        %assign pic32_sb_ff_blend_extremity_sse2 pic32_stk_base
+        %assign pic32_so_ff_blend_extremity_sse2 pic32_so
+        PIC32_COPY $pw_255, 16, 0
+        %define pw_255 (rsp + pic32_sb_ff_blend_extremity_sse2 + 0 + stack_offset - pic32_so_ff_blend_extremity_sse2 + pic32_depth * gprsize)
+    %else
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pic32_sb_ff_blend_extremity_sse2
+        %undef pic32_so_ff_blend_extremity_sse2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_negation_sse2 16
+%macro pic32_stk_ff_blend_negation_sse2 1
+    %if %1
+        %assign pic32_sb_ff_blend_negation_sse2 pic32_stk_base
+        %assign pic32_so_ff_blend_negation_sse2 pic32_so
+        PIC32_COPY $pw_255, 16, 0
+        %define pw_255 (rsp + pic32_sb_ff_blend_negation_sse2 + 0 + stack_offset - pic32_so_ff_blend_negation_sse2 + pic32_depth * gprsize)
+    %else
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pic32_sb_ff_blend_negation_sse2
+        %undef pic32_so_ff_blend_negation_sse2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_extremity_ssse3 16
+%macro pic32_stk_ff_blend_extremity_ssse3 1
+    %if %1
+        %assign pic32_sb_ff_blend_extremity_ssse3 pic32_stk_base
+        %assign pic32_so_ff_blend_extremity_ssse3 pic32_so
+        PIC32_COPY $pw_255, 16, 0
+        %define pw_255 (rsp + pic32_sb_ff_blend_extremity_ssse3 + 0 + stack_offset - pic32_so_ff_blend_extremity_ssse3 + pic32_depth * gprsize)
+    %else
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pic32_sb_ff_blend_extremity_ssse3
+        %undef pic32_so_ff_blend_extremity_ssse3
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_negation_ssse3 16
+%macro pic32_stk_ff_blend_negation_ssse3 1
+    %if %1
+        %assign pic32_sb_ff_blend_negation_ssse3 pic32_stk_base
+        %assign pic32_so_ff_blend_negation_ssse3 pic32_so
+        PIC32_COPY $pw_255, 16, 0
+        %define pw_255 (rsp + pic32_sb_ff_blend_negation_ssse3 + 0 + stack_offset - pic32_so_ff_blend_negation_ssse3 + pic32_depth * gprsize)
+    %else
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pic32_sb_ff_blend_negation_ssse3
+        %undef pic32_so_ff_blend_negation_ssse3
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_grainextract_avx2 16
+%macro pic32_stk_ff_blend_grainextract_avx2 1
+    %if %1
+        %assign pic32_sb_ff_blend_grainextract_avx2 pic32_stk_base
+        %assign pic32_so_ff_blend_grainextract_avx2 pic32_so
+        PIC32_COPY $pw_128, 16, 0
+        %define pw_128 (rsp + pic32_sb_ff_blend_grainextract_avx2 + 0 + stack_offset - pic32_so_ff_blend_grainextract_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pw_128
+        %undef pic32_on_pw_128
+        %undef pic32_sb_ff_blend_grainextract_avx2
+        %undef pic32_so_ff_blend_grainextract_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_multiply_avx2 16
+%macro pic32_stk_ff_blend_multiply_avx2 1
+    %if %1
+        %assign pic32_sb_ff_blend_multiply_avx2 pic32_stk_base
+        %assign pic32_so_ff_blend_multiply_avx2 pic32_so
+        PIC32_COPY $pw_1, 16, 0
+        %define pw_1 (rsp + pic32_sb_ff_blend_multiply_avx2 + 0 + stack_offset - pic32_so_ff_blend_multiply_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pw_1
+        %undef pic32_on_pw_1
+        %undef pic32_sb_ff_blend_multiply_avx2
+        %undef pic32_so_ff_blend_multiply_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_screen_avx2 32
+%macro pic32_stk_ff_blend_screen_avx2 1
+    %if %1
+        %assign pic32_sb_ff_blend_screen_avx2 pic32_stk_base
+        %assign pic32_so_ff_blend_screen_avx2 pic32_so
+        PIC32_COPY $pw_1, 16, 0
+        %define pw_1 (rsp + pic32_sb_ff_blend_screen_avx2 + 0 + stack_offset - pic32_so_ff_blend_screen_avx2 + pic32_depth * gprsize)
+        PIC32_COPY $pw_255, 16, 16
+        %define pw_255 (rsp + pic32_sb_ff_blend_screen_avx2 + 16 + stack_offset - pic32_so_ff_blend_screen_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pw_1
+        %undef pic32_on_pw_1
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pic32_sb_ff_blend_screen_avx2
+        %undef pic32_so_ff_blend_screen_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_grainmerge_avx2 16
+%macro pic32_stk_ff_blend_grainmerge_avx2 1
+    %if %1
+        %assign pic32_sb_ff_blend_grainmerge_avx2 pic32_stk_base
+        %assign pic32_so_ff_blend_grainmerge_avx2 pic32_so
+        PIC32_COPY $pw_128, 16, 0
+        %define pw_128 (rsp + pic32_sb_ff_blend_grainmerge_avx2 + 0 + stack_offset - pic32_so_ff_blend_grainmerge_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pw_128
+        %undef pic32_on_pw_128
+        %undef pic32_sb_ff_blend_grainmerge_avx2
+        %undef pic32_so_ff_blend_grainmerge_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_hardmix_avx2 48
+%macro pic32_stk_ff_blend_hardmix_avx2 1
+    %if %1
+        %assign pic32_sb_ff_blend_hardmix_avx2 pic32_stk_base
+        %assign pic32_so_ff_blend_hardmix_avx2 pic32_so
+        PIC32_COPY $pb_255, 16, 0
+        %define pb_255 (rsp + pic32_sb_ff_blend_hardmix_avx2 + 0 + stack_offset - pic32_so_ff_blend_hardmix_avx2 + pic32_depth * gprsize)
+        PIC32_COPY $pb_128, 16, 16
+        %define pb_128 (rsp + pic32_sb_ff_blend_hardmix_avx2 + 16 + stack_offset - pic32_so_ff_blend_hardmix_avx2 + pic32_depth * gprsize)
+        PIC32_COPY $pb_127, 16, 32
+        %define pb_127 (rsp + pic32_sb_ff_blend_hardmix_avx2 + 32 + stack_offset - pic32_so_ff_blend_hardmix_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pb_255
+        %undef pic32_on_pb_255
+        %undef pb_128
+        %undef pic32_on_pb_128
+        %undef pb_127
+        %undef pic32_on_pb_127
+        %undef pic32_sb_ff_blend_hardmix_avx2
+        %undef pic32_so_ff_blend_hardmix_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_phoenix_avx2 16
+%macro pic32_stk_ff_blend_phoenix_avx2 1
+    %if %1
+        %assign pic32_sb_ff_blend_phoenix_avx2 pic32_stk_base
+        %assign pic32_so_ff_blend_phoenix_avx2 pic32_so
+        PIC32_COPY $pb_255, 16, 0
+        %define pb_255 (rsp + pic32_sb_ff_blend_phoenix_avx2 + 0 + stack_offset - pic32_so_ff_blend_phoenix_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pb_255
+        %undef pic32_on_pb_255
+        %undef pic32_sb_ff_blend_phoenix_avx2
+        %undef pic32_so_ff_blend_phoenix_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_extremity_avx2 16
+%macro pic32_stk_ff_blend_extremity_avx2 1
+    %if %1
+        %assign pic32_sb_ff_blend_extremity_avx2 pic32_stk_base
+        %assign pic32_so_ff_blend_extremity_avx2 pic32_so
+        PIC32_COPY $pw_255, 16, 0
+        %define pw_255 (rsp + pic32_sb_ff_blend_extremity_avx2 + 0 + stack_offset - pic32_so_ff_blend_extremity_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pic32_sb_ff_blend_extremity_avx2
+        %undef pic32_so_ff_blend_extremity_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_blend_negation_avx2 16
+%macro pic32_stk_ff_blend_negation_avx2 1
+    %if %1
+        %assign pic32_sb_ff_blend_negation_avx2 pic32_stk_base
+        %assign pic32_so_ff_blend_negation_avx2 pic32_so
+        PIC32_COPY $pw_255, 16, 0
+        %define pw_255 (rsp + pic32_sb_ff_blend_negation_avx2 + 0 + stack_offset - pic32_so_ff_blend_negation_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pic32_sb_ff_blend_negation_avx2
+        %undef pic32_so_ff_blend_negation_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_maskedmerge8_sse2 48
+%macro pic32_stk_ff_maskedmerge8_sse2 1
+    %if %1
+        %assign pic32_sb_ff_maskedmerge8_sse2 pic32_stk_base
+        %assign pic32_so_ff_maskedmerge8_sse2 pic32_so
+        PIC32_COPY $pw_255, 16, 0
+        %define pw_255 (rsp + pic32_sb_ff_maskedmerge8_sse2 + 0 + stack_offset - pic32_so_ff_maskedmerge8_sse2 + pic32_depth * gprsize)
+        PIC32_COPY $pw_127, 16, 16
+        %define pw_127 (rsp + pic32_sb_ff_maskedmerge8_sse2 + 16 + stack_offset - pic32_so_ff_maskedmerge8_sse2 + pic32_depth * gprsize)
+        PIC32_COPY $pw_32897, 16, 32
+        %define pw_32897 (rsp + pic32_sb_ff_maskedmerge8_sse2 + 32 + stack_offset - pic32_so_ff_maskedmerge8_sse2 + pic32_depth * gprsize)
+    %else
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pw_127
+        %undef pic32_on_pw_127
+        %undef pw_32897
+        %undef pic32_on_pw_32897
+        %undef pic32_sb_ff_maskedmerge8_sse2
+        %undef pic32_so_ff_maskedmerge8_sse2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_overlay_row_44_sse4 48
+%macro pic32_stk_ff_overlay_row_44_sse4 1
+    %if %1
+        %assign pic32_sb_ff_overlay_row_44_sse4 pic32_stk_base
+        %assign pic32_so_ff_overlay_row_44_sse4 pic32_so
+        PIC32_COPY $pw_255, 16, 0
+        %define pw_255 (rsp + pic32_sb_ff_overlay_row_44_sse4 + 0 + stack_offset - pic32_so_ff_overlay_row_44_sse4 + pic32_depth * gprsize)
+        PIC32_COPY $pw_128, 16, 16
+        %define pw_128 (rsp + pic32_sb_ff_overlay_row_44_sse4 + 16 + stack_offset - pic32_so_ff_overlay_row_44_sse4 + pic32_depth * gprsize)
+        PIC32_COPY $pw_257, 16, 32
+        %define pw_257 (rsp + pic32_sb_ff_overlay_row_44_sse4 + 32 + stack_offset - pic32_so_ff_overlay_row_44_sse4 + pic32_depth * gprsize)
+    %else
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pw_128
+        %undef pic32_on_pw_128
+        %undef pw_257
+        %undef pic32_on_pw_257
+        %undef pic32_sb_ff_overlay_row_44_sse4
+        %undef pic32_so_ff_overlay_row_44_sse4
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_overlay_row_22_sse4 48
+%macro pic32_stk_ff_overlay_row_22_sse4 1
+    %if %1
+        %assign pic32_sb_ff_overlay_row_22_sse4 pic32_stk_base
+        %assign pic32_so_ff_overlay_row_22_sse4 pic32_so
+        PIC32_COPY $pw_255, 16, 0
+        %define pw_255 (rsp + pic32_sb_ff_overlay_row_22_sse4 + 0 + stack_offset - pic32_so_ff_overlay_row_22_sse4 + pic32_depth * gprsize)
+        PIC32_COPY $pw_128, 16, 16
+        %define pw_128 (rsp + pic32_sb_ff_overlay_row_22_sse4 + 16 + stack_offset - pic32_so_ff_overlay_row_22_sse4 + pic32_depth * gprsize)
+        PIC32_COPY $pw_257, 16, 32
+        %define pw_257 (rsp + pic32_sb_ff_overlay_row_22_sse4 + 32 + stack_offset - pic32_so_ff_overlay_row_22_sse4 + pic32_depth * gprsize)
+    %else
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pw_128
+        %undef pic32_on_pw_128
+        %undef pw_257
+        %undef pic32_on_pw_257
+        %undef pic32_sb_ff_overlay_row_22_sse4
+        %undef pic32_so_ff_overlay_row_22_sse4
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_overlay_row_20_sse4 64
+%macro pic32_stk_ff_overlay_row_20_sse4 1
+    %if %1
+        %assign pic32_sb_ff_overlay_row_20_sse4 pic32_stk_base
+        %assign pic32_so_ff_overlay_row_20_sse4 pic32_so
+        PIC32_COPY $pw_255, 16, 0
+        %define pw_255 (rsp + pic32_sb_ff_overlay_row_20_sse4 + 0 + stack_offset - pic32_so_ff_overlay_row_20_sse4 + pic32_depth * gprsize)
+        PIC32_COPY $pw_128, 16, 16
+        %define pw_128 (rsp + pic32_sb_ff_overlay_row_20_sse4 + 16 + stack_offset - pic32_so_ff_overlay_row_20_sse4 + pic32_depth * gprsize)
+        PIC32_COPY $pw_257, 16, 32
+        %define pw_257 (rsp + pic32_sb_ff_overlay_row_20_sse4 + 32 + stack_offset - pic32_so_ff_overlay_row_20_sse4 + pic32_depth * gprsize)
+        PIC32_COPY $pb_1, 16, 48
+        %define pb_1 (rsp + pic32_sb_ff_overlay_row_20_sse4 + 48 + stack_offset - pic32_so_ff_overlay_row_20_sse4 + pic32_depth * gprsize)
+    %else
+        %undef pw_255
+        %undef pic32_on_pw_255
+        %undef pw_128
+        %undef pic32_on_pw_128
+        %undef pw_257
+        %undef pic32_on_pw_257
+        %undef pb_1
+        %undef pic32_on_pb_1
+        %undef pic32_sb_ff_overlay_row_20_sse4
+        %undef pic32_so_ff_overlay_row_20_sse4
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_remap1_8bit_line_avx2 16
+%macro pic32_stk_ff_remap1_8bit_line_avx2 1
+    %if %1
+        %assign pic32_sb_ff_remap1_8bit_line_avx2 pic32_stk_base
+        %assign pic32_so_ff_remap1_8bit_line_avx2 pic32_so
+        PIC32_COPY $pb_mask, 16, 0
+        %define pb_mask (rsp + pic32_sb_ff_remap1_8bit_line_avx2 + 0 + stack_offset - pic32_so_ff_remap1_8bit_line_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pb_mask
+        %undef pic32_on_pb_mask
+        %undef pic32_sb_ff_remap1_8bit_line_avx2
+        %undef pic32_so_ff_remap1_8bit_line_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_remap1_16bit_line_avx2 16
+%macro pic32_stk_ff_remap1_16bit_line_avx2 1
+    %if %1
+        %assign pic32_sb_ff_remap1_16bit_line_avx2 pic32_stk_base
+        %assign pic32_so_ff_remap1_16bit_line_avx2 pic32_so
+        PIC32_COPY $pw_mask, 16, 0
+        %define pw_mask (rsp + pic32_sb_ff_remap1_16bit_line_avx2 + 0 + stack_offset - pic32_so_ff_remap1_16bit_line_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pw_mask
+        %undef pic32_on_pw_mask
+        %undef pic32_sb_ff_remap1_16bit_line_avx2
+        %undef pic32_so_ff_remap1_16bit_line_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_remap2_8bit_line_avx2 16
+%macro pic32_stk_ff_remap2_8bit_line_avx2 1
+    %if %1
+        %assign pic32_sb_ff_remap2_8bit_line_avx2 pic32_stk_base
+        %assign pic32_so_ff_remap2_8bit_line_avx2 pic32_so
+        PIC32_COPY $pd_255, 16, 0
+        %define pd_255 (rsp + pic32_sb_ff_remap2_8bit_line_avx2 + 0 + stack_offset - pic32_so_ff_remap2_8bit_line_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pd_255
+        %undef pic32_on_pd_255
+        %undef pic32_sb_ff_remap2_8bit_line_avx2
+        %undef pic32_so_ff_remap2_8bit_line_avx2
+    %endif
+%endmacro
+
+%define pic32_stksize_ff_remap2_16bit_line_avx2 16
+%macro pic32_stk_ff_remap2_16bit_line_avx2 1
+    %if %1
+        %assign pic32_sb_ff_remap2_16bit_line_avx2 pic32_stk_base
+        %assign pic32_so_ff_remap2_16bit_line_avx2 pic32_so
+        PIC32_COPY $pd_65535, 16, 0
+        %define pd_65535 (rsp + pic32_sb_ff_remap2_16bit_line_avx2 + 0 + stack_offset - pic32_so_ff_remap2_16bit_line_avx2 + pic32_depth * gprsize)
+    %else
+        %undef pd_65535
+        %undef pic32_on_pd_65535
+        %undef pic32_sb_ff_remap2_16bit_line_avx2
+        %undef pic32_so_ff_remap2_16bit_line_avx2
+    %endif
+%endmacro
+
 ; Functions that use no constant and call nothing: no base register
 %macro pic32_nobase_ff_ps_add_squares_sse 0
 %endmacro
@@ -10039,4 +10942,146 @@
 %macro pic32_nobase_ff_yuv2yuvX_sse3 0
 %endmacro
 %macro pic32_nobase_ff_yuv2yuvX_avx2 0
+%endmacro
+%macro pic32_nobase_ff_fcmul_add_sse3 0
+%endmacro
+%macro pic32_nobase_ff_fcmul_add_avx 0
+%endmacro
+%macro pic32_nobase_ff_fcmul_add_fma3 0
+%endmacro
+%macro pic32_nobase_ff_compute_distance_ssd_sse 0
+%endmacro
+%macro pic32_nobase_ff_showcqt_cqt_calc_sse 0
+%endmacro
+%macro pic32_nobase_ff_showcqt_cqt_calc_sse3 0
+%endmacro
+%macro pic32_nobase_ff_showcqt_cqt_calc_avx 0
+%endmacro
+%macro pic32_nobase_ff_showcqt_cqt_calc_fma3 0
+%endmacro
+%macro pic32_nobase_ff_showcqt_cqt_calc_fma4 0
+%endmacro
+%macro pic32_nobase_ff_scene_sad8_sse2 0
+%endmacro
+%macro pic32_nobase_ff_scene_sad8_avx2 0
+%endmacro
+%macro pic32_nobase_ff_scene_sad8_avx512 0
+%endmacro
+%macro pic32_nobase_ff_blackdetect_8_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blackdetect_16_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_xor_sse2 0
+%endmacro
+%macro pic32_nobase_ff_blend_or_sse2 0
+%endmacro
+%macro pic32_nobase_ff_blend_and_sse2 0
+%endmacro
+%macro pic32_nobase_ff_blend_addition_sse2 0
+%endmacro
+%macro pic32_nobase_ff_blend_subtract_sse2 0
+%endmacro
+%macro pic32_nobase_ff_blend_darken_sse2 0
+%endmacro
+%macro pic32_nobase_ff_blend_lighten_sse2 0
+%endmacro
+%macro pic32_nobase_ff_blend_average_sse2 0
+%endmacro
+%macro pic32_nobase_ff_blend_difference_sse2 0
+%endmacro
+%macro pic32_nobase_ff_blend_difference_ssse3 0
+%endmacro
+%macro pic32_nobase_ff_blend_xor_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_or_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_and_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_addition_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_subtract_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_darken_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_lighten_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_average_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_difference_avx2 0
+%endmacro
+%macro pic32_nobase_ff_detect_rangeb_avx2 0
+%endmacro
+%macro pic32_nobase_ff_detect_rangew_avx2 0
+%endmacro
+%macro pic32_nobase_ff_detect_alphab_full_avx2 0
+%endmacro
+%macro pic32_nobase_ff_detect_alphaw_full_avx2 0
+%endmacro
+%macro pic32_nobase_ff_detect_alphab_full_off_avx2 0
+%endmacro
+%macro pic32_nobase_ff_detect_alphaw_full_off_avx2 0
+%endmacro
+%macro pic32_nobase_ff_detect_alphab_limited_avx2 0
+%endmacro
+%macro pic32_nobase_ff_detect_alphaw_limited_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_frames_ssse3 0
+%endmacro
+%macro pic32_nobase_ff_blend_frames16_sse4 0
+%endmacro
+%macro pic32_nobase_ff_blend_frames_avx2 0
+%endmacro
+%macro pic32_nobase_ff_blend_frames16_avx2 0
+%endmacro
+%macro pic32_nobase_ff_postscale_slice_sse 0
+%endmacro
+%macro pic32_nobase_ff_postscale_slice_avx2 0
+%endmacro
+%macro pic32_nobase_ff_postscale_slice_avx512 0
+%endmacro
+%macro pic32_nobase_ff_idet_filter_line_16bit_sse2 0
+%endmacro
+%macro pic32_nobase_ff_idet_filter_line_16bit_avx2 0
+%endmacro
+%macro pic32_nobase_ff_idet_filter_line_16bit_avx512icl 0
+%endmacro
+%macro pic32_nobase_ff_idet_filter_line_sse2 0
+%endmacro
+%macro pic32_nobase_ff_idet_filter_line_avx2 0
+%endmacro
+%macro pic32_nobase_ff_idet_filter_line_avx512icl 0
+%endmacro
+%macro pic32_nobase_ff_limiter_8bit_sse2 0
+%endmacro
+%macro pic32_nobase_ff_limiter_16bit_sse4 0
+%endmacro
+%macro pic32_nobase_ff_maskedclamp8_sse2 0
+%endmacro
+%macro pic32_nobase_ff_maskedclamp16_sse4 0
+%endmacro
+%macro pic32_nobase_ff_sse_line_8bit_sse2 0
+%endmacro
+%macro pic32_nobase_ff_sse_line_16bit_sse2 0
+%endmacro
+%macro pic32_nobase_ff_ssim_4x4_line_xop 0
+%endmacro
+%macro pic32_nobase_ff_threshold8_sse4 0
+%endmacro
+%macro pic32_nobase_ff_threshold16_sse4 0
+%endmacro
+%macro pic32_nobase_ff_threshold8_avx2 0
+%endmacro
+%macro pic32_nobase_ff_threshold16_avx2 0
+%endmacro
+%macro pic32_nobase_ff_transpose_8x8_8_sse2 0
+%endmacro
+%macro pic32_nobase_ff_transpose_8x8_16_sse2 0
+%endmacro
+%macro pic32_nobase_ff_w3fdif_scale_sse2 0
+%endmacro
+%macro pic32_nobase_ff_w3fdif_simple_low_sse2 0
+%endmacro
+%macro pic32_nobase_ff_w3fdif_complex_low_sse2 0
+%endmacro
+%macro pic32_nobase_ff_w3fdif_simple_high_sse2 0
 %endmacro

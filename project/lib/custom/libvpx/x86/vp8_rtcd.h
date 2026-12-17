@@ -118,6 +118,7 @@ void vp8_filter_by_weight16x16_sse2(unsigned char *src, int src_stride, unsigned
 RTCD_EXTERN void (*vp8_filter_by_weight16x16)(unsigned char *src, int src_stride, unsigned char *dst, int dst_stride, int src_weight);
 
 void vp8_filter_by_weight4x4_c(unsigned char *src, int src_stride, unsigned char *dst, int dst_stride, int src_weight);
+#undef vp8_filter_by_weight4x4
 #define vp8_filter_by_weight4x4 vp8_filter_by_weight4x4_c
 
 void vp8_filter_by_weight8x8_c(unsigned char *src, int src_stride, unsigned char *dst, int dst_stride, int src_weight);
@@ -190,6 +191,7 @@ void vp8_short_inv_walsh4x4_sse2(short *input, short *mb_dqcoeff);
 RTCD_EXTERN void (*vp8_short_inv_walsh4x4)(short *input, short *mb_dqcoeff);
 
 void vp8_short_inv_walsh4x4_1_c(short *input, short *mb_dqcoeff);
+#undef vp8_short_inv_walsh4x4_1
 #define vp8_short_inv_walsh4x4_1 vp8_short_inv_walsh4x4_1_c
 
 void vp8_short_walsh4x4_c(short *input, short *output, int pitch);

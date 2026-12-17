@@ -18,7 +18,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
 		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7 android" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -59,7 +59,7 @@
 			<file name="${HXFFMPEG_LIB}/zimg/src/zimg/resize/x86/resize_impl_x86.cpp" />
 		</section>
 
-		<section if="HXCPP_ARM64 || HXCPP_ARMV7">
+		<section if="HXCPP_ARM64 || HXCPP_ARMV7 android">
 			<file name="${HXFFMPEG_LIB}/zimg/src/zimg/colorspace/arm/operation_impl_arm.cpp" />
 			<file name="${HXFFMPEG_LIB}/zimg/src/zimg/common/arm/cpuinfo_arm.cpp" />
 			<file name="${HXFFMPEG_LIB}/zimg/src/zimg/common/arm/neon_util.cpp" />
@@ -83,7 +83,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
 		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7 android" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -107,7 +107,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
 		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7 android" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -136,7 +136,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
 		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7 android" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -161,7 +161,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
 		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7 android" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -186,7 +186,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
 		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7 android" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -216,7 +216,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
 		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7 android" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -248,7 +248,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
 		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7 android" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />
@@ -264,7 +264,8 @@
 
 	</files>
 
-	<files id="hxffmpeg-zimg-neon" if="HXCPP_ARM64 || HXCPP_ARMV7" cxx_standard="14">
+	<!-- GCC wants -mfp16-format=ieee for zimg's ARMv7 NEON, which clang rejects: 32-bit ARM gets it with Android's clang only -->
+	<files id="hxffmpeg-zimg-neon" if="HXCPP_ARM64 || HXCPP_ARMV7 android" cxx_standard="14">
 
 		<depend name="${HXFFMPEG_LIB}/custom/zimg/hxffmpeg_zimg_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
@@ -277,7 +278,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/zimg/src/zimg" />
 		<compilerflag value="-DZIMG_X86" if="HXFFMPEG_X86" />
 		<compilerflag value="-DZIMG_X86_AVX512" if="HXFFMPEG_X86_64" />
-		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7" />
+		<compilerflag value="-DZIMG_ARM" if="HXCPP_ARM64 || HXCPP_ARMV7 android" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />

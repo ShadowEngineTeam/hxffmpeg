@@ -39,7 +39,6 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/gme" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg-modules" />
-		<compilerflag value="-DMODPLUG_STATIC" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libgme.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libmodplug.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libopenmpt.c" />

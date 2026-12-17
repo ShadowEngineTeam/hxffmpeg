@@ -75,6 +75,7 @@ void vp9_fht8x8_neon(const int16_t *input, tran_low_t *output, int stride, int t
 RTCD_EXTERN void (*vp9_fht8x8)(const int16_t *input, tran_low_t *output, int stride, int tx_type);
 
 void vp9_fwht4x4_c(const int16_t *input, tran_low_t *output, int stride);
+#undef vp9_fwht4x4
 #define vp9_fwht4x4 vp9_fwht4x4_c
 
 void vp9_iht16x16_256_add_c(const tran_low_t *input, uint8_t *dest, int stride, int tx_type);

@@ -54,9 +54,11 @@ void vp8_bilinear_predict8x8_neon(unsigned char *src_ptr, int src_pixels_per_lin
 RTCD_EXTERN void (*vp8_bilinear_predict8x8)(unsigned char *src_ptr, int src_pixels_per_line, int xoffset, int yoffset, unsigned char *dst_ptr, int dst_pitch);
 
 int vp8_block_error_c(short *coeff, short *dqcoeff);
+#undef vp8_block_error
 #define vp8_block_error vp8_block_error_c
 
 void vp8_copy32xn_c(const unsigned char *src_ptr, int src_stride, unsigned char *dst_ptr, int dst_stride, int height);
+#undef vp8_copy32xn
 #define vp8_copy32xn vp8_copy32xn_c
 
 void vp8_copy_mem16x16_c(unsigned char *src, int src_stride, unsigned char *dst, int dst_stride);
@@ -100,6 +102,7 @@ void vp8_dequantize_b_neon(struct blockd*, short *DQC);
 RTCD_EXTERN void (*vp8_dequantize_b)(struct blockd*, short *DQC);
 
 int vp8_diamond_search_sad_c(struct macroblock *x, struct block *b, struct blockd *d, union int_mv *ref_mv, union int_mv *best_mv, int search_param, int sad_per_bit, int *num00, struct variance_vtable *fn_ptr, int *mvcost[2], union int_mv *center_mv);
+#undef vp8_diamond_search_sad
 #define vp8_diamond_search_sad vp8_diamond_search_sad_c
 
 void vp8_fast_quantize_b_c(struct block *, struct blockd *);
@@ -139,15 +142,19 @@ void vp8_loop_filter_mbvs_neon(unsigned char *y_ptr, int y_stride, const unsigne
 RTCD_EXTERN void (*vp8_loop_filter_simple_mbv)(unsigned char *y_ptr, int y_stride, const unsigned char *blimit);
 
 int vp8_mbblock_error_c(struct macroblock *mb, int dc);
+#undef vp8_mbblock_error
 #define vp8_mbblock_error vp8_mbblock_error_c
 
 int vp8_mbuverror_c(struct macroblock *mb);
+#undef vp8_mbuverror
 #define vp8_mbuverror vp8_mbuverror_c
 
 int vp8_refining_search_sad_c(struct macroblock *x, struct block *b, struct blockd *d, union int_mv *ref_mv, int error_per_bit, int search_range, struct variance_vtable *fn_ptr, int *mvcost[2], union int_mv *center_mv);
+#undef vp8_refining_search_sad
 #define vp8_refining_search_sad vp8_refining_search_sad_c
 
 void vp8_regular_quantize_b_c(struct block *, struct blockd *);
+#undef vp8_regular_quantize_b
 #define vp8_regular_quantize_b vp8_regular_quantize_b_c
 
 void vp8_short_fdct4x4_c(short *input, short *output, int pitch);
@@ -167,6 +174,7 @@ void vp8_short_inv_walsh4x4_neon(short *input, short *mb_dqcoeff);
 RTCD_EXTERN void (*vp8_short_inv_walsh4x4)(short *input, short *mb_dqcoeff);
 
 void vp8_short_inv_walsh4x4_1_c(short *input, short *mb_dqcoeff);
+#undef vp8_short_inv_walsh4x4_1
 #define vp8_short_inv_walsh4x4_1 vp8_short_inv_walsh4x4_1_c
 
 void vp8_short_walsh4x4_c(short *input, short *output, int pitch);
@@ -190,6 +198,7 @@ void vp8_sixtap_predict8x8_neon(unsigned char *src_ptr, int src_pixels_per_line,
 RTCD_EXTERN void (*vp8_sixtap_predict8x8)(unsigned char *src_ptr, int src_pixels_per_line, int xoffset, int yoffset, unsigned char *dst_ptr, int dst_pitch);
 
 void vp8_temporal_filter_apply_c(unsigned char *frame1, unsigned int stride, unsigned char *frame2, unsigned int block_size, int strength, int filter_weight, unsigned int *accumulator, unsigned short *count);
+#undef vp8_temporal_filter_apply
 #define vp8_temporal_filter_apply vp8_temporal_filter_apply_c
 
 void vp8_rtcd(void);
