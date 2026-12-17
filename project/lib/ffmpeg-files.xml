@@ -21,6 +21,30 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/bluray.c" />
 	</files>
 
+	<!-- The tracker and game music demuxers, kept apart with the names of their libraries -->
+	<files id="hxffmpeg-ffmpeg-modules" c_standard="17">
+		<include name="${HXFFMPEG_LIB}/ffmpeg-flags.xml" />
+		<depend name="${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/openmpt/hxffmpeg_openmpt_rename.h" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/gme/hxffmpeg_gme_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/gme/hxffmpeg_gme_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/gme/hxffmpeg_gme_rename.h" if="isMsvc" />
+		<depend name="${HXFFMPEG_LIB}/custom/libmodplug/hxffmpeg_modplug_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/libmodplug/hxffmpeg_modplug_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/libmodplug/hxffmpeg_modplug_rename.h" if="isMsvc" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/gme" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg-modules" />
+		<compilerflag value="-DMODPLUG_STATIC" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libgme.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libmodplug.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavformat/libopenmpt.c" />
+	</files>
+
 	<!-- The Recorder's core: also the encoders, muxers and libraries they use -->
 	<section if="HXFFMPEG_ENCODE">
 		<set name="HXFFMPEG_CORE_ENCODE" value="1" />

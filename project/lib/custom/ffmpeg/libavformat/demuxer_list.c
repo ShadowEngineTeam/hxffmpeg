@@ -768,6 +768,11 @@ static const FFInputFormat * const demuxer_list[] = {
     &ff_image_xpm_pipe_demuxer,
     &ff_image_xwd_pipe_demuxer,
 #endif
+#if HXFFMPEG_WITH(1, 0, 0, HXFFMPEG_AUDIO)
+    &ff_libgme_demuxer,
+    &ff_libopenmpt_demuxer,
+    &ff_libmodplug_demuxer,
+#endif
 #if !defined(__EMSCRIPTEN__) && HXFFMPEG_WITH(1, 0, 1, 0)
     &ff_rtp_demuxer,
     &ff_rtsp_demuxer,

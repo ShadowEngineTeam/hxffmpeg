@@ -120,3 +120,13 @@
 [submodule "project/lib/libudfread"]
 	path = project/lib/libudfread
 	url = https://code.videolan.org/videolan/libudfread.git
+[submodule "project/lib/openmpt"]
+	path = project/lib/openmpt
+	url = https://github.com/OpenMPT/openmpt
+	shallow = true
+[submodule "project/lib/gme"]
+	path = project/lib/gme
+	url = https://github.com/libgme/game-music-emu
+[submodule "project/lib/libmodplug"]
+	path = project/lib/libmodplug
+	url = https://github.com/Konstanty/libmodplug

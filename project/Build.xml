@@ -26,6 +26,7 @@
 	<include name="${HXFFMPEG_LIB}/zimg-files.xml" />
 	<include name="${HXFFMPEG_LIB}/lcms2-files.xml" />
 	<include name="${HXFFMPEG_LIB}/libbluray-files.xml" />
+	<include name="${HXFFMPEG_LIB}/modules-files.xml" />
 	<include name="${HXFFMPEG_LIB}/openh264-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/kvazaar-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/opus-files.xml" if="HXFFMPEG_ENCODE" />
@@ -143,6 +144,7 @@
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg" />
 		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
+		<files id="hxffmpeg-ffmpeg-modules" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -150,6 +152,7 @@
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg-encode" />
 		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
+		<files id="hxffmpeg-ffmpeg-modules" />
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
@@ -256,6 +259,22 @@
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-bluray" />
 		<files id="hxffmpeg-udfread" />
+	</target>
+
+	<target id="openmpt" output="${HXFFMPEG_PREFIX}openmpt${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-openmpt" />
+		<files id="hxffmpeg-openmpt-c" />
+	</target>
+
+	<target id="gme" output="${HXFFMPEG_PREFIX}gme${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-gme" />
+	</target>
+
+	<target id="modplug" output="${HXFFMPEG_PREFIX}modplug${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-modplug" />
 	</target>
 
 	<target id="xml2" output="${HXFFMPEG_PREFIX}xml2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
@@ -428,6 +447,9 @@
 		<target id="zimg" />
 		<target id="lcms2" />
 		<target id="bluray" unless="emscripten" />
+		<target id="openmpt" />
+		<target id="gme" />
+		<target id="modplug" />
 		<target id="xml2" />
 		<target id="zlib" />
 		<target id="mbedtls" if="HXFFMPEG_MBEDTLS" />
