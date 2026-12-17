@@ -25,10 +25,10 @@ jobs:
           - { name: Linux x86_64, os: ubuntu-22.04, ndll: Linux64, args: "linux -64 -D HXCPP_M64" }
           - { name: Linux ARMV7, os: ubuntu-22.04-arm, ndll: LinuxArm, args: "linux -armv7 -D HXCPP_ARMV7" }
           - { name: Linux ARM64, os: ubuntu-22.04-arm, ndll: LinuxArm64, args: "linux -arm64 -D HXCPP_ARM64" }
-          - { name: macOS x86_64, os: macos-26, ndll: Mac64, args: "mac -64 -D HXCPP_M64" }
-          - { name: macOS ARM64, os: macos-26, ndll: MacArm64, args: "mac -arm64 -D HXCPP_ARM64" }
-          - { name: Android, os: macos-26, ndll: Android, args: "android -ONLY_ARM64;android -ONLY_ARMV7" }
-          - { name: iOS, os: macos-26, ndll: iPhone, args: "ios -arm64 -D HXCPP_ARM64;ios -arm64 -simulator -D HXCPP_ARM64" }
+          - { name: macOS x86_64, os: xocde-27, ndll: Mac64, args: "mac -64 -D HXCPP_M64" }
+          - { name: macOS ARM64, os: xocde-27, ndll: MacArm64, args: "mac -arm64 -D HXCPP_ARM64" }
+          - { name: Android, os: xocde-27, ndll: Android, args: "android -ONLY_ARM64;android -ONLY_ARMV7" }
+          - { name: iOS, os: xocde-27, ndll: iPhone, args: "ios -arm64 -D HXCPP_ARM64;ios -arm64 -simulator -D HXCPP_ARM64" }
           - { name: Emscripten, os: ubuntu-22.04, ndll: Emscripten, args: "webassembly" }
     defaults:
       run:
