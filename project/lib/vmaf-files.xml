@@ -7,6 +7,7 @@
 		<compilerflag value="-include" unless="isMsvc" />
 		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" unless="isMsvc" />
 		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" if="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/msvc/hxffmpeg_vmaf_msvc.h" if="isMsvc" />
 		<compilerflag value="-ffunction-sections" unless="isMsvc" />
 		<compilerflag value="-fdata-sections" unless="isMsvc" />
 		<compilerflag value="-Gy" if="isMsvc" />
@@ -57,7 +58,7 @@
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/integer_adm.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/feature_collector.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/integer_motion.c" />
-		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/integer_vif.c" />
+		<file name="${HXFFMPEG_LIB}/custom/vmaf/src/integer_vif.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/ciede.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/common/alignment.c" />
 		<file name="${HXFFMPEG_LIB}/vmaf/libvmaf/src/feature/mkdirp.c" />
