@@ -192,3 +192,4 @@
 [submodule "project/lib/rabbitmq"]
 	path = project/lib/rabbitmq
 	url = https://github.com/alanxz/rabbitmq-c
+	shallow = true
