@@ -1968,6 +1968,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/libogg/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ogg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/libvorbis/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/theora/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/openjpeg/src/lib/openjp2" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/openjpeg" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vvenc" />
@@ -2004,6 +2005,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libopenjpegenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvorbisdec.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libvorbisenc.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libtheoraenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libwebpenc.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libwebpenc_animencoder.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/libwebpenc_common.c" />

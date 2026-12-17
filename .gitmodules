@@ -177,3 +177,7 @@
 	path = project/lib/shine
 	url = https://github.com/toots/shine
 	shallow = true
+[submodule "project/lib/theora"]
+	path = project/lib/theora
+	url = https://github.com/xiph/theora
+	shallow = true

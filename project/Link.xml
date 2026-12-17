@@ -94,6 +94,7 @@
 			<lib name="${HXFFMPEG_A}vpx${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}svtav1${HXFFMPEG_Z}" if="HXFFMPEG_SVTAV1" />
 			<lib name="${HXFFMPEG_A}webp${HXFFMPEG_Z}" />
+			<lib name="${HXFFMPEG_A}theora${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}vorbis${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}ilbc${HXFFMPEG_Z}" />
 			<lib name="${HXFFMPEG_A}gsm${HXFFMPEG_Z}" />

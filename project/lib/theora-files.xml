@@ -1,0 +1,63 @@
+<xml>
+
+	<!-- libtheora, for FFmpeg's libtheora encoder; its Ogg is libvorbis's -->
+
+	<files id="hxffmpeg-theora">
+		<depend name="${HXFFMPEG_LIB}/custom/theora/hxffmpeg_theora_rename.h" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/theora/hxffmpeg_theora_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/theora/hxffmpeg_theora_rename.h" if="isMsvc" />
+		<compilerflag value="-include" unless="isMsvc" />
+		<compilerflag value="${HXFFMPEG_LIB}/custom/ogg/hxffmpeg_vorbis_rename.h" unless="isMsvc" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/ogg/hxffmpeg_vorbis_rename.h" if="isMsvc" />
+		<compilerflag value="-ffunction-sections" unless="isMsvc" />
+		<compilerflag value="-fdata-sections" unless="isMsvc" />
+		<compilerflag value="-Gy" if="isMsvc" />
+		<compilerflag value="-Gw" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/theora/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ogg" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libogg/include" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/apiwrapper.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/bitpack.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/dequant.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/fragment.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/idct.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/info.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/internal.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/state.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/quant.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/analyze.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/fdct.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/encfrag.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/encapiwrapper.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/encinfo.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/encode.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/enquant.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/huffenc.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/mathops.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/mcenc.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/rate.c" />
+		<file name="${HXFFMPEG_LIB}/theora/lib/tokenize.c" />
+
+		<!-- The x86 code is GCC inline assembly -->
+		<section if="HXFFMPEG_X86_INLINE">
+			<compilerflag value="-DOC_X86_ASM" />
+			<compilerflag value="-DOC_X86_64_ASM" if="HXFFMPEG_X86_64" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/x86cpu.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/mmxfrag.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/mmxidct.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/mmxstate.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/sse2idct.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/x86state.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/mmxencfrag.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/mmxfdct.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/sse2encfrag.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/x86enquant.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/x86enc.c" />
+			<file name="${HXFFMPEG_LIB}/theora/lib/x86/sse2fdct.c" if="HXFFMPEG_X86_64" />
+		</section>
+	</files>
+
+</xml>

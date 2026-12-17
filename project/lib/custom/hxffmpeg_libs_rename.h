@@ -2,6 +2,7 @@
 #ifndef HXFFMPEG_LIBS_RENAME_H
 #define HXFFMPEG_LIBS_RENAME_H
 #include "ogg/hxffmpeg_vorbis_rename.h"
+#include "theora/hxffmpeg_theora_rename.h"
 #include "opus/hxffmpeg_opus_rename.h"
 #include "webp/hxffmpeg_webp_rename.h"
 #include "lame/hxffmpeg_lame_rename.h"

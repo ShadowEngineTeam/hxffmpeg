@@ -51,6 +51,7 @@
 	<include name="${HXFFMPEG_LIB}/libvpl-files.xml" if="HXFFMPEG_LIBVPL" />
 	<include name="${HXFFMPEG_LIB}/webp-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/vorbis-files.xml" if="HXFFMPEG_ENCODE" />
+	<include name="${HXFFMPEG_LIB}/theora-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/soxr-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/snappy-files.xml" if="HXFFMPEG_ENCODE" />
 	<include name="${HXFFMPEG_LIB}/openjpeg-files.xml" if="HXFFMPEG_ENCODE" />
@@ -485,6 +486,11 @@
 		<files id="hxffmpeg-webp-neon" if="HXCPP_ARM64 || HXCPP_ARMV7" />
 	</target>
 
+	<target id="theora" output="${HXFFMPEG_PREFIX}theora${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+		<outdir name="${HXFFMPEG_OUT}" />
+		<files id="hxffmpeg-theora" />
+	</target>
+
 	<target id="vorbis" output="${HXFFMPEG_PREFIX}vorbis${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-vorbis" />
@@ -577,6 +583,7 @@
 			<target id="jxl_enc" if="HXFFMPEG_LIBJXL" />
 			<target id="webp" />
 			<target id="vorbis" />
+			<target id="theora" />
 			<target id="ilbc" />
 			<target id="gsm" />
 			<target id="speex" />

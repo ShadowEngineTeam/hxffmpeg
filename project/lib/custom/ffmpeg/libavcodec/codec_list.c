@@ -1192,6 +1192,9 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_LIBVORBIS_ENCODER
     &ff_libvorbis_encoder,
 #endif
+#if CONFIG_LIBTHEORA_ENCODER
+    &ff_libtheora_encoder,
+#endif
 #if CONFIG_A64MULTI_ENCODER
     &ff_a64multi_encoder,
 #endif
