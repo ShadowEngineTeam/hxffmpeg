@@ -53,6 +53,7 @@
 		<file name="${HXFFMPEG_LIB}/libaribcaption/src/renderer/text_renderer_freetype.cpp" />
 		<file name="${HXFFMPEG_LIB}/libaribcaption/src/renderer/font_provider_gdi.cpp" if="windows" />
 		<file name="${HXFFMPEG_LIB}/libaribcaption/src/renderer/font_provider_coretext.cpp" if="macos || iphoneos || iphonesim" />
+		<file name="${HXFFMPEG_LIB}/libaribcaption/src/renderer/text_renderer_coretext.cpp" if="macos || iphoneos || iphonesim" />
 		<file name="${HXFFMPEG_LIB}/libaribcaption/src/renderer/font_provider_android.cpp" if="android" />
 		<file name="${HXFFMPEG_LIB}/libaribcaption/src/base/tinyxml2.cpp" if="android" />
 

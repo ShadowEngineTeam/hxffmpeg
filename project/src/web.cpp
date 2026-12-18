@@ -17,9 +17,15 @@
 /* $WebGPU only exists when the app links emdawnwebgpu (lime's bgfx does), so it is looked up at run time */
 EM_JS_DEPS(hxffmpeg_web, "$GL");
 
-EM_JS(int, web_video_available, (void), {
+EM_JS(int, web_video_available_js, (void), {
 	return typeof VideoDecoder != "undefined" && typeof EncodedVideoChunk != "undefined" ? 1 : 0;
 });
+
+/* A real definition, so the linker pulls this object (and its EM_JS imports) out of a static archive */
+int web_video_available(void)
+{
+	return web_video_available_js();
+}
 
 EM_JS(void, web_video_configure, (uintptr_t key, const char *codec, const uint8_t *description, int description_size, int width, int height), {
 	var players = Module.hxffmpeg || (Module.hxffmpeg = {});
