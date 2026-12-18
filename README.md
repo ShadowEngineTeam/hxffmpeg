@@ -70,4 +70,4 @@ Only video formats are built in by default. Add the rest in your **project.xml**
 
 **FFmpeg** is made available under the **LGPL version 3 or later**. Check [FFmpeg's license](https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/LICENSE.md) for more information.
 
-The other libraries are listed in [THIRD-PARTY.md](./THIRD-PARTY.md).
+The other libraries are listed in [THIRD_PARTY.md](./THIRD_PARTY.md).
