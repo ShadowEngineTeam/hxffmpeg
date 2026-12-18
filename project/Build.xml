@@ -7,6 +7,7 @@
 	<set name="HXCPP_NO_ARCH_LEVEL" value="1" />
 
 	<include name="${HXCPP}/build-tool/BuildCommon.xml" />
+	<set name="HXFFMPEG_ENCODE" value="1" unless="emscripten" />
 	<include name="${this_dir}/defines.xml" />
 	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_DEBUG_TAG}" if="debug" />
 
