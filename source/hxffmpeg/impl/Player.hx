@@ -45,6 +45,7 @@ class Player
 
 	/** Indicates whether the media is playing. */
 	public var isPlaying(get, never):Bool;
+	public var wantsPlayback(get, never):Bool;
 
 	/** The time in the media, in milliseconds. */
 	public var time(get, set):Int64;
@@ -582,6 +583,11 @@ class Player
 		return handle != null && Native.isPlaying(handle) != 0;
 	}
 
+	private function get_wantsPlayback():Bool
+	{
+		return handle != null && Native.wantsPlayback(handle) != 0;
+	}
+
 	@:noCompletion
 	private function get_time():Int64
 	{
@@ -799,6 +805,9 @@ private extern class Native
 
 	@:native('hxffmpeg_player_is_playing')
 	static function isPlaying(player:cpp.Star<NativePlayer>):Int;
+
+	@:native('hxffmpeg_player_wants_playback')
+	static function wantsPlayback(player:cpp.Star<NativePlayer>):Int;
 
 	@:native('hxffmpeg_player_get_time')
 	static function getTime(player:cpp.Star<NativePlayer>):cpp.Int64;

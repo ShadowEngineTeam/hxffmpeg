@@ -29,7 +29,7 @@ int web_video_available(void)
 
 EM_JS(void, web_video_configure, (uintptr_t key, const char *codec, const uint8_t *description, int description_size, int width, int height), {
 	var players = Module.hxffmpeg || (Module.hxffmpeg = {});
-	var entry = { decoder: null, config: null, state: 0, frames: [], shown: null, gpu: true, needsKey: true };
+	var entry = { decoder: null, config: null, state: 0, frames: [], shown: null, gpu: true, needsKey: true, generation: 0 };
 	players[key] = entry;
 
 	var config = { codec: UTF8ToString(codec), codedWidth: width, codedHeight: height, optimizeForLatency: false };
@@ -112,6 +112,9 @@ EM_JS(void, web_video_decode, (uintptr_t key, const uint8_t *data, int size, dou
 EM_JS(void, web_video_reset, (uintptr_t key), {
 	var entry = Module.hxffmpeg && Module.hxffmpeg[key];
 	if (!entry) return;
+	entry.generation++;
+	if (entry.bitmap) entry.bitmap.close();
+	entry.bitmap = entry.bitmapOf = null;
 	entry.frames.forEach(function(frame) { frame.close(); });
 	entry.frames = [];
 	if (entry.shown) { entry.shown.close(); entry.shown = null; }
@@ -161,16 +164,16 @@ EM_JS(int, web_video_select, (uintptr_t key, double clock, double not_before), {
 		if (timestamp <= clock && timestamp >= not_before - 1000 && (best < 0 || timestamp > frames[best].timestamp)) best = i;
 	}
 	/* Frames before the one to show, or before a seek's target, are closed unseen */
-	var keep = [];
+	var kept = 0;
 	var chosen = best >= 0 ? frames[best] : null;
 	for (var i = 0; i < frames.length; i++)
 	{
 		var frame = frames[i];
 		if (frame === chosen) continue;
-		if (frame.timestamp < not_before - 1000 || (chosen && frame.timestamp < chosen.timestamp)) frame.close();
-		else keep.push(frame);
+		if (frame.timestamp < not_before - 1000 || (chosen && frame.timestamp <= chosen.timestamp)) frame.close();
+		else frames[kept++] = frame;
 	}
-	entry.frames = keep;
+	frames.length = kept;
 	if (!chosen) return 0;
 	if (entry.shown) entry.shown.close();
 	entry.shown = chosen;
@@ -215,15 +218,22 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 			if (entry.bitmapOf !== frame && !entry.bitmapPending)
 			{
 				var of = frame;
+				var generation = entry.generation;
 				entry.bitmapPending = true;
 				createImageBitmap(frame).then(function(bitmap) {
 					entry.bitmapPending = false;
+					if (Module.hxffmpeg[key] !== entry || entry.generation !== generation)
+					{
+						bitmap.close();
+						return;
+					}
 					if (entry.bitmap) entry.bitmap.close();
 					entry.bitmap = bitmap;
 					entry.bitmapOf = of;
 					entry.bitmapShown = false;
 				}, function(error) {
 					entry.bitmapPending = false;
+					if (Module.hxffmpeg[key] !== entry || entry.generation !== generation) return;
 					console.error("hxffmpeg: " + error);
 					entry.gpu = false;
 				});

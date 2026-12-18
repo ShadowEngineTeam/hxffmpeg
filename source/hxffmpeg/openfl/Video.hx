@@ -52,6 +52,9 @@ class Video extends Bitmap
 	/** Indicates whether the media is currently playing. */
 	public var isPlaying(get, never):Bool;
 
+	/** Whether playback was requested, including while the first frame is still loading. */
+	public var wantsPlayback(get, never):Bool;
+
 	/** Length of the media in milliseconds. */
 	public var length(get, never):Int64;
 
@@ -364,6 +367,8 @@ class Video extends Bitmap
 
 		if (player != null)
 			player.pause();
+
+		pauseAudio();
 	}
 
 	/** Resumes playback. */
@@ -849,6 +854,11 @@ class Video extends Bitmap
 		final player:Null<Player> = this.player;
 
 		return player != null && player.isPlaying;
+	}
+
+	private function get_wantsPlayback():Bool
+	{
+		return player?.wantsPlayback ?? false;
 	}
 
 	@:noCompletion

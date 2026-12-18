@@ -12,6 +12,15 @@ class FlxInternalVideo extends hxffmpeg.openfl.Video
 	@:noCompletion
 	private var resumeOnFocus:Bool = false;
 
+	/** Pauses for a game menu and returns whether the menu should resume playback. */
+	public function pauseForGame():Bool
+	{
+		final shouldResume:Bool = resumeOnFocus || wantsPlayback;
+		resumeOnFocus = false;
+		pause();
+		return shouldResume;
+	}
+
 	@:inheritDoc(hxffmpeg.openfl.Video.load)
 	public override function load(location:hxffmpeg.openfl.Location, ?options:Array<String>):Bool
 	{
@@ -79,7 +88,7 @@ class FlxInternalVideo extends hxffmpeg.openfl.Video
 		if (!FlxG.autoPause)
 			return;
 
-		resumeOnFocus = isPlaying;
+		resumeOnFocus = resumeOnFocus || wantsPlayback;
 
 		pause();
 	}

@@ -41,6 +41,7 @@ void hxffmpeg_player_pause(HxFFmpegPlayer *player);
 void hxffmpeg_player_resume(HxFFmpegPlayer *player);
 void hxffmpeg_player_stop(HxFFmpegPlayer *player);
 int hxffmpeg_player_is_playing(HxFFmpegPlayer *player);
+int hxffmpeg_player_wants_playback(HxFFmpegPlayer *player);
 int64_t hxffmpeg_player_get_time(HxFFmpegPlayer *player);
 void hxffmpeg_player_set_time(HxFFmpegPlayer *player, int64_t time);
 int64_t hxffmpeg_player_get_length(HxFFmpegPlayer *player);

@@ -144,7 +144,11 @@ extern "C"
 /* Audio given to the output ahead of the clock, about what the output holds */
 #define AUDIO_LEAD_US 100000
 /* Audio this far behind the clock is dropped, not played late */
+#ifdef __EMSCRIPTEN__
+#define AUDIO_LATE_US 50000
+#else
 #define AUDIO_LATE_US 200000
+#endif
 
 /* Chunks plus frames WebCodecs may hold */
 #define WEB_PENDING_MAX 8
@@ -280,6 +284,9 @@ struct HxFFmpegPlayer
 	const AVInputFormat *device;
 	char *path;
 	uint8_t *data;
+#ifdef __EMSCRIPTEN__
+	emscripten_fetch_t *whole_url_fetch;
+#endif
 	size_t size;
 	size_t position;
 	FILE *file;
@@ -666,12 +673,17 @@ static int url_fetch(HxFFmpegPlayer *player, int64_t position)
 		result = AVERROR_EOF;
 	else if (fetch->status == 200 && position == 0)
 	{
-		/* No ranges: the server sent everything, which is then played from memory */
-		player->data = (uint8_t *)av_memdup(fetch->data, (size_t)fetch->numBytes);
-		player->size = player->data ? (size_t)fetch->numBytes : 0;
-		player->position = 0;
-		player->source = SOURCE_MEMORY;
-		result = player->data ? 0 : AVERROR(ENOMEM);
+		/* The fetch owns its buffer until close, so keep it for the life of the media. */
+		if (fetch->data && fetch->numBytes)
+		{
+			player->whole_url_fetch = fetch;
+			player->data = (uint8_t *)fetch->data;
+			player->size = (size_t)fetch->numBytes;
+			player->position = 0;
+			player->source = SOURCE_MEMORY;
+			return 0;
+		}
+		result = AVERROR(EIO);
 	}
 	else if (fetch->status == 404 || fetch->status == 410)
 		result = AVERROR(ENOENT);
@@ -3805,6 +3817,14 @@ static void close_media(HxFFmpegPlayer *player)
 	player->bitmap_signature = 0;
 	av_freep(&player->subtitle_shown);
 	av_freep(&player->path);
+#ifdef __EMSCRIPTEN__
+	if (player->whole_url_fetch)
+	{
+		emscripten_fetch_close(player->whole_url_fetch);
+		player->whole_url_fetch = NULL;
+		player->data = NULL;
+	}
+#endif
 	av_freep(&player->data);
 	av_freep(&player->url_block);
 	player->url_block_start = 0;
@@ -4151,6 +4171,14 @@ int hxffmpeg_player_is_playing(HxFFmpegPlayer *player)
 	const int playing = player->playing;
 	pthread_mutex_unlock(&player->lock);
 	return playing;
+}
+
+int hxffmpeg_player_wants_playback(HxFFmpegPlayer *player)
+{
+	pthread_mutex_lock(&player->lock);
+	const int wanted = player->want_play;
+	pthread_mutex_unlock(&player->lock);
+	return wanted;
 }
 
 /* Time */
