@@ -50,18 +50,12 @@ jobs:
           lime="haxelib run lime"
           # hxcpp asks the system whether it is 32-bit
           [ "${{ matrix.name }}" = "Linux i686" ] && lime="linux32 $lime"
+          $lime rebuild hxffmpeg ${{ matrix.args }} ${{ inputs.debug && '-debug' || '' }}
           for example in openfl/play flixel/play flixel/encode flixel/filters flixel/subtitles flixel/audio flixel/devices; do
-            case "$example" in
-              flixel/encode) flags="-D HXFFMPEG_ENCODE" ;;
-              flixel/subtitles) flags="-D HXFFMPEG_SUBTITLES" ;;
-              flixel/audio) flags="-D HXFFMPEG_AUDIO" ;;
-              *) flags="" ;;
-            esac
             # The web has no encoders or capture devices.
             if [ "${{ matrix.name }}" = "Emscripten" ] && { [ "$example" = flixel/encode ] || [ "$example" = flixel/devices ]; }; then
               continue
             fi
-            $lime rebuild hxffmpeg ${{ matrix.args }} $flags ${{ inputs.debug && '-debug' || '' }}
             (cd $example && $lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }})
             mkdir -p "../out/${example/\//-}"
             cp -R $example/${{ matrix.path }} "../out/${example/\//-}/"

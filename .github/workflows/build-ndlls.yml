@@ -50,10 +50,6 @@ jobs:
           IFS=';' read -ra list <<< "$ARGS"
           for args in "${list[@]}"; do
             $lime rebuild hxffmpeg $args -release
-            # The web has no encoders.
-            if [ "${{ matrix.name }}" != "Emscripten" ]; then
-              $lime rebuild hxffmpeg $args -release -D HXFFMPEG_ENCODE
-            fi
           done
 
       - name: Upload
