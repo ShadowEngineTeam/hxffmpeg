@@ -80,6 +80,7 @@ int hxffmpeg_player_frame_layout(HxFFmpegPlayer *player);
 void hxffmpeg_player_set_planar(HxFFmpegPlayer *player, int on);
 int hxffmpeg_player_copy_frame(HxFFmpegPlayer *player, uint8_t *pixels, int size);
 int hxffmpeg_player_read_audio(HxFFmpegPlayer *player, int16_t *out, int max_frames);
+int hxffmpeg_player_read_queued_audio(HxFFmpegPlayer *player, int16_t *out, int max_frames, int queued_frames);
 
 HxFFmpegRecorder *hxffmpeg_recorder_create(void);
 int hxffmpeg_recorder_start(HxFFmpegRecorder *rec, const char *path, int width, int height, int fps,

@@ -29,7 +29,7 @@ int web_video_available(void)
 
 EM_JS(void, web_video_configure, (uintptr_t key, const char *codec, const uint8_t *description, int description_size, int width, int height), {
 	var players = Module.hxffmpeg || (Module.hxffmpeg = {});
-	var entry = { decoder: null, config: null, state: 0, frames: [], shown: null, gpu: true, needsKey: true, generation: 0 };
+	var entry = { decoder: null, config: null, state: 0, frames: [], shown: null, gpu: true, needsKey: true };
 	players[key] = entry;
 
 	var config = { codec: UTF8ToString(codec), codedWidth: width, codedHeight: height, optimizeForLatency: false };
@@ -112,9 +112,6 @@ EM_JS(void, web_video_decode, (uintptr_t key, const uint8_t *data, int size, dou
 EM_JS(void, web_video_reset, (uintptr_t key), {
 	var entry = Module.hxffmpeg && Module.hxffmpeg[key];
 	if (!entry) return;
-	entry.generation++;
-	if (entry.bitmap) entry.bitmap.close();
-	entry.bitmap = entry.bitmapOf = null;
 	entry.frames.forEach(function(frame) { frame.close(); });
 	entry.frames = [];
 	if (entry.shown) { entry.shown.close(); entry.shown = null; }
@@ -193,6 +190,27 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 	if (!texture) return 0;
 	if (frame.displayWidth != width || frame.displayHeight != height || !entry.gpu) return -1;
 
+	/* Firefox may accept a canvas but not a VideoFrame. Reuse it without reading pixels back. */
+	var source = frame;
+	if (entry.gpuMode == 1)
+	{
+		try
+		{
+			if (!entry.uploadCanvas || entry.uploadCanvas.width != width || entry.uploadCanvas.height != height)
+			{
+				entry.uploadCanvas = new OffscreenCanvas(width, height);
+				entry.uploadContext = entry.uploadCanvas.getContext("2d", { alpha: false });
+			}
+			entry.uploadContext.drawImage(frame, 0, 0, width, height);
+			source = entry.uploadCanvas;
+		}
+		catch (error)
+		{
+			entry.gpu = false;
+			return -1;
+		}
+	}
+
 	if (renderer == 1)
 	{
 		var device = Module.preinitializedWebGPUDevice;
@@ -207,43 +225,7 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 			entry.gpu = false;
 			return -1;
 		}
-		/*
-		 * The frame goes to a RENDER_ATTACHMENT texture of our own (bgfx's are not, and copyExternalImageToTexture needs it), then across.
-		 * Some browsers (Firefox) take no VideoFrame there: they get an ImageBitmap of it instead, made a frame ahead.
-		 */
-		var source = frame;
-		var again = false;
-		if (entry.gpuMode == 1)
-		{
-			if (entry.bitmapOf !== frame && !entry.bitmapPending)
-			{
-				var of = frame;
-				var generation = entry.generation;
-				entry.bitmapPending = true;
-				createImageBitmap(frame).then(function(bitmap) {
-					entry.bitmapPending = false;
-					if (Module.hxffmpeg[key] !== entry || entry.generation !== generation)
-					{
-						bitmap.close();
-						return;
-					}
-					if (entry.bitmap) entry.bitmap.close();
-					entry.bitmap = bitmap;
-					entry.bitmapOf = of;
-					entry.bitmapShown = false;
-				}, function(error) {
-					entry.bitmapPending = false;
-					if (Module.hxffmpeg[key] !== entry || entry.generation !== generation) return;
-					console.error("hxffmpeg: " + error);
-					entry.gpu = false;
-				});
-			}
-			/* Until the bitmap of this frame is shown, the player asks again each frame */
-			again = entry.bitmapOf !== frame;
-			if (!entry.bitmap || entry.bitmapShown) return 0;
-			source = entry.bitmap;
-			entry.bitmapShown = true;
-		}
+		/* bgfx textures lack RENDER_ATTACHMENT, so copy via a staging texture. */
 		var staging = entry.staging;
 		/* The first copies of each kind are checked for validation errors; after that a promise a frame is not worth it */
 		var checking = (entry.gpuChecks || 0) < 4;
@@ -272,7 +254,7 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 		var mode = entry.gpuMode || 0;
 		var fail = function(error) {
 			if ((entry.gpuMode || 0) != mode) return;
-			console.warn("hxffmpeg: " + (mode == 0 ? "no VideoFrame copies, trying ImageBitmap: " : "no GPU copies: ") + (error.message || error));
+			console.warn("hxffmpeg: " + (mode == 0 ? "no VideoFrame copies, trying canvas: " : "no GPU copies: ") + (error.message || error));
 			if (mode == 0)
 			{
 				entry.gpuMode = 1;
@@ -289,10 +271,10 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 		if (failed)
 		{
 			fail(failed);
-			/* With ImageBitmap next, nothing is shown this time; without, the frame is read back */
+			/* With a canvas next, nothing is shown this time; without, the frame is read back */
 			return entry.gpu ? 0 : -1;
 		}
-		return again ? 2 : 1;
+		return 1;
 	}
 
 	if (renderer == 2)
@@ -320,7 +302,7 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 			gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 			gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 			gl.bindTexture(gl.TEXTURE_2D, glTexture);
-			gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, frame);
+			gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, source);
 		}
 		catch (error)
 		{
@@ -335,6 +317,11 @@ EM_JS(int, web_video_upload, (uintptr_t key, int renderer, double texture, int w
 		gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, skipPixels);
 		gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flipY);
 		gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
+		if (!ok && !entry.gpuMode)
+		{
+			entry.gpuMode = 1;
+			return 0;
+		}
 		if (!ok) entry.gpu = false;
 		return ok ? 1 : -1;
 	}
@@ -349,7 +336,6 @@ EM_JS(void, web_video_dispose, (uintptr_t key), {
 	entry.frames.forEach(function(frame) { frame.close(); });
 	if (entry.shown) entry.shown.close();
 	if (entry.staging) entry.staging.destroy();
-	if (entry.bitmap) entry.bitmap.close();
 	if (entry.decoder && entry.decoder.state != "closed") entry.decoder.close();
 });
 
@@ -359,6 +345,12 @@ EM_JS(int, web_video_read, (uintptr_t key, uint8_t *out, int width, int height),
 	if (!entry || !entry.shown) return 0;
 	try
 	{
+		if (!entry.gpu)
+		{
+			if (entry.staging) entry.staging.destroy();
+			entry.staging = null;
+			entry.uploadCanvas = entry.uploadContext = null;
+		}
 		if (!entry.canvas || entry.canvas.width != width || entry.canvas.height != height)
 		{
 			entry.canvas = new OffscreenCanvas(width, height);

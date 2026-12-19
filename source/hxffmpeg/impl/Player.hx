@@ -325,7 +325,7 @@ class Player
 	 *
 	 * @param renderer What the texture belongs to.
 	 * @param texture The texture's handle, as `bgfx.getInternalTexture` gives it.
-	 * @return `1` when copied, `2` when an earlier frame was copied while this one is still being prepared, `0` when there was
+	 * @return `1` when copied, `0` when there was
 	 *         nothing new to copy, `-1` when the frame can only be read with `copyFrame` (as while subtitles are on screen).
 	 */
 	public function upload(renderer:Renderer, texture:Float):Int
@@ -488,16 +488,17 @@ class Player
 	 * Takes the audio due by now plus the output's lead, as interleaved signed 16 bit samples.
 	 *
 	 * @param samples Where the audio goes.
+	 * @param queuedFrames Samples per channel waiting in the output device, or -1 if unknown.
 	 * @return The frames written.
 	 */
-	public function readAudio(samples:Bytes):Int
+	public function readAudio(samples:Bytes, queuedFrames:Int = -1):Int
 	{
 		final channels:Int = audioChannels;
 
 		if (handle == null || channels <= 0)
 			return 0;
 
-		return Native.readAudio(handle, cast cpp.NativeArray.address(samples.getData(), 0).raw, Std.int(samples.length / (2 * channels)));
+		return Native.readAudio(handle, cast cpp.NativeArray.address(samples.getData(), 0).raw, Std.int(samples.length / (2 * channels)), queuedFrames);
 	}
 
 	/** Stops the player and frees it; the object does nothing after. */
@@ -935,6 +936,6 @@ private extern class Native
 	@:native('hxffmpeg_player_copy_frame')
 	static function copyFrame(player:cpp.Star<NativePlayer>, pixels:cpp.RawPointer<cpp.UInt8>, size:Int):Int;
 
-	@:native('hxffmpeg_player_read_audio')
-	static function readAudio(player:cpp.Star<NativePlayer>, out:cpp.RawPointer<cpp.Int16>, maxFrames:Int):Int;
+	@:native('hxffmpeg_player_read_queued_audio')
+	static function readAudio(player:cpp.Star<NativePlayer>, out:cpp.RawPointer<cpp.Int16>, maxFrames:Int, queuedFrames:Int):Int;
 }

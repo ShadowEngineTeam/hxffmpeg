@@ -10,13 +10,67 @@ class FlxInternalVideo extends hxffmpeg.openfl.Video
 	public var volumeAdjust(default, set):Float = 1.0;
 
 	@:noCompletion
-	private var resumeOnFocus:Bool = false;
+	private var resumePending:Bool = false;
+
+	#if emscripten
+	private var lostFocus:Bool = false;
+	private var startedInSubState:Null<flixel.FlxSubState>;
+
+	private function blockingSubState():Null<flixel.FlxSubState>
+	{
+		return FlxG.state != null && !FlxG.state.persistentUpdate ? FlxG.state.subState : null;
+	}
+
+	public override function play():Bool
+	{
+		startedInSubState = blockingSubState();
+		resumePending = false;
+		return super.play();
+	}
+
+	public override function pause():Void
+	{
+		resumePending = false;
+		super.pause();
+	}
+
+	public override function stop():Void
+	{
+		resumePending = false;
+		super.stop();
+	}
+
+	// Flixel applies a requested substate during the first update after focus returns.
+	private function syncPlayback():Void
+	{
+		if (lostFocus) return;
+
+		final menu:Null<flixel.FlxSubState> = blockingSubState();
+		if (menu == null)
+			startedInSubState = null;
+		else if (menu != startedInSubState)
+		{
+			if (wantsPlayback)
+			{
+				resumePending = true;
+				super.pause();
+			}
+			return;
+		}
+
+		if (resumePending)
+		{
+			resumePending = false;
+			resume();
+		}
+	}
+	#end
 
 	/** Pauses for a game menu and returns whether the menu should resume playback. */
 	public function pauseForGame():Bool
 	{
-		final shouldResume:Bool = resumeOnFocus || wantsPlayback;
-		resumeOnFocus = false;
+		final shouldResume:Bool = resumePending || wantsPlayback;
+		resumePending = false;
 		pause();
 		return shouldResume;
 	}
@@ -24,10 +78,16 @@ class FlxInternalVideo extends hxffmpeg.openfl.Video
 	@:inheritDoc(hxffmpeg.openfl.Video.load)
 	public override function load(location:hxffmpeg.openfl.Location, ?options:Array<String>):Bool
 	{
+		resumePending = false;
 		final loaded:Bool = super.load(location, options);
 
 		if (loaded)
 		{
+			#if emscripten
+			if (!FlxG.signals.postUpdate.has(syncPlayback))
+				FlxG.signals.postUpdate.add(syncPlayback);
+			#end
+
 			if (!FlxG.signals.focusGained.has(onFocusGained))
 				FlxG.signals.focusGained.add(onFocusGained);
 
@@ -51,6 +111,10 @@ class FlxInternalVideo extends hxffmpeg.openfl.Video
 	@:inheritDoc(hxffmpeg.openfl.Video.dispose)
 	public override function dispose():Void
 	{
+		#if emscripten
+		FlxG.signals.postUpdate.remove(syncPlayback);
+		#end
+
 		if (FlxG.signals.focusGained.has(onFocusGained))
 			FlxG.signals.focusGained.remove(onFocusGained);
 
@@ -71,15 +135,19 @@ class FlxInternalVideo extends hxffmpeg.openfl.Video
 	@:noCompletion
 	private function onFocusGained():Void
 	{
+		#if emscripten
+		lostFocus = false;
+		#else
 		if (!FlxG.autoPause)
 			return;
 
-		if (resumeOnFocus)
+		if (resumePending)
 		{
-			resumeOnFocus = false;
+			resumePending = false;
 
 			resume();
 		}
+		#end
 	}
 
 	@:noCompletion
@@ -88,9 +156,11 @@ class FlxInternalVideo extends hxffmpeg.openfl.Video
 		if (!FlxG.autoPause)
 			return;
 
-		resumeOnFocus = resumeOnFocus || wantsPlayback;
-
-		pause();
+		#if emscripten
+		lostFocus = true;
+		#end
+		resumePending = resumePending || wantsPlayback;
+		super.pause();
 	}
 
 	#if (FLX_SOUND_SYSTEM && flixel < version("5.9.0"))

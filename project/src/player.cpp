@@ -145,18 +145,22 @@ extern "C"
 #define AUDIO_LEAD_US 100000
 /* Audio this far behind the clock is dropped, not played late */
 #ifdef __EMSCRIPTEN__
-#define AUDIO_LATE_US 50000
+#define AUDIO_LATE_US 20000
 #else
 #define AUDIO_LATE_US 200000
 #endif
 
 /* Chunks plus frames WebCodecs may hold */
-#define WEB_PENDING_MAX 8
+#define WEB_PENDING_MAX 4
 /* Audio chunks WebCodecs may hold at once */
 #define WEB_AUDIO_PENDING_MAX 16
 
 /* Decoded frames the software path keeps ready, the one on screen included */
+#ifdef __EMSCRIPTEN__
+#define FRAME_SLOTS 3
+#else
 #define FRAME_SLOTS 4
+#endif
 
 #define EVENT_QUEUE_SIZE 64
 #define MAX_TRACKS 32
@@ -212,6 +216,7 @@ typedef struct PacketQueue
 	int count;
 	/* Microseconds of media queued */
 	int64_t duration;
+	int64_t bytes;
 } PacketQueue;
 
 typedef struct FrameSlot
@@ -263,10 +268,6 @@ struct HxFFmpegPlayer
 	pthread_mutex_t lock;
 	pthread_cond_t cond;
 
-	/* A WebCodecs frame read back for when the GPU could not take it */
-	uint8_t *web_pixels;
-	int web_pixels_size;
-
 	/* Settings */
 	int repeat;
 	char audio_language[64];
@@ -285,7 +286,7 @@ struct HxFFmpegPlayer
 	char *path;
 	uint8_t *data;
 #ifdef __EMSCRIPTEN__
-	emscripten_fetch_t *whole_url_fetch;
+	emscripten_fetch_t *url_fetch_owner;
 #endif
 	size_t size;
 	size_t position;
@@ -662,6 +663,15 @@ static int url_fetch(HxFFmpegPlayer *player, int64_t position)
 	if (player->url_size >= 0 && position >= player->url_size)
 		return AVERROR_EOF;
 
+	/* The previous range is no longer needed. Each fetch owns its bytes until closed. */
+	if (player->url_fetch_owner)
+	{
+		emscripten_fetch_close(player->url_fetch_owner);
+		player->url_fetch_owner = NULL;
+		player->url_block = NULL;
+		player->url_block_size = 0;
+	}
+
 	emscripten_fetch_t *fetch = url_get(player->path, position, position + URL_BLOCK_SIZE - 1);
 
 	if (!fetch)
@@ -676,7 +686,7 @@ static int url_fetch(HxFFmpegPlayer *player, int64_t position)
 		/* The fetch owns its buffer until close, so keep it for the life of the media. */
 		if (fetch->data && fetch->numBytes)
 		{
-			player->whole_url_fetch = fetch;
+			player->url_fetch_owner = fetch;
 			player->data = (uint8_t *)fetch->data;
 			player->size = (size_t)fetch->numBytes;
 			player->position = 0;
@@ -696,15 +706,18 @@ static int url_fetch(HxFFmpegPlayer *player, int64_t position)
 		if (player->url_size < 0)
 			player->url_size = url_total(fetch);
 
-		av_freep(&player->url_block);
-		player->url_block = (uint8_t *)av_memdup(fetch->data, (size_t)fetch->numBytes);
-		player->url_block_size = player->url_block ? (int)fetch->numBytes : 0;
-		player->url_block_start = position;
-
-		if (!player->url_block)
-			result = AVERROR(ENOMEM);
-		else if (fetch->numBytes == 0)
+		if (fetch->numBytes == 0)
 			result = AVERROR_EOF;
+		else if (!fetch->data || fetch->numBytes > URL_BLOCK_SIZE)
+			result = AVERROR(EIO);
+		else
+		{
+			player->url_fetch_owner = fetch;
+			player->url_block = (uint8_t *)fetch->data;
+			player->url_block_size = (int)fetch->numBytes;
+			player->url_block_start = position;
+			return 0;
+		}
 	}
 
 	emscripten_fetch_close(fetch);
@@ -794,6 +807,7 @@ static void queue_clear(PacketQueue *queue)
 
 	queue->head = 0;
 	queue->duration = 0;
+	queue->bytes = 0;
 }
 
 static void queue_free(PacketQueue *queue)
@@ -835,6 +849,7 @@ static int queue_push(PacketQueue *queue, int serial, AVPacket *source, int64_t 
 	slot->offset = 0;
 	queue->count++;
 	queue->duration += duration;
+	queue->bytes += packet->size;
 	return 0;
 }
 
@@ -847,6 +862,7 @@ static int queue_pop(PacketQueue *queue, Packet *out)
 	queue->head = (queue->head + 1) % queue->capacity;
 	queue->count--;
 	queue->duration -= out->duration;
+	queue->bytes -= out->packet->size;
 	return 1;
 }
 
@@ -2485,6 +2501,12 @@ static int needs_data(HxFFmpegPlayer *player)
 	if (player->eof)
 		return 0;
 
+#ifdef __EMSCRIPTEN__
+	/* Stop reading after 4 MiB even when the audio stream is behind or missing. */
+	if (player->video_queue.bytes >= 4 * 1024 * 1024)
+		return 0;
+#endif
+
 	if (player->video_queue.count >= READ_AHEAD_MAX_PACKETS)
 		return 0;
 
@@ -3510,6 +3532,9 @@ static int start_software_video(HxFFmpegPlayer *player)
 
 	const int size = av_image_get_buffer_size(AV_PIX_FMT_RGBA, player->width, player->height, 1);
 
+	if (size < 0)
+		return size;
+
 	for (int i = 0; i < FRAME_SLOTS; i++)
 	{
 		player->slots[i].pixels = (uint8_t *)av_malloc((size_t)size);
@@ -3818,15 +3843,15 @@ static void close_media(HxFFmpegPlayer *player)
 	av_freep(&player->subtitle_shown);
 	av_freep(&player->path);
 #ifdef __EMSCRIPTEN__
-	if (player->whole_url_fetch)
+	if (player->url_fetch_owner)
 	{
-		emscripten_fetch_close(player->whole_url_fetch);
-		player->whole_url_fetch = NULL;
+		emscripten_fetch_close(player->url_fetch_owner);
+		player->url_fetch_owner = NULL;
 		player->data = NULL;
 	}
 #endif
 	av_freep(&player->data);
-	av_freep(&player->url_block);
+	player->url_block = NULL;
 	player->url_block_start = 0;
 	player->url_block_size = 0;
 	player->url_size = -1;
@@ -3882,7 +3907,6 @@ void hxffmpeg_player_destroy(HxFFmpegPlayer *player)
 	pthread_cond_destroy(&player->cond);
 	pthread_mutex_destroy(&player->ass_lock);
 	pthread_mutex_destroy(&player->lock);
-	av_free(player->web_pixels);
 	av_free(player);
 }
 
@@ -4640,7 +4664,8 @@ static int feed_web(HxFFmpegPlayer *player)
 		player->web_flushed = 0;
 	}
 
-	while (web_video_pending(key) < WEB_PENDING_MAX)
+	/* Some decoders dequeue immediately, before any output is available. */
+	for (int budget = WEB_PENDING_MAX - web_video_pending(key); budget > 0; --budget)
 	{
 		Packet packet;
 
@@ -5120,7 +5145,7 @@ int hxffmpeg_player_update(HxFFmpegPlayer *player)
 
 	const int web = player->backend == HXFFMPEG_BACKEND_WEBCODECS_HARDWARE || player->backend == HXFFMPEG_BACKEND_WEBCODECS;
 
-	if (web)
+	if (web && (!player->started || player->want_play))
 		feed_web(player);
 
 	if (player->audio_mode != AUDIO_MODE_SOFTWARE)
@@ -5227,14 +5252,13 @@ int hxffmpeg_player_upload(HxFFmpegPlayer *player, int renderer, double texture)
 	const int changed = player->frame_changed;
 	pthread_mutex_unlock(&player->lock);
 
+	if (!changed)
+		return 0;
+
 	/* Subtitles are drawn over the frame on the CPU */
 	if (backend == HXFFMPEG_BACKEND_SOFTWARE || player->ass_images || player->bitmaps_shown)
 		return -1;
 
-	if (!changed)
-		return 0;
-
-	/* 2: copied, but an older frame than the one to show, so frame_changed stays */
 	const int result = web_video_upload((uintptr_t)player, renderer, texture, player->width, player->height);
 
 	if (result == 1)
@@ -5245,33 +5269,6 @@ int hxffmpeg_player_upload(HxFFmpegPlayer *player, int renderer, double texture)
 	}
 
 	return result;
-}
-
-static const uint8_t *get_frame_pixels(HxFFmpegPlayer *player)
-{
-	pthread_mutex_lock(&player->lock);
-	const int backend = player->backend;
-	const uint8_t *pixels = backend == HXFFMPEG_BACKEND_SOFTWARE && player->shown_slot >= 0 ? player->slots[player->shown_slot].pixels : NULL;
-	player->frame_changed = 0;
-	pthread_mutex_unlock(&player->lock);
-
-	if (backend == HXFFMPEG_BACKEND_SOFTWARE || backend == HXFFMPEG_BACKEND_NONE || player->width <= 0 || player->height <= 0)
-		return pixels;
-
-	/* WebCodecs, and the GPU could not take the frame: read it back instead */
-	const int size = player->width * player->height * 4;
-
-	if (player->web_pixels_size != size)
-	{
-		av_freep(&player->web_pixels);
-		player->web_pixels = (uint8_t *)av_malloc(size);
-		player->web_pixels_size = player->web_pixels ? size : 0;
-	}
-
-	if (!player->web_pixels || !web_video_read((uintptr_t)player, player->web_pixels, player->width, player->height))
-		return NULL;
-
-	return player->web_pixels;
 }
 
 /* Main thread: FRAME_* of the frame copy_frame gives next */
@@ -5293,14 +5290,23 @@ void hxffmpeg_player_set_planar(HxFFmpegPlayer *player, int on)
 int hxffmpeg_player_copy_frame(HxFFmpegPlayer *player, uint8_t *pixels, int size)
 {
 	const int layout = hxffmpeg_player_frame_layout(player);
-	const uint8_t *source = get_frame_pixels(player);
 	const int width = player->width, height = player->height;
 	const int needed = layout & FRAME_NV12 ? width * height + (width + 1) / 2 * 2 * ((height + 1) / 2) : width * height * 4;
 
-	if (!source || size < needed || (layout & FRAME_HARDWARE))
+	if (!pixels || width <= 0 || height <= 0 || size < needed || (layout & FRAME_HARDWARE))
 		return 0;
 
-	memcpy(pixels, source, (size_t)needed);
+	pthread_mutex_lock(&player->lock);
+	const int backend = player->backend;
+	const uint8_t *source = backend == HXFFMPEG_BACKEND_SOFTWARE && player->shown_slot >= 0 ? player->slots[player->shown_slot].pixels : NULL;
+	player->frame_changed = 0;
+	pthread_mutex_unlock(&player->lock);
+
+	if (source)
+		memcpy(pixels, source, (size_t)needed);
+	else if ((backend != HXFFMPEG_BACKEND_WEBCODECS_HARDWARE && backend != HXFFMPEG_BACKEND_WEBCODECS)
+		|| !web_video_read((uintptr_t)player, pixels, width, height))
+		return 0;
 
 	if (layout & FRAME_RGBA)
 	{
@@ -5313,6 +5319,11 @@ int hxffmpeg_player_copy_frame(HxFFmpegPlayer *player, uint8_t *pixels, int size
 
 int hxffmpeg_player_read_audio(HxFFmpegPlayer *player, int16_t *out, int max_frames)
 {
+	return hxffmpeg_player_read_queued_audio(player, out, max_frames, -1);
+}
+
+int hxffmpeg_player_read_queued_audio(HxFFmpegPlayer *player, int16_t *out, int max_frames, int queued_frames)
+{
 	pthread_mutex_lock(&player->lock);
 
 	if (!player->playing || !player->audio_fifo || player->audio_rate <= 0 || player->audio_fifo_pts < 0)
@@ -5324,15 +5335,25 @@ int hxffmpeg_player_read_audio(HxFFmpegPlayer *player, int16_t *out, int max_fra
 	const int64_t clock = clock_now(player);
 	const int rate = player->audio_rate;
 
-	/* Audio that should have played a while ago is dropped */
-	if (player->audio_fifo_pts < clock - AUDIO_LATE_US)
+	/* New samples will play after the ones already waiting at the output. */
+	const int64_t output = clock + (queued_frames > 0 ? (int64_t)queued_frames * 1000000 / rate : 0);
+	if (player->audio_fifo_pts < output - AUDIO_LATE_US)
 	{
-		const int64_t late = (clock - player->audio_fifo_pts) * rate / 1000000;
+		const int64_t late = (output - player->audio_fifo_pts) * rate / 1000000;
 		const int size = av_audio_fifo_size(player->audio_fifo);
 		const int drop = late < size ? (int)late : size;
 		av_audio_fifo_drain(player->audio_fifo, drop);
 		player->audio_fifo_pts += (int64_t)drop * 1000000 / rate;
 	}
+
+#ifdef __EMSCRIPTEN__
+	/* After a gap, wait for the first sample instead of playing it a full buffer early. */
+	if (queued_frames >= 0 && player->audio_fifo_pts > output + AUDIO_LATE_US)
+	{
+		pthread_mutex_unlock(&player->lock);
+		return 0;
+	}
+#endif
 
 	/* Up to the clock plus the output's lead; nothing yet when the fifo starts in the future */
 	const int64_t until = clock + AUDIO_LEAD_US;

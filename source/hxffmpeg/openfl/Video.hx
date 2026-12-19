@@ -571,7 +571,12 @@ class Video extends Bitmap
 		#end
 
 		// Decoded by FFmpeg, or the GPU could not take the frame: its pixels go up the usual way
-		if (pixels == null || pixelsArray == null || !player.copyFrame(pixels))
+		if (pixels == null)
+		{
+			pixels = Bytes.alloc(bitmapData.width * bitmapData.height * 4);
+			pixelsArray = UInt8Array.fromBytes(pixels);
+		}
+		if (pixelsArray == null || !player.copyFrame(pixels))
 			return;
 
 		final texture:Null<Texture> = Std.downcast(bitmapData.__texture, Texture);
@@ -728,9 +733,10 @@ class Video extends Bitmap
 		 * not taking it on time: suspended until the page gets a click (browsers do that), or stalled. That audio would
 		 * play late for good, so until it is gone, new audio is thrown away and the sound lines up with the video again.
 		 */
-		final behind:Bool = stream.queued > Std.int(player.audioRate * AUDIO_MAX_QUEUED);
+		final queued:Int = stream.queued;
+		final behind:Bool = queued > Std.int(player.audioRate * AUDIO_MAX_QUEUED);
 
-		var frames:Int = player.readAudio(samples);
+		var frames:Int = player.readAudio(samples, #if emscripten queued #else 0 #end);
 
 		while (frames > 0)
 		{
@@ -740,7 +746,7 @@ class Video extends Bitmap
 			if (frames < maxFrames)
 				break;
 
-			frames = player.readAudio(samples);
+			frames = player.readAudio(samples, #if emscripten stream.queued #else 0 #end);
 		}
 
 		if (!stream.playing && player.isPlaying)
@@ -777,8 +783,8 @@ class Video extends Bitmap
 		bitmapData.__resize(width, height);
 		bitmapData.__isValid = true;
 
-		pixels = Bytes.alloc(width * height * 4);
-		pixelsArray = UInt8Array.fromBytes(pixels);
+		pixels = null;
+		pixelsArray = null;
 		internalTexture = 0;
 
 		onVideoFormatSetup.dispatch();
