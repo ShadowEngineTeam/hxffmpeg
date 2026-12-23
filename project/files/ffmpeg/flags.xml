@@ -82,6 +82,12 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/atomics" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg/compat/atomics/win32" />
 		<compilerflag value="-utf-8" />
+		<compilerflag value="-wd4090" />
+		<compilerflag value="-wd4113" />
+		<compilerflag value="-wd4293" />
+		<compilerflag value="-wd4312" />
+		<compilerflag value="-wd4319" />
+		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/nv-codec-headers/hxffmpeg_cuda_arm64.h" if="isMsvc HXCPP_ARM64" />
 	</section>
 
 	<section unless="isMsvc">
@@ -98,6 +104,8 @@
 		<compilerflag value="-Wno-char-subscripts" />
 		<compilerflag value="-Wno-implicit-const-int-float-conversion" />
 		<compilerflag value="-Wno-deprecated-declarations" />
+		<compilerflag value="-Wno-enum-conversion" />
+		<compilerflag value="-Wno-constant-conversion" />
 	</section>
 
 </xml>
