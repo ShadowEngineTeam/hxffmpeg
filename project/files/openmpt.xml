@@ -29,6 +29,8 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt/include" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DNOMINMAX" if="windows" />
+		<compilerflag value="-DUNICODE" if="windows" />
+		<compilerflag value="-D_UNICODE" if="windows" />
 		<compilerflag value="-bigobj" if="isMsvc" />
 		<compilerflag value="-utf-8" if="isMsvc" />
 
