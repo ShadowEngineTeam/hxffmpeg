@@ -260,7 +260,7 @@
 
 		<!-- Set by Player unless Haxe's dead code elimination is off -->
 		<flag value="-Wl,--gc-sections" if="HXFFMPEG_DCE linux" />
-		<flag value="-Wl,-dead_strip" if="HXFFMPEG_DCE macos || HXFFMPEG_DCE iphoneos || HXFFMPEG_DCE iphonesim" />
+		<flag value="-Wl,-dead_strip" if="HXFFMPEG_DCE macos" />
 
 		<section if="linux || android">
 			<lib name="-lm" />
