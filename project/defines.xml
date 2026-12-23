@@ -4,7 +4,6 @@
 
 	<set name="HXFFMPEG_LIB" value="${this_dir}/lib" />
 	<set name="HXFFMPEG_FILES" value="${this_dir}/files" />
-	<!-- Absolute, as hxcpp unpacks some archives from another folder -->
 	<set name="HXFFMPEG_OUT" value="${HXCPP_BUILD_DIR}obj/hxffmpeg/${BINDIR}" />
 	<set name="HXFFMPEG_PREFIX" value="lib" unless="isMsvc" />
 	<set name="HXFFMPEG_PREFIX" value="" if="isMsvc" />
