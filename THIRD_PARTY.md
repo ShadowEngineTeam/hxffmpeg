@@ -19,7 +19,7 @@ The libraries and headers hxffmpeg builds and links, depending on its defines. T
 | HarfBuzz | [Old MIT License](https://github.com/harfbuzz/harfbuzz/blob/ed51d202cfd0c29372d3ee056eb0dc715688a410/COPYING) |
 | FriBidi | [LGPL version 2.1 or later](https://github.com/fribidi/fribidi/blob/15393e4937aa95bcf865d92143735746aeb654fa/COPYING) |
 | libxml2 | [MIT License](https://github.com/GNOME/libxml2/blob/96498992efa48d52b0e8b83058bd88dbdaf153c1/Copyright) |
-| Vulkan-Headers | [Apache License 2.0 or the MIT License](https://github.com/KhronosGroup/Vulkan-Headers/blob/b32b336a4e540ca06c830c48deee337b6f5bca20/LICENSE.md) |
+| Vulkan-Headers | [Apache License 2.0 or the MIT License](https://github.com/KhronosGroup/Vulkan-Headers/blob/d277a0a3cda9c682708c93279f0c72cd6b0ae3f3/LICENSE.md) |
 | DirectX-Headers | [MIT License](https://github.com/microsoft/DirectX-Headers/blob/4f308ef5a88aa602c512e5a1bf47801db851d79c/LICENSE) |
 | nv-codec-headers | [MIT License](https://github.com/FFmpeg/nv-codec-headers/blob/0a6fba9a2820628b8103464f4c8753ee05838baa/include/ffnvcodec/dynlink_loader.h) |
 | libva | [MIT License](https://github.com/intel/libva/blob/710eb465c6277ee2cac3e6948767b01eebe7e77a/COPYING) |
