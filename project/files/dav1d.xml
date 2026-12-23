@@ -26,7 +26,6 @@
 
 		<section unless="isMsvc">
 			<compilerflag value="-std=c11" unlessApi="500" />
-			<compilerflag value="-Wno-maybe-uninitialized" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
 			<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
@@ -143,7 +142,6 @@
 
 		<section unless="isMsvc">
 			<compilerflag value="-std=c11" unlessApi="500" />
-			<compilerflag value="-Wno-maybe-uninitialized" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
 			<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
@@ -194,7 +192,6 @@
 
 		<section unless="isMsvc">
 			<compilerflag value="-std=c11" unlessApi="500" />
-			<compilerflag value="-Wno-maybe-uninitialized" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
 			<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />

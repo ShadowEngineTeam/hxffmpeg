@@ -33,6 +33,8 @@
 		<compilerflag value="-D_UNICODE" if="windows" />
 		<compilerflag value="-bigobj" if="isMsvc" />
 		<compilerflag value="-utf-8" if="isMsvc" />
+		<compilerflag value="-Zc:preprocessor" if="isMsvc" />
+		<compilerflag value="-DOPENMPT_VERSION_REVISION=0" />
 
 		<file name="${HXFFMPEG_LIB}/openmpt/common/ComponentManager.cpp" />
 		<file name="${HXFFMPEG_LIB}/openmpt/common/Logging.cpp" />

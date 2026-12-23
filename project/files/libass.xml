@@ -11,6 +11,8 @@
 		<compilerflag value="-include" unless="isMsvc" />
 		<compilerflag value="${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" unless="isMsvc" />
 		<compilerflag value="/FI${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" if="isMsvc" />
+		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-wd5286" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/fribidi" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/fribidi/lib" />
 		<compilerflag value="-DHAVE_CONFIG_H" />
@@ -51,6 +53,7 @@
 		<compilerflag value="/FI${HXFFMPEG_LIB}/custom/hxffmpeg_rename.h" if="isMsvc" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/freetype" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/freetype/include" />
+		<compilerflag value="-w" unless="isMsvc" />
 		<compilerflag value="-DFT2_BUILD_LIBRARY" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
@@ -123,6 +126,7 @@
 		<compilerflag value="-DHAVE_CONFIG_H" />
 		<compilerflag value="-DFRIBIDI_LIB_STATIC" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
+		<compilerflag value="-wd4047" if="isMsvc" />
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 
 		<section unless="isMsvc">

@@ -11,6 +11,7 @@
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-w" unless="isMsvc" />
+		<compilerflag value="-wd5033" if="isMsvc" />
 		<compilerflag value="-DMODPLUG_BUILD" />
 		<compilerflag value="-DMODPLUG_STATIC" />
 		<compilerflag value="-DHAVE_STDINT_H" />
