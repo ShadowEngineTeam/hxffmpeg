@@ -351,7 +351,7 @@
 
 	</files>
 
-	<target id="ffmpeg_core" output="${HXFFMPEG_PREFIX}ffmpeg_core${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-ffmpeg_core" output="${HXFFMPEG_PREFIX}ffmpeg_core${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg" />
 		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />
@@ -363,7 +363,7 @@
 		<files id="hxffmpeg-ffmpeg-nasm" if="HXFFMPEG_NASM" />
 	</target>
 
-	<target id="ffmpeg_core_encode" output="${HXFFMPEG_PREFIX}ffmpeg_core_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+	<target id="hxffmpeg-ffmpeg_core_encode" output="${HXFFMPEG_PREFIX}ffmpeg_core_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg-encode" />
 		<files id="hxffmpeg-ffmpeg-bluray" unless="emscripten" />

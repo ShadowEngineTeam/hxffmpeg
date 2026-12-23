@@ -159,7 +159,7 @@
 
 	</files>
 
-	<target id="kvazaar" output="${HXFFMPEG_PREFIX}kvazaar${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-kvazaar" output="${HXFFMPEG_PREFIX}kvazaar${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-kvazaar" />
 		<files id="hxffmpeg-kvazaar-sse41" />

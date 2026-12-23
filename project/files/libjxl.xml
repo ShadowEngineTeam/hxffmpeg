@@ -341,13 +341,13 @@
 		<file name="${HXFFMPEG_LIB}/skcms/src/skcms_TransformSkx.cc" />
 	</files>
 
-	<target id="jxl" output="${HXFFMPEG_PREFIX}jxl${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-jxl" output="${HXFFMPEG_PREFIX}jxl${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-libjxl" />
 		<files id="hxffmpeg-libjxl-brotli" />
 	</target>
 
-	<target id="jxl_enc" output="${HXFFMPEG_PREFIX}jxl_enc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+	<target id="hxffmpeg-jxl_enc" output="${HXFFMPEG_PREFIX}jxl_enc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-libjxl-enc" />
 		<files id="hxffmpeg-libjxl-brotli-enc" />

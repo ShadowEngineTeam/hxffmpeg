@@ -736,7 +736,7 @@
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/x86/yadif-16.asm" />
 	</files>
 
-	<target id="ffmpeg_filters" output="${HXFFMPEG_PREFIX}ffmpeg_filters${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-ffmpeg_filters" output="${HXFFMPEG_PREFIX}ffmpeg_filters${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg-filters" />
 		<files id="hxffmpeg-ffmpeg-filters-text" />

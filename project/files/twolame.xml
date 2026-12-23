@@ -34,7 +34,7 @@
 		<file name="${HXFFMPEG_LIB}/twolame/libtwolame/util.c" />
 	</files>
 
-	<target id="twolame" output="${HXFFMPEG_PREFIX}twolame${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-twolame" output="${HXFFMPEG_PREFIX}twolame${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-twolame" />
 	</target>

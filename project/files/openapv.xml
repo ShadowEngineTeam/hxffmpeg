@@ -99,7 +99,7 @@
 
 	</files>
 
-	<target id="openapv" output="${HXFFMPEG_PREFIX}oapv${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-openapv" output="${HXFFMPEG_PREFIX}oapv${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-openapv" />
 		<files id="hxffmpeg-openapv-sse" if="HXFFMPEG_X86" />

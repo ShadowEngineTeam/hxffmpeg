@@ -43,7 +43,7 @@
 		<file name="${HXFFMPEG_LIB}/mysofa/src/resampler/speex_resampler.c" />
 	</files>
 
-	<target id="mysofa" output="${HXFFMPEG_PREFIX}mysofa${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-mysofa" output="${HXFFMPEG_PREFIX}mysofa${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-mysofa" />
 	</target>

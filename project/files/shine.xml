@@ -29,7 +29,7 @@
 		<file name="${HXFFMPEG_LIB}/shine/src/lib/psy.c" />
 	</files>
 
-	<target id="shine" output="${HXFFMPEG_PREFIX}shine${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-shine" output="${HXFFMPEG_PREFIX}shine${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-shine" />
 	</target>

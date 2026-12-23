@@ -41,7 +41,7 @@
 		<file name="${HXFFMPEG_LIB}/chromaprint/src/avresample/resample2.c" />
 	</files>
 
-	<target id="chromaprint" output="${HXFFMPEG_PREFIX}chromaprint${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-chromaprint" output="${HXFFMPEG_PREFIX}chromaprint${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-chromaprint" />
 	</target>

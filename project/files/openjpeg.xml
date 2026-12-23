@@ -46,7 +46,7 @@
 
 	</files>
 
-	<target id="openjpeg" output="${HXFFMPEG_PREFIX}openjpeg${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-openjpeg" output="${HXFFMPEG_PREFIX}openjpeg${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-openjpeg" />
 	</target>

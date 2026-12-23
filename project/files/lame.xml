@@ -69,7 +69,7 @@
 
 	</files>
 
-	<target id="mp3lame" output="${HXFFMPEG_PREFIX}mp3lame${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-mp3lame" output="${HXFFMPEG_PREFIX}mp3lame${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-lame" />
 		<files id="hxffmpeg-lame-sse" />

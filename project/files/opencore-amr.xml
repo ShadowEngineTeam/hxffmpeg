@@ -225,12 +225,12 @@
 		<file name="${HXFFMPEG_LIB}/opencore-amr/opencore/codecs_v2/audio/gsm_amr/amr_wb/dec/src/weight_amrwb_lpc.cpp" />
 	</files>
 
-	<target id="opencore-amrnb" output="${HXFFMPEG_PREFIX}opencore-amrnb${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-opencore-amrnb" output="${HXFFMPEG_PREFIX}opencore-amrnb${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-opencore-amrnb" />
 	</target>
 
-	<target id="opencore-amrwb" output="${HXFFMPEG_PREFIX}opencore-amrwb${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-opencore-amrwb" output="${HXFFMPEG_PREFIX}opencore-amrwb${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-opencore-amrwb" />
 	</target>

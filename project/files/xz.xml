@@ -67,7 +67,7 @@
 		<file name="${HXFFMPEG_LIB}/xz/src/liblzma/simple/riscv.c" />
 	</files>
 
-	<target id="xz" output="${HXFFMPEG_PREFIX}lzma${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-xz" output="${HXFFMPEG_PREFIX}lzma${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-xz" />
 	</target>

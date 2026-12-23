@@ -270,7 +270,7 @@
 
 	</files>
 
-	<target id="zimg" output="${HXFFMPEG_PREFIX}zimg${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-zimg" output="${HXFFMPEG_PREFIX}zimg${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-zimg" />
 		<files id="hxffmpeg-zimg-sse" if="HXFFMPEG_X86" />

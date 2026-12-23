@@ -44,7 +44,7 @@
 
 	</files>
 
-	<target id="xml2" output="${HXFFMPEG_PREFIX}xml2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-xml2" output="${HXFFMPEG_PREFIX}xml2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-libxml2" />
 	</target>

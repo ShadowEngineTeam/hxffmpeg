@@ -48,7 +48,7 @@
 
 	</files>
 
-	<target id="vpl" output="${HXFFMPEG_PREFIX}vpl${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-vpl" output="${HXFFMPEG_PREFIX}vpl${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-libvpl" />
 	</target>

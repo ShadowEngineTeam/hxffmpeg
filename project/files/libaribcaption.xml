@@ -87,7 +87,7 @@
 
 	</files>
 
-	<target id="aribcaption" output="${HXFFMPEG_PREFIX}aribcaption${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ARIBCAPTION">
+	<target id="hxffmpeg-aribcaption" output="${HXFFMPEG_PREFIX}aribcaption${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ARIBCAPTION">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-aribcaption" />
 		<files id="hxffmpeg-aribcaption-c" />

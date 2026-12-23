@@ -13,7 +13,7 @@
 		<file name="${HXFFMPEG_LIB}/bs2b/src/bs2b.c" />
 	</files>
 
-	<target id="bs2b" output="${HXFFMPEG_PREFIX}bs2b${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-bs2b" output="${HXFFMPEG_PREFIX}bs2b${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-bs2b" />
 	</target>

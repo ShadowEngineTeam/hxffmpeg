@@ -47,7 +47,7 @@
 
 	</files>
 
-	<target id="lcms2" output="${HXFFMPEG_PREFIX}lcms2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-lcms2" output="${HXFFMPEG_PREFIX}lcms2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-lcms2" />
 	</target>

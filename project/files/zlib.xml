@@ -33,7 +33,7 @@
 
 	</files>
 
-	<target id="zlib" output="${HXFFMPEG_PREFIX}z${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-zlib" output="${HXFFMPEG_PREFIX}z${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-zlib" />
 	</target>

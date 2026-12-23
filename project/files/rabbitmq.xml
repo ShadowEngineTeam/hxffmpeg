@@ -28,7 +28,7 @@
 		<file name="${HXFFMPEG_LIB}/rabbitmq/librabbitmq/amqp_url.c" />
 	</files>
 
-	<target id="rabbitmq" output="${HXFFMPEG_PREFIX}rabbitmq${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc || emscripten">
+	<target id="hxffmpeg-rabbitmq" output="${HXFFMPEG_PREFIX}rabbitmq${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc || emscripten">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-rabbitmq" />
 	</target>

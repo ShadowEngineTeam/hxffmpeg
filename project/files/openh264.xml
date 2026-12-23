@@ -173,7 +173,7 @@
 
 	</files>
 
-	<target id="openh264" output="${HXFFMPEG_PREFIX}openh264${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-openh264" output="${HXFFMPEG_PREFIX}openh264${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-openh264" />
 		<files id="hxffmpeg-openh264-nasm" if="HXFFMPEG_NASM" />

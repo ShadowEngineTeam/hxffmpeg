@@ -277,7 +277,7 @@
 
 	</files>
 
-	<target id="svtjpegxs" output="${HXFFMPEG_PREFIX}svtjpegxs${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-svtjpegxs" output="${HXFFMPEG_PREFIX}svtjpegxs${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-svtjpegxs" />
 		<files id="hxffmpeg-svtjpegxs-sse41" if="HXFFMPEG_NASM" />

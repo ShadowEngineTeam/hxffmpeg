@@ -87,7 +87,7 @@
 
 	</files>
 
-	<target id="soxr" output="${HXFFMPEG_PREFIX}soxr${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-soxr" output="${HXFFMPEG_PREFIX}soxr${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-soxr" />
 		<files id="hxffmpeg-soxr-sse" if="HXFFMPEG_X86" />

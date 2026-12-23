@@ -46,7 +46,7 @@
 		<file name="${HXFFMPEG_LIB}/speex/libspeex/window.c" />
 	</files>
 
-	<target id="speex" output="${HXFFMPEG_PREFIX}speex${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-speex" output="${HXFFMPEG_PREFIX}speex${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-speex" />
 	</target>

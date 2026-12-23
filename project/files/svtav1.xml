@@ -856,7 +856,7 @@
 
 	</files>
 
-	<target id="svtav1" output="${HXFFMPEG_PREFIX}svtav1${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-svtav1" output="${HXFFMPEG_PREFIX}svtav1${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-svtav1" />
 		<files id="hxffmpeg-svtav1-sse2" if="HXFFMPEG_NASM" />

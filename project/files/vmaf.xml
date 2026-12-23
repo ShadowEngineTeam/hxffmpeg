@@ -243,7 +243,7 @@
 
 	</files>
 
-	<target id="vmaf" output="${HXFFMPEG_PREFIX}vmaf${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-vmaf" output="${HXFFMPEG_PREFIX}vmaf${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-vmaf" />
 		<files id="hxffmpeg-vmaf-svm" />

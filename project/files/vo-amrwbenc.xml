@@ -64,7 +64,7 @@
 		<file name="${HXFFMPEG_LIB}/vo-amrwbenc/amrwbenc/src/weight_a.c" />
 	</files>
 
-	<target id="vo-amrwbenc" output="${HXFFMPEG_PREFIX}vo-amrwbenc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-vo-amrwbenc" output="${HXFFMPEG_PREFIX}vo-amrwbenc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-vo-amrwbenc" />
 	</target>

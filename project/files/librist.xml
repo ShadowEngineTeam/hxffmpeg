@@ -73,7 +73,7 @@
 		<file name="${HXFFMPEG_LIB}/librist/compat/android/ifaddrs.c" if="android" />
 	</files>
 
-	<target id="rist" output="${HXFFMPEG_PREFIX}rist${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-rist" output="${HXFFMPEG_PREFIX}rist${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-librist" />
 	</target>

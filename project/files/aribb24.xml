@@ -19,7 +19,7 @@
 		<file name="${HXFFMPEG_LIB}/aribb24/src/parser.c" />
 	</files>
 
-	<target id="aribb24" output="${HXFFMPEG_PREFIX}aribb24${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc">
+	<target id="hxffmpeg-aribb24" output="${HXFFMPEG_PREFIX}aribb24${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-aribb24" />
 	</target>

@@ -25,7 +25,7 @@
 		<file name="${HXFFMPEG_LIB}/qrencode/split.c" />
 	</files>
 
-	<target id="qrencode" output="${HXFFMPEG_PREFIX}qrencode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-qrencode" output="${HXFFMPEG_PREFIX}qrencode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-qrencode" />
 	</target>

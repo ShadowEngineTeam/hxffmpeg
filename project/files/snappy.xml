@@ -26,7 +26,7 @@
 
 	</files>
 
-	<target id="snappy" output="${HXFFMPEG_PREFIX}snappy${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-snappy" output="${HXFFMPEG_PREFIX}snappy${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-snappy" />
 	</target>

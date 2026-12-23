@@ -79,7 +79,7 @@
 
 	</files>
 
-	<target id="gme" output="${HXFFMPEG_PREFIX}gme${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-gme" output="${HXFFMPEG_PREFIX}gme${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-gme" />
 	</target>

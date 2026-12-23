@@ -68,7 +68,7 @@
 		</section>
 	</files>
 
-	<target id="ffmpeg_devices" output="${HXFFMPEG_PREFIX}ffmpeg_devices${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="emscripten">
+	<target id="hxffmpeg-ffmpeg_devices" output="${HXFFMPEG_PREFIX}ffmpeg_devices${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="emscripten">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ffmpeg-devices" />
 	</target>

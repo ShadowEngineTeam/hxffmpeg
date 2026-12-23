@@ -262,7 +262,7 @@
 
 	</files>
 
-	<target id="webp" output="${HXFFMPEG_PREFIX}webp${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-webp" output="${HXFFMPEG_PREFIX}webp${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-webp" />
 		<files id="hxffmpeg-webp-sse41" if="HXFFMPEG_X86" />

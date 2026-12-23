@@ -128,7 +128,7 @@
 
 	</files>
 
-	<target id="bluray" output="${HXFFMPEG_PREFIX}bluray${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="emscripten">
+	<target id="hxffmpeg-bluray" output="${HXFFMPEG_PREFIX}bluray${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="emscripten">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-bluray" />
 		<files id="hxffmpeg-udfread" />

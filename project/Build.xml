@@ -108,64 +108,64 @@
 
 	<target id="haxe">
 		<!-- Built before the app is linked -->
-		<target id="ffmpeg_${HXFFMPEG_SET_TARGET}${HXFFMPEG_ENCODE_TAG}" />
-		<target id="ffmpeg_core${HXFFMPEG_ENCODE_TAG}" />
-		<target id="ffmpeg_devices" if="HXFFMPEG_DEVICES" />
-		<target id="ffmpeg_filters" if="HXFFMPEG_FILTERS" />
-		<target id="dav1d" />
-		<target id="svtjpegxs" if="HXFFMPEG_SVTJPEGXS" />
-		<target id="jxl_enc" if="HXFFMPEG_ENCODE" />
-		<target id="jxl" if="HXFFMPEG_ENCODE || HXFFMPEG_IMAGES" unless="emscripten" />
-		<target id="xml2" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
-		<target id="bluray" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" unless="emscripten" />
-		<target id="openmpt" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
-		<target id="gme" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
-		<target id="modplug" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
-		<target id="lc3" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" />
-		<target id="codec2" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" unless="isMsvc" />
-		<target id="aribcaption" if="HXFFMPEG_ARIBCAPTION" />
-		<target id="ass" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
-		<target id="aribb24" if="HXFFMPEG_LIBASS" unless="isMsvc" />
-		<target id="zimg" if="HXFFMPEG_FILTERS" />
-		<target id="lcms2" />
-		<target id="vmaf" if="HXFFMPEG_FILTERS" />
-		<target id="qrencode" if="HXFFMPEG_FILTERS" />
-		<target id="quirc" if="HXFFMPEG_FILTERS" />
-		<target id="bs2b" if="HXFFMPEG_FILTERS" />
-		<target id="mysofa" if="HXFFMPEG_FILTERS" />
-		<target id="xz" />
-		<target id="bzip2" />
-		<target id="zlib" />
-		<target id="mbedtls" unless="emscripten" />
-		<target id="vpl" if="HXFFMPEG_LIBVPL" />
+		<target id="hxffmpeg-ffmpeg_${HXFFMPEG_SET_TARGET}${HXFFMPEG_ENCODE_TAG}" />
+		<target id="hxffmpeg-ffmpeg_core${HXFFMPEG_ENCODE_TAG}" />
+		<target id="hxffmpeg-ffmpeg_devices" if="HXFFMPEG_DEVICES" />
+		<target id="hxffmpeg-ffmpeg_filters" if="HXFFMPEG_FILTERS" />
+		<target id="hxffmpeg-dav1d" />
+		<target id="hxffmpeg-svtjpegxs" if="HXFFMPEG_SVTJPEGXS" />
+		<target id="hxffmpeg-jxl_enc" if="HXFFMPEG_ENCODE" />
+		<target id="hxffmpeg-jxl" if="HXFFMPEG_ENCODE || HXFFMPEG_IMAGES" unless="emscripten" />
+		<target id="hxffmpeg-xml2" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
+		<target id="hxffmpeg-bluray" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" unless="emscripten" />
+		<target id="hxffmpeg-openmpt" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<target id="hxffmpeg-gme" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<target id="hxffmpeg-modplug" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<target id="hxffmpeg-lc3" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" />
+		<target id="hxffmpeg-codec2" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" unless="isMsvc" />
+		<target id="hxffmpeg-aribcaption" if="HXFFMPEG_ARIBCAPTION" />
+		<target id="hxffmpeg-ass" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
+		<target id="hxffmpeg-aribb24" if="HXFFMPEG_LIBASS" unless="isMsvc" />
+		<target id="hxffmpeg-zimg" if="HXFFMPEG_FILTERS" />
+		<target id="hxffmpeg-lcms2" />
+		<target id="hxffmpeg-vmaf" if="HXFFMPEG_FILTERS" />
+		<target id="hxffmpeg-qrencode" if="HXFFMPEG_FILTERS" />
+		<target id="hxffmpeg-quirc" if="HXFFMPEG_FILTERS" />
+		<target id="hxffmpeg-bs2b" if="HXFFMPEG_FILTERS" />
+		<target id="hxffmpeg-mysofa" if="HXFFMPEG_FILTERS" />
+		<target id="hxffmpeg-xz" />
+		<target id="hxffmpeg-bzip2" />
+		<target id="hxffmpeg-zlib" />
+		<target id="hxffmpeg-mbedtls" unless="emscripten" />
+		<target id="hxffmpeg-vpl" if="HXFFMPEG_LIBVPL" />
 		<section if="HXFFMPEG_ENCODE">
-			<target id="openh264" />
-			<target id="kvazaar" />
-			<target id="xeve" />
-			<target id="openapv" />
-			<target id="opus" />
-			<target id="mp3lame" />
-			<target id="vpx" />
-			<target id="svtav1" if="HXFFMPEG_SVTAV1" />
-			<target id="webp" />
-			<target id="theora" />
-			<target id="vorbis" />
-			<target id="ilbc" />
-			<target id="gsm" />
-			<target id="speex" />
-			<target id="twolame" />
-			<target id="shine" />
-			<target id="opencore-amrnb" />
-			<target id="opencore-amrwb" />
-			<target id="vo-amrwbenc" />
-			<target id="chromaprint" />
-			<target id="soxr" />
-			<target id="snappy" />
-			<target id="openjpeg" />
-			<target id="vvenc" if="HXFFMPEG_VVENC" />
-			<target id="srt" />
-			<target id="rist" />
-			<target id="rabbitmq" unless="isMsvc || emscripten" />
+			<target id="hxffmpeg-openh264" />
+			<target id="hxffmpeg-kvazaar" />
+			<target id="hxffmpeg-xeve" />
+			<target id="hxffmpeg-openapv" />
+			<target id="hxffmpeg-opus" />
+			<target id="hxffmpeg-mp3lame" />
+			<target id="hxffmpeg-vpx" />
+			<target id="hxffmpeg-svtav1" if="HXFFMPEG_SVTAV1" />
+			<target id="hxffmpeg-webp" />
+			<target id="hxffmpeg-theora" />
+			<target id="hxffmpeg-vorbis" />
+			<target id="hxffmpeg-ilbc" />
+			<target id="hxffmpeg-gsm" />
+			<target id="hxffmpeg-speex" />
+			<target id="hxffmpeg-twolame" />
+			<target id="hxffmpeg-shine" />
+			<target id="hxffmpeg-opencore-amrnb" />
+			<target id="hxffmpeg-opencore-amrwb" />
+			<target id="hxffmpeg-vo-amrwbenc" />
+			<target id="hxffmpeg-chromaprint" />
+			<target id="hxffmpeg-soxr" />
+			<target id="hxffmpeg-snappy" />
+			<target id="hxffmpeg-openjpeg" />
+			<target id="hxffmpeg-vvenc" if="HXFFMPEG_VVENC" />
+			<target id="hxffmpeg-srt" />
+			<target id="hxffmpeg-rist" />
+			<target id="hxffmpeg-rabbitmq" unless="isMsvc || emscripten" />
 		</section>
 
 		<files id="hxffmpeg-src" />

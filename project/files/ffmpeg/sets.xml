@@ -96,52 +96,52 @@
 		<include name="${HXFFMPEG_FILES}/ffmpeg/tables.xml" />
 	</files>
 
-	<target id="ffmpeg_video" output="${HXFFMPEG_PREFIX}ffmpeg_video${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-ffmpeg_video" output="${HXFFMPEG_PREFIX}ffmpeg_video${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-set-video" />
 	</target>
 
-	<target id="ffmpeg_minimal" output="${HXFFMPEG_PREFIX}ffmpeg_minimal${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-ffmpeg_minimal" output="${HXFFMPEG_PREFIX}ffmpeg_minimal${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-set-minimal" />
 	</target>
 
-	<target id="ffmpeg_hxvlc" output="${HXFFMPEG_PREFIX}ffmpeg_hxvlc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-ffmpeg_hxvlc" output="${HXFFMPEG_PREFIX}ffmpeg_hxvlc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-set-hxvlc" />
 	</target>
 
-	<target id="ffmpeg_full" output="${HXFFMPEG_PREFIX}ffmpeg_full${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-ffmpeg_full" output="${HXFFMPEG_PREFIX}ffmpeg_full${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-set-full" />
 	</target>
 
-	<target id="ffmpeg_video_encode" output="${HXFFMPEG_PREFIX}ffmpeg_video_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+	<target id="hxffmpeg-ffmpeg_video_encode" output="${HXFFMPEG_PREFIX}ffmpeg_video_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-set-video-encode" />
 	</target>
 
-	<target id="ffmpeg_minimal_encode" output="${HXFFMPEG_PREFIX}ffmpeg_minimal_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+	<target id="hxffmpeg-ffmpeg_minimal_encode" output="${HXFFMPEG_PREFIX}ffmpeg_minimal_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-set-minimal-encode" />
 	</target>
 
-	<target id="ffmpeg_hxvlc_encode" output="${HXFFMPEG_PREFIX}ffmpeg_hxvlc_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+	<target id="hxffmpeg-ffmpeg_hxvlc_encode" output="${HXFFMPEG_PREFIX}ffmpeg_hxvlc_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-set-hxvlc-encode" />
 	</target>
 
-	<target id="ffmpeg_full_encode" output="${HXFFMPEG_PREFIX}ffmpeg_full_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
+	<target id="hxffmpeg-ffmpeg_full_encode" output="${HXFFMPEG_PREFIX}ffmpeg_full_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-set-full-encode" />
 	</target>
 
-	<target id="ffmpeg_asked" output="${HXFFMPEG_PREFIX}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_SET_ADDS">
+	<target id="hxffmpeg-ffmpeg_asked" output="${HXFFMPEG_PREFIX}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_SET_ADDS">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-set-asked" />
 	</target>
 
-	<target id="ffmpeg_asked_encode" output="${HXFFMPEG_PREFIX}ffmpeg_${HXFFMPEG_SET}_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_SET_ADDS HXFFMPEG_ENCODE">
+	<target id="hxffmpeg-ffmpeg_asked_encode" output="${HXFFMPEG_PREFIX}ffmpeg_${HXFFMPEG_SET}_encode${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" if="HXFFMPEG_SET_ADDS HXFFMPEG_ENCODE">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-set-asked-encode" />
 	</target>

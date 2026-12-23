@@ -201,7 +201,7 @@
 
 	</files>
 
-	<target id="openmpt" output="${HXFFMPEG_PREFIX}openmpt${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-openmpt" output="${HXFFMPEG_PREFIX}openmpt${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-openmpt" />
 		<files id="hxffmpeg-openmpt-c" />

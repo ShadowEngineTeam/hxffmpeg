@@ -192,7 +192,7 @@
 
 	</files>
 
-	<target id="ass" output="${HXFFMPEG_PREFIX}ass${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-ass" output="${HXFFMPEG_PREFIX}ass${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-libass" />
 		<files id="hxffmpeg-libass-nasm" if="HXFFMPEG_NASM" />

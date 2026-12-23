@@ -581,7 +581,7 @@
 
 	</files>
 
-	<target id="vpx" output="${HXFFMPEG_PREFIX}vpx${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-vpx" output="${HXFFMPEG_PREFIX}vpx${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-libvpx" />
 		<files id="hxffmpeg-libvpx-mmx" if="HXFFMPEG_NASM" />

@@ -34,7 +34,7 @@
 		<file name="${HXFFMPEG_LIB}/custom/codec2/codebooknewamp1_energy.c" />
 	</files>
 
-	<target id="codec2" output="${HXFFMPEG_PREFIX}codec2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc">
+	<target id="hxffmpeg-codec2" output="${HXFFMPEG_PREFIX}codec2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link" unless="isMsvc">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-codec2" />
 	</target>

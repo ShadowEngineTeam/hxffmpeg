@@ -57,7 +57,7 @@
 		</section>
 	</files>
 
-	<target id="theora" output="${HXFFMPEG_PREFIX}theora${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-theora" output="${HXFFMPEG_PREFIX}theora${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-theora" />
 	</target>

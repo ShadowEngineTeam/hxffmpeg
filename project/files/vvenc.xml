@@ -360,7 +360,7 @@
 		<file name="${HXFFMPEG_LIB}/vvenc/source/Lib/CommonLib/arm/neon/Trafo_neon.cpp" />
 	</files>
 
-	<target id="vvenc" output="${HXFFMPEG_PREFIX}vvenc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-vvenc" output="${HXFFMPEG_PREFIX}vvenc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-vvenc" />
 		<files id="hxffmpeg-vvenc-xsave" />

@@ -21,7 +21,7 @@
 		<file name="${HXFFMPEG_LIB}/bzip2/bzlib.c" />
 	</files>
 
-	<target id="bzip2" output="${HXFFMPEG_PREFIX}bz2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-bzip2" output="${HXFFMPEG_PREFIX}bz2${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-bzip2" />
 	</target>

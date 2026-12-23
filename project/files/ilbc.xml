@@ -122,7 +122,7 @@
 		<file name="${HXFFMPEG_LIB}/ilbc/common_audio/signal_processing/min_max_operations_neon.c" if="HXCPP_ARM64" />
 	</files>
 
-	<target id="ilbc" output="${HXFFMPEG_PREFIX}ilbc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-ilbc" output="${HXFFMPEG_PREFIX}ilbc${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-ilbc" />
 	</target>

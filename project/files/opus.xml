@@ -303,7 +303,7 @@
 
 	</files>
 
-	<target id="opus" output="${HXFFMPEG_PREFIX}opus${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-opus" output="${HXFFMPEG_PREFIX}opus${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-opus" />
 		<files id="hxffmpeg-opus-sse" if="HXFFMPEG_X86" />

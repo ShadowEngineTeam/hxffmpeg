@@ -48,7 +48,7 @@
 
 	</files>
 
-	<target id="vorbis" output="${HXFFMPEG_PREFIX}vorbis${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-vorbis" output="${HXFFMPEG_PREFIX}vorbis${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-vorbis" />
 	</target>

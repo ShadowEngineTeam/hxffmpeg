@@ -170,7 +170,7 @@
 
 	</files>
 
-	<target id="xeve" output="${HXFFMPEG_PREFIX}xeve${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
+	<target id="hxffmpeg-xeve" output="${HXFFMPEG_PREFIX}xeve${HXFFMPEG_TAG}${LIBEXTRA}" tool="linker" toolid="static_link">
 		<outdir name="${HXFFMPEG_OUT}" />
 		<files id="hxffmpeg-xeve" />
 		<files id="hxffmpeg-xeve-sse" if="HXFFMPEG_X86" />
