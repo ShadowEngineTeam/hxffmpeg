@@ -359,7 +359,7 @@
 #define tree_predict_split_depth_1 hxffmpeg_tree_predict_split_depth_1
 #define tree_predict_split_depth_2 hxffmpeg_tree_predict_split_depth_2
 #define tree_predict_split_depth_3 hxffmpeg_tree_predict_split_depth_3
-#ifdef _MSC_VER
+#if defined(_MSC_VER) && !defined(HXFFMPEG_NO_PTHREAD_RENAME)
 #define pthread_cond_broadcast hxffmpeg_kvz_pthread_cond_broadcast
 #define pthread_cond_destroy hxffmpeg_kvz_pthread_cond_destroy
 #define pthread_cond_init hxffmpeg_kvz_pthread_cond_init

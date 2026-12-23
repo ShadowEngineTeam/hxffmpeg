@@ -214,8 +214,10 @@
 #define program_selection_init hxffmpeg_program_selection_init
 #define program_selection_peer_has_selection hxffmpeg_program_selection_peer_has_selection
 #define program_selection_remove_peer hxffmpeg_program_selection_remove_peer
+#ifndef _MSC_VER
 #define pthread_cond_timedwait_ms hxffmpeg_pthread_cond_timedwait_ms
 #define pthread_cond_timedwait_us hxffmpeg_pthread_cond_timedwait_us
+#endif
 #define receiver_nack_output hxffmpeg_receiver_nack_output
 #define receiver_pthread_protocol hxffmpeg_receiver_pthread_protocol
 #define remove_peer_from_flow hxffmpeg_remove_peer_from_flow
@@ -439,7 +441,7 @@
 #define udpsocket_set_optimal_buffer_size hxffmpeg_udpsocket_set_optimal_buffer_size
 #define udpsocket_set_recverr hxffmpeg_udpsocket_set_recverr
 #define xor_buf hxffmpeg_xor_buf
-#ifdef _MSC_VER
+#if defined(_MSC_VER) && !defined(HXFFMPEG_NO_PTHREAD_RENAME)
 #define pthread_exit hxffmpeg_rist_pthread_exit
 #define init_mutex_once hxffmpeg_rist_init_mutex_once
 #define pthread_cancel hxffmpeg_rist_pthread_cancel

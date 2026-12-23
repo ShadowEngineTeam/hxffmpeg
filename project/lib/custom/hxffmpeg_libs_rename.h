@@ -1,6 +1,8 @@
 /* The renamed names of the libraries FFmpeg's wrappers call */
 #ifndef HXFFMPEG_LIBS_RENAME_H
 #define HXFFMPEG_LIBS_RENAME_H
+/* Leaves out the Windows pthread shims, which librist and kvazaar both have and FFmpeg doesn't call */
+#define HXFFMPEG_NO_PTHREAD_RENAME
 #include "ogg/hxffmpeg_vorbis_rename.h"
 #include "theora/hxffmpeg_theora_rename.h"
 #include "opus/hxffmpeg_opus_rename.h"
