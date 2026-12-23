@@ -10,6 +10,8 @@
 		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" if="isMsvc" />
 		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/msvc/hxffmpeg_vmaf_msvc.h" if="isMsvc" />
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-D__lzcnt=_CountLeadingZeros" if="isMsvc HXCPP_ARM64" />
+		<compilerflag value="-D__lzcnt64=_CountLeadingZeros64" if="isMsvc HXCPP_ARM64" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/msvc" if="isMsvc" />
@@ -217,6 +219,8 @@
 		<compilerflag value="${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" unless="isMsvc" />
 		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/vmaf/hxffmpeg_vmaf_rename.h" if="isMsvc" />
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
+		<compilerflag value="-D__lzcnt=_CountLeadingZeros" if="isMsvc HXCPP_ARM64" />
+		<compilerflag value="-D__lzcnt64=_CountLeadingZeros64" if="isMsvc HXCPP_ARM64" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/include" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/vmaf/msvc" if="isMsvc" />

@@ -158,4 +158,17 @@
 #define oapvm_set_all hxffmpeg_oapvm_set_all
 #define oapvm_write_cll hxffmpeg_oapvm_write_cll
 #define oapvm_write_mdcv hxffmpeg_oapvm_write_mdcv
+/* MSVC has _BitScanReverse64 on 64-bit only */
+#if defined(_MSC_VER) && defined(_M_IX86)
+#include <intrin.h>
+static __inline unsigned char hxffmpeg_BitScanReverse64(unsigned long *index, unsigned __int64 mask)
+{
+    if (_BitScanReverse(index, (unsigned long)(mask >> 32))) {
+        *index += 32;
+        return 1;
+    }
+    return _BitScanReverse(index, (unsigned long)mask);
+}
+#define _BitScanReverse64 hxffmpeg_BitScanReverse64
+#endif
 #endif
