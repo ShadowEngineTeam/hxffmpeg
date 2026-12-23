@@ -2,11 +2,9 @@
 <xml>
 	<pragma once="true" />
 
-	<!-- Shared by Build.xml and Link.xml -->
-
 	<set name="HXFFMPEG_LIB" value="${this_dir}/lib" />
 	<set name="HXFFMPEG_FILES" value="${this_dir}/files" />
-	<set name="HXFFMPEG_OUT" value="${this_dir}/../ndll/${BINDIR}" />
+	<set name="HXFFMPEG_OUT" value="obj/hxffmpeg/${BINDIR}" />
 	<set name="HXFFMPEG_PREFIX" value="lib" unless="isMsvc" />
 	<set name="HXFFMPEG_PREFIX" value="" if="isMsvc" />
 
@@ -36,7 +34,7 @@
 	<!-- WebAssembly built without threads only links with the same -->
 	<set name="HXFFMPEG_TAG" value="" />
 	<set name="HXFFMPEG_TAG" value="-nopthreads" if="emscripten HXCPP_NO_WASM_PTHREADS" />
-	<set name="HXFFMPEG_DEBUG_TAG" value="${HXFFMPEG_TAG}-debug" />
+	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_TAG}-debug" if="debug" />
 
 	<!-- No HXCPP define means x86: HXCPP_M64 and HXCPP_M32 are also set on ARM64 hosts and on the web -->
 	<set name="HXFFMPEG_X86" value="1" if="HXCPP_M64 || HXCPP_M32 || HXCPP_X86 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || HXCPP_ARMV7S || HXCPP_ARMV6 || emscripten" />

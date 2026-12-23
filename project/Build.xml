@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xml>
+	<pragma once="true" />
 
-	<!-- Builds the static libraries in ndll/, with: haxelib run lime rebuild hxffmpeg <target> -->
+	<!-- Compiles FFmpeg and its libraries with the app, as static libraries: the linker takes only what the app's formats use -->
 
-	<!-- FFmpeg picks its SIMD at run time, so the libraries suit every CPU of an architecture -->
-	<set name="HXCPP_NO_ARCH_LEVEL" value="1" />
-
-	<include name="${HXCPP}/build-tool/BuildCommon.xml" />
-	<set name="HXFFMPEG_ENCODE" value="1" unless="emscripten" />
 	<include name="${this_dir}/defines.xml" />
-	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_DEBUG_TAG}" if="debug" />
+
+	<!-- The lavfi device reads a filtergraph -->
+	<set name="HXFFMPEG_FILTERS" value="1" if="HXFFMPEG_DEVICES" />
+
+	<set name="HXFFMPEG_ARCHIVE" value="${HXFFMPEG_OUT}/${HXFFMPEG_PREFIX}" />
+	<set name="HXFFMPEG_ENCODE_TAG" value="" />
+	<set name="HXFFMPEG_ENCODE_TAG" value="_encode" if="HXFFMPEG_ENCODE" />
+	<set name="HXFFMPEG_EXT" value="${HXFFMPEG_TAG}${LIBEXTRA}${LIBEXT}" />
+	<set name="HXFFMPEG_SET_TARGET" value="${HXFFMPEG_SET}" />
+	<set name="HXFFMPEG_SET_TARGET" value="asked" if="HXFFMPEG_SET_ADDS" />
 
 	<include name="${HXFFMPEG_FILES}/ffmpeg/ffmpeg.xml" />
 	<include name="${HXFFMPEG_FILES}/ffmpeg/sets.xml" />
@@ -70,47 +75,70 @@
 		<include name="${HXFFMPEG_FILES}/xeve.xml" />
 	</section>
 
-	<target id="default">
-		<target id="ffmpeg_core" />
-		<target id="ffmpeg_video" />
-		<target id="ffmpeg_minimal" />
-		<target id="ffmpeg_hxvlc" />
-		<target id="ffmpeg_full" />
-		<target id="ffmpeg_asked" if="HXFFMPEG_SET_ADDS" />
-		<target id="ffmpeg_filters" />
-		<target id="ffmpeg_devices" unless="emscripten" />
+	<files id="haxe">
+		<compilerflag value="-I${this_dir}/include" />
+	</files>
+
+	<files id="hxffmpeg-src">
+		<depend name="${this_dir}/include/hxffmpeg.h" />
+		<depend name="${this_dir}/src/hardware.h" />
+		<depend name="${this_dir}/src/threads.h" />
+		<depend name="${this_dir}/src/web.h" />
+		<compilerflag value="-I${this_dir}/include" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/ffmpeg" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/ffmpeg" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/libass/libass" />
+		<compilerflag value="-DHXFFMPEG_LIBASS" if="HXFFMPEG_LIBASS" />
+		<compilerflag value="-DHXFFMPEG_FILTERS" if="HXFFMPEG_FILTERS" />
+		<compilerflag value="-DHXFFMPEG_DEVICES" if="HXFFMPEG_DEVICES" />
+		<section if="linux || windows" unless="android">
+			<compilerflag value="-I${HXFFMPEG_LIB}/custom/libva" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/libva" />
+			<compilerflag value="-I${HXFFMPEG_LIB}/nv-codec-headers/include" />
+		</section>
+		<compilerflag value="-I${HXFFMPEG_LIB}/vdpau/include" if="linux" unless="android" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/custom/directx" if="mingw" />
+		<compilerflag value="-I${HXFFMPEG_LIB}/directx-headers/include/directx" if="mingw" />
+		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
+		<file name="${this_dir}/src/player.cpp" />
+		<file name="${this_dir}/src/recorder.cpp" if="HXFFMPEG_ENCODE" />
+		<file name="${this_dir}/src/web.cpp" />
+	</files>
+
+	<target id="haxe">
+		<!-- Built before the app is linked -->
+		<target id="ffmpeg_${HXFFMPEG_SET_TARGET}${HXFFMPEG_ENCODE_TAG}" />
+		<target id="ffmpeg_core${HXFFMPEG_ENCODE_TAG}" />
+		<target id="ffmpeg_devices" if="HXFFMPEG_DEVICES" />
+		<target id="ffmpeg_filters" if="HXFFMPEG_FILTERS" />
 		<target id="dav1d" />
 		<target id="svtjpegxs" if="HXFFMPEG_SVTJPEGXS" />
-		<target id="jxl" unless="emscripten" />
-		<target id="ass" />
-		<target id="zimg" />
-		<target id="lcms2" />
-		<target id="vmaf" />
-		<target id="qrencode" />
-		<target id="quirc" />
-		<target id="bs2b" />
-		<target id="mysofa" />
-		<target id="bluray" unless="emscripten" />
-		<target id="openmpt" />
-		<target id="gme" />
-		<target id="modplug" />
-		<target id="lc3" />
-		<target id="aribb24" unless="isMsvc" />
+		<target id="jxl_enc" if="HXFFMPEG_ENCODE" />
+		<target id="jxl" if="HXFFMPEG_ENCODE || HXFFMPEG_IMAGES" unless="emscripten" />
+		<target id="xml2" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
+		<target id="bluray" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" unless="emscripten" />
+		<target id="openmpt" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<target id="gme" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<target id="modplug" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<target id="lc3" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" />
+		<target id="codec2" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" unless="isMsvc" />
 		<target id="aribcaption" if="HXFFMPEG_ARIBCAPTION" />
-		<target id="codec2" unless="isMsvc" />
-		<target id="xml2" />
+		<target id="ass" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
+		<target id="aribb24" if="HXFFMPEG_LIBASS" unless="isMsvc" />
+		<target id="zimg" if="HXFFMPEG_FILTERS" />
+		<target id="lcms2" />
+		<target id="vmaf" if="HXFFMPEG_FILTERS" />
+		<target id="qrencode" if="HXFFMPEG_FILTERS" />
+		<target id="quirc" if="HXFFMPEG_FILTERS" />
+		<target id="bs2b" if="HXFFMPEG_FILTERS" />
+		<target id="mysofa" if="HXFFMPEG_FILTERS" />
 		<target id="xz" />
 		<target id="bzip2" />
 		<target id="zlib" />
 		<target id="mbedtls" unless="emscripten" />
 		<target id="vpl" if="HXFFMPEG_LIBVPL" />
 		<section if="HXFFMPEG_ENCODE">
-			<target id="ffmpeg_core_encode" />
-			<target id="ffmpeg_video_encode" />
-			<target id="ffmpeg_minimal_encode" />
-			<target id="ffmpeg_hxvlc_encode" />
-			<target id="ffmpeg_full_encode" />
-			<target id="ffmpeg_asked_encode" if="HXFFMPEG_SET_ADDS" />
 			<target id="openh264" />
 			<target id="kvazaar" />
 			<target id="xeve" />
@@ -119,10 +147,9 @@
 			<target id="mp3lame" />
 			<target id="vpx" />
 			<target id="svtav1" if="HXFFMPEG_SVTAV1" />
-			<target id="jxl_enc" unless="emscripten" />
 			<target id="webp" />
-			<target id="vorbis" />
 			<target id="theora" />
+			<target id="vorbis" />
 			<target id="ilbc" />
 			<target id="gsm" />
 			<target id="speex" />
@@ -140,6 +167,162 @@
 			<target id="rist" />
 			<target id="rabbitmq" unless="isMsvc || emscripten" />
 		</section>
-	</target>
 
+		<files id="hxffmpeg-src" />
+		<!-- The set and the core refer to each other -->
+		<lib name="-Wl,--start-group" if="linux || mingw" unless="android" />
+		<lib name="${HXFFMPEG_ARCHIVE}ffmpeg_${HXFFMPEG_SET}${HXFFMPEG_ENCODE_TAG}${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}ffmpeg_core${HXFFMPEG_ENCODE_TAG}${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}ffmpeg_devices${HXFFMPEG_EXT}" if="HXFFMPEG_DEVICES" />
+		<lib name="${HXFFMPEG_ARCHIVE}ffmpeg_filters${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}dav1d${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}svtjpegxs${HXFFMPEG_EXT}" if="HXFFMPEG_SVTJPEGXS" />
+		<lib name="${HXFFMPEG_ARCHIVE}jxl_enc${HXFFMPEG_EXT}" if="HXFFMPEG_ENCODE" />
+		<lib name="${HXFFMPEG_ARCHIVE}jxl${HXFFMPEG_EXT}" if="HXFFMPEG_ENCODE || HXFFMPEG_IMAGES" unless="emscripten" />
+		<lib name="${HXFFMPEG_ARCHIVE}xml2${HXFFMPEG_EXT}" if="HXFFMPEG_DASH || HXFFMPEG_HXVLC" />
+		<lib name="${HXFFMPEG_ARCHIVE}bluray${HXFFMPEG_EXT}" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" unless="emscripten" />
+		<lib name="${HXFFMPEG_ARCHIVE}openmpt${HXFFMPEG_EXT}" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<lib name="${HXFFMPEG_ARCHIVE}gme${HXFFMPEG_EXT}" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<lib name="${HXFFMPEG_ARCHIVE}modplug${HXFFMPEG_EXT}" if="HXFFMPEG_AUDIO || HXFFMPEG_HXVLC" />
+		<lib name="${HXFFMPEG_ARCHIVE}lc3${HXFFMPEG_EXT}" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" />
+		<lib name="${HXFFMPEG_ARCHIVE}codec2${HXFFMPEG_EXT}" if="HXFFMPEG_AUDIO || HXFFMPEG_ENCODE" unless="isMsvc" />
+		<lib name="${HXFFMPEG_ARCHIVE}aribcaption${HXFFMPEG_EXT}" if="HXFFMPEG_ARIBCAPTION" />
+		<lib name="${HXFFMPEG_ARCHIVE}ass${HXFFMPEG_EXT}" if="HXFFMPEG_LIBASS || HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}aribb24${HXFFMPEG_EXT}" if="HXFFMPEG_LIBASS" unless="isMsvc" />
+		<lib name="${HXFFMPEG_ARCHIVE}zimg${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}lcms2${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}vmaf${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}qrencode${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}quirc${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}bs2b${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<lib name="${HXFFMPEG_ARCHIVE}mysofa${HXFFMPEG_EXT}" if="HXFFMPEG_FILTERS" />
+		<section if="HXFFMPEG_ENCODE">
+			<lib name="${HXFFMPEG_ARCHIVE}openh264${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}kvazaar${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}xeve${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}oapv${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}opus${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}mp3lame${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}vpx${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}svtav1${HXFFMPEG_EXT}" if="HXFFMPEG_SVTAV1" />
+			<lib name="${HXFFMPEG_ARCHIVE}webp${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}theora${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}vorbis${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}ilbc${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}gsm${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}speex${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}twolame${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}shine${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}opencore-amrnb${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}opencore-amrwb${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}vo-amrwbenc${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}chromaprint${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}soxr${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}snappy${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}openjpeg${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}vvenc${HXFFMPEG_EXT}" if="HXFFMPEG_VVENC" />
+			<lib name="${HXFFMPEG_ARCHIVE}srt${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}rist${HXFFMPEG_EXT}" />
+			<lib name="${HXFFMPEG_ARCHIVE}rabbitmq${HXFFMPEG_EXT}" unless="isMsvc || emscripten" />
+		</section>
+		<lib name="${HXFFMPEG_ARCHIVE}lzma${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}bz2${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}z${HXFFMPEG_EXT}" />
+		<lib name="${HXFFMPEG_ARCHIVE}mbedtls${HXFFMPEG_EXT}" unless="emscripten" />
+		<lib name="${HXFFMPEG_ARCHIVE}vpl${HXFFMPEG_EXT}" if="HXFFMPEG_LIBVPL" />
+		<lib name="-Wl,--end-group" if="linux || mingw" unless="android" />
+
+		<section if="HXFFMPEG_ENCODE">
+			<lib name="iphlpapi.lib" if="windows" unless="mingw" />
+			<lib name="-liphlpapi" if="mingw" />
+			<lib name="mfuuid.lib" if="windows" unless="mingw" />
+			<lib name="strmiids.lib" if="windows" unless="mingw" />
+			<lib name="-lmfuuid" if="mingw" />
+			<lib name="-lstrmiids" if="mingw" />
+		</section>
+
+		<section if="HXFFMPEG_DEVICES">
+			<lib name="strmiids.lib" if="windows" unless="mingw || HXFFMPEG_ENCODE" />
+			<lib name="uuid.lib" if="windows" unless="mingw" />
+			<lib name="oleaut32.lib" if="windows" unless="mingw" />
+			<lib name="shlwapi.lib" if="windows" unless="mingw" />
+			<lib name="vfw32.lib" if="windows" unless="mingw" />
+			<lib name="-lstrmiids" if="mingw" unless="HXFFMPEG_ENCODE" />
+			<lib name="-luuid" if="mingw" />
+			<lib name="-loleaut32" if="mingw" />
+			<lib name="-lshlwapi" if="mingw" />
+			<lib name="-lvfw32" if="mingw" />
+			<lib name="-lcamera2ndk" if="android" />
+			<flag name="-framework" value="AVFoundation" if="macos" />
+			<flag name="-framework" value="CoreGraphics" if="macos" />
+			<flag name="-framework" value="CoreAudio" if="macos" />
+		</section>
+
+		<!-- Set by Player unless Haxe's dead code elimination is off -->
+		<flag value="-Wl,--gc-sections" if="HXFFMPEG_DCE linux" />
+		<flag value="-Wl,-dead_strip" if="HXFFMPEG_DCE macos || HXFFMPEG_DCE iphoneos || HXFFMPEG_DCE iphonesim" />
+
+		<section if="linux || android">
+			<lib name="-lm" />
+			<lib name="-latomic" />
+		</section>
+
+		<section if="linux" unless="android">
+			<lib name="-ldl" />
+		</section>
+
+		<section if="android">
+			<lib name="-landroid" />
+			<lib name="-lmediandk" />
+		</section>
+
+		<section if="windows" unless="mingw">
+			<lib name="secur32.lib" />
+			<lib name="d3d12.lib" />
+			<lib name="dxgi.lib" />
+			<lib name="ncrypt.lib" />
+			<lib name="crypt32.lib" />
+			<lib name="ws2_32.lib" />
+			<lib name="ole32.lib" />
+			<lib name="user32.lib" />
+			<lib name="bcrypt.lib" />
+			<lib name="shell32.lib" />
+			<lib name="psapi.lib" />
+			<lib name="advapi32.lib" />
+			<lib name="gdi32.lib" />
+		</section>
+
+		<section if="mingw">
+			<lib name="-lsecur32" />
+			<lib name="-lncrypt" />
+			<lib name="-lcrypt32" />
+			<lib name="-lws2_32" />
+			<lib name="-lole32" />
+			<lib name="-luser32" />
+			<lib name="-lbcrypt" />
+			<lib name="-lshell32" />
+			<lib name="-lpsapi" />
+			<lib name="-ladvapi32" />
+			<lib name="-lgdi32" />
+		</section>
+
+		<section if="macos">
+			<lib name="-lm" />
+			<flag name="-framework" value="CoreFoundation" />
+			<flag name="-framework" value="Security" />
+			<flag name="-framework" value="CoreVideo" />
+			<flag name="-framework" value="CoreMedia" />
+			<flag name="-framework" value="CoreText" />
+			<flag name="-framework" value="DiskArbitration" if="HXFFMPEG_BLURAY || HXFFMPEG_HXVLC" />
+			<flag name="-framework" value="VideoToolbox" />
+			<flag name="-framework" value="OpenCL" />
+			<flag name="-framework" value="Metal" />
+			<flag name="-framework" value="Foundation" />
+			<flag name="-framework" value="AudioToolbox" />
+			<lib name="-liconv" />
+			<flag name="-framework" value="CoreImage" if="HXFFMPEG_FILTERS" />
+			<flag name="-framework" value="AppKit" if="HXFFMPEG_FILTERS" />
+			<flag name="-framework" value="OpenGL" if="HXFFMPEG_FILTERS" />
+		</section>
+	</target>
 </xml>

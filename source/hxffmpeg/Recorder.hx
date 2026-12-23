@@ -84,9 +84,9 @@ typedef RecorderOptions =
  * VideoToolbox, AudioToolbox, MediaCodec).
  */
 #if (dce == "no")
-@:buildXml('<include name="${haxelib:hxffmpeg}/project/Link.xml" />')
+@:buildXml('<include name="${haxelib:hxffmpeg}/project/Build.xml" />')
 #else
-@:buildXml('<set name="HXFFMPEG_DCE" value="1" /><include name="${haxelib:hxffmpeg}/project/Link.xml" />')
+@:buildXml('<set name="HXFFMPEG_DCE" value="1" /><include name="${haxelib:hxffmpeg}/project/Build.xml" />')
 #end
 class Recorder
 {

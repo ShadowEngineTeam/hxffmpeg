@@ -75,8 +75,6 @@ runs:
       run: |
         haxelib git hmm https://github.com/ShadowEngineTeam/hmm --skip-dependencies --quiet
         haxelib run hmm install --quiet
-        # lime rebuild runs hxcpp from the library's folder, which can not see this local repository
-        echo "HAXELIB_PATH=${{ github.workspace }}/examples/.haxelib" >> "$GITHUB_ENV"
 
     - name: Setup Emscripten
       if: ${{ inputs.target == 'Emscripten' }}

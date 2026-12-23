@@ -16,14 +16,9 @@ Then add it to your **project.xml** file
 <haxelib name="hxffmpeg" />
 ```
 
-Then build its libraries for your target
-```bash
-haxelib run lime rebuild hxffmpeg windows
-```
+FFmpeg is compiled with your project, so the first build takes a while.
 
-The rebuild produces all standard playback profiles and, on supported targets, recording libraries in the same pass. Enable recording in your project with `HXFFMPEG_ENCODE`. For a custom playback profile, pass its format [defines](#defines) to the rebuild as well.
-
-x86 targets need [NASM](https://www.nasm.us) in the `PATH`, or `-DHXFFMPEG_NO_NASM` to build without its optimizations.
+x86 targets need [NASM](https://www.nasm.us) in the `PATH`. The `HXFFMPEG_NO_NASM` define builds without it, but videos decode much slower.
 
 ### Usage
 
