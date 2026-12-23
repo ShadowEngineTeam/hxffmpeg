@@ -320,6 +320,7 @@
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_SSE2/compute_mean_intrin_sse2.c" />
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_SSE2/convolve_2d_sse2.c" />
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_SSE2/convolve_sse2.c" />
+		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_SSE2/dlf_dual_intrin_sse2.c" />
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_SSE2/dlf_intrin_sse2.c" />
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_SSE2/encodetxb_sse2.c" />
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_SSE2/fft_sse2.c" />
@@ -607,6 +608,7 @@
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_AVX2/convolve_2d_avx2.c" />
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_AVX2/convolve_avx2.c" />
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_AVX2/corner_match_avx2.c" />
+		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_AVX2/dlf_quad_intrin_avx2.c" />
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_AVX2/encodetxb_avx2.c" />
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_AVX2/fft_avx2.c" />
 		<file name="${HXFFMPEG_LIB}/svtav1/Source/Lib/ASM_AVX2/highbd_convolve_2d_avx2.c" />

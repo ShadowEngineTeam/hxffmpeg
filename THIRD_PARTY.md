@@ -19,19 +19,19 @@ The libraries and headers hxffmpeg builds and links, depending on its defines. T
 | HarfBuzz | [Old MIT License](https://github.com/harfbuzz/harfbuzz/blob/ed51d202cfd0c29372d3ee056eb0dc715688a410/COPYING) |
 | FriBidi | [LGPL version 2.1 or later](https://github.com/fribidi/fribidi/blob/15393e4937aa95bcf865d92143735746aeb654fa/COPYING) |
 | libxml2 | [MIT License](https://github.com/GNOME/libxml2/blob/96498992efa48d52b0e8b83058bd88dbdaf153c1/Copyright) |
-| Vulkan-Headers | [Apache License 2.0 or the MIT License](https://github.com/KhronosGroup/Vulkan-Headers/blob/d277a0a3cda9c682708c93279f0c72cd6b0ae3f3/LICENSE.md) |
+| Vulkan-Headers | [Apache License 2.0 or the MIT License](https://github.com/KhronosGroup/Vulkan-Headers/blob/b32b336a4e540ca06c830c48deee337b6f5bca20/LICENSE.md) |
 | DirectX-Headers | [MIT License](https://github.com/microsoft/DirectX-Headers/blob/4f308ef5a88aa602c512e5a1bf47801db851d79c/LICENSE) |
 | nv-codec-headers | [MIT License](https://github.com/FFmpeg/nv-codec-headers/blob/0a6fba9a2820628b8103464f4c8753ee05838baa/include/ffnvcodec/dynlink_loader.h) |
 | libva | [MIT License](https://github.com/intel/libva/blob/710eb465c6277ee2cac3e6948767b01eebe7e77a/COPYING) |
 | OpenCL-Headers | [Apache License 2.0](project/lib/opencl/LICENSE) |
 | OpenH264 | [BSD 2-Clause License](https://github.com/cisco/openh264/blob/1bca62311e447fd9c39fc93de2c4b96cd5ce971c/LICENSE) |
 | Kvazaar | [BSD 3-Clause License](https://github.com/ultravideo/kvazaar/blob/6040962bed5cc68c5ad01234c38c08b8b2822068/LICENSE) |
-| SVT-AV1 | [BSD 3-Clause Clear License](https://github.com/AOMediaCodec/SVT-AV1/blob/e3d63405f9ba8219913a7276c2c47d10e5d022fe/LICENSE.md) |
+| SVT-AV1 | [BSD 3-Clause Clear License](https://github.com/AOMediaCodec/SVT-AV1/blob/462771f87694e959cc1d3f9addde23d7015662e3/LICENSE.md) |
 | libvpx | [BSD 3-Clause License](https://github.com/webmproject/libvpx/blob/6df3ec34557879fff673706f4a1d9fbd0f3a6f0e/LICENSE) |
 | Opus | [BSD 3-Clause License](https://github.com/xiph/opus/blob/22244de5a79bd1d6d623c32e72bf1954b56235be/COPYING) |
 | LAME | [LGPL version 2 or later](project/lib/lame/COPYING) |
 | twolame | [LGPL version 2.1 or later](https://github.com/njh/twolame/blob/8715b3b365ea2294d0c86b341c6e03960e35ede1/COPYING) |
-| shine | [LGPL version 2 or later](https://github.com/toots/shine/blob/1fbbe00843feece1166cc06b6599b91c5401edfa/COPYING) |
+| shine | [LGPL version 2 or later](https://github.com/toots/shine/blob/bc6e1899a170a0f6f37a61da19453e86aaa1ff73/COPYING) |
 | opencore-amr | [Apache License 2.0](https://sourceforge.net/p/opencore-amr/code/ci/7dba8c32238418ce0b316a852b2224df586ca896/tree/LICENSE) |
 | vo-amrwbenc | [Apache License 2.0](https://sourceforge.net/p/opencore-amr/vo-amrwbenc/ci/884dd247dbeb6b2bd2cd3291c4872de95700291f/tree/COPYING) |
 | Chromaprint | [MIT License, with parts under the LGPL version 2.1 or later](https://github.com/acoustid/chromaprint/blob/3b38c100022bdfb49be7797c4828a476f1621d55/LICENSE.md) |
@@ -52,17 +52,17 @@ The libraries and headers hxffmpeg builds and links, depending on its defines. T
 | VVenC | [BSD 3-Clause Clear License](https://github.com/fraunhoferhhi/vvenc/blob/9428ea8636ae7f443ecde89999d16b2dfc421524/LICENSE.txt) |
 | SRT | [Mozilla Public License 2.0](https://github.com/Haivision/srt/blob/899348d8318eb9a3c5a5b6ec43c4a1114288773a/LICENSE) |
 | librist | [BSD 2-Clause License](https://code.videolan.org/rist/librist/-/blob/6318ea2dfea22b0fa12bd6dc6d20baec6a7ad8be/COPYING) |
-| rabbitmq-c | [MIT License](https://github.com/alanxz/rabbitmq-c/blob/67154e528975a3d913189520c177b9ec3ba15a1f/LICENSE) |
+| rabbitmq-c | [MIT License](https://github.com/alanxz/rabbitmq-c/blob/5c67867fdcbb7edea9812f0706a1ef7bb2f19fd3/LICENSE) |
 | zimg | [WTFPL](https://github.com/sekrit-twc/zimg/blob/f819b14e8f39d1282400b0d9543e8ef73c1b2bbd/COPYING) |
 | Little-CMS | [MIT License](https://github.com/mm2/Little-CMS/blob/7717fce0d85447ef3b2df0cca2e99207c15eeecd/LICENSE) |
 | libbluray | [LGPL version 2.1 or later](https://code.videolan.org/videolan/libbluray/-/blob/9a9f9c7c10c911dcf5bb95548947b5047c72159d/COPYING) |
 | libudfread | [LGPL version 2.1 or later](https://code.videolan.org/videolan/libudfread/-/blob/139a2194525f2745b98a98e4d8fa627d07440176/COPYING) |
-| libopenmpt | [BSD 3-Clause License](https://github.com/OpenMPT/openmpt/blob/dc4ddcf682763d55c33dcf6c874a3153dea7b304/LICENSE) |
+| libopenmpt | [BSD 3-Clause License](https://github.com/OpenMPT/openmpt/blob/d11e2f5b83686aba96e8d100fa25463ba819e5f7/LICENSE) |
 | Game_Music_Emu | [LGPL version 2.1 or later](https://github.com/libgme/game-music-emu/blob/e5088858f504c200a65b798fa9553dabff089458/license.txt) |
 | libmodplug | [Public domain](https://github.com/Konstanty/libmodplug/blob/a52647673746f5ba944bf3cc09be8ccb51cc9db5/COPYING) |
 | libvmaf | [BSD-2-Clause Plus Patent License](https://github.com/Netflix/vmaf/blob/f85a853692a8c730d0270cd733c8bb30b5b93b7c/LICENSE) |
 | xeve | [BSD 3-Clause License](https://github.com/mpeg5/xeve/blob/fe229fec19e14907c60d65626ebd59f41517d9b3/COPYING) |
-| openapv | [BSD 3-Clause License](https://github.com/AcademySoftwareFoundation/openapv/blob/3f0291391dbb1fbc27229b2543aad4ce778b0d72/LICENSE) |
+| openapv | [BSD 3-Clause License](https://github.com/AcademySoftwareFoundation/openapv/blob/c1d5c27c43b38345d9caa4fab23fb77384ec5179/LICENSE) |
 | liblc3 | [Apache License 2.0](https://github.com/google/liblc3/blob/96a3af0beb5487aca3b98a4b992a539a1f6d80d1/LICENSE) |
 | Codec 2 | [LGPL version 2.1](https://github.com/drowe67/codec2/blob/78bad410515690eac071865dd564f1cf1c44f8db/COPYING) |
 | libilbc | [BSD 3-Clause License](https://github.com/TimothyGu/libilbc/blob/cd064edf2c6c104a4e1fd87b34fd24cfa6dbe401/COPYING) |
