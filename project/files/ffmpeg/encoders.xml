@@ -404,7 +404,7 @@
 		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavcodec/vulkan/seg_gather.comp.spv.c" />
 	</section>
 
-	<section if="linux || windows" unless="android">
+	<section if="linux || windows || android">
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/av1_levels.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hw_base_encode.c" />
 		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/hw_base_encode_h264.c" />
