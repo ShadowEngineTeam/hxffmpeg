@@ -106,7 +106,20 @@
 		<file name="${this_dir}/src/web.cpp" />
 	</files>
 
+	<!-- hxcpp builds nested targets first, so the first one compiles the app's own code. Objects are named after
+		the target's id, output and ext: these must join up as the haxe target's do, or the app compiles twice -->
+	<target id="haxe${HAXE_OUTPUT_FILE}">
+		<merge id="haxe" />
+		<ext value="${LIBEXTRA}.a" if="iphoneos || iphonesim" unless="dll_import" />
+		<section if="android">
+			<ext value="${LIBEXTRA}.so" />
+			<ext value="${LIBEXTRA}.a" if="static_link" />
+			<ext value="${LIBEXTRA}" if="exe_link" />
+		</section>
+	</target>
+
 	<target id="haxe">
+		<target id="haxe${HAXE_OUTPUT_FILE}" />
 		<!-- Built before the app is linked -->
 		<target id="hxffmpeg-ffmpeg_${HXFFMPEG_SET_TARGET}${HXFFMPEG_ENCODE_TAG}" />
 		<target id="hxffmpeg-ffmpeg_core${HXFFMPEG_ENCODE_TAG}" />
