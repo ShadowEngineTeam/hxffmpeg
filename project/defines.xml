@@ -38,7 +38,13 @@
 
 	<!-- No HXCPP define means x86: HXCPP_M64 and HXCPP_M32 are also set on ARM64 hosts and on the web -->
 	<set name="HXFFMPEG_X86" value="1" if="HXCPP_M64 || HXCPP_M32 || HXCPP_X86 || HXCPP_X86_64" unless="HXCPP_ARM64 || HXCPP_ARMV7 || HXCPP_ARMV7S || HXCPP_ARMV6 || emscripten" />
+	<section if="HXFFMPEG_X86 HXFFMPEG_NASM_MISSING" unless="HXFFMPEG_NO_NASM">
+		<echo value="Warning: hxffmpeg did not find NASM in the PATH, so videos will decode much slower. Install it from https://www.nasm.us, or define HXFFMPEG_NO_NASM to hide this." />
+		<set name="HXFFMPEG_NO_NASM" value="1" />
+	</section>
 	<set name="HXFFMPEG_NASM" value="1" if="HXFFMPEG_X86" unless="HXFFMPEG_NO_NASM" />
+	<!-- Apart from the files built with NASM, for when it is installed later -->
+	<set name="HXFFMPEG_TAG" value="${HXFFMPEG_TAG}-nonasm" if="HXFFMPEG_X86 HXFFMPEG_NO_NASM" />
 	<set name="HXFFMPEG_X86_INLINE" value="1" if="HXFFMPEG_X86" unless="isMsvc || HXCPP_M32 debug || HXCPP_X86 debug" />
 
 	<!-- Libraries that only some targets have -->

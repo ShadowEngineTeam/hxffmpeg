@@ -18,7 +18,7 @@ Then add it to your **project.xml** file
 
 FFmpeg is compiled with your project, so the first build takes a while.
 
-x86 targets need [NASM](https://www.nasm.us) in the `PATH`. The `HXFFMPEG_NO_NASM` define builds without it, but videos decode much slower.
+x86 targets should have [NASM](https://www.nasm.us) in the `PATH`. Without it, or with the `HXFFMPEG_NO_NASM` define, the build leaves FFmpeg's x86 assembly out and videos decode much slower.
 
 ### Usage
 
