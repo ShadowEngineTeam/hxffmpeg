@@ -47,15 +47,12 @@ jobs:
         env:
           HXCPP_COMPILE_CACHE: ${{ runner.temp }}/hxcpp-cache
         run: |
-          lime="haxelib run lime"
-          # hxcpp asks the system whether it is 32-bit
-          [ "${{ matrix.name }}" = "Linux i686" ] && lime="linux32 $lime"
           for example in openfl/play flixel/play flixel/encode flixel/filters flixel/subtitles flixel/audio flixel/devices; do
             # The web has no encoders or capture devices.
             if [ "${{ matrix.name }}" = "Emscripten" ] && { [ "$example" = flixel/encode ] || [ "$example" = flixel/devices ]; }; then
               continue
             fi
-            (cd $example && $lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }})
+            (cd $example && haxelib run lime build ${{ matrix.args }} -D ASTC ${{ inputs.debug && '-debug' || '' }})
             mkdir -p "../out/${example/\//-}"
             cp -R $example/${{ matrix.path }} "../out/${example/\//-}/"
           done
