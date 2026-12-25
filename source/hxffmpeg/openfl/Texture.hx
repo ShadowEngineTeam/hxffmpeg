@@ -37,7 +37,12 @@ class Texture extends TextureBase
 
 		__frameSize = width * height * 4;
 
-		__textureID = __context.bgfx.createTexture2D(__width, __height, false, 1, __internalFormat, __context.bgfx.TEXTURE_RT, null);
+		__textureFlags = __context.bgfx.TEXTURE_RT;
+		__textureID = __context.bgfx.createTexture2D(__width, __height, false, 1, __internalFormat, __textureFlags, null);
+
+		// Shown before the first frame, and new GPU memory is not blank on every driver
+		__bgfxNeedsClear = true;
+		__getFramebuffer(false, 0, 0);
 	}
 
 	/**
@@ -59,9 +64,12 @@ class Texture extends TextureBase
 	 */
 	public function useVideoTexture(texture:BGFXTexture):Void
 	{
+		__destroyBGFXFramebuffer();
+
 		if (__textureID != null)
 			__context.bgfx.destroyTexture(__textureID);
 
+		__textureFlags = 0;
 		__textureID = texture;
 		__frameSize = -1;
 	}
