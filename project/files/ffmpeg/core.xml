@@ -1617,6 +1617,13 @@
 		<file name="${HXFFMPEG_LIB}/custom/ffmpeg/libavformat/tls_mbedtls_dtls.c" if="macos || iphoneos || iphonesim" />
 	</section>
 
+	<section if="emscripten">
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavutil/wasm/cpu.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/wasm/hevc/dsp_init.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/wasm/hevc/idct.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/wasm/hevc/sao.c" />
+	</section>
+
 	<section if="android">
 		<file name="${HXFFMPEG_LIB}/ffmpeg/compat/strtod.c" />
 	</section>
