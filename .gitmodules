@@ -2,10 +2,6 @@
 	path = project/lib/ffmpeg
 	url = https://github.com/FFmpeg/FFmpeg
 	shallow = true
-[submodule "project/lib/zlib"]
-	path = project/lib/zlib
-	url = https://github.com/madler/zlib
-	shallow = true
 [submodule "project/lib/dav1d"]
 	path = project/lib/dav1d
 	url = https://code.videolan.org/videolan/dav1d.git

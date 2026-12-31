@@ -1,35 +1,90 @@
 <xml>
 
-	<!-- zlib, with its names prefixed -->
-
+	<!-- hxcpp's zlib-ng, renamed so that it links next to hxcpp's own copy -->
 	<files id="hxffmpeg-zlib">
 
 		<include name="${HXFFMPEG_FILES}/flags.xml" />
-
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
-		<compilerflag value="-DZ_PREFIX" />
-		<compilerflag value="-DHAVE_UNISTD_H" unless="windows" />
+		<include name="${HXCPP}/project/thirdparty/zlib-ng-flags.xml" />
+		<compilerflag value="-DZLIB_COMPAT" />
+		<depend name="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" />
 		<compilerflag value="-include" unless="isMsvc" />
 		<compilerflag value="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" unless="isMsvc" />
 		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" if="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 
-		<file name="${HXFFMPEG_LIB}/zlib/adler32.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/compress.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/crc32.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/deflate.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/gzclose.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/gzlib.c" />
-		<file name="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_gzread.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/gzwrite.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/infback.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/inffast.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/inflate.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/inftrees.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/trees.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/uncompr.c" />
-		<file name="${HXFFMPEG_LIB}/zlib/zutil.c" />
+		<file name="${ZLIB_DIR}/adler32.c" tags="" />
+		<file name="${ZLIB_DIR}/compress.c" tags="" />
+		<file name="${ZLIB_DIR}/crc32.c" tags="" />
+		<file name="${ZLIB_DIR}/crc32_braid_comb.c" tags="" />
+		<file name="${ZLIB_DIR}/deflate.c" tags="" />
+		<file name="${ZLIB_DIR}/deflate_fast.c" tags="" />
+		<file name="${ZLIB_DIR}/deflate_huff.c" tags="" />
+		<file name="${ZLIB_DIR}/deflate_medium.c" tags="" />
+		<file name="${ZLIB_DIR}/deflate_quick.c" tags="" />
+		<file name="${ZLIB_DIR}/deflate_rle.c" tags="" />
+		<file name="${ZLIB_DIR}/deflate_slow.c" tags="" />
+		<file name="${ZLIB_DIR}/deflate_stored.c" tags="" />
+		<file name="${ZLIB_DIR}/functable.c" tags="" />
+		<file name="${ZLIB_DIR}/infback.c" tags="" />
+		<file name="${ZLIB_DIR}/inflate.c" tags="" />
+		<file name="${ZLIB_DIR}/inftrees.c" tags="" />
+		<file name="${ZLIB_DIR}/insert_string.c" tags="" />
+		<file name="${ZLIB_DIR}/trees.c" tags="" />
+		<file name="${ZLIB_DIR}/uncompr.c" tags="" />
+		<file name="${ZLIB_DIR}/zutil.c" tags="" />
+		<file name="${ZLIB_DIR}/gzlib.c" tags="" />
+		<file name="${ZLIB_DIR}/gzread.c" tags="" />
+		<file name="${ZLIB_DIR}/gzwrite.c" tags="" />
+		<file name="${ZLIB_DIR}/cpu_features.c" tags="" unless="emscripten" />
+
+		<section>
+
+			<file name="${ZLIB_DIR}/arch/generic/adler32_c.c" tags="" />
+			<file name="${ZLIB_DIR}/arch/generic/chunkset_c.c" tags="" />
+			<file name="${ZLIB_DIR}/arch/generic/compare256_c.c" tags="" />
+			<file name="${ZLIB_DIR}/arch/generic/crc32_braid_c.c" tags="" />
+			<file name="${ZLIB_DIR}/arch/generic/crc32_chorba_c.c" tags="" />
+			<file name="${ZLIB_DIR}/arch/generic/slide_hash_c.c" tags="" />
+
+		</section>
+
+		<section unless="HXCPP_ARM64 || HXCPP_ARMV7">
+
+			<file name="${ZLIB_DIR}/arch/x86/x86_features.c" tags="sse2" unless="emscripten" />
+			<file name="${ZLIB_DIR}/arch/x86/chunkset_sse2.c" tags="sse2" />
+			<file name="${ZLIB_DIR}/arch/x86/compare256_sse2.c" tags="sse2" />
+			<file name="${ZLIB_DIR}/arch/x86/crc32_chorba_sse2.c" tags="sse2" />
+			<file name="${ZLIB_DIR}/arch/x86/slide_hash_sse2.c" tags="sse2" />
+			<file name="${ZLIB_DIR}/arch/x86/adler32_ssse3.c" tags="ssse3" unless="emscripten" />
+			<file name="${ZLIB_DIR}/arch/x86/chunkset_ssse3.c" tags="ssse3" unless="emscripten" />
+			<file name="${ZLIB_DIR}/arch/x86/crc32_chorba_sse41.c" tags="sse41" />
+			<file name="${ZLIB_DIR}/arch/x86/adler32_sse42.c" tags="sse42" unless="emscripten" />
+			<file name="${ZLIB_DIR}/arch/x86/crc32_pclmulqdq.c" tags="pclmul" unless="emscripten" />
+			<file name="${ZLIB_DIR}/arch/x86/adler32_avx2.c" tags="avx2" unless="emscripten" />
+			<file name="${ZLIB_DIR}/arch/x86/chunkset_avx2.c" tags="avx2" unless="emscripten" />
+			<file name="${ZLIB_DIR}/arch/x86/compare256_avx2.c" tags="avx2" unless="emscripten" />
+			<file name="${ZLIB_DIR}/arch/x86/slide_hash_avx2.c" tags="avx2" unless="emscripten" />
+
+		</section>
+
+		<section if="HXCPP_ARM64 || HXCPP_ARMV7">
+
+			<file name="${ZLIB_DIR}/arch/arm/arm_features.c" tags="" />
+			<file name="${ZLIB_DIR}/arch/arm/slide_hash_armv6.c" tags="" />
+			<file name="${ZLIB_DIR}/arch/arm/adler32_neon.c" tag="neon" />
+			<file name="${ZLIB_DIR}/arch/arm/chunkset_neon.c" tag="neon" />
+			<file name="${ZLIB_DIR}/arch/arm/compare256_neon.c" tag="neon" />
+			<file name="${ZLIB_DIR}/arch/arm/slide_hash_neon.c" tag="neon" />
+
+			<section if="HXCPP_ARM64">
+
+				<file name="${ZLIB_DIR}/arch/arm/crc32_armv8.c" tags="" />
+				<file name="${ZLIB_DIR}/arch/arm/adler32_neon_dotprod.c" tags="" />
+				<file name="${ZLIB_DIR}/arch/arm/crc32_armv8_pmull_eor3.c" tags="" />
+
+			</section>
+
+		</section>
 
 	</files>
 

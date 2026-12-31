@@ -12,17 +12,16 @@
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-w" unless="isMsvc" />
 		<compilerflag value="-DLIBOPENMPT_BUILD" />
+		<compilerflag value="-DMPT_ENABLE_ARCH_INTRINSICS" />
 		<compilerflag value="-DMPT_WITH_ZLIB" />
 		<compilerflag value="-DMPT_WITH_MINIMP3" />
 		<compilerflag value="-DMPT_WITH_STBVORBIS" />
 		<compilerflag value="-DSTB_VORBIS_NO_PULLDATA_API" />
 		<compilerflag value="-DSTB_VORBIS_NO_STDIO" />
-		<compilerflag value="-DZ_PREFIX" />
 		<compilerflag value="-include" unless="isMsvc" />
 		<compilerflag value="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" unless="isMsvc" />
 		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" if="isMsvc" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
+		<compilerflag value="-I${ZLIB_DIR}" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt/src" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt/common" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/openmpt" />

@@ -18,9 +18,7 @@
 		<compilerflag value="-D__illumos__" if="emscripten" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/custom/mysofa" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/mysofa/src/hrtf" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/custom/zlib" />
-		<compilerflag value="-I${HXFFMPEG_LIB}/zlib" />
-		<compilerflag value="-DZ_PREFIX" />
+		<compilerflag value="-I${ZLIB_DIR}" />
 		<file name="${HXFFMPEG_LIB}/mysofa/src/hrtf/reader.c" />
 		<file name="${HXFFMPEG_LIB}/mysofa/src/hdf/superblock.c" />
 		<file name="${HXFFMPEG_LIB}/mysofa/src/hdf/dataobject.c" />

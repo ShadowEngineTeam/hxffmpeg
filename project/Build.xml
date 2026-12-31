@@ -21,6 +21,7 @@
 	<set name="HXFFMPEG_SET_TARGET" value="${HXFFMPEG_SET}" />
 	<set name="HXFFMPEG_SET_TARGET" value="asked" if="HXFFMPEG_SET_ADDS" />
 
+	<include name="${HXCPP}/project/thirdparty/zlib-ng-tags.xml" />
 	<include name="${HXFFMPEG_FILES}/ffmpeg/ffmpeg.xml" />
 	<include name="${HXFFMPEG_FILES}/ffmpeg/sets.xml" />
 	<include name="${HXFFMPEG_FILES}/ffmpeg/filters.xml" />
