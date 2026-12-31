@@ -21,6 +21,9 @@
 #define WEBP_HAVE_AVX2 1
 #elif defined(__aarch64__) || defined(_M_ARM64) || defined(__arm__)
 #define WEBP_HAVE_NEON 1
+#if defined(__arm__) && defined(__linux__)
+#define WEBP_HAVE_NEON_RTCD 1
+#endif
 #endif
 
 #define WEBP_NEAR_LOSSLESS 1

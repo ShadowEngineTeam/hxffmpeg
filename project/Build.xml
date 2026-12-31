@@ -4,6 +4,11 @@
 
 	<!-- Compiles FFmpeg and its libraries with the app, as static libraries: the linker takes only what the app's formats use -->
 
+	<compiler>
+		<flag value="-mfpu=neon" tag="hxffmpeg-neon" if="HXCPP_ARMV7" unless="isMsvc" />
+		<flag value="-mfpu=neon-vfpv4" tag="hxffmpeg-neon-vfpv4" if="HXCPP_ARMV7" unless="isMsvc" />
+	</compiler>
+
 	<include name="${this_dir}/defines.xml" />
 
 	<!-- The lavfi device reads a filtergraph -->

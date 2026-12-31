@@ -30,13 +30,13 @@
 #endif
 #endif
 
-/* ARM: NEON, which every ARMv7 and AArch64 target hxffmpeg builds for has */
-#if defined(__aarch64__) || defined(_M_ARM64) || defined(__ARM_NEON) || defined(__ARM_NEON__)
+#if defined(__aarch64__) || defined(_M_ARM64)
 #define OPUS_ARM_MAY_HAVE_NEON_INTR 1
 #define OPUS_ARM_PRESUME_NEON_INTR 1
-#if defined(__aarch64__) || defined(_M_ARM64)
 #define OPUS_ARM_PRESUME_AARCH64_NEON_INTR 1
-#endif
+#elif defined(__arm__) || defined(_M_ARM)
+#define OPUS_HAVE_RTCD 1
+#define OPUS_ARM_MAY_HAVE_NEON_INTR 1
 #endif
 
 #define PACKAGE_VERSION "1.6.1"

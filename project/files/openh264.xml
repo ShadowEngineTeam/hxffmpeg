@@ -29,7 +29,6 @@
 		<compilerflag value="-DHAVE_NEON_AARCH64" if="HXCPP_ARM64" unless="windows" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/common/arm" if="HXCPP_ARMV7" unless="windows" />
 		<compilerflag value="-I${HXFFMPEG_LIB}/openh264/codec/common/arm64" if="HXCPP_ARM64" unless="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-Wno-non-virtual-dtor" unless="isMsvc" />
 		<compilerflag value="-Wno-strict-aliasing" unless="isMsvc" />
 		<compilerflag value="-wd4996" if="isMsvc" />
@@ -101,21 +100,21 @@
 		<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/vaacalc/vaacalculation.cpp" />
 
 		<section if="HXCPP_ARMV7" unless="windows">
-			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/copy_mb_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/deblocking_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/expand_picture_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/intra_pred_common_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/mc_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/intra_pred_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/intra_pred_sad_3_opt_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/memory_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/pixel_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/reconstruct_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/copy_mb_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/deblocking_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/expand_picture_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/intra_pred_common_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/common/arm/mc_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/intra_pred_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/intra_pred_sad_3_opt_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/memory_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/pixel_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/reconstruct_neon.S" tag="hxffmpeg-neon" />
 			<file name="${HXFFMPEG_LIB}/openh264/codec/encoder/core/arm/svc_motion_estimation.S" />
 			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/adaptive_quantization.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/down_sample_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/pixel_sad_neon.S" />
-			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/vaa_calc_neon.S" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/down_sample_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/pixel_sad_neon.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/openh264/codec/processing/src/arm/vaa_calc_neon.S" tag="hxffmpeg-neon" />
 		</section>
 
 		<section if="HXCPP_ARM64" unless="windows">

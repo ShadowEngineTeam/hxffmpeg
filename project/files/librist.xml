@@ -21,7 +21,7 @@
 		<compilerflag value="-I${HXFFMPEG_LIB}/librist/compat/android" if="android" />
 		<compilerflag value="-DCJSON_HIDE_SYMBOLS" />
 		<compilerflag value="-D_GNU_SOURCE" if="linux || android" />
-		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios || tvos" />
+		<compilerflag value="-D_DARWIN_C_SOURCE" if="macos || ios" />
 		<compilerflag value="-D_WIN32_WINNT=0x0600" if="windows" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
 		<compilerflag value="-D__USE_MINGW_ANSI_STDIO=1" if="mingw" />
@@ -69,7 +69,7 @@
 		<file name="${HXFFMPEG_LIB}/librist/contrib/lz4/lz4.c" />
 		<file name="${HXFFMPEG_LIB}/librist/src/tun_win.c" if="windows" />
 		<file name="${HXFFMPEG_LIB}/librist/src/tun_linux.c" if="linux || android" />
-		<file name="${HXFFMPEG_LIB}/librist/src/tun_darwin.c" if="macos || ios || tvos" />
+		<file name="${HXFFMPEG_LIB}/librist/src/tun_darwin.c" if="macos || ios" />
 		<file name="${HXFFMPEG_LIB}/librist/compat/android/ifaddrs.c" if="android" />
 	</files>
 

@@ -28,8 +28,6 @@
 			<compilerflag value="-std=c11" unlessApi="500" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
-			<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
-			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
 			<compilerflag value="-fomit-frame-pointer" unless="debug" />
 			<compilerflag value="-ffast-math" unless="debug" />
 		</section>
@@ -144,8 +142,6 @@
 			<compilerflag value="-std=c11" unlessApi="500" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
-			<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
-			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
 			<compilerflag value="-fomit-frame-pointer" unless="debug" />
 			<compilerflag value="-ffast-math" unless="debug" />
 		</section>
@@ -194,8 +190,6 @@
 			<compilerflag value="-std=c11" unlessApi="500" />
 			<compilerflag value="-Wno-missing-field-initializers" />
 			<compilerflag value="-Wno-unused-parameter" />
-			<compilerflag value="-msse2" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
-			<compilerflag value="-mfpmath=sse" if="HXFFMPEG_X86 HXCPP_M32 || HXFFMPEG_X86 HXCPP_X86" />
 			<compilerflag value="-fomit-frame-pointer" unless="debug" />
 			<compilerflag value="-ffast-math" unless="debug" />
 		</section>

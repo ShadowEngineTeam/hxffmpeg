@@ -454,12 +454,6 @@
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_vqe_amf.c" />
 		</section>
 
-		<!-- gfxcapture: WinRT, whose functions are loaded at run time -->
-		<section if="isMsvc">
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_gfxcapture.c" />
-			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_gfxcapture_winrt.cpp" />
-		</section>
-
 		<section if="windows">
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vf_scale_d3d11.c" />
 			<file name="${HXFFMPEG_LIB}/ffmpeg/libavfilter/vsrc_ddagrab.c" />

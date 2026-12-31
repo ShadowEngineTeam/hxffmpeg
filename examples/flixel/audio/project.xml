@@ -13,5 +13,4 @@
 	<haxelib name="hxffmpeg" />
 
 	<define name="HXFFMPEG_FULL" />
-	<define name="HXCPP_NO_ARCH_LEVEL" />
 </project>

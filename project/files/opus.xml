@@ -1,6 +1,6 @@
 <xml>
 
-	<!-- Opus, for FFmpeg's libopus encoder; x86 SIMD is chosen at run time -->
+	<!-- Opus, for FFmpeg's libopus encoder; SIMD is chosen at run time -->
 
 	<files id="hxffmpeg-opus" c_standard="11">
 
@@ -23,7 +23,6 @@
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 
 		<file name="${HXFFMPEG_LIB}/opus/celt/bands.c" />
 		<file name="${HXFFMPEG_LIB}/opus/celt/celt.c" />
@@ -164,18 +163,25 @@
 		<file name="${HXFFMPEG_LIB}/opus/src/mlp_data.c" />
 
 		<section if="HXFFMPEG_X86">
-			<file name="${HXFFMPEG_LIB}/opus/celt/x86/x86cpu.c" />
+			<file name="${HXFFMPEG_LIB}/custom/opus/x86cpu.c" />
 			<file name="${HXFFMPEG_LIB}/opus/celt/x86/x86_celt_map.c" />
 			<file name="${HXFFMPEG_LIB}/opus/silk/x86/x86_silk_map.c" />
 		</section>
 
+		<section if="HXCPP_ARMV7">
+			<compilerflag value="-I${HXFFMPEG_LIB}/opus/silk/fixed" />
+			<file name="${HXFFMPEG_LIB}/opus/celt/arm/armcpu.c" />
+			<file name="${HXFFMPEG_LIB}/opus/celt/arm/arm_celt_map.c" />
+			<file name="${HXFFMPEG_LIB}/opus/silk/arm/arm_silk_map.c" />
+		</section>
+
 		<section if="HXCPP_ARM64 || HXCPP_ARMV7">
-			<file name="${HXFFMPEG_LIB}/opus/celt/arm/celt_neon_intr.c" />
-			<file name="${HXFFMPEG_LIB}/opus/celt/arm/pitch_neon_intr.c" />
-			<file name="${HXFFMPEG_LIB}/opus/silk/arm/biquad_alt_neon_intr.c" />
-			<file name="${HXFFMPEG_LIB}/opus/silk/arm/LPC_inv_pred_gain_neon_intr.c" />
-			<file name="${HXFFMPEG_LIB}/opus/silk/arm/NSQ_del_dec_neon_intr.c" />
-			<file name="${HXFFMPEG_LIB}/opus/silk/arm/NSQ_neon.c" />
+			<file name="${HXFFMPEG_LIB}/opus/celt/arm/celt_neon_intr.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/opus/celt/arm/pitch_neon_intr.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/opus/silk/arm/biquad_alt_neon_intr.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/opus/silk/arm/LPC_inv_pred_gain_neon_intr.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/opus/silk/arm/NSQ_del_dec_neon_intr.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/opus/silk/arm/NSQ_neon.c" tag="hxffmpeg-neon" />
 		</section>
 
 	</files>
@@ -201,7 +207,6 @@
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-msse" unless="isMsvc" />
 
 		<file name="${HXFFMPEG_LIB}/opus/celt/x86/pitch_sse.c" />
@@ -229,7 +234,6 @@
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-msse2" unless="isMsvc" />
 
 		<file name="${HXFFMPEG_LIB}/opus/celt/x86/pitch_sse2.c" />
@@ -258,7 +262,6 @@
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-msse4.1" unless="isMsvc" />
 
 		<file name="${HXFFMPEG_LIB}/opus/celt/x86/celt_lpc_sse4_1.c" />
@@ -291,7 +294,6 @@
 		<compilerflag value="/std:c11" if="isMsvc" unlessApi="500" />
 		<compilerflag value="-std=c11" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-mavx" unless="isMsvc" />
 		<compilerflag value="-mfma" unless="isMsvc" />
 		<compilerflag value="-mavx2" unless="isMsvc" />

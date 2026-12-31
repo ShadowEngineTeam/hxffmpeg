@@ -260,7 +260,7 @@
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_SCL_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-w" unless="isMsvc" />
-		<compilerflag value="-mfpu=neon-vfpv4" if="HXCPP_ARMV7" unless="isMsvc" />
+		<tag value="hxffmpeg-neon-vfpv4" />
 
 		<file name="${HXFFMPEG_LIB}/zimg/src/zimg/colorspace/arm/operation_impl_neon.cpp" />
 		<file name="${HXFFMPEG_LIB}/zimg/src/zimg/depth/arm/depth_convert_neon.cpp" />

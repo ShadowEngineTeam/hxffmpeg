@@ -246,7 +246,7 @@
 		<compilerflag value="-std=gnu11" unless="isMsvc" unlessApi="500" />
 		<compilerflag value="-DHAVE_CONFIG_H" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
+		<tag value="hxffmpeg-neon" />
 
 		<file name="${HXFFMPEG_LIB}/libwebp/sharpyuv/sharpyuv_neon.c" />
 		<file name="${HXFFMPEG_LIB}/libwebp/src/dsp/alpha_processing_neon.c" />

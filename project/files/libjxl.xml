@@ -26,7 +26,6 @@
 		<compilerflag value="-DSKCMS_DISABLE_HSW" if="isMsvc" />
 		<compilerflag value="-DSKCMS_DISABLE_SKX" if="isMsvc" />
 		<compilerflag value="-DSKCMS_HAS_MUSTTAIL=0" if="mingw" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-bigobj" if="isMsvc" />
 		<compilerflag value="-Wa,-mbig-obj" if="mingw" />
 		<compilerflag value="-Wno-psabi" unless="isMsvc" />
@@ -168,7 +167,6 @@
 		<compilerflag value="-DSKCMS_DISABLE_HSW" if="isMsvc" />
 		<compilerflag value="-DSKCMS_DISABLE_SKX" if="isMsvc" />
 		<compilerflag value="-DSKCMS_HAS_MUSTTAIL=0" if="mingw" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-bigobj" if="isMsvc" />
 		<compilerflag value="-Wa,-mbig-obj" if="mingw" />
 		<compilerflag value="-Wno-psabi" unless="isMsvc" />
@@ -292,7 +290,6 @@
 		<compilerflag value="-DSKCMS_DISABLE_HSW" if="isMsvc" />
 		<compilerflag value="-DSKCMS_DISABLE_SKX" if="isMsvc" />
 		<compilerflag value="-DSKCMS_HAS_MUSTTAIL=0" if="mingw" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-bigobj" if="isMsvc" />
 		<compilerflag value="-Wa,-mbig-obj" if="mingw" />
 		<compilerflag value="-Wno-psabi" unless="isMsvc" />
@@ -327,7 +324,6 @@
 		<compilerflag value="-DSKCMS_DISABLE_HSW" if="isMsvc" />
 		<compilerflag value="-DSKCMS_DISABLE_SKX" if="isMsvc" />
 		<compilerflag value="-DSKCMS_HAS_MUSTTAIL=0" if="mingw" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-bigobj" if="isMsvc" />
 		<compilerflag value="-Wa,-mbig-obj" if="mingw" />
 		<compilerflag value="-Wno-psabi" unless="isMsvc" />

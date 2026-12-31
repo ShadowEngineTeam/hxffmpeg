@@ -20,7 +20,6 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 
 		<file name="${HXFFMPEG_LIB}/custom/libvpx/vpx_config.c" />
@@ -170,59 +169,59 @@
 
 		<section if="HXCPP_ARM64 || HXCPP_ARMV7">
 			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/loopfilter_arm.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/bilinearpredict_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/copymem_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/dc_only_idct_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/dequant_idct_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/dequantizeb_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/idct_blk_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/iwalsh_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/loopfiltersimplehorizontaledge_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/loopfiltersimpleverticaledge_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/mbloopfilter_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/shortidct4x4llm_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/sixtappredict_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/vp8_loopfilter_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/encoder/arm/neon/denoising_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/encoder/arm/neon/fastquantizeb_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/encoder/arm/neon/shortfdct_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp8/encoder/arm/neon/vp8_shortwalsh4x4_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp9/common/arm/neon/vp9_iht16x16_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp9/common/arm/neon/vp9_iht4x4_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp9/common/arm/neon/vp9_iht8x8_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_dct_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_diamond_search_sad_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_error_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_frame_scale_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_quantize_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_temporal_filter_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/avg_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/avg_pred_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/fdct16x16_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/fdct32x32_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/fdct4x4_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/fdct8x8_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/fdct_partial_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/hadamard_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct16x16_1_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct16x16_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct32x32_135_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct32x32_1_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct32x32_34_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct32x32_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct8x8_1_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct8x8_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/intrapred_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/quantize_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sad4d_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sad_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sse_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/subpel_variance_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/subtract_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sum_squares_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/variance_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_scaled_convolve8_neon.c" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/bilinearpredict_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/copymem_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/dc_only_idct_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/dequant_idct_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/dequantizeb_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/idct_blk_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/iwalsh_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/loopfiltersimplehorizontaledge_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/loopfiltersimpleverticaledge_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/mbloopfilter_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/shortidct4x4llm_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/sixtappredict_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/common/arm/neon/vp8_loopfilter_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/encoder/arm/neon/denoising_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/encoder/arm/neon/fastquantizeb_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/encoder/arm/neon/shortfdct_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp8/encoder/arm/neon/vp8_shortwalsh4x4_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp9/common/arm/neon/vp9_iht16x16_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp9/common/arm/neon/vp9_iht4x4_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp9/common/arm/neon/vp9_iht8x8_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_dct_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_diamond_search_sad_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_error_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_frame_scale_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_quantize_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_temporal_filter_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/avg_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/avg_pred_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/fdct16x16_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/fdct32x32_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/fdct4x4_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/fdct8x8_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/fdct_partial_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/hadamard_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct16x16_1_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct16x16_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct32x32_135_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct32x32_1_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct32x32_34_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct32x32_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct8x8_1_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct8x8_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/intrapred_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/quantize_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sad4d_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sad_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sse_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/subpel_variance_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/subtract_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sum_squares_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/variance_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_scaled_convolve8_neon.c" tag="hxffmpeg-neon" />
 		</section>
 
 		<section if="HXFFMPEG_NASM">
@@ -235,35 +234,35 @@
 		</section>
 
 		<section if="HXCPP_ARM64">
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct4x4_1_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct4x4_add_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/loopfilter_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve8_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve_avg_neon.c" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve_copy_neon.c" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct4x4_1_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/idct4x4_add_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/loopfilter_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve8_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve_avg_neon.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve_copy_neon.c" tag="hxffmpeg-neon" />
 			<file name="${HXFFMPEG_LIB}/libvpx/vpx_ports/aarch64_cpudetect.c" />
 		</section>
 
 		<section if="HXCPP_ARMV7">
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/idct4x4_1_add_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/idct4x4_add_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/idct_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/intrapred_neon_asm.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/loopfilter_16_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/loopfilter_4_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/loopfilter_8_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/save_reg_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_avg_horiz_filter_type1_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_avg_horiz_filter_type2_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_avg_vert_filter_type1_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_avg_vert_filter_type2_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_horiz_filter_type1_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_horiz_filter_type2_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve8_neon_asm.c" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_vert_filter_type1_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_vert_filter_type2_neon.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve_avg_neon_asm.asm.S" />
-			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve_copy_neon_asm.asm.S" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/idct4x4_1_add_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/idct4x4_add_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/idct_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/intrapred_neon_asm.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/loopfilter_16_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/loopfilter_4_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/loopfilter_8_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/save_reg_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_avg_horiz_filter_type1_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_avg_horiz_filter_type2_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_avg_vert_filter_type1_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_avg_vert_filter_type2_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_horiz_filter_type1_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_horiz_filter_type2_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve8_neon_asm.c" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_vert_filter_type1_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve8_vert_filter_type2_neon.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve_avg_neon_asm.asm.S" tag="hxffmpeg-neon" />
+			<file name="${HXFFMPEG_LIB}/custom/libvpx/armv7/vpx_dsp/arm/vpx_convolve_copy_neon_asm.asm.S" tag="hxffmpeg-neon" />
 			<file name="${HXFFMPEG_LIB}/libvpx/vpx_ports/aarch32_cpudetect.c" />
 		</section>
 
@@ -287,7 +286,6 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="-mmmx" unless="isMsvc" />
 
@@ -317,7 +315,6 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="-msse2" unless="isMsvc" />
 
@@ -360,7 +357,6 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="-mssse3" unless="isMsvc" />
 
@@ -392,7 +388,6 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="-msse4.1" unless="isMsvc" />
 
@@ -420,7 +415,6 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="-mavx" unless="isMsvc" />
 		<compilerflag value="/arch:AVX" if="isMsvc" />
@@ -447,7 +441,6 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="-mavx2" unless="isMsvc" />
 		<compilerflag value="/arch:AVX2" if="isMsvc" />
@@ -488,17 +481,16 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="-march=armv8.2-a+dotprod" unless="isMsvc" />
 
-		<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_temporal_filter_neon_dotprod.c" />
-		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sad4d_neon_dotprod.c" />
-		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sad_neon_dotprod.c" />
-		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sse_neon_dotprod.c" />
-		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/subpel_variance_neon_dotprod.c" />
-		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/variance_neon_dotprod.c" />
-		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve8_neon_dotprod.c" />
+		<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_temporal_filter_neon_dotprod.c" tag="hxffmpeg-neon" />
+		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sad4d_neon_dotprod.c" tag="hxffmpeg-neon" />
+		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sad_neon_dotprod.c" tag="hxffmpeg-neon" />
+		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/sse_neon_dotprod.c" tag="hxffmpeg-neon" />
+		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/subpel_variance_neon_dotprod.c" tag="hxffmpeg-neon" />
+		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/variance_neon_dotprod.c" tag="hxffmpeg-neon" />
+		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve8_neon_dotprod.c" tag="hxffmpeg-neon" />
 
 	</files>
 
@@ -520,12 +512,11 @@
 		<compilerflag value="-D_GNU_SOURCE" unless="windows" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-DWIN32_LEAN_AND_MEAN" if="windows" />
-		<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 		<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 		<compilerflag value="-march=armv8.2-a+dotprod+i8mm" unless="isMsvc" />
 
-		<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_temporal_filter_neon_i8mm.c" />
-		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve8_neon_i8mm.c" />
+		<file name="${HXFFMPEG_LIB}/libvpx/vp9/encoder/arm/neon/vp9_temporal_filter_neon_i8mm.c" tag="hxffmpeg-neon" />
+		<file name="${HXFFMPEG_LIB}/libvpx/vpx_dsp/arm/vpx_convolve8_neon_i8mm.c" tag="hxffmpeg-neon" />
 
 	</files>
 

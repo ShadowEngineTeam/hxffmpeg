@@ -56,7 +56,6 @@
 	<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 	<compilerflag value="-DHXFFMPEG_NO_NASM" if="HXFFMPEG_NO_NASM" />
 	<compilerflag value="-DHXFFMPEG_NO_X86_INLINE" if="HXFFMPEG_X86 HXCPP_M32 debug || HXFFMPEG_X86 HXCPP_X86 debug" unless="isMsvc" />
-	<compilerflag value="-mfpu=neon" if="HXCPP_ARMV7" unless="isMsvc" />
 	<compilerflag value="-marm" if="HXCPP_ARMV7" unless="isMsvc" />
 	<!-- MinGW's headers lack the D3D12 video API; DirectX-Headers accept MinGW's rpcndr.h -->
 	<compilerflag value="-I${HXFFMPEG_LIB}/custom/directx" if="mingw" />
