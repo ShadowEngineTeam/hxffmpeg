@@ -5,7 +5,7 @@ The libraries and headers hxffmpeg builds and links, depending on its defines. T
 | Library | License |
 | --- | --- |
 | FFmpeg | [LGPL version 3 or later](https://github.com/FFmpeg/FFmpeg/blob/74e4393595cf2b5857f0da925c4e0dd74ea306e5/LICENSE.md) |
-| zlib-ng | [zlib License](https://github.com/zlib-ng/zlib-ng/blob/2.3.90/LICENSE.md) |
+| zlib-ng | [zlib License](https://github.com/zlib-ng/zlib-ng/blob/2.3.3/LICENSE.md) |
 | liblzma | [BSD Zero Clause License](https://github.com/tukaani-project/xz/blob/59fe283691c0d18793e3aad43cdf45ea700a3972/COPYING.0BSD) |
 | bzip2 | [bzip2 License](https://gitlab.com/bzip2/bzip2/-/blob/66c46b8c9436613fd81bc5d03f63a61933a4dcc3/COPYING) |
 | dav1d | [BSD 2-Clause License](https://code.videolan.org/videolan/dav1d/-/blob/6c7bee685677fd997a431302be4fea8ea4017606/COPYING) |
