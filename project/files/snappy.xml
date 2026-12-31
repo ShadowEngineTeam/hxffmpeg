@@ -19,6 +19,7 @@
 		<compilerflag value="-DHAVE_CONFIG_H" />
 		<compilerflag value="-DNOMINMAX" if="windows" />
 
+		<file name="${HXFFMPEG_LIB}/custom/snappy/hxffmpeg_snappy_simd.cc" />
 		<file name="${HXFFMPEG_LIB}/snappy/snappy.cc" />
 		<file name="${HXFFMPEG_LIB}/snappy/snappy-c.cc" />
 		<file name="${HXFFMPEG_LIB}/snappy/snappy-sinksource.cc" />

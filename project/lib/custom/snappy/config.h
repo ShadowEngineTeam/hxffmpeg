@@ -37,7 +37,7 @@
 #define HAVE_LIBZ 0
 #define HAVE_LIBLZ4 0
 
-/* SIMD only where the whole build already targets it */
+/* SIMD only where the whole build already targets it. hxffmpeg_snappy_simd.cc turns the rest on, for CPUs that have it. */
 #if defined(__SSSE3__) || (defined(_MSC_VER) && defined(__AVX__))
 #define SNAPPY_HAVE_SSSE3 1
 #else
