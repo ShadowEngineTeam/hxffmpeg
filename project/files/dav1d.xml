@@ -17,7 +17,7 @@
 
 		<section if="isMsvc">
 			<compilerflag value="/std:c11" unlessApi="500" />
-			<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/compat/msvc" />
+			<compilerflag value="/experimental:c11atomics" />
 			<compilerflag value="-wd4028" />
 			<compilerflag value="-wd4090" />
 			<compilerflag value="-wd4996" />
@@ -131,7 +131,7 @@
 
 		<section if="isMsvc">
 			<compilerflag value="/std:c11" unlessApi="500" />
-			<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/compat/msvc" />
+			<compilerflag value="/experimental:c11atomics" />
 			<compilerflag value="-wd4028" />
 			<compilerflag value="-wd4090" />
 			<compilerflag value="-wd4996" />
@@ -179,7 +179,7 @@
 
 		<section if="isMsvc">
 			<compilerflag value="/std:c11" unlessApi="500" />
-			<compilerflag value="-I${HXFFMPEG_LIB}/dav1d/include/compat/msvc" />
+			<compilerflag value="/experimental:c11atomics" />
 			<compilerflag value="-wd4028" />
 			<compilerflag value="-wd4090" />
 			<compilerflag value="-wd4996" />

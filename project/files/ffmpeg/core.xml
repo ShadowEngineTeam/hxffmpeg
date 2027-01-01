@@ -1957,7 +1957,7 @@
 	</section>
 
 	<section if="HXCPP_ARM64 || HXCPP_ARMV7" unless="windows">
-		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/neon/mpegvideo.c" />
+		<file name="${HXFFMPEG_LIB}/ffmpeg/libavcodec/neon/mpegvideo.c" tag="hxffmpeg-neon" />
 	</section>
 
 
