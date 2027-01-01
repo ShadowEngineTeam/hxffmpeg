@@ -17,6 +17,7 @@
 		<compilerflag value="-D__USE_MINGW_ANSI_STDIO=1" if="mingw" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" if="windows" />
+		<compilerflag value="-Dssize_t=ptrdiff_t" if="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-w" unless="isMsvc" />
 		<compilerflag value="-Werror=implicit-function-declaration" unless="isMsvc" />
@@ -115,6 +116,7 @@
 		<compilerflag value="-D__USE_MINGW_ANSI_STDIO=1" if="mingw" />
 		<compilerflag value="-D_CRT_SECURE_NO_WARNINGS" if="windows" />
 		<compilerflag value="-D_CRT_NONSTDC_NO_WARNINGS" if="windows" />
+		<compilerflag value="-Dssize_t=ptrdiff_t" if="isMsvc" />
 		<compilerflag value="-pthread" if="emscripten" unless="HXCPP_NO_WASM_PTHREADS" />
 		<compilerflag value="-w" unless="isMsvc" />
 		<compilerflag value="-Werror=implicit-function-declaration" unless="isMsvc" />
