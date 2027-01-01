@@ -14,6 +14,8 @@
 		<compilerflag value="-DVGM_YM2612_NUKED" />
 		<compilerflag value="-DBLARGG_LITTLE_ENDIAN=1" />
 		<compilerflag value="-DHAVE_ZLIB_H" />
+		<!-- As zlib itself is built, for file positions of the same size -->
+		<compilerflag value="-DHAVE_UNISTD_H" unless="isMsvc" />
 		<compilerflag value="-include" unless="isMsvc" />
 		<compilerflag value="${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" unless="isMsvc" />
 		<compilerflag value="-FI${HXFFMPEG_LIB}/custom/zlib/hxffmpeg_zlib_rename.h" if="isMsvc" />
